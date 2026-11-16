@@ -22,7 +22,7 @@
 #   Only the project's own schema, which does not yet exist, is declared.
 
 bundle:
-  name: cscie103-data-engineering
+  name: cscie103-final-group5
 
 include:
   - resources/*.yml
@@ -173,7 +173,7 @@ variables:
       Bare schema name. The RESOURCE keeps this plain value. Never interpolate
       schema_prefix into resources.schemas.*.name -- the CLI adds its own prefix
       on top and you get dev_user_dev_user_<schema>.
-    default: assignment_01
+    default: store_sales
   reader_principal:
     description: >-
       Account group granted read access to this bundle's UC objects. Provisioned
