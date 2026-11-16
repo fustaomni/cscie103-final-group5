@@ -1,0 +1,23 @@
+# contracts/mutations/d334.toml
+# D.334: a relative local source is resolved against the checkout's root before any clone.
+
+[[mutants]]
+id = "resolution-skipped"
+file = "scripts/upstream.py"
+before = "    source = resolved(source)"
+after = "    source = source"
+killers = ["tests/test_upstream_checkout.py::test_a_relative_source_is_resolved_from_the_checkout_root"]
+
+[[mutants]]
+id = "relative-left-relative"
+file = "scripts/upstream.py"
+before = "    return str(((ROOT if base is None else base) / source).resolve())"
+after = "    return source"
+killers = ["tests/test_upstream_checkout.py::test_a_relative_source_is_resolved_from_the_checkout_root"]
+
+[[mutants]]
+id = "everything-a-remote"
+file = "scripts/upstream.py"
+before = "    if REMOTE.match(source) or Path(source).is_absolute():"
+after = "    if True:"
+killers = ["tests/test_upstream_checkout.py::test_a_relative_source_is_resolved_from_the_checkout_root"]

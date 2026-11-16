@@ -1,0 +1,51 @@
+# contracts/mutations/d292.toml
+# D.292: governance centralized from cs1090a-recsys; each capability's deciding line, disabled.
+
+[[mutants]]
+id = "shared-id-passes"
+file = "scripts/contract_registry.py"
+before = "        if len(names) > 1"
+after = "        if len(names) > 99"
+killers = ["tests/test_contract_registry.py::test_a_second_model_with_a_registered_contract_id_is_refused"]
+
+[[mutants]]
+id = "missing-capability-passes"
+file = "scripts/capabilities.py"
+before = '    found = [f"{task}: a task with no capability" for task in sorted(tasks - set(named))]'
+after = "    found: list[str] = []"
+killers = ["tests/test_capabilities.py::test_a_mislabelled_or_missing_capability_is_refused"]
+
+[[mutants]]
+id = "unrecorded-kind-passes"
+file = "scripts/expectations.py"
+before = "    missing = sorted(set(used) - set(named))"
+after = "    missing: list[str] = []"
+killers = ["tests/test_expectation_records.py::test_an_expectation_without_a_record_type_is_refused"]
+
+[[mutants]]
+id = "runless-pillar-credited"
+file = "scripts/claims_audit.py"
+before = "    if not pillar.runs:"
+after = "    if False:"
+killers = ["tests/test_pillar_register.py::test_a_pillar_without_run_evidence_is_refused"]
+
+[[mutants]]
+id = "contradicted-credit-stands"
+file = "scripts/claims_audit.py"
+before = '    if claim.verdict in ("held", "agreed") and claim.contradicted_by:'
+after = "    if False:"
+killers = ["tests/test_pillar_register.py::test_a_credit_contradicting_a_recorded_finding_is_refuted"]
+
+[[mutants]]
+id = "stray-policy-admitted"
+file = "scripts/policy_admission.py"
+before = '            found.append(f"{domain.name}: {path.name} is outside the manifest")'
+after = "            continue"
+killers = ["tests/test_policy_admission.py::test_a_file_outside_the_manifest_is_refused"]
+
+[[mutants]]
+id = "survivor-unnamed"
+file = "scripts/safeguards.py"
+before = '    if tried == "passed":'
+after = '    if tried == "never":'
+killers = ["tests/test_safeguards.py::test_a_listed_safeguard_without_a_killing_proof_is_refused"]

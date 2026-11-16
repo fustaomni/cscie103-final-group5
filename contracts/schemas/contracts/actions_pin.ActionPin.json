@@ -1,0 +1,165 @@
+{
+  "ids": [
+    "action-pin-evidence/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "GhCall": {
+        "additionalProperties": false,
+        "description": "One gh call: its arguments and how it exited.",
+        "properties": {
+          "args": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Args",
+            "type": "array"
+          },
+          "exit_code": {
+            "title": "Exit Code",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "args",
+          "exit_code"
+        ],
+        "title": "GhCall",
+        "type": "object"
+      },
+      "ReleaseSeen": {
+        "additionalProperties": false,
+        "description": "One release as GitHub listed it, and how old it was when read.",
+        "properties": {
+          "age_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Days"
+          },
+          "draft": {
+            "title": "Draft",
+            "type": "boolean"
+          },
+          "prerelease": {
+            "title": "Prerelease",
+            "type": "boolean"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "published_at",
+          "draft",
+          "prerelease",
+          "age_days"
+        ],
+        "title": "ReleaseSeen",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "action-pin-evidence/v1: what GitHub answered for one action's releases and commit.",
+    "properties": {
+      "action": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Action"
+      },
+      "calls": {
+        "items": {
+          "$ref": "#/$defs/GhCall"
+        },
+        "title": "Calls",
+        "type": "array"
+      },
+      "commit": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Commit"
+      },
+      "contract": {
+        "const": "action-pin-evidence/v1",
+        "default": "action-pin-evidence/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "cooldown_days": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Cooldown Days"
+      },
+      "cooled_tag": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Cooled Tag"
+      },
+      "releases": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ReleaseSeen"
+        },
+        "title": "Releases",
+        "type": "array"
+      },
+      "request": {
+        "title": "Request",
+        "type": "string"
+      }
+    },
+    "required": [
+      "request",
+      "action",
+      "cooldown_days",
+      "calls"
+    ],
+    "title": "ActionPin",
+    "type": "object"
+  }
+}

@@ -1,0 +1,18 @@
+# contracts/mutations/d289.toml
+# The tracked FAS mode runs tasks in bash and pins exactly the flake's tools (D.289). A version
+# mutant would need the network proof as its killer, which the default run deselects; that
+# proof runs in the integration lane instead.
+
+[[mutants]]
+id = "bash-shell-dropped"
+file = "mise.ood.toml"
+before = 'shell = "bash -c"'
+after = 'shell = "nix develop --command bash -c"'
+killers = ["tests/test_fas_mode.py::test_the_fas_mode_runs_tasks_in_bash"]
+
+[[mutants]]
+id = "tool-dropped"
+file = "mise.ood.toml"
+before = 'zizmor = "1.31.1"'
+after = ''
+killers = ["tests/test_fas_mode.py::test_the_fas_mode_pins_the_flakes_tools"]

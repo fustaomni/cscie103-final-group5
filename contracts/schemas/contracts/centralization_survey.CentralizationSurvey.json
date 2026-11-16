@@ -1,0 +1,113 @@
+{
+  "ids": [
+    "centralization-survey/v3"
+  ],
+  "json_schema": {
+    "$defs": {
+      "SiblingSurvey": {
+        "additionalProperties": false,
+        "description": "One declared sibling, as measured: its head, what goes up, and how much comes down.",
+        "properties": {
+          "down": {
+            "title": "Down",
+            "type": "integer"
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "template_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Commit"
+          },
+          "unaccounted": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unaccounted",
+            "type": "array"
+          },
+          "up": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Up",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "head",
+          "template_commit",
+          "up",
+          "down",
+          "unaccounted"
+        ],
+        "title": "SiblingSurvey",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "centralization-survey/v3: every declared sibling, and what its ledger accounts for.",
+    "properties": {
+      "contract": {
+        "const": "centralization-survey/v3",
+        "default": "centralization-survey/v3",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "hub": {
+        "title": "Hub",
+        "type": "boolean"
+      },
+      "siblings": {
+        "items": {
+          "$ref": "#/$defs/SiblingSurvey"
+        },
+        "title": "Siblings",
+        "type": "array"
+      },
+      "unanswered": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Unanswered",
+        "type": "array"
+      },
+      "unreadable": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Unreadable",
+        "type": "array"
+      }
+    },
+    "required": [
+      "hub",
+      "declared",
+      "unreadable",
+      "unanswered",
+      "siblings"
+    ],
+    "title": "CentralizationSurvey",
+    "type": "object"
+  }
+}

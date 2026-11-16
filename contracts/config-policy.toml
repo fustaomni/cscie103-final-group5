@@ -1,0 +1,18 @@
+# contracts/config-policy.toml
+# WHAT pyproject.toml MUST STILL SAY (D.341). A rule that exists only as configuration holds
+# only while nobody edits it; check:config-policy refuses any edit that says less than this.
+# Per-file ignores are declared in the exemptions registry, not here.
+contract = "config-policy/v1"
+
+[ruff]
+# S is bandit: executed code checked, not only data.
+select = ["E", "F", "I", "N", "UP", "B", "S", "SIM", "RUF"]
+ignore = []
+exclude = []
+
+[mypy]
+strict = true
+flags = ["warn_unused_configs", "warn_unreachable"]
+error_codes = ["ignore-without-code", "possibly-undefined", "redundant-expr", "truthy-bool"]
+# Notebooks use names the Databricks runtime injects, with no importable types.
+exclude = ["assignments/.*/notebooks/.*"]

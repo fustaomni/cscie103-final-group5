@@ -1,0 +1,31 @@
+# contracts/mutations/d352.toml
+# D.352: pr:merge merges only into develop, only a number it was given, and asks GitHub nothing
+# until that number is valid.
+
+[[mutants]]
+id = "base-rule-neutralised"
+file = "policies/runs/pr_merge/pr_merge.rego"
+before = "\trequest.base != \"develop\""
+after = "\trequest.base == \"never\""
+killers = ["tests/test_pr_merge.py::test_a_pr_not_into_develop_is_refused"]
+
+[[mutants]]
+id = "number-rule-neutralised"
+file = "policies/runs/pr_merge/pr_merge.rego"
+before = "\trequest.number == null"
+after = "\trequest.number == \"never\""
+killers = ["tests/test_pr_merge.py::test_not_a_number_is_refused_before_github_is_asked"]
+
+[[mutants]]
+id = "view-ignores-number"
+file = "scripts/pr.py"
+before = "    named = [] if number is None else [str(number)]"
+after = "    named: list[str] = []"
+killers = ["tests/test_pr_merge.py::test_the_view_names_the_number_and_pr_keeps_its_own"]
+
+[[mutants]]
+id = "merge-another-number"
+file = "scripts/pr_merge.py"
+before = "    result = merge(number)"
+after = "    result = merge(number + 1)"
+killers = ["tests/test_pr_merge.py::test_a_pr_is_merged_by_number_without_a_push"]

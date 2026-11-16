@@ -1,0 +1,30 @@
+# contracts/mutations/d451.toml
+# D.451: a held merge's changed configs are trusted before its commit, and refresh holds it.
+
+[[mutants]]
+id = "merged-config-untrusted"
+file = "scripts/merge_state.py"
+before = "    machine_trust.trust_merged(path)"
+after = "    None"
+killers = ["tests/test_worktree_continue.py::test_a_merged_config_is_trusted_before_its_merge_commit"]
+
+[[mutants]]
+id = "merged-content-ignored"
+file = "scripts/machine_trust.py"
+before = "            trust(checkout, text, name=name, allows=merged.__eq__, run=run, events=events)"
+after = "            trust(checkout, text, name=name, run=run, events=events)"
+killers = ["tests/test_worktree_continue.py::test_a_merged_config_is_trusted_before_its_merge_commit"]
+
+[[mutants]]
+id = "refresh-commits-before-trusting"
+file = "scripts/worktree.py"
+before = "        machine_trust.trust_merged(path)"
+after = "        None"
+killers = ["tests/test_worktree_refresh.py::test_a_refresh_merges_without_committing_until_its_configs_are_trusted"]
+
+[[mutants]]
+id = "refresh-commits-inside-the-merge"
+file = "scripts/worktree.py"
+before = '    result = git_run("merge", "--no-ff", "--no-commit", "origin/develop", cwd=path)'
+after = '    result = git_run("merge", "--no-ff", "origin/develop", cwd=path)'
+killers = ["tests/test_worktree_refresh.py::test_a_refresh_merges_without_committing_until_its_configs_are_trusted"]

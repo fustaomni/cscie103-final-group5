@@ -1,0 +1,22 @@
+# contracts/mutations/d269.toml
+# audit:problems reads the base registry where the branch left develop, and still judges it.
+
+[[mutants]]
+id = "base-read-at-the-tip"
+file = "scripts/problem_codes.py"
+before = '    shown = git("show", f"{fork.stdout.strip()}:{REGISTRY}", cwd=root)'
+after = '    shown = git("show", f"{BASE_REF}:{REGISTRY}", cwd=root)'
+killers = [
+  "tests/test_problem_codes.py::test_a_branch_behind_its_base_is_not_refused_for_codes_the_base_added",
+  "tests/test_problem_codes.py::test_the_registry_agrees_both_ways_on_a_branch_behind_its_base",
+]
+
+[[mutants]]
+id = "base-never-read"
+file = "scripts/problem_codes.py"
+before = "    if fork.returncode != 0:"
+after = "    if fork.returncode == 0:"
+killers = [
+  "tests/test_problem_codes.py::test_a_branch_that_retitles_a_shared_code_is_still_refused",
+  "tests/test_problem_codes.py::test_a_branch_that_removes_a_shared_code_is_still_refused",
+]

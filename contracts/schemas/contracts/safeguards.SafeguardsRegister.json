@@ -1,0 +1,74 @@
+{
+  "ids": [
+    "safeguards-register/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Safeguard": {
+        "additionalProperties": false,
+        "description": "One guard, the mutation that disables it, and the proof that must kill that mutation.",
+        "properties": {
+          "anchor": {
+            "title": "Anchor",
+            "type": "string"
+          },
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "guard": {
+            "title": "Guard",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mutant": {
+            "title": "Mutant",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "proof": {
+            "title": "Proof",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "engine",
+          "guard",
+          "path",
+          "anchor",
+          "mutant",
+          "proof"
+        ],
+        "title": "Safeguard",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "safeguards-register/v1: every listed safeguard of the engines on this branch.",
+    "properties": {
+      "contract": {
+        "const": "safeguards-register/v1",
+        "default": "safeguards-register/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "safeguards": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Safeguard"
+        },
+        "title": "Safeguards",
+        "type": "array"
+      }
+    },
+    "title": "SafeguardsRegister",
+    "type": "object"
+  }
+}

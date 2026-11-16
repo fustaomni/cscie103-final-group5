@@ -1,0 +1,58 @@
+# contracts/mutations/d353.toml
+# D.353: pr:revert undoes a merged pull request with one commit that cancels its merge.
+
+[[mutants]]
+id = "second-parent-kept"
+file = "scripts/pr_revert.py"
+before = '"--mainline", str(KEEP_PARENT)'
+after = '"--mainline", "2"'
+killers = ["tests/test_pr_revert.py::test_a_merged_pull_request_is_reverted_by_one_new_commit"]
+
+[[mutants]]
+id = "steps-dropped"
+file = "scripts/pr_revert.py"
+before = '"-m", body, "-m", trailers)'
+after = '"-m", body)'
+killers = ["tests/test_pr_revert.py::test_a_merged_pull_request_is_reverted_by_one_new_commit"]
+
+[[mutants]]
+id = "unmerged-allowed"
+file = "policies/runs/pr_revert/pr_revert.rego"
+before = "\tinput.pr_revert.state != \"MERGED\""
+after = "\tinput.pr_revert.state != \"OPEN\""
+killers = ["tests/test_pr_revert.py::test_a_pull_request_not_merged_is_refused"]
+
+[[mutants]]
+id = "other-base-allowed"
+file = "policies/runs/pr_revert/pr_revert.rego"
+before = "\tinput.pr_revert.base != \"develop\""
+after = "\tinput.pr_revert.base != \"main\""
+killers = ["tests/test_pr_revert.py::test_a_pull_request_against_another_branch_is_refused"]
+
+[[mutants]]
+id = "squash-allowed"
+file = "policies/runs/pr_revert/pr_revert.rego"
+before = "\tinput.pr_revert.merge_commit == \"\""
+after = "\tinput.pr_revert.merge_commit == \"none\""
+killers = ["tests/test_pr_revert.py::test_a_squashed_pull_request_is_refused"]
+
+[[mutants]]
+id = "untraced-allowed"
+file = "policies/runs/pr_revert/pr_revert.rego"
+before = "\tcount(input.pr_revert.steps) == 0"
+after = "\tcount(input.pr_revert.steps) == 99"
+killers = ["tests/test_pr_revert.py::test_a_merge_whose_commits_name_no_step_is_refused"]
+
+[[mutants]]
+id = "dirty-allowed"
+file = "policies/runs/pr_revert/pr_revert.rego"
+before = "\tinput.pr_revert.dirty == true"
+after = "\tinput.pr_revert.dirty == \"never\""
+killers = ["tests/test_pr_revert.py::test_a_dirty_checkout_is_refused_and_nothing_is_reverted"]
+
+[[mutants]]
+id = "protected-allowed"
+file = "policies/runs/pr_revert/pr_revert.rego"
+before = "\tinput.pr_revert.protected == true"
+after = "\tinput.pr_revert.protected == \"never\""
+killers = ["tests/test_pr_revert.py::test_a_protected_branch_is_refused"]

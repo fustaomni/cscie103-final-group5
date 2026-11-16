@@ -1,0 +1,51 @@
+# contracts/mutations/d277.toml
+# D.277: source:apply is idempotent, ported from cs1090a (its PI.94).
+
+[[mutants]]
+id = "replace-already-ignored"
+file = "scripts/source_apply.py"
+before = "            after = replaced if count == expected and not already else text"
+after = "            after = replaced if count == expected else text"
+killers = ["tests/test_source_apply.py::test_a_replace_already_applied_is_skipped"]
+
+[[mutants]]
+id = "appends-ignored"
+file = "scripts/source_apply.py"
+before = "            appends = operation.anchor in operation.replacement"
+after = "            appends = False"
+killers = ["tests/test_source_apply.py::test_a_replace_already_applied_is_skipped"]
+
+[[mutants]]
+id = "remainder-always-subtracted"
+file = "scripts/source_apply.py"
+before = '            remainder = text.replace(operation.replacement, "") if appends else text'
+after = '            remainder = text.replace(operation.replacement, "")'
+killers = ["tests/test_source_apply.py::test_a_deletion_inside_its_anchor_is_applied_never_skipped"]
+
+[[mutants]]
+id = "delete-already-dropped"
+file = "scripts/source_apply.py"
+before = "            already = current is None and tracked"
+after = "            already = False"
+killers = ["tests/test_source_apply.py::test_a_delete_run_twice_is_already_applied"]
+
+[[mutants]]
+id = "count-guard-dropped"
+file = "policies/runs/source_apply/source_apply.rego"
+before = "\toperation.anchor_count != operation.expected_count\n\tnot operation.already_applied"
+after = "\toperation.anchor_count != operation.expected_count"
+killers = ["tests/test_source_apply.py::test_a_substitution_run_twice_is_already_applied"]
+
+[[mutants]]
+id = "delete-guard-dropped"
+file = "policies/runs/source_apply/source_apply.rego"
+before = "\tnot operation.exists_before\n\tnot operation.already_applied"
+after = "\tnot operation.exists_before"
+killers = ["tests/test_source_apply.py::test_a_delete_run_twice_is_already_applied"]
+
+[[mutants]]
+id = "message-dropped"
+file = "scripts/source_apply.py"
+before = '        message += f", {repeated} already applied"'
+after = "        pass"
+killers = ["tests/test_source_apply.py::test_a_substitution_run_twice_is_already_applied"]

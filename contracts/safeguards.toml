@@ -1,0 +1,22 @@
+# contracts/safeguards.toml
+# safeguards-register/v1 (D.292, ported from cs1090a-recsys A.52): each guard, the one mutation
+# that disables it, and the proof that must fail when it is applied. safeguards:prove tries each.
+contract = "safeguards-register/v1"
+
+[[safeguards]]
+id = "G.1"
+engine = "machine_trust"
+guard = "ERR_MACHINE_TRUST_UNGATED"
+path = "policies/runs/machine_trust/machine_trust.rego"
+anchor = "\tnot decision.committed\n"
+mutant = "\tfalse\n"
+proof = "tests/test_machine_tasks.py::test_a_config_its_gate_refused_is_never_reported_trusted"
+
+[[safeguards]]
+id = "G.2"
+engine = "parity"
+guard = "ERR_PARITY_OPEN"
+path = "policies/runs/parity/parity.rego"
+anchor = "settled(entry) if entry.decision_state == \"declined\""
+mutant = "settled(entry) if entry.decision_state != null"
+proof = "tests/test_plan_parity.py::test_a_deferred_decision_is_not_a_decline"

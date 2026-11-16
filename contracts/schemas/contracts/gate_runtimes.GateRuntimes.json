@@ -1,0 +1,81 @@
+{
+  "ids": [
+    "gate-runtimes/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Runtime": {
+        "additionalProperties": false,
+        "description": "One run of one gate on one machine, and the run it was recorded from.",
+        "properties": {
+          "deadline": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Deadline"
+          },
+          "gate": {
+            "minLength": 1,
+            "title": "Gate",
+            "type": "string"
+          },
+          "machine": {
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "title": "Machine",
+            "type": "string"
+          },
+          "run": {
+            "minLength": 1,
+            "title": "Run",
+            "type": "string"
+          },
+          "seconds": {
+            "exclusiveMinimum": 0,
+            "title": "Seconds",
+            "type": "number"
+          },
+          "timed_out": {
+            "default": false,
+            "title": "Timed Out",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "gate",
+          "machine",
+          "seconds",
+          "run"
+        ],
+        "title": "Runtime",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "gate-runtimes/v1: the recorded runtimes every gate deadline is checked against.",
+    "properties": {
+      "contract": {
+        "const": "gate-runtimes/v1",
+        "default": "gate-runtimes/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "runtimes": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Runtime"
+        },
+        "title": "Runtimes",
+        "type": "array"
+      }
+    },
+    "title": "GateRuntimes",
+    "type": "object"
+  }
+}

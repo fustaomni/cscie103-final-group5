@@ -1,0 +1,81 @@
+# contracts/policies.toml
+# policy-manifest/v1 (D.292, from recsys A.30): each admitted policy domain, its root
+# package, every file with its SHA-256, and its test file. Written by policies:admit --plan.
+contract = "policy-manifest/v1"
+
+[[domains]]
+name = "bundle"
+root = "bundle"
+test = "bundle_test.rego"
+files = [
+  { name = "bundle.rego", sha256 = "3e34a369c66cedc631360aa45c9a451b347f82e02d19de854230403ca5c98a19" },
+]
+
+[[domains]]
+name = "hooks"
+root = "hooks"
+test = "hooks_test.rego"
+files = [
+  { name = "hooks.rego", sha256 = "f93573d3ccda6c07ebdb8bf9108d79177121b2208cb64ddee0e3c25a986b2b8a" },
+]
+
+[[domains]]
+name = "lint"
+root = "lint"
+test = "ruff_test.rego"
+files = [
+  { name = "ruff.rego", sha256 = "4e5de0ee8d9e06f7188f2e4be26cec10807214205038d07d33765fd64df0f69f" },
+]
+
+[[domains]]
+name = "machine/nix"
+root = "machine.nix"
+test = "nix_test.rego"
+files = [
+  { name = "helpers.rego", sha256 = "4df01df113e54bfb220c01f9df8caa139b1d2a5545e5dbccad79d7158569e863" },
+  { name = "nix.rego", sha256 = "7673c5f9bb646cc49a3aafff65533b93410a63c60c10453edbb1d47fdf29d171" },
+  { name = "problems.rego", sha256 = "b0a5e139248a997281b8026bfe0750e6e0b551d6b979a6d02e43b2c3be2f916b" },
+  { name = "warnings.rego", sha256 = "1fb550c6d9435da929c3137dab4321e744bf8c946307fe669b389e1982d52196" },
+]
+
+[[domains]]
+name = "merge"
+root = "merge"
+test = "merge_test.rego"
+files = [
+  { name = "merge.rego", sha256 = "f24ed71a2ecebb5c803cf129377d867ed6e3def02d22343ed3b0e555ecf3afca" },
+]
+
+[[domains]]
+name = "parsing"
+root = "parsing"
+test = "raw_test.rego"
+files = [
+  { name = "raw.rego", sha256 = "a94cce32740fda576cb43ba2abf422b76702429ed14f9c97b27f0f8458d42693" },
+]
+
+[[domains]]
+name = "plan"
+root = "plan"
+test = "status_test.rego"
+files = [
+  { name = "matrix.rego", sha256 = "2f95a7376112d604df958a74ded6449069e4bfe0fcca17d75aab87715aab9455" },
+  { name = "status.rego", sha256 = "172b696fa95ceae920d9bac79c946a4d9c59e43fe188cd51cc8126bb5d13f2ca" },
+  { name = "trailers.rego", sha256 = "ab4604edd6b7402879eb4770c3832cd78d8d9ff739c8d4f0c97a7caa4741e050" },
+]
+
+[[domains]]
+name = "runtime"
+root = "runtime"
+test = "runtime_test.rego"
+files = [
+  { name = "runtime.rego", sha256 = "bf7315f2c6e28fb6d1a5af97ccaf3da7e14779120f2448023ea0d9abff9b27d5" },
+]
+
+[[domains]]
+name = "tasks"
+root = "tasks"
+test = "tasks_test.rego"
+files = [
+  { name = "tasks.rego", sha256 = "fa5d80b644c65267b7e7bfb7b132a95da89a1d749a73d508831fc50504881348" },
+]

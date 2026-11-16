@@ -1,0 +1,17 @@
+# contracts/mutations/d365.toml
+# D.365: fmt's verdict is the final cache-free check's, and the formatter still runs after a
+# fix pass that left a finding.
+
+[[mutants]]
+id = "final-check-dropped"
+file = "mise.toml"
+before = 'run = "uv run --no-sync ruff check --no-cache --fix . ; uv run --no-sync ruff format . && uv run --no-sync ruff check --no-cache ."'
+after = 'run = "uv run --no-sync ruff check --no-cache --fix . ; uv run --no-sync ruff format ."'
+killers = ["tests/test_fmt_verdict.py::test_fmt_fails_while_a_finding_it_cannot_fix_remains"]
+
+[[mutants]]
+id = "formatter-skipped"
+file = "mise.toml"
+before = 'run = "uv run --no-sync ruff check --no-cache --fix . ; uv run --no-sync ruff format . && uv run --no-sync ruff check --no-cache ."'
+after = 'run = "uv run --no-sync ruff check --no-cache --fix . && uv run --no-sync ruff format . && uv run --no-sync ruff check --no-cache ."'
+killers = ["tests/test_fmt_verdict.py::test_fmt_passes_once_the_formatter_resolves_a_finding"]

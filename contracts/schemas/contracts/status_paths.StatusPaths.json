@@ -1,0 +1,39 @@
+{
+  "ids": [
+    "status-paths/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "status-paths/v1: whether git answered, and every path a commit should name (D.355).",
+    "properties": {
+      "answered": {
+        "title": "Answered",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "status-paths/v1",
+        "default": "status-paths/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "paths": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Paths",
+        "type": "array"
+      }
+    },
+    "required": [
+      "answered",
+      "detail",
+      "paths"
+    ],
+    "title": "StatusPaths",
+    "type": "object"
+  }
+}

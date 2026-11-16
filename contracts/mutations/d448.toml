@@ -1,0 +1,16 @@
+# contracts/mutations/d448.toml
+# D.448: an edited environment config is trusted at its reviewed digest, and only there.
+
+[[mutants]]
+id = "environment-review-ignores-digest"
+file = "scripts/machine_trust.py"
+before = '            environment = review(checkout, _named(checkout, name, named), name=name)'
+after = '            environment = review(checkout, None, name=name)'
+killers = ["tests/test_machine_tasks.py::test_machine_trust_admits_an_edited_environment_config_at_its_reviewed_digest"]
+
+[[mutants]]
+id = "environment-trusted-at-any-digest"
+file = "scripts/machine_trust.py"
+before = '    decided = trust('
+after = '    decided = trust(allows=lambda _: True, checkout=checkout, text=text, name=name, run=run, events=events) or trust('
+killers = ["tests/test_machine_tasks.py::test_an_edited_config_is_trusted_only_at_its_reviewed_digest"]

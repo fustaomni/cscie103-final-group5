@@ -1,0 +1,23 @@
+# contracts/mutations/d475.toml
+# D.475: rebase:abandon leaves only a stopped rebase, and really leaves it.
+
+[[mutants]]
+id = "merge-not-refused"
+file = "policies/runs/rebase_abandon/rebase_abandon.rego"
+before = "input.rebase_abandon.operation == \"merge\""
+after = "input.rebase_abandon.operation == \"never\""
+killers = ["tests/test_rebase_abandon.py::test_a_merge_in_progress_is_refused_untouched"]
+
+[[mutants]]
+id = "nothing-stopped-not-refused"
+file = "policies/runs/rebase_abandon/rebase_abandon.rego"
+before = "input.rebase_abandon.operation == \"none\""
+after = "input.rebase_abandon.operation == \"never\""
+killers = ["tests/test_rebase_abandon.py::test_no_operation_in_progress_is_refused"]
+
+[[mutants]]
+id = "abandon-does-nothing"
+file = "scripts/merge_state.py"
+before = "    aborted = git(\"rebase\", \"--abort\", cwd=path)"
+after = "    aborted = git(\"status\", cwd=path)"
+killers = ["tests/test_rebase_abandon.py::test_a_stopped_rebase_is_abandoned_to_the_branch_it_began_from"]

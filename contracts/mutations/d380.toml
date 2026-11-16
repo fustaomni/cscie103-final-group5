@@ -1,0 +1,37 @@
+# contracts/mutations/d380.toml
+# D.380: while any sibling ledger entry is open, only a port may land.
+
+[[mutants]]
+id = "open-allowed"
+file = "policies/runs/parity_gate/parity_gate.rego"
+before = "\tcount(input.parity_gate.porting) == 0"
+after = "\tcount(input.parity_gate.porting) == 99"
+killers = ["tests/test_parity_gate.py::test_an_open_entry_refuses_a_branch_that_ports_none_of_them"]
+
+[[mutants]]
+id = "unplanned-allowed"
+file = "policies/runs/parity_gate/parity_gate.rego"
+before = "\tentry.step == \"\""
+after = "\tentry.step == \"never\""
+killers = ["tests/test_parity_gate.py::test_an_entry_never_planned_refuses_every_branch"]
+
+[[mutants]]
+id = "port-unseen"
+file = "scripts/parity_gate.py"
+before = "    porting = tuple(entry.id for entry in open_entries if entry.step and entry.step in named)"
+after = "    porting: tuple[str, ...] = ()"
+killers = ["tests/test_parity_gate.py::test_a_branch_naming_an_open_entrys_step_passes"]
+
+[[mutants]]
+id = "siblings-assumed"
+file = "scripts/parity_gate.py"
+before = "    if not ((root / HUB).is_file() or (root / INVENTORY).is_file()):"
+after = "    if False:"
+killers = ["tests/test_parity_gate.py::test_a_project_without_siblings_passes"]
+
+[[mutants]]
+id = "declined-counted-open"
+file = "scripts/parity_gate.py"
+before = '        if entry.step != "done" and entry.decision_state != "declined"'
+after = '        if entry.step != "done"'
+killers = ["tests/test_parity_gate.py::test_a_branch_at_parity_passes"]

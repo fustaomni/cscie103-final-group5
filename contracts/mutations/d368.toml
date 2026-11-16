@@ -1,0 +1,23 @@
+# contracts/mutations/d368.toml
+# D.368: ci:report names the gate job's steps, slowest first, and refuses a run without it.
+
+[[mutants]]
+id = "gate-missing-allowed"
+file = "policies/runs/ci_report/ci_report.rego"
+before = "\treport.gate_job_found == false"
+after = "\treport.gate_job_found == \"never\""
+killers = ["tests/test_ci_report.py::test_a_run_without_the_gate_job_is_refused"]
+
+[[mutants]]
+id = "gate-missing-unrecorded"
+file = "scripts/ci_report.py"
+before = "        gate_found = False\n"
+after = "        gate_found = None\n"
+killers = ["tests/test_ci_report.py::test_a_run_without_the_gate_job_is_refused"]
+
+[[mutants]]
+id = "steps-fastest-first"
+file = "scripts/ci_report.py"
+before = "key=lambda step: -step.seconds"
+after = "key=lambda step: step.seconds"
+killers = ["tests/test_ci_report.py::test_a_kept_report_lists_the_gate_jobs_steps_slowest_first"]

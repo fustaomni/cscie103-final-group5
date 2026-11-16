@@ -1,0 +1,23 @@
+# contracts/mutations/d298.toml
+# worktree:refresh merges and never rebases; a stopped refresh is concluded by its merge commit (D.298).
+
+[[mutants]]
+id = "refresh-rebases-again"
+file = "scripts/worktree.py"
+before = 'git_run("merge", "--no-ff", "--no-commit", "origin/develop", cwd=path)'
+after = 'git_run("rebase", "origin/develop", cwd=path)'
+killers = ["tests/test_worktree_lineage.py::test_a_refresh_merges_and_keeps_every_commit_of_the_branch"]
+
+[[mutants]]
+id = "stop-names-no-task"
+file = "scripts/worktree.py"
+before = 'f"`mise run run worktree:continue {slug}` to record the merge commit."'
+after = '"abandon it by hand."'
+killers = ["tests/test_worktree_lineage.py::test_a_stopped_refresh_merge_is_concluded_by_its_merge_commit"]
+
+[[mutants]]
+id = "merge-never-concluded"
+file = "scripts/merge_state.py"
+before = '["git", "commit", "-m", merge_message(branch, steps)],'
+after = '["git", "status"],'
+killers = ["tests/test_worktree_lineage.py::test_a_stopped_refresh_merge_is_concluded_by_its_merge_commit"]

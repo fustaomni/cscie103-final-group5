@@ -1,0 +1,83 @@
+# contracts/mutations/d90.toml
+# Credentials and repository settings change only through governed capabilities (D.90).
+
+[[mutants]]
+id = "origin-not-set"
+file = "scripts/repo_configure.py"
+before = "        changed = git(root, \"remote\", \"set-url\", \"origin\", wanted)"
+after = "        changed = git(root, \"remote\", \"get-url\", \"origin\")"
+killers = ["tests/test_repo_settings.py::test_origin_is_set_to_the_declared_repository"]
+
+[[mutants]]
+id = "prefix-kept"
+file = "scripts/repo_configure.py"
+before = "    wanted = ssh_url(declared.removeprefix(GITHUB))"
+after = "    wanted = ssh_url(declared)"
+killers = ["tests/test_repo_settings.py::test_origin_is_set_to_the_declared_repository"]
+
+[[mutants]]
+id = "ruleset-posted-over"
+file = "scripts/repo_configure.py"
+before = "    method = \"POST\" if match is None else \"PUT\""
+after = "    method = \"POST\""
+killers = ["tests/test_repo_settings.py::test_settings_and_ruleset_are_applied_then_verified"]
+
+[[mutants]]
+id = "read-back-unjudged"
+file = "scripts/repo_configure.py"
+before = "    if decision.action != \"proceed\":"
+after = "    if False:"
+killers = ["tests/test_repo_settings.py::test_a_ruleset_read_back_wrong_is_refused"]
+
+[[mutants]]
+id = "task-left-raw"
+file = "mise.toml"
+before = 'run = "uv run --no-sync python scripts/repo_configure.py"'
+after = 'run = "gh api repos/{owner}/{repo}"'
+killers = ["tests/test_repo_settings.py::test_the_repo_configure_task_runs_the_governed_module"]
+
+[[mutants]]
+id = "secret-in-the-message"
+file = "scripts/ci_secret.py"
+before = '            f"databricks answered {what} in another shape at: {where}",'
+after = '            f"databricks answered {what} in another shape: {error}",'
+killers = [
+  "tests/test_credentials_capability.py::test_a_secret_never_reaches_output_or_a_parse_outside_a_model",
+]
+
+[[mutants]]
+id = "wrong-value-stored"
+file = "scripts/ci_secret.py"
+before = "    if not store(STORED_AS, created.secret.get_secret_value()):"
+after = "    if not store(STORED_AS, created.id):"
+killers = [
+  "tests/test_credentials_capability.py::test_a_secret_never_reaches_output_or_a_parse_outside_a_model",
+]
+
+[[mutants]]
+id = "rotate-task-left-raw"
+file = "mise.toml"
+before = 'run = "uv run --no-sync python scripts/ci_secret.py"'
+after = 'run = "databricks api get /api/2.0/account/scim/v2/ServicePrincipals"'
+killers = ["tests/test_credentials_capability.py::test_the_rotate_task_runs_the_governed_module"]
+
+[[mutants]]
+id = "sensitive-asked"
+file = "scripts/auth_describe.py"
+before = 'DESCRIBE = ("auth", "describe", "--output", "json")'
+after = 'DESCRIBE = ("auth", "describe", "--output", "json", "--sensitive")'
+killers = ["tests/test_auth_describe.py::test_a_description_reports_sources_never_values"]
+
+[[mutants]]
+id = "unauthenticated-reported"
+file = "policies/runs/auth_describe/auth_describe.rego"
+before = "\tstatus != \"success\""
+after = "\tstatus == \"never\""
+killers = ["tests/test_auth_describe.py::test_an_unauthenticated_configuration_is_refused"]
+
+[[mutants]]
+id = "describe-task-left-raw"
+file = "mise.toml"
+before = 'run = "uv run --no-sync python scripts/auth_describe.py"'
+after = 'run = "databricks auth describe"'
+killers = ["tests/test_auth_describe.py::test_the_describe_task_runs_the_governed_module"]

@@ -1,0 +1,48 @@
+{
+  "ids": [
+    "catalog-plan/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "catalog-plan/v1: the catalog asked for, and what the workspace holds, before acting.",
+    "properties": {
+      "catalog": {
+        "title": "Catalog",
+        "type": "string"
+      },
+      "contract": {
+        "const": "catalog-plan/v1",
+        "default": "catalog-plan/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "exists": {
+        "title": "Exists",
+        "type": "boolean"
+      },
+      "identifier_ok": {
+        "title": "Identifier Ok",
+        "type": "boolean"
+      },
+      "warehouse": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Warehouse"
+      }
+    },
+    "required": [
+      "catalog",
+      "identifier_ok",
+      "exists",
+      "warehouse"
+    ],
+    "title": "CatalogPlan",
+    "type": "object"
+  }
+}

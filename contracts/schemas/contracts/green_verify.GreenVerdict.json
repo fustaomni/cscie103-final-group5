@@ -1,0 +1,83 @@
+{
+  "ids": [
+    "green-verdict/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "green-verdict/v1: whether a run passed, over what scope, and how much it evaluated.",
+    "properties": {
+      "contract": {
+        "const": "green-verdict/v1",
+        "default": "green-verdict/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "evaluated": {
+        "title": "Evaluated",
+        "type": "integer"
+      },
+      "exit_code": {
+        "title": "Exit Code",
+        "type": "integer"
+      },
+      "explanation": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Explanation"
+      },
+      "reason_code": {
+        "enum": [
+          "GREEN",
+          "REFUSED_SELECTION_UNEXPLAINED",
+          "REFUSED_NO_REPORT",
+          "REFUSED_STALE_REPORT",
+          "REFUSED_MALFORMED_REPORT",
+          "REFUSED_NOTHING_EVALUATED",
+          "REFUSED_FAILURES",
+          "REFUSED_EXIT_CODE",
+          "REFUSED_REQUIRED_NOT_PASSED"
+        ],
+        "title": "Reason Code",
+        "type": "string"
+      },
+      "report": {
+        "title": "Report",
+        "type": "string"
+      },
+      "scope": {
+        "enum": [
+          "full",
+          "selected"
+        ],
+        "title": "Scope",
+        "type": "string"
+      },
+      "skipped": {
+        "title": "Skipped",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "scope",
+      "explanation",
+      "exit_code",
+      "report",
+      "evaluated",
+      "skipped",
+      "reason_code",
+      "detail"
+    ],
+    "title": "GreenVerdict",
+    "type": "object"
+  }
+}

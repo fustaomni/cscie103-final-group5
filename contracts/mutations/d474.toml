@@ -1,0 +1,24 @@
+# contracts/mutations/d474.toml
+# plan:resolve applies a removal made on either side, refuses one against an edit, and keeps
+# the tables only theirs holds (D.474).
+
+[[mutants]]
+id = "removal-skipped"
+file = "scripts/plan_conflicts.py"
+before = "        remove(key)"
+after = "        continue"
+killers = ["tests/test_plan_conflicts.py::test_an_entry_removed_by_theirs_and_unchanged_by_ours_is_removed"]
+
+[[mutants]]
+id = "edit-removed-silently"
+file = "scripts/plan_conflicts.py"
+before = "if _plain(item) != _plain(base[key]):"
+after = "if False:"
+killers = ["tests/test_plan_conflicts.py::test_an_entry_removed_by_theirs_and_edited_by_ours_is_refused"]
+
+[[mutants]]
+id = "theirs-tables-dropped"
+file = "scripts/plan_conflicts.py"
+before = "    if created and len(target):"
+after = "    if False:"
+killers = ["tests/test_plan_conflicts.py::test_a_step_retired_on_one_side_merges_as_its_decision"]

@@ -1,0 +1,46 @@
+{
+  "ids": [
+    "sibling-override/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "sibling-override/v1: what was observed of a clone before its FAS mode is rewritten.",
+    "properties": {
+      "clone": {
+        "title": "Clone",
+        "type": "string"
+      },
+      "clone_exists": {
+        "title": "Clone Exists",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "sibling-override/v1",
+        "default": "sibling-override/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "origin": {
+        "title": "Origin",
+        "type": "string"
+      },
+      "origin_matches": {
+        "title": "Origin Matches",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "name",
+      "clone",
+      "clone_exists",
+      "origin",
+      "origin_matches"
+    ],
+    "title": "SiblingOverride",
+    "type": "object"
+  }
+}

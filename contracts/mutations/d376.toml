@@ -1,0 +1,9 @@
+# contracts/mutations/d376.toml
+# D.376: pr:revert writes its message paragraphs and each Plan-Step trailer on real lines.
+
+[[mutants]]
+id = "trailers-on-one-line"
+file = "scripts/pr_revert.py"
+before = '"\n".join(f"Plan-Step: {step}"'
+after = '" ".join(f"Plan-Step: {step}"'
+killers = ["tests/test_pr_revert.py::test_every_step_undone_is_its_own_trailer"]

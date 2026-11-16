@@ -1,0 +1,110 @@
+{
+  "ids": [
+    "tag-removal/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "NamedTag": {
+        "additionalProperties": false,
+        "properties": {
+          "archive_prefixed": {
+            "title": "Archive Prefixed",
+            "type": "boolean"
+          },
+          "here": {
+            "title": "Here",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on_origin": {
+            "title": "On Origin",
+            "type": "boolean"
+          },
+          "records_job_run": {
+            "title": "Records Job Run",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "here",
+          "on_origin",
+          "records_job_run",
+          "archive_prefixed"
+        ],
+        "title": "NamedTag",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "tag-removal/v1: each named tag as it stands, and origin as read back after a push.",
+    "properties": {
+      "contract": {
+        "const": "tag-removal/v1",
+        "default": "tag-removal/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "error": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Error"
+      },
+      "kept": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Kept",
+        "type": "array"
+      },
+      "options": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Options",
+        "type": "array"
+      },
+      "origin_listed": {
+        "title": "Origin Listed",
+        "type": "boolean"
+      },
+      "read_back": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Read Back"
+      },
+      "tags": {
+        "items": {
+          "$ref": "#/$defs/NamedTag"
+        },
+        "title": "Tags",
+        "type": "array"
+      }
+    },
+    "required": [
+      "origin_listed",
+      "tags"
+    ],
+    "title": "TagRemovalEvidence",
+    "type": "object"
+  }
+}

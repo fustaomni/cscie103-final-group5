@@ -1,0 +1,49 @@
+# contracts/mutations/d266.toml
+# D.266: every planned step declares a proof; plan:add, plan:amend and plan:trace refuse one
+# that does not, and the proof-less past is a baseline that only shrinks.
+
+[[mutants]]
+id = "add-unguarded"
+file = "scripts/plan_edit.py"
+before = "    if unproven:"
+after = "    if False:"
+killers = ["tests/test_plan_proof_required.py::test_a_step_without_a_proof_is_refused_by_plan_add"]
+
+[[mutants]]
+id = "amend-unguarded"
+file = "scripts/plan_edit.py"
+before = 'if had_proof and not declares_proof(target.get("done_when")):'
+after = 'if False and not declares_proof(target.get("done_when")):'
+killers = ["tests/test_plan_proof_required.py::test_an_amend_removing_the_last_proof_is_refused"]
+
+[[mutants]]
+id = "outside-baseline-allowed"
+file = "scripts/plan_proofs.py"
+before = "if not proven[step.id] and step.id not in baseline:"
+after = "if False:"
+killers = [
+  "tests/test_plan_proof_required.py::test_plan_trace_refuses_a_path_only_step_outside_the_baseline",
+]
+
+[[mutants]]
+id = "trace-unwired"
+file = "scripts/plan_files.py"
+before = "problems += proof_gaps(plan, read_baseline(root), previous_baseline(root))"
+after = "problems += []"
+killers = [
+  "tests/test_plan_proof_required.py::test_plan_trace_refuses_a_path_only_step_outside_the_baseline",
+]
+
+[[mutants]]
+id = "growth-allowed"
+file = "scripts/plan_proofs.py"
+before = "for entry in sorted(baseline - previous, key=_order):"
+after = "for entry in sorted(previous - previous, key=_order):"
+killers = ["tests/test_plan_proof_required.py::test_the_baseline_only_shrinks"]
+
+[[mutants]]
+id = "stale-entry-allowed"
+file = "scripts/plan_proofs.py"
+before = "        elif proven[entry]:"
+after = "        elif False:"
+killers = ["tests/test_plan_proof_required.py::test_a_baseline_entry_for_a_proven_step_is_refused"]

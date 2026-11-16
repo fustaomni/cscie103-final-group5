@@ -1,0 +1,16 @@
+# contracts/mutations/d374.toml
+# D.374: worktree:apply applies a spec to the worktree a slug names, and refuses a slug naming none.
+
+[[mutants]]
+id = "applies-here"
+file = "scripts/worktree_apply.py"
+before = "source_apply.main([spec], root=path, stdin=stdin)"
+after = "source_apply.main([spec], root=source_apply.ROOT, stdin=stdin)"
+killers = ["tests/test_worktree_apply.py::test_a_spec_is_applied_to_the_worktree_a_slug_names"]
+
+[[mutants]]
+id = "missing-not-refused"
+file = "scripts/worktree_apply.py"
+before = "    if not path.is_dir():"
+after = "    if False:"
+killers = ["tests/test_worktree_apply.py::test_a_slug_naming_no_worktree_is_refused_before_anything_is_read"]

@@ -1,0 +1,38 @@
+# contracts/mutations/d347.toml
+# D.347: tags:remove never removes a release or an archive, changes nothing without --yes, and
+# reads origin back before touching anything here.
+
+[[mutants]]
+id = "release-field-ignored"
+file = "scripts/tags_remove.py"
+before = 'RELEASE_FIELD = "Job run:"'
+after = 'RELEASE_FIELD = "Never-Written:"'
+killers = ["tests/test_tags_remove.py::test_a_release_is_refused"]
+
+[[mutants]]
+id = "archive-unprefixed"
+file = "scripts/tags_remove.py"
+before = "            archive_prefixed=name.startswith(ARCHIVE),"
+after = "            archive_prefixed=False,"
+killers = ["tests/test_tags_remove.py::test_an_archive_is_refused"]
+
+[[mutants]]
+id = "dry-run-ignored"
+file = "scripts/tags_remove.py"
+before = "    if not yes:"
+after = "    if False:"
+killers = ["tests/test_tags_remove.py::test_without_yes_nothing_changes"]
+
+[[mutants]]
+id = "push-dry-run"
+file = "scripts/tags_remove.py"
+before = '            git("push", "origin", f":refs/tags/{tag.name}", cwd=root)'
+after = '            git("push", "--dry-run", "origin", f":refs/tags/{tag.name}", cwd=root)'
+killers = ["tests/test_tags_remove.py::test_a_stray_is_removed_from_origin_then_here"]
+
+[[mutants]]
+id = "origin-rule-neutralised"
+file = "policies/runs/tags_remove/tags_remove.rego"
+before = "\tremoval.origin_listed == false"
+after = "\tremoval.origin_listed == \"never\""
+killers = ["tests/test_tags_remove.py::test_an_unreadable_origin_is_refused_and_nothing_is_touched"]

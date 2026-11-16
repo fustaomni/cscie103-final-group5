@@ -1,0 +1,23 @@
+# contracts/mutations/d479.toml
+# D.479: sibling:setup sets up only a declared sibling's existing clone, and reports a failure.
+
+[[mutants]]
+id = "undeclared-name-set-up"
+file = "scripts/sibling_checkout.py"
+before = '    if len(args) != 1 or known.get(args[0]) is None:'
+after = '    if len(args) != 1:'
+killers = ["tests/test_sibling_setup.py::test_an_undeclared_sibling_is_not_set_up"]
+
+[[mutants]]
+id = "absent-clone-set-up"
+file = "scripts/sibling_checkout.py"
+before = '    if not clone.is_dir():  # nothing to set up'
+after = '    if False:  # nothing to set up'
+killers = ["tests/test_sibling_setup.py::test_a_sibling_with_no_clone_is_refused"]
+
+[[mutants]]
+id = "failure-raised"
+file = "scripts/sibling_checkout.py"
+before = '    except SystemExit as failed:'
+after = '    except KeyError as failed:'
+killers = ["tests/test_sibling_setup.py::test_a_failing_setup_is_refused_not_raised"]

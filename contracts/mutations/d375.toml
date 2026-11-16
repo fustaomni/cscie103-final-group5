@@ -1,0 +1,16 @@
+# contracts/mutations/d375.toml
+# D.375: every --tip call is answered or refused as a tip request, never as a checkout.
+
+[[mutants]]
+id = "tip-usage-case-never-matches"
+file = "scripts/upstream.py"
+before = 'case ["--tip", *_]:'
+after = 'case ["--tip-never", *_]:'
+killers = ["tests/test_upstream_usage.py::test_a_tip_with_only_a_source_is_refused_as_a_tip_request"]
+
+[[mutants]]
+id = "tip-usage-announced-as-checkout"
+file = "scripts/upstream.py"
+before = 'return enforce(announce(TIP_COMMAND, stopped, "usage", usage, {}))'
+after = 'return enforce(announce(CHECKOUT_COMMAND, stopped, "usage", usage, {}))'
+killers = ["tests/test_upstream_usage.py::test_a_tip_with_an_extra_argument_is_refused_as_a_tip_request"]

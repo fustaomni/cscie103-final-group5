@@ -1,0 +1,9 @@
+# contracts/mutations/d441.toml
+# D.441: plan:resolve is a declared task running the resolver; a task pointing elsewhere is caught.
+
+[[mutants]]
+id = "task-points-elsewhere"
+file = "mise.toml"
+before = 'run = "uv run --no-sync python scripts/plan_conflicts.py"'
+after = 'run = "uv run --no-sync python scripts/status_paths.py"'
+killers = ["tests/test_plan_conflicts.py::test_plan_resolve_is_a_declared_task"]

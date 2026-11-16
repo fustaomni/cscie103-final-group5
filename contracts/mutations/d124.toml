@@ -1,0 +1,51 @@
+# contracts/mutations/d124.toml
+# D.124: a commit reports the commit it created and the parent it was made on.
+
+[[mutants]]
+id = "sha-dropped"
+file = "scripts/commit.py"
+before = "        sha=sha,"
+after = "        sha=None,"
+killers = ["tests/test_commit.py::test_a_commit_reports_the_sha_it_created"]
+
+[[mutants]]
+id = "parent-dropped"
+file = "scripts/commit.py"
+before = "        parent=parent if found == 0 else None,"
+after = "        parent=None,"
+killers = ["tests/test_commit.py::test_a_commit_reports_the_parent_it_was_made_on"]
+
+[[mutants]]
+id = "init-commit-dropped"
+file = "scripts/template_init.py"
+before = '    ran_data = {**observed, "ran": ran, "commit": head}'
+after = '    ran_data = {**observed, "ran": ran}'
+killers = ["tests/test_template_init.py::test_init_reports_the_commit_it_created"]
+
+[[mutants]]
+id = "identity-commit-dropped"
+file = "scripts/template_identity.py"
+before = '    taken = {**observed, "changed": list(changed), "ran": ran, "commit": head}'
+after = '    taken = {**observed, "changed": list(changed), "ran": ran}'
+killers = ["tests/test_template_identity.py::test_identity_reports_the_commit_it_created"]
+
+[[mutants]]
+id = "hooks-unread"
+file = "scripts/commit.py"
+before = "        hooks=[*hook_jobs(err)[0]],"
+after = "        hooks=[],"
+killers = ["tests/test_commit.py::test_a_commit_reports_each_hook_job_that_judged_it"]
+
+[[mutants]]
+id = "refusal-unnamed"
+file = "scripts/commit.py"
+before = "            refused_by=[*hook_jobs(err)[1]],"
+after = "            refused_by=[],"
+killers = ["tests/test_commit.py::test_a_refused_commit_names_the_hook_job_that_refused_it"]
+
+[[mutants]]
+id = "commit-stderr-dropped"
+file = "scripts/commit.py"
+before = '    said = done.stdout + done.stderr if "commit" in argv else done.stdout'
+after = "    said = done.stdout"
+killers = ["tests/test_commit_hooks.py::test_a_real_commit_reports_the_hook_jobs_git_ran"]

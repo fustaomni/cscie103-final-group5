@@ -1,0 +1,112 @@
+{
+  "ids": [
+    "plan-observation/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "PlanStatus": {
+        "additionalProperties": false,
+        "description": "plan-status/v1: the policy's decision, validated on its way back from OPA.",
+        "properties": {
+          "contract": {
+            "const": "plan-status/v1",
+            "default": "plan-status/v1",
+            "title": "Contract",
+            "type": "string"
+          },
+          "ref": {
+            "minLength": 1,
+            "title": "Ref",
+            "type": "string"
+          },
+          "steps": {
+            "additionalProperties": {
+              "$ref": "#/$defs/StepStatus"
+            },
+            "title": "Steps",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ref",
+          "steps"
+        ],
+        "title": "PlanStatus",
+        "type": "object"
+      },
+      "StepStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "blocked_by": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocked By",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "unknown",
+              "in_progress",
+              "ready",
+              "blocked"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unmet": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmet",
+            "type": "array"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "StepStatus",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "plan-observation/v1: one plan:status decision, and the moment it was taken at (D.350).\n\nTHE MOMENT LIVES ON THE RECORD. plan-status/v1 is the policy's decision and every reader of\nit stays as it is; a record adds the commit the ref resolved to and when, so a later report\nreads the plan as it stood then, never as it stands now.",
+    "properties": {
+      "commit": {
+        "pattern": "^[0-9a-f]{40}$",
+        "title": "Commit",
+        "type": "string"
+      },
+      "contract": {
+        "const": "plan-observation/v1",
+        "default": "plan-observation/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "observed_at": {
+        "format": "date-time",
+        "title": "Observed At",
+        "type": "string"
+      },
+      "ref": {
+        "minLength": 1,
+        "title": "Ref",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/PlanStatus"
+      }
+    },
+    "required": [
+      "ref",
+      "commit",
+      "observed_at",
+      "status"
+    ],
+    "title": "PlanObservation",
+    "type": "object"
+  }
+}

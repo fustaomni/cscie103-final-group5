@@ -1,0 +1,30 @@
+# contracts/mutations/d436.toml
+# D.436's reviewed trust, regressed once each way, and the proof that must notice.
+
+[[mutants]]
+id = "digest-ignored"
+file = "scripts/machine_trust.py"
+before = "allows=lambda _: digest == actual"
+after = "allows=lambda _: True"
+killers = ["tests/test_machine_tasks.py::test_an_edited_config_is_trusted_only_at_its_reviewed_digest"]
+
+[[mutants]]
+id = "diff-unshown"
+file = "scripts/machine_trust.py"
+before = 'f"digest:\n{change}\nsha256 {actual}"'
+after = 'f"digest:\nsha256 {actual}"'
+killers = ["tests/test_machine_tasks.py::test_an_edited_config_is_shown_against_its_commit_with_its_digest"]
+
+[[mutants]]
+id = "reviewed-unrecorded"
+file = "scripts/machine_trust.py"
+before = 'update={"committed": False, "reviewed": decided.trusted}'
+after = 'update={"committed": False}'
+killers = ["tests/test_machine_tasks.py::test_an_edited_config_is_trusted_only_at_its_reviewed_digest"]
+
+[[mutants]]
+id = "policy-ignores-review"
+file = "policies/runs/machine_trust/machine_trust.rego"
+before = "\tnot decision.reviewed"
+after = "\ttrue"
+killers = ["tests/test_machine_tasks.py::test_machine_trust_admits_an_edited_config_at_its_reviewed_digest"]

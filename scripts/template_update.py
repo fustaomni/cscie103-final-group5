@@ -1,0 +1,145 @@
+# scripts/template_update.py
+"""template:update -- a generated project takes a newer template commit, pinned (D.273).
+
+template:new generates a project pinned to a full commit sha, recorded with its source in the
+project's .copier-answers.yml (D.54), and template:init commits that output unmodified, the
+baseline copier update diffs against (D.58). This moves the project forward the same way: the
+ref must be a full commit sha, the project a clean git repository on a feature branch that the
+template generated. Python observes; policies/runs/template/update decides.
+
+AS template:new RUNS COPIER: never waiting on a prompt, and the HTTPS source the answers record
+reached over SSH, through template_new's own context. The update is committed naming the plan
+step it serves, so it lands through the project's own review like any other change.
+"""
+
+from __future__ import annotations
+
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import ClassVar, Literal
+
+import yaml
+from copier import run_update
+from pydantic import Field, ValidationError
+
+from command_outcome import announce
+from contract_base import Contract, Reading, from_document
+from gitenv import git
+from spine import decide, enforce, evaluate, halted, reasons, refusal_code
+from template_new import _non_interactive, _ssh
+
+ROOT = Path(__file__).resolve().parent.parent
+ENTRYPOINT = "data.runs.template.update.deny"
+COMMAND = "template:update"
+SUBJECT = "template_update"
+POLICY = ROOT / "policies" / "runs" / "template" / "update"
+USAGE = "usage: mise run run template:update <project> <ref> <step>"
+ANSWERS = ".copier-answers.yml"
+HTTPS = "https://"
+
+
+class _Answers(Reading):
+    """What a generated project's answers file says of where it came from."""
+
+    commit: str | None = Field(default=None, alias="_commit")
+    source: str | None = Field(default=None, alias="_src_path")
+
+
+class UpdateRequest(Contract):
+    """template-update/v1: the project as observed, and the commit it would move to."""
+
+    CONTRACT_ID: ClassVar[str] = "template-update/v1"
+
+    contract: Literal["template-update/v1"] = "template-update/v1"
+    project: str
+    ref: str
+    step: str
+    repository: bool
+    clean: bool
+    branch: str
+    generated: bool
+    current: str
+    source: str
+
+
+def _answers(project: Path) -> _Answers:
+    """The project's answers, or none when it has no readable answers file."""
+    path = project / ANSWERS
+    if not path.is_file():
+        return _Answers()
+    try:
+        return from_document(_Answers, yaml.safe_load(path.read_text(encoding="utf-8")))
+    except (yaml.YAMLError, ValidationError):
+        return _Answers()
+
+
+def observe(project: Path, ref: str, step: str) -> UpdateRequest:
+    """The project as it stands: a repository, clean, on which branch, generated from where."""
+    target = project.expanduser().resolve()
+    inside = git("rev-parse", "--is-inside-work-tree", cwd=target) if target.is_dir() else None
+    repository = inside is not None and inside.returncode == 0 and inside.stdout.strip() == "true"
+    status = git("status", "--porcelain", cwd=target) if repository else None
+    clean = status is not None and status.returncode == 0 and status.stdout.strip() == ""
+    branch = git("branch", "--show-current", cwd=target).stdout.strip() if repository else ""
+    answers = _answers(target)
+    return UpdateRequest(
+        project=str(target),
+        ref=ref,
+        step=step,
+        repository=repository,
+        clean=clean,
+        branch=branch,
+        generated=bool(answers.commit and answers.source),
+        current=answers.commit or "",
+        source=answers.source or "",
+    )
+
+
+def _rewrite(source: str) -> tuple[str, str] | None:
+    """The SSH transport for an HTTPS source, as template:new reaches it, or none."""
+    if not source.startswith(HTTPS):
+        return None
+    return _ssh(source.removesuffix(".git")), source
+
+
+def _commit(project: Path, ref: str, step: str) -> str:
+    """Commit the update naming its step: empty when committed, else why not."""
+    added = git("add", "--all", cwd=project)
+    if added.returncode != 0:
+        return added.stderr.strip() or "git add failed"
+    message = f"chore(template): update to template commit {ref[:12]}\n\nPlan-Step: {step}"
+    done = git("commit", "--quiet", "-m", message, cwd=project)
+    return "" if done.returncode == 0 else (done.stderr.strip() or "git commit failed")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """template:update <project> <ref> <step> -- update, pinned, or refuse with every reason."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if len(args) != 3:
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
+        return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
+    made = observe(Path(args[0]), args[1], args[2])
+    observed = made.model_dump(mode="json")
+    found = evaluate(made, SUBJECT, POLICY, ENTRYPOINT)
+    decision = decide(found)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "template_update_refused")
+        return enforce(announce(COMMAND, decision, code, reasons(found), observed))
+    try:
+        with _non_interactive(_rewrite(made.source)):
+            run_update(made.project, vcs_ref=made.ref, defaults=True, overwrite=True, quiet=True)
+    except Exception as problem:
+        reason = (str(problem).strip() or type(problem).__name__).splitlines()[0]
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
+        return enforce(announce(COMMAND, stopped, "update_failed", reason, observed))
+    failed = _commit(Path(made.project), made.ref, made.step)
+    if failed:
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, failed)
+        return enforce(announce(COMMAND, stopped, "commit_failed", failed, observed))
+    message = f"{made.project} updated to {made.ref[:12]} on {made.branch}, naming {made.step}"
+    return enforce(announce(COMMAND, decision, "project_updated", message, observed))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

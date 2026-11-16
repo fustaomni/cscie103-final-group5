@@ -1,0 +1,77 @@
+{
+  "ids": [
+    "pr-merge-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "pr-merge-request/v1: the argument given, and the pull request as GitHub reported it.",
+    "properties": {
+      "arguments": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Arguments",
+        "type": "array"
+      },
+      "base": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Base"
+      },
+      "contract": {
+        "const": "pr-merge-request/v1",
+        "default": "pr-merge-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "number": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Number"
+      },
+      "state": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "State"
+      },
+      "state_after": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "State After"
+      }
+    },
+    "required": [
+      "arguments"
+    ],
+    "title": "PrMergeRequest",
+    "type": "object"
+  }
+}

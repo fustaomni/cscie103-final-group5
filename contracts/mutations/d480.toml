@@ -1,0 +1,23 @@
+# contracts/mutations/d480.toml
+# D.480: sibling:run-in runs only in a well-named worktree of the declared clone, and there.
+
+[[mutants]]
+id = "slug-unchecked"
+file = "scripts/sibling_checkout.py"
+before = '    if len(args) < 3 or known.get(args[0]) is None or not _is_slug(args[1]):'
+after = '    if len(args) < 3 or known.get(args[0]) is None:'
+killers = ["tests/test_sibling_run_in.py::test_a_malformed_slug_is_refused"]
+
+[[mutants]]
+id = "gitdir-unchecked"
+file = "scripts/sibling_checkout.py"
+before = '    if not marker.is_file() or _gitdir(marker) != expected:'
+after = '    if not marker.is_file():'
+killers = ["tests/test_sibling_run_in.py::test_a_directory_not_that_clones_worktree_is_refused"]
+
+[[mutants]]
+id = "run-in-the-clone"
+file = "scripts/sibling_checkout.py"
+before = '    return run(["mise", "run", "run", *args[2:]], cwd=worktree, env=env)'
+after = '    return run(["mise", "run", "run", *args[2:]], cwd=clone, env=env)'
+killers = ["tests/test_sibling_run_in.py::test_a_task_runs_in_the_named_worktree_through_its_gateway"]

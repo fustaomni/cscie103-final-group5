@@ -1,0 +1,77 @@
+{
+  "ids": [
+    "red-verdict/v2"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "red-verdict/v2: whether a run showed every named proof failing for its behaviour.",
+    "properties": {
+      "contract": {
+        "const": "red-verdict/v2",
+        "default": "red-verdict/v2",
+        "title": "Contract",
+        "type": "string"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "exit_code": {
+        "title": "Exit Code",
+        "type": "integer"
+      },
+      "nodes": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Nodes",
+        "type": "array"
+      },
+      "reason_code": {
+        "enum": [
+          "RED_BEHAVIOURAL",
+          "RED_IMPORT",
+          "REFUSED_EXIT_CODE",
+          "REFUSED_NO_REPORT",
+          "REFUSED_STALE_REPORT",
+          "REFUSED_MALFORMED_REPORT",
+          "REFUSED_COLLECTION_ERROR",
+          "REFUSED_NODE_MISSING",
+          "REFUSED_NODE_NOT_FAILED",
+          "REFUSED_UNRELATED_FAILURE"
+        ],
+        "title": "Reason Code",
+        "type": "string"
+      },
+      "red_kind": {
+        "anyOf": [
+          {
+            "enum": [
+              "behavioural",
+              "import"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Red Kind"
+      },
+      "report": {
+        "title": "Report",
+        "type": "string"
+      }
+    },
+    "required": [
+      "nodes",
+      "exit_code",
+      "report",
+      "reason_code",
+      "detail"
+    ],
+    "title": "RedVerdict",
+    "type": "object"
+  }
+}

@@ -1,0 +1,9 @@
+# contracts/mutations/d130.toml
+# D.130: the devShell fetches databricks-cli's release at the version mise.ood.toml pins.
+
+[[mutants]]
+id = "release-unpinned"
+file = "flake.nix"
+before = '            url = "https://github.com/databricks/cli/releases/download/v1.20.0/databricks_cli_1.20.0_${archive.arch}.tar.gz";'
+after = '            url = "https://github.com/databricks/cli/releases/download/v1.19.0/databricks_cli_1.19.0_${archive.arch}.tar.gz";'
+killers = ["tests/test_cli_binary.py::test_the_databricks_cli_is_a_pinned_release_binary"]

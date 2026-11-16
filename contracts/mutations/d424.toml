@@ -1,0 +1,23 @@
+# contracts/mutations/d424.toml
+# D.424: a retire deletes origin's copy only when the archive holds its tip, and only under a lease.
+
+[[mutants]]
+id = "kept-ignored"
+file = "scripts/branches_retire.py"
+before = "    kept = observed.on_origin and not observed.origin_contained"
+after = "    kept = False"
+killers = ["tests/test_branches_retire.py::test_a_branch_origin_holds_ahead_of_the_archive_is_kept_on_origin"]
+
+[[mutants]]
+id = "lease-dropped"
+file = "scripts/branches_retire.py"
+before = "        lease = f\"--force-with-lease=refs/heads/{branch}:{expected}\""
+after = "        lease = \"--verbose\""
+killers = ["tests/test_branches_retire.py::test_origin_moved_after_observation_is_never_deleted"]
+
+[[mutants]]
+id = "containment-inverted"
+file = "scripts/branches_retire.py"
+before = "    return git(\"merge-base\", \"--is-ancestor\", other, tip, cwd=root).returncode == 0"
+after = "    return git(\"merge-base\", \"--is-ancestor\", other, tip, cwd=root).returncode != 0"
+killers = ["tests/test_branches_retire.py::test_containment_is_judged_by_ancestry"]

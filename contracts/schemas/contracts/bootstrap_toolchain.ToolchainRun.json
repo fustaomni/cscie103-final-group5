@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "toolchain-run/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "JsonValue": {}
+    },
+    "additionalProperties": false,
+    "description": "toolchain-run/v1: what the prelude answered, read through a model.",
+    "properties": {
+      "answered": {
+        "title": "Answered",
+        "type": "boolean"
+      },
+      "code": {
+        "title": "Code",
+        "type": "string"
+      },
+      "contract": {
+        "const": "toolchain-run/v1",
+        "default": "toolchain-run/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "data": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "Data",
+        "type": "object"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "message": {
+        "title": "Message",
+        "type": "string"
+      },
+      "problem": {
+        "title": "Problem",
+        "type": "string"
+      }
+    },
+    "required": [
+      "answered",
+      "detail",
+      "code",
+      "problem",
+      "message",
+      "data"
+    ],
+    "title": "ToolchainRun",
+    "type": "object"
+  }
+}

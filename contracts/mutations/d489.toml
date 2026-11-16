@@ -1,0 +1,16 @@
+# contracts/mutations/d489.toml
+# D.489: a pull request behind develop merges through the queue instead of waiting or refusing.
+
+[[mutants]]
+id = "behind-waits"
+file = "policies/merge/readiness/readiness.rego"
+before = 'undecided_states := {"BLOCKED", "UNKNOWN"}'
+after = 'undecided_states := {"BLOCKED", "UNKNOWN", "BEHIND"}'
+killers = ["tests/test_merge_readiness.py::test_a_pull_request_behind_develop_merges_through_the_queue"]
+
+[[mutants]]
+id = "strict-despite-queue"
+file = "policies/runs/check_ruleset/check_ruleset.rego"
+before = "\tis_null(state.queue_method)"
+after = "\ttrue"
+killers = ["tests/test_check_ruleset.py::test_a_queued_branch_needs_no_up_to_date_requirement"]

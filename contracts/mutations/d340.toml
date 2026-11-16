@@ -1,0 +1,31 @@
+# contracts/mutations/d340.toml
+# D.340: the main checkout is git's first worktree record, a bare one refused, and
+# artifacts:path reports its .artifacts.
+
+[[mutants]]
+id = "bare-accepted"
+file = "scripts/git_observe.py"
+before = '    if "bare" in fields:'
+after = "    if False:"
+killers = ["tests/test_git_observe.py::test_a_bare_main_repository_is_refused"]
+
+[[mutants]]
+id = "first-record-ignored"
+file = "scripts/git_observe.py"
+before = '    named = fields[0].removeprefix("worktree ")'
+after = "    named = str(root)"
+killers = ["tests/test_git_observe.py::test_a_linked_worktree_names_the_main_checkout"]
+
+[[mutants]]
+id = "bare-allowed"
+file = "policies/runs/artifacts_path/artifacts_path.rego"
+before = "\tinput.artifacts_path.answer == \"bare\""
+after = "\tfalse"
+killers = ["tests/test_artifacts_path.py::test_artifacts_path_refuses_a_bare_main_by_its_code"]
+
+[[mutants]]
+id = "path-not-artifacts"
+file = "scripts/artifacts_path.py"
+before = '        folder = str(found / ".artifacts")'
+after = "        folder = str(found)"
+killers = ["tests/test_artifacts_path.py::test_artifacts_path_reports_the_main_checkouts_folder_and_creates_nothing"]

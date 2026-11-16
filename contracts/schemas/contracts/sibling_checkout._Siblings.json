@@ -1,0 +1,95 @@
+{
+  "ids": [
+    "siblings/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Sibling": {
+        "additionalProperties": false,
+        "description": "One declared sibling: its name, its canonical source, and its FAS mode's tools.",
+        "properties": {
+          "branch": {
+            "default": "develop",
+            "minLength": 1,
+            "title": "Branch",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "nixpkgs": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Nixpkgs"
+          },
+          "packages": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Packages",
+            "type": "object"
+          },
+          "source": {
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "tools": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Tools",
+            "type": "object"
+          },
+          "transport": {
+            "default": "https",
+            "enum": [
+              "https",
+              "ssh"
+            ],
+            "title": "Transport",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "tools"
+        ],
+        "title": "Sibling",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract": {
+        "const": "siblings/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "siblings": {
+        "items": {
+          "$ref": "#/$defs/Sibling"
+        },
+        "title": "Siblings",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "siblings"
+    ],
+    "title": "_Siblings",
+    "type": "object"
+  }
+}

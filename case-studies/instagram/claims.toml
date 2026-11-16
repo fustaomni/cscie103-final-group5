@@ -1,0 +1,307 @@
+# case-studies/instagram/claims.toml
+# The Instagram case study's register (E.15). Sources are listed once each, one row per URL, in
+# date order, each as verified live (E.16); every supported claim names its source by id, and
+# belongs to Instagram alone. Excluded and dropped claims keep the URL that shows why.
+# Dates are ISO-8601 strings, which every JSON-typed reader accepts (D.284).
+
+contract = "case-study-claims/v2"
+retrieved = "2026-10-25"
+
+# S01's date is the upload stamp on its live page, 31 Oct 2017 (E.16). The talk's abstract and its
+# shuffle figure are no longer on that page, so C01 states only what the 33 slides show.
+[[sources]]
+id = "S01"
+title = "Spark Summit, Lessons Learned Developing and Managing Massive (300TB+) Apache Spark Pipelines in Production, Brandon Carl, Instagram"
+url = "https://www.slideshare.net/SparkSummit/lessons-learned-developing-and-managing-massive-300tb-apache-spark-pipelines-in-production-with-brandon-carl"
+date = "2017-10-31"
+
+[[sources]]
+id = "S02"
+title = "Meta, Q2 2022 earnings call transcript"
+url = "https://s21.q4cdn.com/399680738/files/doc_financials/2022/q2/Meta-Q2-2022-Earnings-Call-Transcript.pdf"
+date = "2022-07-27"
+
+[[sources]]
+id = "S03"
+title = "Meta, Q1 2023 earnings call transcript"
+url = "https://s21.q4cdn.com/399680738/files/doc_financials/2023/q1/META-Q1-2023-Earnings-Call-Transcript.pdf"
+date = "2023-04-26"
+
+[[sources]]
+id = "S04"
+title = "Engineering at Meta, Scaling the Instagram Explore recommendations system"
+url = "https://engineering.fb.com/2023/08/09/ml-applications/scaling-instagram-explore-recommendations-system/"
+date = "2023-08-09"
+
+[[sources]]
+id = "S05"
+title = "Meta, Q1 2024 earnings call transcript"
+url = "https://s21.q4cdn.com/399680738/files/doc_financials/2024/q1/META-Q1-2024-Earnings-Call-Transcript.pdf"
+date = "2024-04-24"
+
+[[sources]]
+id = "S06"
+title = "Social Media Today, Instagram Shares Algorithm Insights To Inform Strategy"
+url = "https://www.socialmediatoday.com/news/instagram-shares-algorithm-insights-2025/738034/"
+date = "2025-01-22"
+
+[[sources]]
+id = "S07"
+title = "Engineering at Meta, Journey to 1000 models: Scaling Instagram's recommendation system"
+url = "https://engineering.fb.com/2025/05/21/production-engineering/journey-to-1000-models-scaling-instagrams-recommendation-system/"
+date = "2025-05-21"
+
+[[sources]]
+id = "S08"
+title = "Neowin, Instagram joins the 3 billion monthly active club alongside Facebook and WhatsApp"
+url = "https://www.neowin.net/news/instagram-joins-the-3-billion-monthly-active-club-alongside-facebook-and-whatsapp/"
+date = "2025-09-24"
+
+[[sources]]
+id = "S09"
+title = "Meta, Q1 2026 earnings call transcript"
+url = "https://s21.q4cdn.com/399680738/files/doc_financials/2026/q1/META-Q1-2026-Earnings-Call-Transcript.pdf"
+date = "2026-04-29"
+
+[[sources]]
+id = "S10"
+title = "Engadget, Instagram's recommendation algorithm will penalize 'unoriginal' photo and carousel posts"
+url = "https://www.engadget.com/2160560/instagrams-recommendation-algorithm-will-penalize-unoriginal-photo-and-carousel-posts/"
+date = "2026-04-30"
+
+[[sources]]
+id = "S11"
+title = "MediaPost, Instagram Algorithm Update Discourages Reposted Content"
+url = "https://www.mediapost.com/publications/article/414773/instagram-algorithm-update-discourages-reposted-co.html"
+date = "2026-05-01"
+
+[[sources]]
+id = "S12"
+title = "Meta, Q3 2026 earnings call transcript"
+url = "https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf"
+date = "2026-10-21"
+
+[[claims]]
+id = "C01"
+assertion = "Instagram's Apache Spark pipelines, at 300 TB+, join ranking events and client events into labeled training examples for its ranking models."
+status = "supported"
+scope = "instagram"
+date = "2017-10-31"
+slide = "present-state"
+source = "S01"
+
+[[claims]]
+id = "C02"
+assertion = "A little more than 15 percent of the Instagram feed is recommended by AI from people, groups or accounts people do not follow, with a goal to more than double by the end of 2023."
+status = "supported"
+scope = "instagram"
+date = "2022-07-27"
+slide = "background"
+source = "S02"
+
+[[claims]]
+id = "C03"
+assertion = "About 40 percent of the content seen across all of Instagram is AI-recommended."
+status = "supported"
+scope = "instagram"
+date = "2023-04-26"
+slide = "background"
+source = "S03"
+
+[[claims]]
+id = "C04"
+assertion = "Instagram Explore ranks in stages: retrieval, a lightweight first-stage ranker over thousands of candidates, then heavier ranking."
+status = "supported"
+scope = "instagram"
+date = "2023-08-09"
+slide = "architecture"
+source = "S04"
+
+[[claims]]
+id = "C05"
+assertion = "For the first time, more than 50 percent of the content people see on Instagram is AI-recommended."
+status = "supported"
+scope = "instagram"
+date = "2024-04-24"
+slide = "background"
+source = "S05"
+
+[[claims]]
+id = "C06"
+assertion = "Watch time, likes and sends are Instagram's top three ranking signals, read as average watch time, likes per reach and sends per reach."
+status = "supported"
+scope = "instagram"
+date = "2025-01-22"
+slide = "architecture"
+source = "S06"
+
+[[claims]]
+id = "C07"
+assertion = "Instagram runs over 1000 production models across sourcing, early-stage ranking and late-stage ranking."
+status = "supported"
+scope = "instagram"
+date = "2025-05-21"
+slide = "present-state"
+source = "S07"
+
+[[claims]]
+id = "C08"
+assertion = "A model registry is the source of truth; launch time fell from days to hours, and launches rose from a few to over 10 a week."
+status = "supported"
+scope = "instagram"
+date = "2025-05-21"
+slide = "implementation"
+source = "S07"
+
+[[claims]]
+id = "C09"
+assertion = "Model stability is 1 or 0 from calibration and normalized entropy, with SLOs for every registered model."
+status = "supported"
+scope = "instagram"
+date = "2025-05-21"
+slide = "implementation"
+source = "S07"
+
+[[claims]]
+id = "C10"
+assertion = "Instagram passed 3 billion monthly active users."
+status = "supported"
+scope = "instagram"
+date = "2025-09-24"
+slide = "background"
+source = "S08"
+
+[[claims]]
+id = "C11"
+assertion = "Instagram ranking improvements in Q1 2026 drove a 10 percent lift in Reels time spent; the advances behind them include doubling the length of the user interaction sequences used for training, describing each interaction more richly, indexing new posts faster and better content understanding."
+status = "supported"
+scope = "instagram"
+date = "2026-04-29"
+slide = "vision-goals"
+source = "S09"
+
+[[claims]]
+id = "C12"
+assertion = "75 percent of US Instagram recommendations come from original posts."
+status = "supported"
+scope = "instagram"
+date = "2026-05-01"
+slide = "vision-goals"
+source = "S11"
+
+[[claims]]
+id = "C13"
+assertion = "Accounts that mainly repost photos and carousels are no longer eligible for recommendations across Instagram."
+status = "supported"
+scope = "instagram"
+date = "2026-04-30"
+slide = "current-future"
+source = "S10"
+
+[[claims]]
+id = "C14"
+assertion = "On Instagram, global time spent per user reached an all-time high and grew double digits year over year, with strength in both Reels and Feed."
+status = "supported"
+scope = "instagram"
+date = "2026-10-21"
+slide = "vision-goals"
+source = "S12"
+
+[[claims]]
+id = "C15"
+assertion = "Relevance launches raised Instagram Reels time spent over 4 percent, driven in part by a model architecture that ranks sequences of Reels at a time and by richer watch-time signals."
+status = "supported"
+scope = "instagram"
+date = "2026-10-21"
+slide = "vision-goals"
+source = "S12"
+
+[[claims]]
+id = "C16"
+assertion = "Nearly 45 percent of recommended Instagram Reels are less than one day old, up more than 11 percentage points from Q2 2026."
+status = "supported"
+scope = "instagram"
+date = "2026-10-21"
+slide = "vision-goals"
+source = "S12"
+
+[[claims]]
+id = "C17"
+assertion = "Same-day posts are over 30 percent of recommended Reels in Q1 2026, stated for Instagram and Facebook together."
+status = "excluded"
+scope = "instagram-and-facebook"
+date = "2026-04-29"
+slide = "references"
+evidence = "https://s21.q4cdn.com/399680738/files/doc_financials/2026/q1/META-Q1-2026-Earnings-Call-Transcript.pdf"
+
+[[claims]]
+id = "C18"
+assertion = "SilverTorch reached 23.7x throughput and 20.9x compute cost efficiency versus a CPU baseline on 80 million items, as retrieval adopted across Meta apps."
+status = "excluded"
+scope = "meta"
+date = "2026-05-26"
+slide = "references"
+evidence = "https://engineering.fb.com/2026/05/26/ml-applications/silvertorch-index-as-model-new-retrieval-paradigm-recommendation-systems/"
+
+[[claims]]
+id = "C19"
+assertion = "Meta migrated the ingestion of its social graph into its data warehouse."
+status = "excluded"
+scope = "meta"
+date = "2026-05-12"
+slide = "references"
+evidence = "https://engineering.fb.com/2026/05/12/data-infrastructure/migrating-data-ingestion-systems-at-meta-scale/"
+
+[[claims]]
+id = "C20"
+assertion = "Meta ads ranking uses a multi-stage architecture built on user sequences."
+status = "excluded"
+scope = "meta"
+date = "2026-08-05"
+slide = "references"
+evidence = "https://engineering.fb.com/2026/08/05/ml-applications/from-user-sequences-to-scaling-laws-a-multi-stage-architecture-for-metas-ads-ranking/"
+
+[[claims]]
+id = "C21"
+assertion = "A user-feedback model adapted Facebook Reels recommendations."
+status = "excluded"
+scope = "facebook"
+date = "2026-01-14"
+slide = "references"
+evidence = "https://engineering.fb.com/2026/01/14/ml-applications/adapting-the-facebook-reels-recsys-ai-model-based-on-user-feedback/"
+
+[[claims]]
+id = "C22"
+assertion = "Reels across Meta apps carry an annual revenue run rate above 50 billion dollars."
+status = "excluded"
+scope = "meta"
+date = "2025-10-29"
+slide = "references"
+evidence = "https://s21.q4cdn.com/399680738/files/doc_financials/2025/q3/META-Q3-2025-Earnings-Call-Transcript.pdf"
+
+[[claims]]
+id = "C23"
+assertion = "Hourly continual online training caused the Q1 2026 Reels lift."
+status = "dropped"
+scope = "instagram"
+date = "2026-04-29"
+slide = "references"
+evidence = "https://s21.q4cdn.com/399680738/files/doc_financials/2026/q1/META-Q1-2026-Earnings-Call-Transcript.pdf"
+
+[[claims]]
+id = "C24"
+assertion = "Instagram has 2 billion daily active users."
+status = "dropped"
+scope = "instagram"
+date = "2025-09-24"
+slide = "references"
+evidence = "https://www.tipranks.com/news/meta-meta-says-instagram-has-three-billion-monthly-active-users"
+
+[[claims]]
+id = "C25"
+assertion = "The Databricks blog post Crossing the Ocean for Spark Summit EU documents Instagram's Spark pipelines; it is a Movile guest post that names the talk once and never Instagram."
+status = "dropped"
+scope = "instagram"
+date = "2017-10-13"
+slide = "references"
+evidence = "https://www.databricks.com/blog/2017/10/13/crossing-ocean-spark-summit-eu.html"

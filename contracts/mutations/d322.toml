@@ -1,0 +1,59 @@
+# contracts/mutations/d322.toml
+# The hub refuses to publish while a sibling capability it lacks is unaccounted: the join, the
+# rule and the gate that enforces it on the hook and the snapshot, each pinned (D.322).
+
+[[mutants]]
+id = "join-blind"
+file = "scripts/centralization_survey.py"
+before = "    return tuple(item for item in up if item not in named)"
+after = "    return ()"
+killers = ["tests/test_centralization_survey.py::test_an_unaccounted_sibling_capability_is_refused_by_its_code"]
+
+[[mutants]]
+id = "tasks-unread"
+file = "scripts/centralization_survey.py"
+before = "    tasks = {f\"task:{name}\" for entry in entries for name in entry.tasks}"
+after = "    tasks: set[str] = set()"
+killers = ["tests/test_centralization_survey.py::test_a_capability_its_ledger_names_is_accounted"]
+
+[[mutants]]
+id = "scripts-unread"
+file = "scripts/centralization_survey.py"
+before = "    scripts = {f\"script:{path}\" for entry in entries for path in entry.scripts}"
+after = "    scripts: set[str] = set()"
+killers = ["tests/test_centralization_survey.py::test_a_script_its_ledger_names_is_accounted"]
+
+[[mutants]]
+id = "hub-ignored"
+file = "policies/runs/centralization_survey/centralization_survey.rego"
+before = "\tinput.centralization_survey.hub"
+after = "\ttrue"
+killers = ["tests/test_centralization_survey.py::test_a_checkout_that_is_not_a_hub_is_not_refused"]
+
+[[mutants]]
+id = "unaccounted-rule-blind"
+file = "policies/runs/centralization_survey/centralization_survey.rego"
+before = "\tsome capability in sibling.unaccounted"
+after = "\tsome capability in []"
+killers = ["tests/test_centralization_survey.py::test_an_unaccounted_sibling_capability_is_refused_by_its_code"]
+
+[[mutants]]
+id = "ci-runs-gate"
+file = "scripts/check_all.py"
+before = "    chosen = (spec for spec in chosen if hooks or not ci or spec.runs_in_ci or spec.name in also)"
+after = "    chosen = (spec for spec in chosen if True)"
+killers = ["tests/test_centralization_survey.py::test_ci_does_not_run_the_survey"]
+
+[[mutants]]
+id = "gate-renamed"
+file = "scripts/check_all.py"
+before = "        name=\"siblings accounted\","
+after = "        name=\"siblings ignored\","
+killers = ["tests/test_centralization_survey.py::test_the_offline_gates_run_the_survey"]
+
+[[mutants]]
+id = "home-ignored"
+file = "scripts/centralization_survey.py"
+before = "        return checkout"
+after = "        return root.resolve()"
+killers = ["tests/test_centralization_survey.py::test_a_linked_worktree_resolves_siblings_from_the_main_checkout"]

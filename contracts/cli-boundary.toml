@@ -1,0 +1,38 @@
+# contracts/cli-boundary.toml
+# Every module that invokes the Databricks CLI outside scripts/databricks_cli.py, and why the
+# boundary cannot serve it (D.454). An invocation in a module not listed here fails the gate,
+# and so does an entry whose module no longer invokes the CLI.
+
+contract = "cli-boundary/v1"
+
+[[callers]]
+module = "scripts/auth_describe.py"
+reason = "its stderr is never echoed and no attribute value is loaded, while the boundary prints stderr on failure, which can carry configuration values"
+
+[[callers]]
+module = "scripts/auth_login.py"
+reason = "an interactive OAuth login inherits the terminal, which a capturing boundary cannot give"
+
+[[callers]]
+module = "scripts/bundle.py"
+reason = "deploy and run stream their output to the console, and the task's commands are one sequence through one injected runner that the proofs of D.91 and D.251 observe"
+
+[[callers]]
+module = "scripts/ci_federation.py"
+reason = "a failed account read is an answer it judges, where the boundary raises, and the CLI answers it in two shapes"
+
+[[callers]]
+module = "scripts/ci_secret.py"
+reason = "the boundary renders the whole validation error, input included, which would carry the secret"
+
+[[callers]]
+module = "scripts/release_verify.py"
+reason = "it runs in a detached scratch worktree through the bounded runner, with a deadline and a failure said in stderr's own words (D.377)"
+
+[[callers]]
+module = "scripts/update_fixtures.py"
+reason = "it reads the raw resolved bundle to redact identity before writing a fixture, which a boundary returning only a validated model cannot give"
+
+[[callers]]
+module = "scripts/verify_export.py"
+reason = "no reason of its own: owned as debt by D.73, which brings it onto the boundary"

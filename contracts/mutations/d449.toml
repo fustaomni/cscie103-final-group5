@@ -1,0 +1,16 @@
+# contracts/mutations/d449.toml
+# D.449: a queued pull request is awaited, never enqueued twice; a refused enqueue says why.
+
+[[mutants]]
+id = "queued-enqueued-again"
+file = "scripts/pr.py"
+before = '        if target.in_queue:'
+after = '        if False:'
+killers = ["tests/test_merge_queue.py::test_a_pull_request_already_queued_is_awaited_not_enqueued_again"]
+
+[[mutants]]
+id = "githubs-reason-dropped"
+file = "scripts/pr.py"
+before = '        reason = said or "GitHub gave no reason"'
+after = '        reason = ""'
+killers = ["tests/test_merge_queue.py::test_a_refused_enqueue_names_githubs_reason"]

@@ -1,0 +1,59 @@
+{
+  "ids": [
+    "headers-observation/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "headers-observation/v1: which authored files name their path, as git lists them.",
+    "properties": {
+      "baselined": {
+        "minimum": 0,
+        "title": "Baselined",
+        "type": "integer"
+      },
+      "checked": {
+        "minimum": 0,
+        "title": "Checked",
+        "type": "integer"
+      },
+      "contract": {
+        "const": "headers-observation/v1",
+        "default": "headers-observation/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "missing": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Missing",
+        "type": "array"
+      },
+      "readable": {
+        "title": "Readable",
+        "type": "boolean"
+      },
+      "stale": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Stale",
+        "type": "array"
+      }
+    },
+    "required": [
+      "readable",
+      "detail",
+      "checked",
+      "baselined",
+      "missing",
+      "stale"
+    ],
+    "title": "HeadersObservation",
+    "type": "object"
+  }
+}

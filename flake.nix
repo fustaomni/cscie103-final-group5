@@ -1,0 +1,184 @@
+{
+  # THE TOOLCHAIN THIS PROJECT NEEDS, DECLARED.
+  #
+  # Nix was installed by `curl | sh` and captured by scripts/nix_contract.py.
+  # This is what that installation is FOR: the ten tools mise pins, resolved
+  # from a locked nixpkgs and reproducible on any supported platform.
+  #
+  # TWO NAMES DIFFER FROM THE mise REGISTRY, both found by searching nixpkgs
+  # rather than assuming:
+  #   opa  -> open-policy-agent  (the binary is still `opa`)
+  #   java -> temurin-bin-17     (NOT jdk17. mise defaults to OpenJDK and the
+  #                               vendor prefix is mandatory there for the same
+  #                               reason: a different build is a different tool)
+  description = "cscie103-data-engineering toolchain";
+
+  inputs = {
+    # UNSTABLE, WHICH IS THE RIGHT BRANCH FOR A DEV TOOLCHAIN.
+    #
+    # This was pinned to nixos-26.05 on the reasoning that "a gate must not
+    # change because upstream moved". That reasoning was wrong twice over.
+    #
+    # A release branch is FROZEN at release and receives only security
+    # backports, so by September its packages are four months stale by design:
+    # uv 0.11.21 against the 0.12.5 this project then pinned, regal 0.40 against 0.42,
+    # zizmor 1.25 against 1.29. Choosing it bought staleness, not safety.
+    #
+    # And the safety it was chosen for comes from flake.lock, not the branch:
+    # the lock "records the exact Git commit hash... all ambiguity is gone".
+    # The branch only decides where `nix flake update` moves TO. Nothing here
+    # changes until someone updates the lock deliberately. That deliberate update
+    # is `mise run run nix:lock-update` (D.86): judged by the CI flake checker's
+    # own 30-day condition, and the old lock restored if anything is refused.
+    #
+    # The guidance splits exactly on this: unstable "is fine for dev machines.
+    # For production or CI, pin to a release branch". This is a toolchain of
+    # linters, formatters and CLIs -- a dev machine's toolbox, not a system
+    # whose uptime depends on conservative packages.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
+    # THE TASK RUNNER, PINNED APART (D.472). The mise a task body calls is this one, from one
+    # commit: the nixpkgs merge of mise 2026.10.17 (24 October 2026), which drops the compromised
+    # eMudhra CAs. A second input, so nixpkgs and every tool it resolves stay exactly as locked.
+    nixpkgs-mise.url = "github:NixOS/nixpkgs/7acaf3803f5c0b35613861aab5e604168a3b20ca";
+  };
+
+  outputs = { self, nixpkgs, nixpkgs-mise }:
+    let
+      inherit (nixpkgs) lib;
+
+      # THE FOUR DOUBLES, matching the set policies/machine/nix/nix.rego
+      # validates against, so the flake and the policy agree on what
+      # "supported" means.
+      #
+      # x86_64-darwin IS GONE, AND THE SHELF LIFE RAN OUT DURING THIS CHANGE.
+      #
+      # 26.05 warned it "will be the last release to support x86_64-darwin",
+      # following Apple's announcement that macOS 26 is the final version for
+      # Intel Macs. Switching to unstable -- now 26.11-dev -- crossed that line:
+      # evaluation fails outright with "Nixpkgs 26.11 has dropped support for
+      # x86_64-darwin", not a warning.
+      #
+      # THE COMMENT PREDICTING THIS WAS WRITTEN AN HOUR BEFORE IT HAPPENED, and
+      # said the double "leaves both this list and the policy together". This is
+      # that: three systems here, and the policy's supported set narrowed to
+      # match in the same change.
+      #
+      # NOT a nixpkgs-26.05-darwin input to keep it alive. That would pin one
+      # platform to a frozen branch to serve hardware Apple has stopped
+      # supporting -- reintroducing the staleness this project just removed, for
+      # a machine nobody here uses.
+      systems = [ "aarch64-darwin" "aarch64-linux" "x86_64-linux" ];
+
+      # ONE UNFREE PACKAGE, NAMED, AND NOTHING ELSE.
+      #
+      # databricks-cli carries the proprietary `databricks` licence, so nixpkgs
+      # refuses to REALISE it. `nix flake check --no-build` never noticed,
+      # because --no-build means "do not build checks" -- it proves the flake
+      # EVALUATES and nothing more. The refusal appeared on the first real
+      # `nix develop`, after the gate had reported four green platforms.
+      #
+      # NOT allowUnfree = true, and NOT NIXPKGS_ALLOW_UNFREE. The blanket flag
+      # permits every unfree package present and future, so a dependency
+      # acquiring one later would pass silently. The environment variable is
+      # worse: it requires --impure, reintroducing exactly the ambient state
+      # the pure-eval hardening in nix_contract.py exists to exclude.
+      #
+      # The predicate names ONE package. Anything else unfree still fails, and
+      # says which -- so a second is a deliberate edit here, not something a
+      # flag already allowed.
+      pkgsFor = lib.genAttrs systems (system:
+        import nixpkgs {
+          inherit system;
+          config.allowUnfreePredicate = pkg: lib.getName pkg == "databricks-cli";
+
+          overlays = [
+            (_final: prev: {
+              # OPA'S VENDORED TESTS DO NOT COMPILE IN NIXPKGS 26.05.
+              #
+              # There is no aarch64-darwin substitute, so Nix builds from source
+              # and runs the upstream suite, which fails at
+              # "v1/server/compile_handler_test.go:43:50: undefined: fixture".
+              # A defect in the packaged source, not in this flake --
+              # `nix build --dry-run` shows only this and databricks-cli need
+              # building; the other seven come from the cache.
+              #
+              # doCheck = false IS THE DOCUMENTED MECHANISM, not a hack:
+              # overrideAttrs "overrides the doCheck attribute while leaving
+              # other attributes unchanged", and nixpkgs' own guidance disables
+              # checks this way when a patch breaks a vendored suite.
+              #
+              # AND IT COSTS THIS PROJECT NOTHING. Whether OPA's own tests
+              # compile is nixpkgs' concern. The check that matters here already
+              # runs on every gate: `opa test policies/ --fail-on-empty` against
+              # THIS repository's 33 policy tests, which is a stronger signal
+              # about the binary being usable than the vendor's suite.
+              open-policy-agent = prev.open-policy-agent.overrideAttrs (_: {
+                doCheck = false;
+              });
+            })
+          ];
+        });
+
+      # THE DATABRICKS CLI FROM ITS RELEASE (D.130). nixpkgs marks it unfree, and Hydra never
+      # builds or caches unfree software, so every machine compiled it from source. The
+      # release archive is fetched instead, at mise.ood.toml's version, each system's archive
+      # pinned by the SHA-256 the release publishes in databricks_cli_1.20.0_SHA256SUMS.
+      databricksArchives = {
+        aarch64-darwin = { arch = "darwin_arm64"; sha256 = "8c1dd9b64288025614a04aa094af7fd757cc17c13578d3ab38ea9e4c26cc629f"; };
+        aarch64-linux = { arch = "linux_arm64"; sha256 = "98732c98d9ab202094c486fe9e434c7f90b0018904cb13bc5a3dba29cd15a71c"; };
+        x86_64-linux = { arch = "linux_amd64"; sha256 = "98e5b44ab804f5039854ae1259b1ad261547988ee1579075c820052dc7551ada"; };
+      };
+      databricksFor = pkgs:
+        let archive = databricksArchives.${pkgs.stdenv.hostPlatform.system}; in
+        pkgs.stdenvNoCC.mkDerivation {
+          pname = "databricks-cli";
+          version = "1.20.0";
+          src = pkgs.fetchurl {
+            url = "https://github.com/databricks/cli/releases/download/v1.20.0/databricks_cli_1.20.0_${archive.arch}.tar.gz";
+            inherit (archive) sha256;
+          };
+          # The archive holds the binary at its root beside its README, LICENSE and CHANGELOG.
+          sourceRoot = ".";
+          installPhase = "install -Dm755 databricks $out/bin/databricks";
+        };
+
+      # genAttrs rather than flake-utils: one fewer input to lock and update,
+      # for a function that is three lines.
+      forAllSystems = f: lib.genAttrs systems (system: f pkgsFor.${system});
+    in
+    {
+      devShells = forAllSystems (pkgs: {
+        default = pkgs.mkShell {
+          # THE TOOLCHAIN, DECLARED HERE. mise.toml carries no [tools] block;
+          # mise.ood.toml pins these same ten for FAS OnDemand, which has no
+          # Nix, and tests/test_fas_mode.py holds it to them. `toolchain-resolves`
+          # below proves each resolves on every platform. osv-scanner is
+          # check:deps' scanner (D.356).
+          packages = with pkgs; [
+            betterleaks
+            (databricksFor pkgs)
+            gh
+            lefthook
+            nixpkgs-mise.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mise
+            open-policy-agent
+            osv-scanner
+            regal
+            temurin-bin-17
+            uv
+            zizmor
+          ];
+        };
+      });
+
+      # SOMETHING FOR `nix flake check` TO VERIFY, so the flake is more than
+      # parseable. Building the shell's inputs proves every package above
+      # actually resolves on that platform -- a name that exists on Linux and
+      # not Darwin fails here rather than on someone's laptop.
+      checks = forAllSystems (pkgs: {
+        toolchain-resolves = pkgs.runCommand "toolchain-resolves"
+          { buildInputs = self.devShells.${pkgs.stdenv.hostPlatform.system}.default.buildInputs; }
+          "echo ${pkgs.stdenv.hostPlatform.system} > $out";
+      });
+    };
+}

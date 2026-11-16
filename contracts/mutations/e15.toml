@@ -1,0 +1,44 @@
+# contracts/mutations/e15.toml
+# The Instagram case study cites twelve sources, each once, and every claim names one (E.15).
+
+[[mutants]]
+id = "url-listed-twice"
+file = "case-studies/instagram/claims.toml"
+before = 'url = "https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf"'
+after = 'url = "https://s21.q4cdn.com/399680738/files/doc_financials/2026/q1/META-Q1-2026-Earnings-Call-Transcript.pdf"'
+killers = ["tests/test_case_study_claims.py::test_every_source_is_listed_once_and_every_claim_names_one"]
+
+[[mutants]]
+id = "excluded-promoted"
+file = "case-studies/instagram/claims.toml"
+before = "status = \"excluded\"\nscope = \"meta\"\ndate = \"2026-05-26\""
+after = "status = \"supported\"\nscope = \"meta\"\ndate = \"2026-05-26\""
+killers = ["tests/test_case_study_claims.py::test_every_source_is_listed_once_and_every_claim_names_one"]
+
+[[mutants]]
+id = "source-orphaned"
+file = "case-studies/instagram/claims.toml"
+before = "date = \"2025-09-24\"\nslide = \"background\"\nsource = \"S08\""
+after = "date = \"2025-09-24\"\nslide = \"background\"\nsource = \"S07\""
+killers = ["tests/test_case_study_claims.py::test_every_source_is_listed_once_and_every_claim_names_one"]
+
+[[mutants]]
+id = "unlisted-source-cited"
+file = "case-studies/instagram/deck.md"
+before = "September 2025 [S08]."
+after = "September 2025 [S13]."
+killers = ["tests/test_case_study_claims.py::test_every_figure_in_the_deck_cites_a_listed_source"]
+
+[[mutants]]
+id = "figure-uncited"
+file = "case-studies/instagram/deck.md"
+before = "by the end of 2023 [S02]."
+after = "by the end of 2023."
+killers = ["tests/test_case_study_claims.py::test_every_figure_in_the_deck_cites_a_listed_source"]
+
+[[mutants]]
+id = "section-renamed"
+file = "case-studies/instagram/deck.md"
+before = "## Present State"
+after = "## Current State"
+killers = ["tests/test_case_study_claims.py::test_every_figure_in_the_deck_cites_a_listed_source"]

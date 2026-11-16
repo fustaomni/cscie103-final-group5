@@ -1,0 +1,43 @@
+{
+  "ids": [
+    "tags-evidence/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "tags-evidence/v1: whether each side's tags were read, and git's word if not.",
+    "properties": {
+      "contract": {
+        "const": "tags-evidence/v1",
+        "default": "tags-evidence/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "error": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Error"
+      },
+      "local_listed": {
+        "title": "Local Listed",
+        "type": "boolean"
+      },
+      "origin_listed": {
+        "title": "Origin Listed",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "local_listed",
+      "origin_listed"
+    ],
+    "title": "TagsEvidence",
+    "type": "object"
+  }
+}

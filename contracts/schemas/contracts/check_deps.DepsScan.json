@@ -1,0 +1,74 @@
+{
+  "ids": [
+    "deps-scan/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Finding": {
+        "additionalProperties": false,
+        "description": "One vulnerable package and every advisory that names it.",
+        "properties": {
+          "ecosystem": {
+            "title": "Ecosystem",
+            "type": "string"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "ecosystem",
+          "ids"
+        ],
+        "title": "Finding",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "deps-scan/v1: the lockfile scanned, how many packages, and the vulnerable ones.",
+    "properties": {
+      "contract": {
+        "const": "deps-scan/v1",
+        "default": "deps-scan/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "findings": {
+        "items": {
+          "$ref": "#/$defs/Finding"
+        },
+        "title": "Findings",
+        "type": "array"
+      },
+      "lockfile": {
+        "title": "Lockfile",
+        "type": "string"
+      },
+      "packages": {
+        "title": "Packages",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "lockfile",
+      "packages",
+      "findings"
+    ],
+    "title": "DepsScan",
+    "type": "object"
+  }
+}

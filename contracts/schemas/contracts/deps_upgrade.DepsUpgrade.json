@@ -1,0 +1,104 @@
+{
+  "ids": [
+    "deps-upgrade/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Upgrade": {
+        "additionalProperties": false,
+        "description": "One named package: its locked version before and after, and whether it rose.",
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rose": {
+            "title": "Rose",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "before",
+          "after",
+          "rose"
+        ],
+        "title": "Upgrade",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "deps-upgrade/v1: the named packages, and everything else the upgrade did to the lock.",
+    "properties": {
+      "added": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Added",
+        "type": "array"
+      },
+      "changed": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Changed",
+        "type": "array"
+      },
+      "contract": {
+        "const": "deps-upgrade/v1",
+        "default": "deps-upgrade/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "lock_current": {
+        "title": "Lock Current",
+        "type": "boolean"
+      },
+      "named": {
+        "items": {
+          "$ref": "#/$defs/Upgrade"
+        },
+        "title": "Named",
+        "type": "array"
+      },
+      "removed": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Removed",
+        "type": "array"
+      }
+    },
+    "required": [
+      "lock_current",
+      "named",
+      "changed",
+      "removed",
+      "added"
+    ],
+    "title": "DepsUpgrade",
+    "type": "object"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "ids": [
+    "adapt-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "adapt-request/v1: an adaptation as named, observed before anything is read.",
+    "properties": {
+      "contract": {
+        "const": "adapt-request/v1",
+        "default": "adapt-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "out": {
+        "title": "Out",
+        "type": "string"
+      },
+      "out_root": {
+        "title": "Out Root",
+        "type": "string"
+      },
+      "path": {
+        "title": "Path",
+        "type": "string"
+      },
+      "reason": {
+        "title": "Reason",
+        "type": "string"
+      },
+      "upstream": {
+        "title": "Upstream",
+        "type": "string"
+      }
+    },
+    "required": [
+      "out",
+      "out_root",
+      "reason",
+      "upstream",
+      "path"
+    ],
+    "title": "AdaptRequest",
+    "type": "object"
+  }
+}

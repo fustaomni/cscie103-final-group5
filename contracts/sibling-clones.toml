@@ -1,0 +1,39 @@
+# contracts/sibling-clones.toml
+# siblings/v1 (D.295, centralized from cs1090a-recsys A.185): how sibling:checkout clones each
+# sibling of this hub, at its canonical source. contracts/siblings.toml says where the survey reads
+# each one, and a proof keeps the two naming the same siblings. Every sibling is declared with no
+# FAS mode (A.220): recsys runs natively under its own mise.toml, and no task runs in the others
+# from here, so sibling:checkout clones each and judges its origin, and trusts or sets up nothing.
+contract = "siblings/v1"
+
+[[siblings]]
+name = "cs1090a-data-science"
+source = "https://github.com/ltphongssvn/cs1090a-data-science"
+branch = "develop"
+transport = "ssh"
+
+[siblings.tools]
+
+[[siblings]]
+name = "cs1090a-recsys"
+source = "https://github.com/fustaomni/cs1090a-recsys"
+branch = "develop"
+transport = "ssh"
+
+[siblings.tools]
+
+[[siblings]]
+name = "cs1090a-spec-driven-development"
+source = "https://github.com/ltphongssvn/cs1090a-spec-driven-development"
+branch = "develop"
+transport = "ssh"
+
+[siblings.tools]
+
+[[siblings]]
+name = "cscie103-olap-oltp"
+source = "https://github.com/ltphongssvn/cscie103-olap-oltp"
+branch = "develop"
+transport = "ssh"
+
+[siblings.tools]

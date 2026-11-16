@@ -1,0 +1,64 @@
+{
+  "ids": [
+    "lineage-inventory/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "LineageCall": {
+        "additionalProperties": false,
+        "description": "One call that passes a git token able to rewrite lineage, with every token it passes.",
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "tokens": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tokens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "path",
+          "line",
+          "tokens"
+        ],
+        "title": "LineageCall",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "lineage-inventory/v1: every such call under scripts/.",
+    "properties": {
+      "calls": {
+        "items": {
+          "$ref": "#/$defs/LineageCall"
+        },
+        "title": "Calls",
+        "type": "array"
+      },
+      "contract": {
+        "const": "lineage-inventory/v1",
+        "default": "lineage-inventory/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "files_scanned": {
+        "title": "Files Scanned",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "files_scanned",
+      "calls"
+    ],
+    "title": "LineageInventory",
+    "type": "object"
+  }
+}

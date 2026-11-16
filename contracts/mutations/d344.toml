@@ -1,0 +1,51 @@
+# contracts/mutations/d344.toml
+# D.344: pull fast-forwards a feature branch from its upstream, and refuses anything else.
+
+[[mutants]]
+id = "untracked-counted-dirty"
+file = "scripts/pull.py"
+before = '"--untracked-files=no")'
+after = '"--untracked-files=all")'
+killers = ["tests/test_pull.py::test_an_untracked_file_does_not_block_a_fast_forward"]
+
+[[mutants]]
+id = "merge-aimed-at-head"
+file = "scripts/pull.py"
+before = '"merge", "--ff-only", "@{upstream}"'
+after = '"merge", "--ff-only", "HEAD"'
+killers = ["tests/test_pull.py::test_a_branch_behind_its_upstream_is_fast_forwarded"]
+
+[[mutants]]
+id = "level-merged-anyway"
+file = "scripts/pull.py"
+before = "    if observed.behind == 0:"
+after = "    if False:"
+killers = ["tests/test_pull.py::test_a_level_branch_succeeds_and_changes_nothing"]
+
+[[mutants]]
+id = "diverged-allowed"
+file = "policies/runs/pull/pull.rego"
+before = "\tinput.pull.ahead > 0"
+after = "\tinput.pull.ahead > 1000"
+killers = ["tests/test_pull.py::test_a_diverged_branch_is_refused_and_not_moved"]
+
+[[mutants]]
+id = "protected-pulled"
+file = "policies/runs/pull/pull.rego"
+before = "\tinput.pull.protected == true"
+after = "\tinput.pull.protected == \"never\""
+killers = ["tests/test_pull.py::test_a_protected_branch_is_left_to_sync"]
+
+[[mutants]]
+id = "no-upstream-allowed"
+file = "policies/runs/pull/pull.rego"
+before = "\tinput.pull.upstream == \"\""
+after = "\tinput.pull.upstream == \"never\""
+killers = ["tests/test_pull.py::test_a_branch_with_no_upstream_is_refused_naming_pr"]
+
+[[mutants]]
+id = "dirty-allowed"
+file = "policies/runs/pull/pull.rego"
+before = "\tinput.pull.tracked_dirty == true"
+after = "\tinput.pull.tracked_dirty == \"never\""
+killers = ["tests/test_pull.py::test_tracked_changes_are_refused"]

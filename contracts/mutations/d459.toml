@@ -1,0 +1,9 @@
+# contracts/mutations/d459.toml
+# D.459: a course .dbc is imported inside its scratch folder; the deciding line, disabled.
+
+[[mutants]]
+id = "import-at-the-scratch-path"
+file = "scripts/course_dbc.py"
+before = '    target = f"{scratch}/{archive.stem}"'
+after = "    target = scratch"
+killers = ["tests/test_course_dbc.py::test_the_archive_is_imported_inside_the_scratch_folder_it_exports"]

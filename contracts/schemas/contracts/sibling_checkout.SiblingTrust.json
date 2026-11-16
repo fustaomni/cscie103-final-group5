@@ -1,0 +1,46 @@
+{
+  "ids": [
+    "sibling-trust/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "sibling-trust/v1: what was observed of a sibling's configuration before trusting it.",
+    "properties": {
+      "config_unmodified": {
+        "title": "Config Unmodified",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "sibling-trust/v1",
+        "default": "sibling-trust/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "head_on_develop": {
+        "title": "Head On Develop",
+        "type": "boolean"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "override_matches": {
+        "title": "Override Matches",
+        "type": "boolean"
+      },
+      "toolchain_current": {
+        "title": "Toolchain Current",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "name",
+      "head_on_develop",
+      "config_unmodified",
+      "override_matches",
+      "toolchain_current"
+    ],
+    "title": "SiblingTrust",
+    "type": "object"
+  }
+}

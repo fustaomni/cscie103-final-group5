@@ -1,0 +1,16 @@
+# contracts/mutations/d367.toml
+# D.367: ci:report announces the report it read and keeps it where it was told to.
+
+[[mutants]]
+id = "announce-python-data"
+file = "scripts/ci_report.py"
+before = 'data = read.model_dump(mode="json")'
+after = 'data = read.model_dump()'
+killers = ["tests/test_ci_report.py::test_the_command_announces_the_report_it_read_and_keeps_it"]
+
+[[mutants]]
+id = "keep-ignored"
+file = "scripts/ci_report.py"
+before = '_evidence_root() if keep is None else keep)'
+after = '_evidence_root())'
+killers = ["tests/test_ci_report.py::test_the_command_announces_the_report_it_read_and_keeps_it"]

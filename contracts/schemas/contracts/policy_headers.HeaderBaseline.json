@@ -1,0 +1,29 @@
+{
+  "ids": [
+    "header-baseline/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "header-baseline/v1: the authored files that predate the rule; the list only shrinks.",
+    "properties": {
+      "contract": {
+        "const": "header-baseline/v1",
+        "default": "header-baseline/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "paths": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Paths",
+        "type": "array"
+      }
+    },
+    "required": [
+      "paths"
+    ],
+    "title": "HeaderBaseline",
+    "type": "object"
+  }
+}

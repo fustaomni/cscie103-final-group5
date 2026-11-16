@@ -1,0 +1,24 @@
+# contracts/mutations/d462.toml
+# Every gate deadline is at least twice the slowest runtime recorded for it, a timed-out run
+# counts as at least the deadline it hit, and a record naming no declared gate is refused (D.462).
+
+[[mutants]]
+id = "shortfall-unchecked"
+file = "scripts/gate_runtimes.py"
+before = "        if needed and deadline < max(needed):"
+after = "        if False:"
+killers = ["tests/test_gate_deadlines.py::test_a_timed_out_runtime_counts_as_at_least_its_deadline"]
+
+[[mutants]]
+id = "timeout-floor-ignored"
+file = "scripts/gate_runtimes.py"
+before = "    return max(runtime.seconds, runtime.deadline or 0.0)"
+after = "    return runtime.seconds"
+killers = ["tests/test_gate_deadlines.py::test_a_timed_out_runtime_counts_as_at_least_its_deadline"]
+
+[[mutants]]
+id = "unknown-gate-unreported"
+file = "scripts/gate_runtimes.py"
+before = "    return tuple(sorted({runtime.gate for runtime in runtimes} - set(deadlines)))"
+after = "    return ()"
+killers = ["tests/test_gate_deadlines.py::test_a_runtime_naming_no_declared_gate_is_refused"]

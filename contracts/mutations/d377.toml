@@ -1,0 +1,9 @@
+# contracts/mutations/d377.toml
+# D.377: a release:verify step that fails names what it printed.
+
+[[mutants]]
+id = "words-dropped"
+file = "scripts/release_verify.py"
+before = '        return " / ".join(lines[-SAID_LINES:])[:SAID_CHARACTERS]'
+after = '        return ""'
+killers = ["tests/test_release_verify.py::test_a_failed_step_names_what_it_printed"]

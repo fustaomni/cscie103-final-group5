@@ -1,0 +1,9 @@
+# contracts/mutations/d463.toml
+# The repository ignores the type gates' caches itself, killed run or not (D.463).
+
+[[mutants]]
+id = "type-caches-unignored"
+file = ".gitignore"
+before = ".mypy_cache/"
+after = "# the type gates' caches, unignored"
+killers = ["tests/test_ignored_caches.py::test_a_type_gate_cache_is_ignored_even_when_its_run_was_killed"]

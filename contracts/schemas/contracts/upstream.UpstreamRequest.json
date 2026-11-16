@@ -1,0 +1,49 @@
+{
+  "ids": [
+    "upstream-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "upstream-request/v1: a read of another repository as named, before git is asked.",
+    "properties": {
+      "contract": {
+        "const": "upstream-request/v1",
+        "default": "upstream-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "mode": {
+        "enum": [
+          "tip",
+          "checkout",
+          "tree"
+        ],
+        "title": "Mode",
+        "type": "string"
+      },
+      "pathspecs": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Pathspecs",
+        "type": "array"
+      },
+      "ref": {
+        "title": "Ref",
+        "type": "string"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      }
+    },
+    "required": [
+      "mode",
+      "source",
+      "ref",
+      "pathspecs"
+    ],
+    "title": "UpstreamRequest",
+    "type": "object"
+  }
+}

@@ -1,0 +1,23 @@
+# contracts/mutations/d477.toml
+# D.477: each edited config is trusted at its own reviewed digest, and a stray digest at none.
+
+[[mutants]]
+id = "unmatched-digest-accepted"
+file = "scripts/machine_trust.py"
+before = '    if unmatched:'
+after = '    if False:'
+killers = ["tests/test_machine_trust_digests.py::test_a_digest_matching_no_edited_config_is_refused"]
+
+[[mutants]]
+id = "first-digest-for-every-config"
+file = "scripts/machine_trust.py"
+before = '    return actual if actual in named else None'
+after = '    return named[0] if named else None'
+killers = ["tests/test_machine_trust_digests.py::test_an_edited_config_left_unnamed_still_requires_review"]
+
+[[mutants]]
+id = "environment-reviewed-at-main-digest"
+file = "scripts/machine_trust.py"
+before = '            environment = review(checkout, _named(checkout, name, named), name=name)'
+after = '            environment = review(checkout, _named(checkout, "mise.toml", named), name=name)'
+killers = ["tests/test_machine_trust_digests.py::test_two_edited_configs_are_each_trusted_at_their_own_reviewed_digest"]

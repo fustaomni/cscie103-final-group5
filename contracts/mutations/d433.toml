@@ -1,0 +1,37 @@
+# contracts/mutations/d433.toml
+# D.433's guards, each broken once, and the proof that must notice (mutation:check).
+
+[[mutants]]
+id = "reason-without-gates"
+file = "scripts/publish_push.py"
+before = "            reason=reason + _failed(verdict.gates),"
+after = "            reason=reason,"
+killers = ["tests/test_publish_push.py::test_a_refused_gate_names_each_failed_gate_with_its_output"]
+
+[[mutants]]
+id = "no-gate-counts-as-failed"
+file = "scripts/publish_push.py"
+before = "        if gate_run.state in FAILED:"
+after = "        if False:"
+killers = ["tests/test_publish_push.py::test_a_refused_gate_names_each_failed_gate_with_its_output"]
+
+[[mutants]]
+id = "refusal-not-recorded"
+file = "scripts/publish_push.py"
+before = "            record(_decision_outcome(refused, verdict, decision))"
+after = "            pass"
+killers = ["tests/test_publish_push.py::test_a_refused_gate_is_recorded_before_pr_stops"]
+
+[[mutants]]
+id = "refusal-never-judged"
+file = "scripts/publish_push.py"
+before = '        if checked.outcome == "refused_gate":'
+after = "        if False:"
+killers = ["tests/test_publish_push.py::test_a_refused_gate_is_recorded_before_pr_stops"]
+
+[[mutants]]
+id = "refusal-loses-its-gates"
+file = "scripts/publish_push.py"
+before = "            gates=verdict.gates,"
+after = "            gates=(),"
+killers = ["tests/test_publish_push.py::test_a_refused_gate_is_recorded_before_pr_stops"]

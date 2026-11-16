@@ -1,0 +1,87 @@
+{
+  "ids": [
+    "policy-manifest/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Domain": {
+        "additionalProperties": false,
+        "description": "One admitted domain: its directory under policies/, root package, files and test file.",
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/$defs/PolicyFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "title": "Root",
+            "type": "string"
+          },
+          "test": {
+            "minLength": 1,
+            "title": "Test",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "root",
+          "files",
+          "test"
+        ],
+        "title": "Domain",
+        "type": "object"
+      },
+      "PolicyFile": {
+        "additionalProperties": false,
+        "description": "One policy file of a domain, by name, with the SHA-256 of its bytes.",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "sha256"
+        ],
+        "title": "PolicyFile",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "policy-manifest/v1: every admitted domain, and exactly what each one contains.",
+    "properties": {
+      "contract": {
+        "const": "policy-manifest/v1",
+        "default": "policy-manifest/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "domains": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Domain"
+        },
+        "title": "Domains",
+        "type": "array"
+      }
+    },
+    "title": "Manifest",
+    "type": "object"
+  }
+}

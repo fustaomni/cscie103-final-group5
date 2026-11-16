@@ -1,0 +1,38 @@
+# contracts/mutations/d366.toml
+# D.366: ci:report reads the gate report a pull request's CI run kept, and refuses what it
+# could not read.
+
+[[mutants]]
+id = "not-a-number-asked"
+file = "scripts/ci_report.py"
+before = "    if number is None:\n        return seen()\n    head ="
+after = "    if False:\n        return seen()\n    head ="
+killers = ["tests/test_ci_report.py::test_not_a_number_is_refused_before_github_is_asked"]
+
+[[mutants]]
+id = "unkept-downloaded"
+file = "scripts/ci_report.py"
+before = "    if not kept:"
+after = "    if False:"
+killers = ["tests/test_ci_report.py::test_a_run_that_kept_no_report_is_refused"]
+
+[[mutants]]
+id = "fastest-first"
+file = "scripts/ci_report.py"
+before = "reverse=True))"
+after = "reverse=False))"
+killers = ["tests/test_ci_report.py::test_a_kept_report_is_read_and_its_gates_listed_slowest_first"]
+
+[[mutants]]
+id = "unkept-allowed"
+file = "policies/runs/ci_report/ci_report.rego"
+before = "\treport.artifact_kept == false"
+after = "\treport.artifact_kept == \"never\""
+killers = ["tests/test_ci_report.py::test_a_run_that_kept_no_report_is_refused"]
+
+[[mutants]]
+id = "unreadable-allowed"
+file = "policies/runs/ci_report/ci_report.rego"
+before = "\treport.readable == false"
+after = "\treport.readable == \"never\""
+killers = ["tests/test_ci_report.py::test_a_report_that_is_not_a_gate_report_is_refused"]

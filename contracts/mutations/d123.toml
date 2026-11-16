@@ -1,0 +1,9 @@
+# contracts/mutations/d123.toml
+# D.123: runs:verify counts each task's runs instead of listing every run's task name.
+
+[[mutants]]
+id = "count-pinned-to-one"
+file = "scripts/run_ledger.py"
+before = "        tasks[record.task] = tasks.get(record.task, 0) + 1"
+after = "        tasks[record.task] = 1"
+killers = ["tests/test_run_ledger.py::test_the_report_counts_runs_per_task"]

@@ -1,0 +1,44 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1792506237,
+        "narHash": "sha256-Q/8KLB6jNfpaUN1HAedE/u/Et9feE/zYSsutBLKrCFk=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "5adc50831c259f87faeb09ddf930d43597197473",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-mise": {
+      "locked": {
+        "lastModified": 1792870973,
+        "narHash": "sha256-NkAyPgQOKlc7LvxgxrP9KGlz/AYp/YCFpjK7ZXcjZ+4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "7acaf3803f5c0b35613861aab5e604168a3b20ca",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "7acaf3803f5c0b35613861aab5e604168a3b20ca",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-mise": "nixpkgs-mise"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

@@ -1,0 +1,9 @@
+# contracts/mutations/d457.toml
+# D.457: the scratch folder's parent is made before a .dbc import; the deciding line, disabled.
+
+[[mutants]]
+id = "parent-not-made"
+file = "scripts/course_dbc.py"
+before = '    run("workspace", "mkdirs", scratch)'
+after = "    pass"
+killers = ["tests/test_course_dbc.py::test_the_scratch_folders_parent_is_made_before_the_import"]

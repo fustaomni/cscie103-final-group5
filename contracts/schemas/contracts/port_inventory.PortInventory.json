@@ -1,0 +1,134 @@
+{
+  "ids": [
+    "port-inventory/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Capability": {
+        "additionalProperties": false,
+        "description": "One capability, its evidence in this repository, and its state in the sibling.",
+        "properties": {
+          "cscie103": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cscie103",
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[A-Z][A-Z0-9]*[.][0-9]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Note"
+          },
+          "scripts": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Scripts",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "present",
+              "partial",
+              "missing",
+              "not-applicable",
+              "new",
+              "check"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tasks": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "upstream": {
+            "anyOf": [
+              {
+                "pattern": "^(pending|ported:[0-9a-f]{40}|declined:.+)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Upstream"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "cscie103",
+          "state"
+        ],
+        "title": "Capability",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "A sibling's whole inventory: what it read here, and every capability it found.",
+    "properties": {
+      "capability": {
+        "items": {
+          "$ref": "#/$defs/Capability"
+        },
+        "minItems": 1,
+        "title": "Capability",
+        "type": "array"
+      },
+      "commits_read": {
+        "minimum": 1,
+        "title": "Commits Read",
+        "type": "integer"
+      },
+      "contract": {
+        "const": "port-inventory/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "read_through": {
+        "pattern": "^[0-9a-f]{40}$",
+        "title": "Read Through",
+        "type": "string"
+      },
+      "source": {
+        "minLength": 1,
+        "title": "Source",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "source",
+      "read_through",
+      "commits_read",
+      "capability"
+    ],
+    "title": "PortInventory",
+    "type": "object"
+  }
+}

@@ -1,0 +1,31 @@
+# contracts/mutations/d301.toml
+# The pre-push hook refuses a ref update that is not a fast-forward, and one whose ancestry cannot
+# be told (D.301). Rego anchors use \t escapes: no literal tab is ever pasted.
+
+[[mutants]]
+id = "not-contained-allowed"
+file = "policies/runs/push_lineage/push_lineage.rego"
+before = "\tupdate.ancestry == \"not_contained\""
+after = "\tupdate.ancestry == \"never\""
+killers = ["tests/test_pre_push_lineage.py::test_a_push_that_is_not_a_fast_forward_is_refused"]
+
+[[mutants]]
+id = "unknown-allowed"
+file = "policies/runs/push_lineage/push_lineage.rego"
+before = "\tupdate.ancestry == \"unknown\""
+after = "\tupdate.ancestry == \"never\""
+killers = ["tests/test_pre_push_lineage.py::test_a_remote_commit_this_clone_cannot_see_is_refused"]
+
+[[mutants]]
+id = "ancestry-inverted"
+file = "scripts/push_lineage.py"
+before = 'ANSWERS: dict[int, Ancestry] = {0: "contained", 1: "not_contained"}'
+after = 'ANSWERS: dict[int, Ancestry] = {0: "not_contained", 1: "contained"}'
+killers = ["tests/test_pre_push_lineage.py::test_a_fast_forward_a_new_branch_and_a_deletion_are_accepted"]
+
+[[mutants]]
+id = "unknown-read-as-contained"
+file = "scripts/push_lineage.py"
+before = '    return ANSWERS.get(found.returncode, "unknown")'
+after = '    return ANSWERS.get(found.returncode, "contained")'
+killers = ["tests/test_pre_push_lineage.py::test_a_remote_commit_this_clone_cannot_see_is_refused"]

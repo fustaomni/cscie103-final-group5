@@ -1,0 +1,16 @@
+# contracts/mutations/d435.toml
+# D.435's sandbox, regressed once each way, and the proof that must notice.
+
+[[mutants]]
+id = "copies-everything"
+file = "tests/acceptance/acceptance_sandbox.py"
+before = "            _carry(source, root, listed)"
+after = "            shutil.copytree(source, root, ignore=shutil.ignore_patterns(*EXCLUDED))"
+killers = ["tests/acceptance/test_sandbox.py::test_a_sandbox_holds_exactly_the_tracked_tree"]
+
+[[mutants]]
+id = "contents-dropped"
+file = "tests/acceptance/acceptance_sandbox.py"
+before = "            shutil.copy(origin, target)"
+after = "            target.touch()"
+killers = ["tests/acceptance/test_sandbox.py::test_a_sandbox_holds_exactly_the_tracked_tree"]

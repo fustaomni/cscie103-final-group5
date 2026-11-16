@@ -1,0 +1,38 @@
+# contracts/mutations/d373.toml
+# D.373: refresh and continue name the branch's plan step in their merge commit, found by branch
+# in the plan, and refuse a branch no single step names.
+
+[[mutants]]
+id = "lookup-ignores-branch"
+file = "scripts/plan_files.py"
+before = "if step.branch == branch"
+after = "if step.branch != branch"
+killers = ["tests/test_branch_steps.py::test_a_branch_names_the_step_whose_branch_it_is"]
+
+[[mutants]]
+id = "refresh-takes-git-message"
+file = "scripts/worktree.py"
+before = '"commit", "-m", message, cwd=path'
+after = '"commit", "--no-edit", cwd=path'
+killers = ["tests/test_worktree_lineage.py::test_a_refresh_merge_names_its_plan_step"]
+
+[[mutants]]
+id = "continue-takes-git-message"
+file = "scripts/merge_state.py"
+before = '["git", "commit", "-m", merge_message(branch, steps)]'
+after = '["git", "commit", "--no-edit"]'
+killers = ["tests/test_worktree_continue.py::test_a_concluded_merge_names_its_plan_step"]
+
+[[mutants]]
+id = "refresh-does-not-refuse"
+file = "scripts/worktree.py"
+before = "    if not steps:\n        raise SystemExit("
+after = "    if False:\n        raise SystemExit("
+killers = ["tests/test_worktree_refresh.py::test_a_branch_no_step_names_is_refused_before_any_merge"]
+
+[[mutants]]
+id = "continue-does-not-refuse"
+file = "scripts/merge_state.py"
+before = "    if not steps:\n        reason ="
+after = "    if False:\n        reason ="
+killers = ["tests/test_worktree_continue.py::test_continue_with_no_step_for_its_branch_is_refused"]

@@ -1,0 +1,56 @@
+{
+  "ids": [
+    "template-release/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "template-release/v1: the repository as observed, before and after promotion.",
+    "properties": {
+      "attempted": {
+        "title": "Attempted",
+        "type": "boolean"
+      },
+      "clean": {
+        "title": "Clean",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "template-release/v1",
+        "default": "template-release/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "develop_contains_main": {
+        "title": "Develop Contains Main",
+        "type": "boolean"
+      },
+      "fetched": {
+        "title": "Fetched",
+        "type": "boolean"
+      },
+      "promoted": {
+        "title": "Promoted",
+        "type": "boolean"
+      },
+      "tag": {
+        "title": "Tag",
+        "type": "string"
+      },
+      "tag_exists": {
+        "title": "Tag Exists",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "tag",
+      "fetched",
+      "clean",
+      "tag_exists",
+      "develop_contains_main",
+      "attempted",
+      "promoted"
+    ],
+    "title": "ReleaseRequest",
+    "type": "object"
+  }
+}

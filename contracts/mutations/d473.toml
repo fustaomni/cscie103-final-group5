@@ -1,0 +1,16 @@
+# contracts/mutations/d473.toml
+# D.473: sibling:run hands a declared sibling's task to that sibling's own gateway, and no other.
+
+[[mutants]]
+id = "gateway-bypassed"
+file = "scripts/sibling_checkout.py"
+before = '    return run(["mise", "run", "run", *args[1:]], cwd=clone, env=env)'
+after = '    return run(["mise", "run", *args[1:]], cwd=clone, env=env)'
+killers = ["tests/test_sibling_run.py::test_a_declared_siblings_task_runs_through_its_own_gateway"]
+
+[[mutants]]
+id = "undeclared-name-run"
+file = "scripts/sibling_checkout.py"
+before = '    if len(args) < 2 or args[0] not in known:'
+after = '    if len(args) < 2:'
+killers = ["tests/test_sibling_run.py::test_an_undeclared_sibling_is_refused"]

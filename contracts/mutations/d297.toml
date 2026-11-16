@@ -1,0 +1,30 @@
+# contracts/mutations/d297.toml
+# No script runs a git command that rewrites lineage: each decision of the pair is load-bearing.
+
+[[mutants]]
+id = "abort-exemption-inverted"
+file = "policies/runs/lineage/lineage.rego"
+before = 'not "--abort" in call.tokens'
+after = '"--abort" in call.tokens'
+killers = ["tests/test_lineage_audit.py::test_an_abort_and_a_worktree_removal_are_accepted"]
+
+[[mutants]]
+id = "force-push-missed"
+file = "policies/runs/lineage/lineage.rego"
+before = 'startswith(token, "--force")'
+after = 'startswith(token, "--forced")'
+killers = ["tests/test_lineage_audit.py::test_every_rewriting_form_is_refused"]
+
+[[mutants]]
+id = "push-list-ignored"
+file = "scripts/lineage_audit.py"
+before = 'if "push" in tokens:'
+after = 'if "push" not in tokens:'
+killers = ["tests/test_lineage_audit.py::test_every_rewriting_form_is_refused"]
+
+[[mutants]]
+id = "conditional-unread"
+file = "scripts/lineage_audit.py"
+before = 'elif isinstance(node, ast.IfExp):'
+after = 'elif isinstance(node, ast.Lambda):'
+killers = ["tests/test_lineage_audit.py::test_every_rewriting_form_is_refused"]

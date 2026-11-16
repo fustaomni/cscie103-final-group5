@@ -1,0 +1,30 @@
+# contracts/mutations/d502.toml
+# D.502: each mutant breaks one promise bootstrap:identity now makes, and the named proof kills it.
+
+[[mutants]]
+id = "spec-reads-identity"
+file = "scripts/bootstrap_identity.py"
+before = "    if not argv:"
+after = "    if True:"
+killers = ["tests/test_bootstrap_identity.py::test_a_project_is_bootstrapped_from_names_before_it_has_a_client_id"]
+
+[[mutants]]
+id = "client-id-unreported"
+file = "scripts/bootstrap_identity.py"
+before = '    data = {**report.model_dump(mode="json"), "ci_client_id": report.platform_client_id}'
+after = '    data = {**report.model_dump(mode="json")}'
+killers = ["tests/test_bootstrap_identity.py::test_the_principals_client_id_is_reported"]
+
+[[mutants]]
+id = "grants-before-judgement"
+file = "scripts/bootstrap_identity.py"
+before = "    found = evaluate(report, SUBJECT, POLICY, ENTRYPOINT)"
+after = "    _reconcile_workspace_assignment(wanted.service_principals)\n    found = evaluate(report, SUBJECT, POLICY, ENTRYPOINT)"
+killers = ["tests/test_bootstrap_identity.py::test_a_declared_client_id_the_platform_disagrees_with_is_refused"]
+
+[[mutants]]
+id = "disagreement-allowed"
+file = "policies/runs/bootstrap_identity/bootstrap_identity.rego"
+before = "report.declared_client_id != report.platform_client_id"
+after = "report.declared_client_id == report.platform_client_id"
+killers = ["tests/test_bootstrap_identity.py::test_a_declared_client_id_the_platform_disagrees_with_is_refused"]

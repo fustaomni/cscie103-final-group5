@@ -1,0 +1,38 @@
+# contracts/mutations/d306.toml
+# The survey records each sibling's template provenance; an answers file naming no commit is
+# refused by name and by code, never read as a project never generated (D.306).
+
+[[mutants]]
+id = "commit-dropped"
+file = "scripts/centralization_survey.py"
+before = "        return from_document(_Answers, yaml.safe_load(text)).commit"
+after = "        return None"
+killers = ["tests/test_centralization_survey.py::test_a_generated_sibling_reports_its_template_commit"]
+
+[[mutants]]
+id = "absence-ignored"
+file = "scripts/centralization_survey.py"
+before = "    if not (root / ANSWERS).is_file():"
+after = "    if False:"
+killers = ["tests/test_centralization_survey.py::test_a_sibling_never_generated_reports_no_template_commit"]
+
+[[mutants]]
+id = "broken-unnoticed"
+file = "scripts/centralization_survey.py"
+before = "        if (root / ANSWERS).is_file() and _answers_commit(root) is None"
+after = "        if False"
+killers = ["tests/test_centralization_survey.py::test_an_answers_file_naming_no_commit_is_refused_by_name"]
+
+[[mutants]]
+id = "provenance-unwired"
+file = "scripts/centralization_survey.py"
+before = "            template_commit=template_commit(declared[item.name]),"
+after = "            template_commit=None,"
+killers = ["tests/test_centralization_survey.py::test_the_survey_reports_each_siblings_template_commit"]
+
+[[mutants]]
+id = "answers-rule-blind"
+file = "policies/runs/centralization_survey/centralization_survey.rego"
+before = "\tsome name in input.centralization_survey.unanswered"
+after = "\tsome name in []"
+killers = ["tests/test_centralization_survey.py::test_a_broken_answers_file_is_refused_by_its_code"]

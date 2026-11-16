@@ -1,0 +1,24 @@
+# contracts/mutations/d345.toml
+# D.345: a setting GitHub shows with another value is refused, a hidden one halts, and
+# repo:configure reports nothing verified that it did not read back.
+
+[[mutants]]
+id = "differs-rule-blind"
+file = "policies/runs/repo_check/repo_check.rego"
+before = "\tactual != expected"
+after = "\tfalse"
+killers = ["tests/test_repo_check.py::test_a_differing_setting_is_refused_by_its_code"]
+
+[[mutants]]
+id = "not-visible-ignored"
+file = "scripts/repo_check.py"
+before = "    if hidden:"
+after = "    if False:"
+killers = ["tests/test_repo_check.py::test_an_omitted_setting_halts_as_not_visible"]
+
+[[mutants]]
+id = "configure-skips-read-back"
+file = "scripts/repo_configure.py"
+before = "    hidden = not_visible(settings)"
+after = "    hidden = ()"
+killers = ["tests/test_repo_settings.py::test_configure_never_reports_settings_it_did_not_read_back"]

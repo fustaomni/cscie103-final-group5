@@ -1,0 +1,73 @@
+{
+  "ids": [
+    "push-updates/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "RefUpdate": {
+        "additionalProperties": false,
+        "description": "One ref a push would update, and how its remote commit relates to the local one.",
+        "properties": {
+          "ancestry": {
+            "enum": [
+              "new",
+              "delete",
+              "contained",
+              "not_contained",
+              "unknown"
+            ],
+            "title": "Ancestry",
+            "type": "string"
+          },
+          "local_ref": {
+            "title": "Local Ref",
+            "type": "string"
+          },
+          "local_sha": {
+            "title": "Local Sha",
+            "type": "string"
+          },
+          "remote_ref": {
+            "title": "Remote Ref",
+            "type": "string"
+          },
+          "remote_sha": {
+            "title": "Remote Sha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "local_ref",
+          "local_sha",
+          "remote_ref",
+          "remote_sha",
+          "ancestry"
+        ],
+        "title": "RefUpdate",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "push-updates/v1: every ref update a push would make, as git announced it.",
+    "properties": {
+      "contract": {
+        "const": "push-updates/v1",
+        "default": "push-updates/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "updates": {
+        "items": {
+          "$ref": "#/$defs/RefUpdate"
+        },
+        "title": "Updates",
+        "type": "array"
+      }
+    },
+    "required": [
+      "updates"
+    ],
+    "title": "PushUpdates",
+    "type": "object"
+  }
+}

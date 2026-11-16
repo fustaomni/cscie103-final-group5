@@ -1,0 +1,9 @@
+# contracts/mutations/d349-pending.toml
+# D.349 after D.364: deps:merge leaves an update still pending open, and the sweep goes on.
+
+[[mutants]]
+id = "pending-not-caught"
+file = "scripts/deps_merge.py"
+before = "except ChecksPendingError as pending:"
+after = "except ZeroDivisionError as pending:"
+killers = ["tests/test_deps_merge_pending.py::test_an_update_still_pending_is_left_open_and_the_sweep_goes_on"]

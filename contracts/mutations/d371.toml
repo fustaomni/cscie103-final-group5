@@ -1,0 +1,24 @@
+# contracts/mutations/d371.toml
+# D.371: commit's staged_unnamed refusal knows whether a merge is held, and tells a held merge
+# to name its merged paths while an ordinary commit is still told to unstage.
+
+[[mutants]]
+id = "held-not-passed"
+file = "scripts/commit.py"
+before = "refused = refuse_unnamed(paths, staged, held)"
+after = "refused = refuse_unnamed(paths, staged)"
+killers = ["tests/test_commit_merge.py::test_a_held_merge_refusal_says_to_name_the_merged_paths"]
+
+[[mutants]]
+id = "held-told-to-unstage"
+file = "scripts/commit.py"
+before = 'remedy = "name"'
+after = 'remedy = "unstage"'
+killers = ["tests/test_commit_merge.py::test_a_held_merge_refusal_says_to_name_the_merged_paths"]
+
+[[mutants]]
+id = "ordinary-told-to-name"
+file = "scripts/commit.py"
+before = 'remedy = "unstage"'
+after = 'remedy = "name"'
+killers = ["tests/test_commit_merge.py::test_an_unnamed_path_outside_a_merge_is_still_told_to_unstage"]

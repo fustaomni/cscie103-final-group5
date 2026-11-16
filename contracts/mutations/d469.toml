@@ -1,0 +1,16 @@
+# contracts/mutations/d469.toml
+# D.469: every sibling is reached over its declared transport, its SSH address composed at runtime.
+
+[[mutants]]
+id = "transport-ignored"
+file = "scripts/sibling_checkout.py"
+before = '    if sibling.transport == "https":'
+after = '    if True:'
+killers = ["tests/test_sibling_transport.py::test_an_ssh_address_is_composed_from_the_canonical_source"]
+
+[[mutants]]
+id = "realigned-to-the-bare-source"
+file = "scripts/sibling_checkout.py"
+before = '        declared=address(sibling),'
+after = '        declared=sibling.source,'
+killers = ["tests/test_sibling_transport.py::test_an_https_origin_is_realigned_to_the_composed_ssh_address"]

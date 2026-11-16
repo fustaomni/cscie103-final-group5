@@ -1,0 +1,77 @@
+{
+  "ids": [
+    "claims-audit/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Finding": {
+        "additionalProperties": false,
+        "description": "One reason the register does not hold, against one pillar or claim.",
+        "properties": {
+          "code": {
+            "enum": [
+              "PILLAR_CONTRACT_MISSING",
+              "PILLAR_TASK_UNDECLARED",
+              "PILLAR_PROOF_MISSING",
+              "PILLAR_WITHOUT_RUN",
+              "PILLAR_RUN_NOT_FOUND",
+              "PILLAR_RUN_NOT_PASSING",
+              "CLAIM_ID_DUPLICATE",
+              "CLAIM_CONTRADICTED_CREDIT",
+              "CLAIM_REFUTED_WITHOUT_FINDING"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "subject",
+          "detail"
+        ],
+        "title": "Finding",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "claims-audit/v1: how much was audited, and every finding; none is the only pass.",
+    "properties": {
+      "claims": {
+        "title": "Claims",
+        "type": "integer"
+      },
+      "contract": {
+        "const": "claims-audit/v1",
+        "default": "claims-audit/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "findings": {
+        "items": {
+          "$ref": "#/$defs/Finding"
+        },
+        "title": "Findings",
+        "type": "array"
+      },
+      "pillars": {
+        "title": "Pillars",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "pillars",
+      "claims",
+      "findings"
+    ],
+    "title": "AuditReport",
+    "type": "object"
+  }
+}

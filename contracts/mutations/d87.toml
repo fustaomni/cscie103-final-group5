@@ -1,0 +1,19 @@
+# contracts/mutations/d87.toml
+# A branch is published never forced, and a protected branch never reaches the publication
+# (D.87, D.300). The push arguments it first proved are publish_push's now (D.173, D.174). Its
+# --force-if-includes check and the lease that replaced it are both retired: a push that never
+# forces needs neither, and git itself refuses one that is not a fast-forward.
+
+[[mutants]]
+id = "force-added"
+file = "scripts/publish_push.py"
+before = '        "--atomic",'
+after = '        "--atomic", "--force",'
+killers = ["tests/test_publish_push.py::test_a_moved_remote_is_refused_as_not_a_fast_forward"]
+
+[[mutants]]
+id = "protected-published"
+file = "scripts/pr.py"
+before = "    if branch in PROTECTED:"
+after = "    if False:"
+killers = ["tests/test_pr_push.py::test_a_protected_branch_is_never_published"]

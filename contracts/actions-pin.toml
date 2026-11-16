@@ -1,0 +1,7 @@
+# contracts/actions-pin.toml
+# D.370: how old a GitHub Action's release must be before actions:pin pins it. A freshly published
+# release is the window in which a compromised one goes unnoticed; seven days is the cooldown 2026
+# practice most often declares (Dependabot's cooldown.default-days). Drafts and prereleases are
+# never pinned, however old.
+contract = "actions-pin/v1"
+cooldown_days = 7

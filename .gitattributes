@@ -1,0 +1,5 @@
+# .gitattributes
+# ASSIGNMENT FILES ARE STORED AS THE COURSE SHIPPED THEM (D.279, PI.121). course:vendor pins each
+# course file by the SHA-256 of its shipped bytes; normalizing line endings on the way into git
+# would store other bytes, and no checkout would match its pin. -text leaves them as shipped.
+assignments/** -text

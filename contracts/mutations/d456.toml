@@ -1,0 +1,16 @@
+# contracts/mutations/d456.toml
+# D.456: a pre-D.379 record moves into .artifacts/verifications/, never over a differing one.
+
+[[mutants]]
+id = "clash-never-seen"
+file = "scripts/release_verify.py"
+before = '        if kept.exists() and kept.read_bytes() != found.read_bytes()'
+after = '        if False'
+killers = ["tests/test_release_verify.py::test_a_record_differing_from_the_one_in_artifacts_is_refused"]
+
+[[mutants]]
+id = "old-copy-kept"
+file = "scripts/release_verify.py"
+before = '        found.unlink()'
+after = '        pass'
+killers = ["tests/test_release_verify.py::test_a_record_at_the_old_path_is_moved_into_artifacts"]

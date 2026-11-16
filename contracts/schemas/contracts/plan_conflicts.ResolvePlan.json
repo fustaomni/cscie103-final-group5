@@ -1,0 +1,39 @@
+{
+  "ids": [
+    "plan-resolve/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "plan-resolve/v1: what a resolution would act on, observed before it acts.",
+    "properties": {
+      "conflicted": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Conflicted",
+        "type": "array"
+      },
+      "contract": {
+        "const": "plan-resolve/v1",
+        "default": "plan-resolve/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "operation": {
+        "enum": [
+          "rebase",
+          "merge",
+          "none"
+        ],
+        "title": "Operation",
+        "type": "string"
+      }
+    },
+    "required": [
+      "operation",
+      "conflicted"
+    ],
+    "title": "ResolvePlan",
+    "type": "object"
+  }
+}

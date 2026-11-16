@@ -1,0 +1,54 @@
+# contracts/gate-runtimes.toml
+# Each gate's slow runs, as observed on a machine the project runs on (D.462). Every gate
+# deadline in scripts/check_all.py must be at least twice the slowest run recorded here; a
+# run that timed out took at least the deadline it hit. Record a new slowest run when one is
+# observed, with the ledger run it came from, and the proof says whether its deadline holds.
+contract = "gate-runtimes/v1"
+
+[[runtimes]]
+gate = "types (darwin)"
+machine = "fas-ondemand"
+seconds = 300.6
+timed_out = true
+deadline = 300.0
+run = "8495f8dbc86841c4b7a3ce1161aa2b87"
+
+[[runtimes]]
+gate = "types (darwin)"
+machine = "fas-ondemand"
+seconds = 300.5
+timed_out = true
+deadline = 300.0
+run = "75fba44adb704c278fe8e997c424c25f"
+
+[[runtimes]]
+gate = "types (linux)"
+machine = "fas-ondemand"
+seconds = 300.8
+timed_out = true
+deadline = 300.0
+run = "8495f8dbc86841c4b7a3ce1161aa2b87"
+
+[[runtimes]]
+gate = "types (linux)"
+machine = "fas-ondemand"
+seconds = 281.6
+run = "75fba44adb704c278fe8e997c424c25f"
+
+[[runtimes]]
+gate = "test"
+machine = "fas-ondemand"
+seconds = 725.0
+run = "8495f8dbc86841c4b7a3ce1161aa2b87"
+
+[[runtimes]]
+gate = "types (darwin)"
+machine = "fas-ondemand"
+seconds = 329.4
+run = "cdf9d75aa89848ad81dc1f6487c8aed3"
+
+[[runtimes]]
+gate = "types (linux)"
+machine = "fas-ondemand"
+seconds = 334.1
+run = "cdf9d75aa89848ad81dc1f6487c8aed3"

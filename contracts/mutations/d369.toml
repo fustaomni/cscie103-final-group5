@@ -1,0 +1,24 @@
+# contracts/mutations/d369.toml
+# D.369: the workflow audit reads each Nix store cache step's save condition as written, defaults
+# an absent one to the action's own "true", and refuses any condition but a push to develop.
+
+[[mutants]]
+id = "save-not-read"
+file = "scripts/workflow_audit.py"
+before = 'str(step.inputs.get("save", "true"))'
+after = '"true"'
+killers = ["tests/test_workflow_governance.py::test_a_nix_cache_saved_only_from_develop_raises_no_cache_finding"]
+
+[[mutants]]
+id = "absent-save-allowed"
+file = "scripts/workflow_audit.py"
+before = 'get("save", "true")'
+after = "get(\"save\", \"${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}\")"
+killers = ["tests/test_workflow_governance.py::test_a_nix_cache_saved_from_any_branch_is_refused"]
+
+[[mutants]]
+id = "any-save-allowed"
+file = "policies/runs/workflows/workflows.rego"
+before = "\tsave != \"${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}\""
+after = "\tsave == \"never\""
+killers = ["tests/test_workflow_governance.py::test_a_nix_cache_saved_from_any_branch_is_refused"]

@@ -1,0 +1,108 @@
+{
+  "ids": [
+    "verification/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "VerifyEvidence": {
+        "additionalProperties": false,
+        "description": "release-verify/v1: what a re-run of a tag showed: facts only, judged by the policy.",
+        "properties": {
+          "commit": {
+            "title": "Commit",
+            "type": "string"
+          },
+          "contract": {
+            "const": "release-verify/v1",
+            "default": "release-verify/v1",
+            "title": "Contract",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "export_bytes": {
+            "title": "Export Bytes",
+            "type": "integer"
+          },
+          "failed_step": {
+            "title": "Failed Step",
+            "type": "string"
+          },
+          "job": {
+            "title": "Job",
+            "type": "string"
+          },
+          "minimum_bytes": {
+            "title": "Minimum Bytes",
+            "type": "integer"
+          },
+          "notebook_views": {
+            "title": "Notebook Views",
+            "type": "integer"
+          },
+          "ran": {
+            "title": "Ran",
+            "type": "boolean"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "boolean"
+          },
+          "result_state": {
+            "title": "Result State",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job",
+          "tag",
+          "resolved",
+          "commit",
+          "ran",
+          "failed_step",
+          "detail",
+          "run_id",
+          "result_state",
+          "notebook_views",
+          "export_bytes",
+          "minimum_bytes"
+        ],
+        "title": "VerifyEvidence",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "verification/v1: the committed evidence that a release ran from its tag.",
+    "properties": {
+      "contract": {
+        "const": "verification/v1",
+        "default": "verification/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "evidence": {
+        "$ref": "#/$defs/VerifyEvidence"
+      },
+      "verified": {
+        "title": "Verified",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "verified",
+      "evidence"
+    ],
+    "title": "VerifyRecord",
+    "type": "object"
+  }
+}

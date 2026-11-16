@@ -1,0 +1,9 @@
+# contracts/mutations/d464.toml
+# A run whose record cannot be written never starts (D.464).
+
+[[mutants]]
+id = "unrecordable-run-launched"
+file = "scripts/run_task.py"
+before = "    if active is None and sealed(ledger or default_ledger()):"
+after = "    if False:"
+killers = ["tests/test_ledger_signing.py::test_a_run_whose_record_cannot_be_written_never_starts"]

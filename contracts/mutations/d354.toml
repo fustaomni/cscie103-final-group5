@@ -1,0 +1,55 @@
+# contracts/mutations/d354.toml
+# D.354: a credential the hub retired is refused while live or unseen; no value is recorded.
+
+[[mutants]]
+id = "live-allowed"
+file = "policies/runs/credentials/credentials.rego"
+before = "\tcount(live) > 0"
+after = "\tcount(live) > 99"
+killers = ["tests/test_security_credentials.py::test_a_retired_key_still_on_the_account_is_refused_as_live"]
+
+[[mutants]]
+id = "unseen-allowed"
+file = "policies/runs/credentials/credentials.rego"
+before = "\tcount(unseen) > 0"
+after = "\tcount(unseen) > 99"
+killers = ["tests/test_security_credentials.py::test_a_question_github_did_not_answer_is_never_clean"]
+
+[[mutants]]
+id = "any-key-counted"
+file = "scripts/security_credentials.py"
+before = 'item.kind == "deploy-key" or key.title == item.identity'
+after = "True"
+killers = ["tests/test_security_credentials.py::test_a_retired_key_gone_from_the_account_passes"]
+
+[[mutants]]
+id = "deletes-without-yes"
+file = "scripts/security_credentials.py"
+before = 'if args == ["--revoke", "--yes"]:'
+after = "if args:"
+killers = ["tests/test_security_credentials.py::test_revoke_without_yes_deletes_nothing_and_says_what_it_would_disturb"]
+
+[[mutants]]
+id = "no-second-look"
+file = "scripts/security_credentials.py"
+before = "judged = [_judge(entry, gh) for entry in declared.retired]"
+after = "judged = judged"
+killers = ["tests/test_security_credentials.py::test_revoke_with_yes_deletes_then_looks_again"]
+
+[[mutants]]
+id = "silence-read-as-empty"
+file = "scripts/security_credentials.py"
+before = """    if code != 0:
+        return None
+    try:"""
+after = """    if code != 0:
+        return []
+    try:"""
+killers = ["tests/test_security_credentials.py::test_a_question_github_did_not_answer_is_never_clean"]
+
+[[mutants]]
+id = "token-called-revoked"
+file = "scripts/security_credentials.py"
+before = 'return _credential(item, "unverifiable", f"{item.reason}. {REVOCATION_ADVICE}"), ()'
+after = 'return _credential(item, "revoked", f"{item.reason}. {REVOCATION_ADVICE}"), ()'
+killers = ["tests/test_security_credentials.py::test_a_token_is_never_reported_clean"]

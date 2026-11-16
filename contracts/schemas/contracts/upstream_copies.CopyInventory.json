@@ -1,0 +1,78 @@
+{
+  "ids": [
+    "upstream-copies/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Copy": {
+        "additionalProperties": false,
+        "description": "One untracked file: its blob, and the pinned tree's blob at its path, if it has one.",
+        "properties": {
+          "local_blob": {
+            "title": "Local Blob",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "upstream_blob": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upstream Blob"
+          }
+        },
+        "required": [
+          "path",
+          "local_blob",
+          "upstream_blob"
+        ],
+        "title": "Copy",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "upstream-copies/v1: every untracked file in a checkout, set beside a pinned tree.",
+    "properties": {
+      "checkout": {
+        "title": "Checkout",
+        "type": "string"
+      },
+      "commit": {
+        "title": "Commit",
+        "type": "string"
+      },
+      "contract": {
+        "const": "upstream-copies/v1",
+        "default": "upstream-copies/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "copies": {
+        "items": {
+          "$ref": "#/$defs/Copy"
+        },
+        "title": "Copies",
+        "type": "array"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      }
+    },
+    "required": [
+      "checkout",
+      "source",
+      "commit",
+      "copies"
+    ],
+    "title": "CopyInventory",
+    "type": "object"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "ids": [
+    "env-description/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "VariablePresence": {
+        "additionalProperties": false,
+        "description": "One declared variable: its name, whether it is set, and whether it is a secret.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "secret": {
+            "title": "Secret",
+            "type": "boolean"
+          },
+          "set": {
+            "title": "Set",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "set",
+          "secret"
+        ],
+        "title": "VariablePresence",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "env-description/v1: the environment by name, with no value anywhere in it (D.358).",
+    "properties": {
+      "contract": {
+        "const": "env-description/v1",
+        "default": "env-description/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "items": {
+          "$ref": "#/$defs/VariablePresence"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "git_routing": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Git Routing",
+        "type": "array"
+      },
+      "undeclared_owned": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Undeclared Owned",
+        "type": "array"
+      }
+    },
+    "required": [
+      "declared",
+      "undeclared_owned",
+      "git_routing"
+    ],
+    "title": "EnvDescription",
+    "type": "object"
+  }
+}

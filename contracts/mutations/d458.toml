@@ -1,0 +1,30 @@
+# contracts/mutations/d458.toml
+# D.458: a merge names every step its worktree's own plan builds on the branch; each line, disabled.
+
+[[mutants]]
+id = "refresh-reads-the-main-checkout"
+file = "scripts/worktree.py"
+before = "    steps = branch_steps(branch, path)"
+after = "    steps = branch_steps(branch)"
+killers = ["tests/test_branch_steps.py::test_a_refresh_names_the_steps_its_worktrees_own_plan_builds_on_the_branch"]
+
+[[mutants]]
+id = "continue-reads-the-main-checkout"
+file = "scripts/merge_state.py"
+before = '    return branch_steps(f"feature/{slug}", path)'
+after = '    return branch_steps(f"feature/{slug}")'
+killers = ["tests/test_branch_steps.py::test_a_continue_names_the_steps_its_worktrees_own_plan_builds_on_the_branch"]
+
+[[mutants]]
+id = "no-step-not-refused"
+file = "scripts/worktree.py"
+before = "    if not steps:\n        raise SystemExit("
+after = "    if False:\n        raise SystemExit("
+killers = ["tests/test_branch_steps.py::test_a_branch_no_step_names_is_refused_before_any_merge"]
+
+[[mutants]]
+id = "only-the-first-step-named"
+file = "scripts/plan_files.py"
+before = '    ) + "\n".join(f"Plan-Step: {step}" for step in steps)'
+after = '    ) + f"Plan-Step: {steps[0]}"'
+killers = ["tests/test_branch_steps.py::test_a_merge_message_names_every_step_of_its_branch"]

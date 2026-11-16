@@ -1,0 +1,16 @@
+# contracts/mutations/d444.toml
+# D.444: a named directory holding another repository is refused, never reported as no match.
+
+[[mutants]]
+id = "nested-repository-unseen"
+file = "scripts/source_search.py"
+before = '    found = next(held, None)'
+after = '    found = None'
+killers = ["tests/test_source_search.py::test_a_directory_holding_another_repository_is_refused"]
+
+[[mutants]]
+id = "holding-check-skipped"
+file = "scripts/source_search.py"
+before = '        elif (holder := _holding_another_repository(arg)) is not None:'
+after = '        elif (holder := _holding_another_repository(arg)) is not None and False:'
+killers = ["tests/test_source_search.py::test_a_directory_holding_another_repository_is_refused"]

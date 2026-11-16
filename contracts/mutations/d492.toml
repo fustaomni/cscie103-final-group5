@@ -1,0 +1,16 @@
+# contracts/mutations/d492.toml
+# D.492: a worktree removed while observed is named prunable; each slip is caught.
+
+[[mutants]]
+id = "vanished-directory-raises"
+file = "scripts/repo_report.py"
+before = '        if worktree.path.exists():'
+after = '        if True:'
+killers = ["tests/test_repo_state_vanished.py::test_a_worktree_removed_during_observation_is_reported_prunable"]
+
+[[mutants]]
+id = "vanished-directory-unnamed"
+file = "scripts/repo_report.py"
+before = "prunable=gone + vanished,"
+after = "prunable=gone,"
+killers = ["tests/test_repo_state_vanished.py::test_a_worktree_removed_during_observation_is_reported_prunable"]

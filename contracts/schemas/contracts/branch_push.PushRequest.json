@@ -1,0 +1,60 @@
+{
+  "ids": [
+    "push-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "push-request/v1: the ref a push would write, and what decides whether it may.",
+    "properties": {
+      "branch": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Branch"
+      },
+      "contract": {
+        "const": "push-request/v1",
+        "default": "push-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "gate_passed_at_head": {
+        "title": "Gate Passed At Head",
+        "type": "boolean"
+      },
+      "head": {
+        "title": "Head",
+        "type": "string"
+      },
+      "protected": {
+        "title": "Protected",
+        "type": "boolean"
+      },
+      "remote_ref": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Remote Ref"
+      }
+    },
+    "required": [
+      "branch",
+      "remote_ref",
+      "head",
+      "protected",
+      "gate_passed_at_head"
+    ],
+    "title": "PushRequest",
+    "type": "object"
+  }
+}

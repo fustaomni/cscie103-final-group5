@@ -1,0 +1,94 @@
+{
+  "ids": [
+    "vendor-plan/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "CourseFile": {
+        "additionalProperties": false,
+        "description": "One course file: where it lands under the assignment, its size, digest and action.",
+        "properties": {
+          "action": {
+            "enum": [
+              "copy",
+              "same",
+              "differs"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size": {
+            "minimum": 0,
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "size",
+          "sha256",
+          "action"
+        ],
+        "title": "CourseFile",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "vendor-plan/v1: an archive observed against the repository, before anything is copied.",
+    "properties": {
+      "archive_found": {
+        "title": "Archive Found",
+        "type": "boolean"
+      },
+      "assignment": {
+        "title": "Assignment",
+        "type": "string"
+      },
+      "contract": {
+        "const": "vendor-plan/v1",
+        "default": "vendor-plan/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "files": {
+        "items": {
+          "$ref": "#/$defs/CourseFile"
+        },
+        "title": "Files",
+        "type": "array"
+      },
+      "manifest": {
+        "enum": [
+          "absent",
+          "same",
+          "differs"
+        ],
+        "title": "Manifest",
+        "type": "string"
+      },
+      "notebook_found": {
+        "title": "Notebook Found",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "assignment",
+      "archive_found",
+      "notebook_found",
+      "files",
+      "manifest"
+    ],
+    "title": "VendorPlan",
+    "type": "object"
+  }
+}

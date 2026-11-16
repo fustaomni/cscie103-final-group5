@@ -1,0 +1,66 @@
+{
+  "ids": [
+    "detached-run/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "detached-run/v1: one launch, observed: what ran, whether it was declared, and where.",
+    "properties": {
+      "args": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Args",
+        "type": "array"
+      },
+      "contract": {
+        "const": "detached-run/v1",
+        "default": "detached-run/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "title": "Declared",
+        "type": "boolean"
+      },
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "log": {
+        "title": "Log",
+        "type": "string"
+      },
+      "pid": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Pid"
+      },
+      "started_at": {
+        "title": "Started At",
+        "type": "string"
+      },
+      "task": {
+        "title": "Task",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "task",
+      "args",
+      "declared",
+      "pid",
+      "log",
+      "started_at"
+    ],
+    "title": "DetachedRun",
+    "type": "object"
+  }
+}

@@ -1,0 +1,16 @@
+# contracts/mutations/d384.toml
+# D.384: the promotion waits on its own pull request, by number.
+
+[[mutants]]
+id = "bare-wait"
+file = "scripts/release.py"
+before = "    merge_when_green(int(number))"
+after = "    merge_when_green()"
+killers = ["tests/test_release_promotion.py::test_the_promotion_waits_on_its_own_pull_request_by_number"]
+
+[[mutants]]
+id = "opened-unread"
+file = "scripts/release.py"
+before = "        or _run("
+after = "        and _run("
+killers = ["tests/test_release_promotion.py::test_a_promotion_it_opens_is_waited_on_by_number"]

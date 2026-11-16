@@ -1,0 +1,56 @@
+{
+  "ids": [
+    "sibling-origin/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "sibling-origin/v1: a clone's configured origin beside its declared source (A.219).",
+    "properties": {
+      "already_declared": {
+        "title": "Already Declared",
+        "type": "boolean"
+      },
+      "clone": {
+        "title": "Clone",
+        "type": "string"
+      },
+      "clone_exists": {
+        "title": "Clone Exists",
+        "type": "boolean"
+      },
+      "configured": {
+        "title": "Configured",
+        "type": "string"
+      },
+      "contract": {
+        "const": "sibling-origin/v1",
+        "default": "sibling-origin/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "title": "Declared",
+        "type": "string"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "same_repository": {
+        "title": "Same Repository",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "name",
+      "clone",
+      "clone_exists",
+      "configured",
+      "declared",
+      "same_repository",
+      "already_declared"
+    ],
+    "title": "SiblingOrigin",
+    "type": "object"
+  }
+}

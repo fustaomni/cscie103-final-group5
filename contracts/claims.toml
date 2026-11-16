@@ -1,0 +1,19 @@
+# contracts/claims.toml
+# claims-register/v1 (D.292, ported from cs1090a-recsys A.36). A pillar is credited only with its
+# contract, its declared task, its proofs and the run ids of passing runs of that task in the
+# hash-chained ledger; claims:audit checks every entry. recsys's assessment claims are its own.
+contract = "claims-register/v1"
+
+[[pillars]]
+name = "every task is a registered capability, held to its code"
+contract = "scripts/capabilities.py"
+task = "capabilities:list"
+proofs = ["tests/test_capabilities.py::test_every_task_is_a_registered_capability"]
+runs = ["edaab23f33a44f1092468315551db8ed"]
+
+[[pillars]]
+name = "a full check runs every gate this machine can run, and CI runs check:ci"
+contract = "scripts/check_all.py"
+task = "check"
+proofs = ["tests/test_machine_lane.py::test_a_machine_claim_runs_here_and_never_on_ci"]
+runs = ["b32c4c547b89439ca982aee1130b4667"]

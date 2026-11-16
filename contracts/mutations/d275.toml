@@ -1,0 +1,44 @@
+# contracts/mutations/d275.toml
+# D.275: plan:parity judges an inventory against the plan, ported from cs1090a (its PI.107).
+
+[[mutants]]
+id = "step-unread"
+file = "scripts/plan_parity.py"
+before = "                step=status.steps[entry.id].state if entry.id in status.steps else None,"
+after = "                step=None,"
+killers = ["tests/test_plan_parity.py::test_a_step_decided_done_settles_its_entry"]
+
+[[mutants]]
+id = "decision-unread"
+file = "scripts/plan_parity.py"
+before = "                decision_state=decisions.get(entry.id),"
+after = "                decision_state=None,"
+killers = ["tests/test_plan_parity.py::test_a_declining_decision_settles_its_entry"]
+
+[[mutants]]
+id = "upstream-unread"
+file = "scripts/plan_parity.py"
+before = "                upstream=entry.upstream,"
+after = "                upstream=None,"
+killers = ["tests/test_plan_parity.py::test_a_new_entry_pending_upstream_holds_parity_open"]
+
+[[mutants]]
+id = "any-decision-settles"
+file = "policies/runs/parity/parity.rego"
+before = 'settled(entry) if entry.decision_state == "declined"'
+after = "settled(entry) if entry.decision_state != null"
+killers = ["tests/test_plan_parity.py::test_a_deferred_decision_is_not_a_decline"]
+
+[[mutants]]
+id = "pending-upstream-ignored"
+file = "policies/runs/parity/parity.rego"
+before = "\tentry.upstream == \"pending\""
+after = "\tfalse"
+killers = ["tests/test_plan_parity.py::test_a_new_entry_pending_upstream_holds_parity_open"]
+
+[[mutants]]
+id = "unobserved-ignored"
+file = "policies/runs/parity/parity.rego"
+before = "\tcount(entries) == 0"
+after = "\tfalse"
+killers = ["tests/test_plan_parity.py::test_no_entries_observed_is_a_refusal"]

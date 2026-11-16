@@ -1,0 +1,43 @@
+{
+  "ids": [
+    "capability-register/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "capability-register/v1: whether the register exists, and every disagreement found.",
+    "properties": {
+      "contract": {
+        "const": "capability-register/v1",
+        "default": "capability-register/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "findings": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Findings",
+        "type": "array"
+      },
+      "mode": {
+        "enum": [
+          "list",
+          "draft"
+        ],
+        "title": "Mode",
+        "type": "string"
+      },
+      "registered": {
+        "title": "Registered",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "mode",
+      "registered"
+    ],
+    "title": "RegisterObservation",
+    "type": "object"
+  }
+}

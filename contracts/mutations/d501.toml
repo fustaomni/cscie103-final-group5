@@ -1,0 +1,12 @@
+# contracts/mutations/d501.toml
+# D.501: worktree:refresh's description says it merges, and no description opens with a rewrite.
+
+[[mutants]]
+id = "refresh-says-rebase"
+file = "mise.toml"
+before = "description = \"Merge current origin/develop into a worktree's branch by a merge commit, keeping every commit\""
+after = "description = \"Rebase a worktree's branch onto current origin/develop\""
+killers = [
+  "tests/test_task_descriptions.py::test_no_task_description_promises_a_rewrite",
+  "tests/test_task_descriptions.py::test_worktree_refresh_says_it_merges",
+]

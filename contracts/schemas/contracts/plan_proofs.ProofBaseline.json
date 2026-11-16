@@ -1,0 +1,29 @@
+{
+  "ids": [
+    "proof-baseline/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "proof-baseline/v1: the steps planned before every step had to declare a proof.",
+    "properties": {
+      "contract": {
+        "const": "proof-baseline/v1",
+        "default": "proof-baseline/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "steps": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "steps"
+    ],
+    "title": "ProofBaseline",
+    "type": "object"
+  }
+}

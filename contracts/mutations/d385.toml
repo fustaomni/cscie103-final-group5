@@ -1,0 +1,23 @@
+# contracts/mutations/d385.toml
+# D.385: a pull request's failed merge-queue run is read when its branch has none.
+
+[[mutants]]
+id = "queue-unread"
+file = "scripts/pr_logs.py"
+before = "        runs = _queue_runs(branch)"
+after = "        runs = ()"
+killers = ["tests/test_pr_logs_queue.py::test_a_failed_queue_run_is_read_when_the_branch_has_none"]
+
+[[mutants]]
+id = "marker-loosened"
+file = "scripts/pr_logs.py"
+before = '    marker = f"/pr-{pull.number}-"'
+after = '    marker = f"/pr-{pull.number}"'
+killers = ["tests/test_pr_logs_queue.py::test_a_queue_run_for_another_pull_request_is_not_read"]
+
+[[mutants]]
+id = "no-pull-escapes"
+file = "scripts/pr_logs.py"
+before = "    except (SystemExit, ValueError):"
+after = "    except ValueError:"
+killers = ["tests/test_pr_logs_queue.py::test_a_branch_without_a_pull_request_reads_no_queue_run"]

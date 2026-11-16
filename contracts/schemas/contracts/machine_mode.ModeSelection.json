@@ -1,0 +1,49 @@
+{
+  "ids": [
+    "mode-selection/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "mode-selection/v1: the mode written, and where.",
+    "properties": {
+      "contract": {
+        "const": "mode-selection/v1",
+        "default": "mode-selection/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "foreign": {
+        "title": "Foreign",
+        "type": "boolean"
+      },
+      "miserc": {
+        "title": "Miserc",
+        "type": "string"
+      },
+      "mode": {
+        "title": "Mode",
+        "type": "string"
+      },
+      "modes": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Modes",
+        "type": "array"
+      },
+      "written": {
+        "title": "Written",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "mode",
+      "modes",
+      "miserc",
+      "foreign",
+      "written"
+    ],
+    "title": "ModeSelection",
+    "type": "object"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "ids": [
+    "bootstrap-identity-report/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "bootstrap-identity-report/v1: the CI principal's client id, declared and actual (D.502).",
+    "properties": {
+      "ci_principal": {
+        "title": "Ci Principal",
+        "type": "string"
+      },
+      "contract": {
+        "const": "bootstrap-identity-report/v1",
+        "default": "bootstrap-identity-report/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared_client_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Declared Client Id"
+      },
+      "platform_client_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Platform Client Id"
+      }
+    },
+    "required": [
+      "ci_principal",
+      "declared_client_id",
+      "platform_client_id"
+    ],
+    "title": "BootstrapReport",
+    "type": "object"
+  }
+}

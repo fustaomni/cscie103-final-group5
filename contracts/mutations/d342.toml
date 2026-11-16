@@ -1,0 +1,66 @@
+# contracts/mutations/d342.toml
+# D.342: check:course-files judges every committed course manifest everywhere, and its staged
+# files wherever the archive is staged, in one pass, on every commit.
+
+[[mutants]]
+id = "render-not-checked"
+file = "scripts/check_course_files.py"
+before = "generated = rendered(pinned) == text"
+after = "generated = True"
+killers = ["tests/test_course_files.py::test_a_hand_edited_manifest_is_refused"]
+
+[[mutants]]
+id = "absent-judged-partial"
+file = "scripts/check_course_files.py"
+before = '        staged = "absent"'
+after = '        staged = "partial"'
+killers = ["tests/test_course_files.py::test_an_archive_not_staged_here_is_named_not_refused"]
+
+[[mutants]]
+id = "nothing-checked-said-intact"
+file = "scripts/check_course_files.py"
+before = '"no_course_manifests", message'
+after = '"course_files_intact", message'
+killers = ["tests/test_course_files.py::test_no_manifest_says_nothing_was_checked"]
+
+[[mutants]]
+id = "first-manifest-only"
+file = "scripts/check_course_files.py"
+before = "manifests=tuple(_judge(root, manifest) for manifest in found),"
+after = "manifests=tuple(_judge(root, manifest) for manifest in found[:1]),"
+killers = ["tests/test_course_files.py::test_every_manifest_is_judged_and_named_in_one_pass"]
+
+[[mutants]]
+id = "edited-manifest-allowed"
+file = "policies/runs/course_files/course_files.rego"
+before = "judged.generated == false"
+after = 'judged.generated == "never"'
+killers = ["tests/test_course_files.py::test_a_hand_edited_manifest_is_refused"]
+
+[[mutants]]
+id = "dropped-manifest-allowed"
+file = "policies/runs/course_files/course_files.rego"
+before = "some path in input.course_files.dropped"
+after = "some path in []"
+killers = ["tests/test_course_files.py::test_a_dropped_manifest_is_refused"]
+
+[[mutants]]
+id = "missing-file-allowed"
+file = "policies/runs/course_files/course_files.rego"
+before = "some path in judged.missing"
+after = "some path in []"
+killers = ["tests/test_course_files.py::test_a_file_dropped_from_a_staged_archive_is_refused"]
+
+[[mutants]]
+id = "edited-file-allowed"
+file = "policies/runs/course_files/course_files.rego"
+before = "some path in judged.differing"
+after = "some path in []"
+killers = ["tests/test_course_files.py::test_a_staged_file_edited_is_refused"]
+
+[[mutants]]
+id = "hook-dropped"
+file = "lefthook.yml"
+before = "run: mise run check:course-files"
+after = "run: mise run lint"
+killers = ["tests/test_course_files.py::test_every_commit_runs_check_course_files_without_a_glob"]

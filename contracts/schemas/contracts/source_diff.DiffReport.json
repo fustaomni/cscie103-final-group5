@@ -1,0 +1,130 @@
+{
+  "ids": [
+    "source-diff/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "ChangedFile": {
+        "additionalProperties": false,
+        "properties": {
+          "hunks": {
+            "items": {
+              "$ref": "#/$defs/DiffHunk"
+            },
+            "title": "Hunks",
+            "type": "array"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "added",
+              "modified",
+              "removed",
+              "renamed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "status",
+          "hunks"
+        ],
+        "title": "ChangedFile",
+        "type": "object"
+      },
+      "DiffHunk": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "integer"
+          },
+          "source_length": {
+            "title": "Source Length",
+            "type": "integer"
+          },
+          "source_start": {
+            "title": "Source Start",
+            "type": "integer"
+          },
+          "target_length": {
+            "title": "Target Length",
+            "type": "integer"
+          },
+          "target_start": {
+            "title": "Target Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_start",
+          "source_length",
+          "target_start",
+          "target_length",
+          "added",
+          "removed"
+        ],
+        "title": "DiffHunk",
+        "type": "object"
+      },
+      "Untracked": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "size"
+        ],
+        "title": "Untracked",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "source-diff/v1: what a worktree changed since HEAD, and what it holds untracked.",
+    "properties": {
+      "contract": {
+        "const": "source-diff/v1",
+        "default": "source-diff/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "files": {
+        "items": {
+          "$ref": "#/$defs/ChangedFile"
+        },
+        "title": "Files",
+        "type": "array"
+      },
+      "untracked": {
+        "items": {
+          "$ref": "#/$defs/Untracked"
+        },
+        "title": "Untracked",
+        "type": "array"
+      }
+    },
+    "required": [
+      "files",
+      "untracked"
+    ],
+    "title": "DiffReport",
+    "type": "object"
+  }
+}

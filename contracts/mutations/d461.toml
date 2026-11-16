@@ -1,0 +1,24 @@
+# contracts/mutations/d461.toml
+# A waiver whose run no record of this ledger holds is another machine's: reported, never
+# applied or refused; one whose run is here at another position is still refused (D.461).
+
+[[mutants]]
+id = "every-waiver-foreign"
+file = "scripts/run_ledger.py"
+before = "    present = {run_id for run_id, _ in held.values()}"
+after = "    present: set[str] = set()"
+killers = ["tests/test_ledger_signing.py::test_a_waiver_naming_a_run_held_at_another_position_is_refused"]
+
+[[mutants]]
+id = "foreign-unreported"
+file = "scripts/run_ledger.py"
+before = "    foreign = tuple(waiver.position for waiver in waivers if waiver.run_id not in present)"
+after = "    foreign: tuple[int, ...] = ()"
+killers = ["tests/test_ledger_signing.py::test_another_ledgers_waiver_is_reported_foreign_and_not_refused"]
+
+[[mutants]]
+id = "foreign-waiver-matched"
+file = "scripts/run_ledger.py"
+before = "    here = [waiver for waiver in waivers if waiver.run_id in present]"
+after = "    here = list(waivers)"
+killers = ["tests/test_ledger_signing.py::test_another_ledgers_waiver_is_reported_foreign_and_not_refused"]

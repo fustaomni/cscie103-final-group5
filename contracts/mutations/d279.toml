@@ -1,0 +1,59 @@
+# contracts/mutations/d279.toml
+# D.279: course:vendor copies a course archive by its contents into the assignment's ignored data
+# folder and pins every file in a generated manifest; .gitattributes stores assignments as shipped.
+
+[[mutants]]
+id = "noise-vendored"
+file = "scripts/course_vendor.py"
+before = 'IGNORED_NAMES = frozenset({".DS_Store"})'
+after = "IGNORED_NAMES = frozenset()"
+killers = ["tests/test_course_vendor.py::test_course_files_are_copied_by_contents_and_pinned"]
+
+[[mutants]]
+id = "copy-not-rehashed"
+file = "scripts/course_vendor.py"
+before = "if digest(destination) != file.sha256:"
+after = "if False:"
+killers = ["tests/test_course_vendor.py::test_a_copy_differing_once_copied_is_undone"]
+
+[[mutants]]
+id = "preview-writes"
+file = "scripts/course_vendor.py"
+before = "    if not apply:"
+after = "    if False:"
+killers = ["tests/test_course_vendor.py::test_a_preview_writes_nothing"]
+
+[[mutants]]
+id = "differing-file-allowed"
+file = "policies/runs/course_vendor/course_vendor.rego"
+before = 'file.action == "differs"'
+after = 'file.action == "never"'
+killers = ["tests/test_course_vendor.py::test_a_course_file_with_other_bytes_is_refused"]
+
+[[mutants]]
+id = "empty-archive-allowed"
+file = "policies/runs/course_vendor/course_vendor.rego"
+before = 'count(object.get(input.course_vendor, "files", [])) == 0'
+after = 'count(object.get(input.course_vendor, "files", [])) == -1'
+killers = ["tests/test_course_vendor.py::test_an_archive_with_no_course_files_is_refused"]
+
+[[mutants]]
+id = "notebook-not-required"
+file = "policies/runs/course_vendor/course_vendor.rego"
+before = 'object.get(input.course_vendor, "notebook_found", false) == false'
+after = 'object.get(input.course_vendor, "notebook_found", false) == "never"'
+killers = ["tests/test_course_vendor.py::test_an_archive_without_a_course_notebook_is_refused"]
+
+[[mutants]]
+id = "differing-manifest-allowed"
+file = "policies/runs/course_vendor/course_vendor.rego"
+before = 'in {"differs", "unobserved"}'
+after = 'in {"unobserved"}'
+killers = ["tests/test_course_vendor.py::test_a_manifest_with_other_content_is_refused"]
+
+[[mutants]]
+id = "line-endings-normalized"
+file = ".gitattributes"
+before = "assignments/** -text"
+after = "assignments/** text"
+killers = ["tests/test_course_storage.py::test_every_assignment_file_is_stored_as_shipped"]

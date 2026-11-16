@@ -1,0 +1,31 @@
+# contracts/mutations/d287.toml
+# The gate judges the toolchain it runs in: the Nix gates only inside nix develop, publication
+# expecting only what that toolchain runs, and the snapshot keeping the marker (D.287).
+
+[[mutants]]
+id = "toolchain-unfiltered"
+file = "scripts/check_all.py"
+before = '    return tuple(spec for spec in chosen if spec.toolchain in ("any", available))'
+after = '    return tuple(chosen)'
+killers = ["tests/test_gate_toolchain.py::test_the_nix_gates_run_only_in_the_nix_toolchain"]
+
+[[mutants]]
+id = "marker-ignored"
+file = "scripts/check_all.py"
+before = '    return "nix" if environ.get(NIX_SHELL) else "mise"'
+after = '    return "nix"'
+killers = ["tests/test_gate_toolchain.py::test_the_toolchain_is_read_from_the_nix_shell_marker"]
+
+[[mutants]]
+id = "expectations-unfiltered"
+file = "scripts/publish_policy.py"
+before = '    return tuple(name for name in wanted if name not in skipped)'
+after = '    return wanted'
+killers = ["tests/test_gate_toolchain.py::test_publication_expects_only_the_gates_its_toolchain_runs"]
+
+[[mutants]]
+id = "marker-dropped"
+file = "scripts/snapshot_gate.py"
+before = '        if key in ALLOWED or key == NIX_SHELL or key.startswith(ALLOWED_PREFIXES)'
+after = '        if key in ALLOWED or key.startswith(ALLOWED_PREFIXES)'
+killers = ["tests/test_gate_toolchain.py::test_the_snapshot_keeps_the_nix_shell_marker"]

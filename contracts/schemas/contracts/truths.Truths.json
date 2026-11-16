@@ -1,0 +1,53 @@
+{
+  "ids": [
+    "truths/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "truths/v1: requirements and their writers, observations, and forbidden fields.",
+    "properties": {
+      "contract": {
+        "const": "truths/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "observations": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Observations",
+        "type": "array"
+      },
+      "requirement_writers": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Requirement Writers",
+        "type": "array"
+      },
+      "requirements": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Requirements",
+        "type": "array"
+      },
+      "verdict_fields": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Verdict Fields",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "requirements",
+      "requirement_writers",
+      "observations",
+      "verdict_fields"
+    ],
+    "title": "Truths",
+    "type": "object"
+  }
+}

@@ -1,0 +1,23 @@
+# contracts/mutations/d336.toml
+# D.336: a path the caller names is searched even where git ignores it; naming none is unchanged.
+
+[[mutants]]
+id = "exclusions-dropped"
+file = "scripts/source_search.py"
+before = '    exclusions = ("--no-exclude-standard",) if untracked and ignored else ()'
+after = "    exclusions = ()"
+killers = ["tests/test_source_search.py::test_a_named_ignored_file_is_searched"]
+
+[[mutants]]
+id = "named-paths-not-ignored"
+file = "scripts/source_search.py"
+before = "ignored=bool(paths), dialect=dialect)"
+after = "ignored=False, dialect=dialect)"
+killers = ["tests/test_source_search.py::test_a_named_ignored_file_is_searched"]
+
+[[mutants]]
+id = "ignored-everywhere"
+file = "scripts/source_search.py"
+before = "ignored=bool(paths), dialect=dialect)"
+after = "ignored=True, dialect=dialect)"
+killers = ["tests/test_source_search.py::test_an_unnamed_search_still_skips_ignored_files"]

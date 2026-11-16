@@ -1,0 +1,30 @@
+# contracts/mutations/d273.toml
+# D.273: a generated project takes a pinned template commit, clean, on a feature branch.
+
+[[mutants]]
+id = "unpinned-allowed"
+file = "policies/runs/template/update/update.rego"
+before = "\tnot regex.match(`^[0-9a-f]{40}$`, input.template_update.ref)"
+after = "\tnot regex.match(`^.*$`, input.template_update.ref)"
+killers = ["tests/test_template_update.py::test_an_unpinned_ref_is_refused"]
+
+[[mutants]]
+id = "dirty-allowed"
+file = "policies/runs/template/update/update.rego"
+before = "\tinput.template_update.clean == false"
+after = "\tinput.template_update.clean == \"never\""
+killers = ["tests/test_template_update.py::test_a_dirty_project_is_refused"]
+
+[[mutants]]
+id = "step-unnamed"
+file = "scripts/template_update.py"
+before = '    message = f"chore(template): update to template commit {ref[:12]}\n\nPlan-Step: {step}"'
+after = '    message = f"chore(template): update to template commit {ref[:12]}"'
+killers = ["tests/test_template_update.py::test_the_update_commit_names_its_plan_step"]
+
+[[mutants]]
+id = "update-skipped"
+file = "scripts/template_update.py"
+before = "            run_update(made.project, vcs_ref=made.ref, defaults=True, overwrite=True, quiet=True)"
+after = "            pass"
+killers = ["tests/test_template_update.py::test_a_pinned_update_applies_on_a_feature_branch"]

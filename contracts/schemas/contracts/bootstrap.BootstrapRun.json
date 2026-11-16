@@ -1,0 +1,50 @@
+{
+  "ids": [
+    "bootstrap-run/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "StepRun": {
+        "additionalProperties": false,
+        "properties": {
+          "exit_code": {
+            "title": "Exit Code",
+            "type": "integer"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "exit_code"
+        ],
+        "title": "StepRun",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "bootstrap-run/v1: every step that ran, in order, with how it ended.",
+    "properties": {
+      "contract": {
+        "const": "bootstrap-run/v1",
+        "default": "bootstrap-run/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "steps": {
+        "items": {
+          "$ref": "#/$defs/StepRun"
+        },
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "steps"
+    ],
+    "title": "BootstrapRun",
+    "type": "object"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "ids": [
+    "abort-plan/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "abort-plan/v1: what an abort would abandon, and every pointer it must leave alone.",
+    "properties": {
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "contract": {
+        "const": "abort-plan/v1",
+        "default": "abort-plan/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "head": {
+        "title": "Head",
+        "type": "string"
+      },
+      "operation": {
+        "enum": [
+          "rebase",
+          "merge",
+          "none"
+        ],
+        "title": "Operation",
+        "type": "string"
+      },
+      "reflog": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Reflog",
+        "type": "array"
+      }
+    },
+    "required": [
+      "operation",
+      "head",
+      "branch",
+      "reflog"
+    ],
+    "title": "AbortPlan",
+    "type": "object"
+  }
+}

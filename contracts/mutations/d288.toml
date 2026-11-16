@@ -1,0 +1,17 @@
+# contracts/mutations/d288.toml
+# policy decisions judges the committed bundle capture the fixtures gate keeps current, and
+# reads it from the one path that gate checks (D.288).
+
+[[mutants]]
+id = "bundle-judged-live"
+file = "scripts/evaluate_policies.py"
+before = '    return ResolvedBundle.model_validate_json(fixture.read_text(encoding="utf-8"))'
+after = '    return cli(ResolvedBundle, "bundle", "validate", "-t", "fixture", "--output", "json", cwd=ROOT)'
+killers = ["tests/test_policy_decisions_offline.py::test_the_bundle_is_judged_from_the_committed_fixture"]
+
+[[mutants]]
+id = "fixture-elsewhere"
+file = "scripts/evaluate_policies.py"
+before = 'def bundle_input(fixture: Path = FIXTURE) -> ResolvedBundle:'
+after = 'def bundle_input(fixture: Path = ROOT / "bundle.json") -> ResolvedBundle:'
+killers = ["tests/test_policy_decisions_offline.py::test_the_fixture_judged_is_the_one_ci_keeps_current"]

@@ -1,0 +1,30 @@
+# contracts/mutations/d363.toml
+# D.363: every workflow job declares a timeout, and a job running the gate keeps its report.
+
+[[mutants]]
+id = "timeout-read-as-set"
+file = "scripts/workflow_audit.py"
+before = "        timed=job.timeout_minutes is not None,"
+after = "        timed=True,"
+killers = ["tests/test_workflow_governance.py::test_a_job_without_a_timeout_is_refused"]
+
+[[mutants]]
+id = "gate-never-recognised"
+file = "scripts/workflow_audit.py"
+before = "        runs_gate=bool(gates),"
+after = "        runs_gate=False,"
+killers = ["tests/test_workflow_governance.py::test_a_gate_job_that_does_not_keep_its_report_is_refused"]
+
+[[mutants]]
+id = "report-never-kept"
+file = "scripts/workflow_audit.py"
+before = "        keeps_report=kept,"
+after = "        keeps_report=False,"
+killers = ["tests/test_workflow_governance.py::test_a_gate_job_that_keeps_its_report_raises_no_report_finding"]
+
+[[mutants]]
+id = "report-rule-inverted"
+file = "policies/runs/workflows/workflows.rego"
+before = "\tnot job.keeps_report"
+after = "\tjob.keeps_report"
+killers = ["tests/test_workflow_governance.py::test_a_gate_job_that_does_not_keep_its_report_is_refused"]

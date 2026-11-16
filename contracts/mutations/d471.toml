@@ -1,0 +1,9 @@
+# contracts/mutations/d471.toml
+# D.471: gh is a devShell package, held by the FAS-mode proof to the flake.
+
+[[mutants]]
+id = "gh-dropped-from-the-flake"
+file = "flake.nix"
+before = '            gh'
+after = '            hg'
+killers = ["tests/test_fas_mode.py::test_the_fas_mode_pins_the_flakes_tools"]

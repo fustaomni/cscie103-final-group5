@@ -1,0 +1,31 @@
+# contracts/mutations/d362.toml
+# D.362: concurrent gates run beside the sequential lane, each in its own temporary root; every
+# gate's line names its time; an unwritable report is refused before any gate runs.
+
+[[mutants]]
+id = "one-worker"
+file = "scripts/check_all.py"
+before = "    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:"
+after = "    with ThreadPoolExecutor(max_workers=1) as pool:"
+killers = ["tests/test_gate_concurrency.py::test_concurrent_gates_run_beside_the_sequential_lane"]
+
+[[mutants]]
+id = "temp-root-shared"
+file = "scripts/check_all.py"
+before = '            ran = run_gate(spec, {**os.environ, "PYTEST_DEBUG_TEMPROOT": root})'
+after = "            ran = run_gate(spec)"
+killers = ["tests/test_gate_concurrency.py::test_concurrent_gates_run_beside_the_sequential_lane"]
+
+[[mutants]]
+id = "duration-unprinted"
+file = "scripts/check_all.py"
+before = '''    return f"{'PASS' if ran.passed else 'FAIL'}  {ran.name} ({ran.duration_seconds:.1f}s){late}"'''
+after = '''    return f"{'PASS' if ran.passed else 'FAIL'}  {ran.name}{late}"'''
+killers = ["tests/test_gate_concurrency.py::test_each_gate_reports_its_own_duration"]
+
+[[mutants]]
+id = "report-checked-after-the-gates"
+file = "scripts/check_all.py"
+before = "        if refusal is not None:"
+after = "        if False:"
+killers = ["tests/test_gate_concurrency.py::test_an_unwritable_report_is_refused_before_any_gate_runs"]

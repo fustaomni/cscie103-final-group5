@@ -1,0 +1,53 @@
+{
+  "ids": [
+    "cli-boundary/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Caller": {
+        "additionalProperties": false,
+        "description": "A module that invokes the CLI itself, and why the boundary cannot serve it.",
+        "properties": {
+          "module": {
+            "minLength": 1,
+            "title": "Module",
+            "type": "string"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module",
+          "reason"
+        ],
+        "title": "Caller",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "cli-boundary/v1: every module allowed to invoke the CLI outside the boundary.",
+    "properties": {
+      "callers": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Caller"
+        },
+        "title": "Callers",
+        "type": "array"
+      },
+      "contract": {
+        "const": "cli-boundary/v1",
+        "title": "Contract",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract"
+    ],
+    "title": "Register",
+    "type": "object"
+  }
+}

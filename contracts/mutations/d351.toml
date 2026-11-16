@@ -1,0 +1,51 @@
+# contracts/mutations/d351.toml
+# D.351: every file this repository authors opens with its own path.
+
+[[mutants]]
+id = "head-widened"
+file = "scripts/policy_headers.py"
+before = "HEAD = 3"
+after = "HEAD = 5"
+killers = ["tests/test_policy_headers.py::test_a_path_buried_past_the_third_line_does_not_count"]
+
+[[mutants]]
+id = "vendored-ignored"
+file = "scripts/policy_headers.py"
+before = "if any(relative.startswith(entry.prefix) for entry in self.vendored):"
+after = "if False:"
+killers = ["tests/test_policy_headers.py::test_a_vendored_tree_is_exempt"]
+
+[[mutants]]
+id = "authored-file-not-preferred"
+file = "scripts/policy_headers.py"
+before = "if relative in self.authored:"
+after = "if False:"
+killers = ["tests/test_policy_headers.py::test_an_authored_file_inside_a_vendored_tree_is_checked"]
+
+[[mutants]]
+id = "any-format-asked"
+file = "scripts/policy_headers.py"
+before = "if Path(relative).suffix not in COMMENTABLE:"
+after = "if False:"
+killers = ["tests/test_policy_headers.py::test_an_unknown_format_is_skipped_rather_than_guessed"]
+
+[[mutants]]
+id = "baseline-ignored"
+file = "scripts/policy_headers.py"
+before = "missing=tuple(path for path in offenders if path not in baseline.paths),"
+after = "missing=tuple(offenders),"
+killers = ["tests/test_policy_headers.py::test_a_baselined_file_is_tolerated_but_a_new_one_is_not"]
+
+[[mutants]]
+id = "missing-allowed"
+file = "policies/runs/headers/headers.rego"
+before = "\tcount(input.headers.missing) > 0"
+after = "\tcount(input.headers.missing) > 9999"
+killers = ["tests/test_policy_headers.py::test_a_file_without_its_path_is_refused"]
+
+[[mutants]]
+id = "stale-allowed"
+file = "policies/runs/headers/headers.rego"
+before = "\tcount(input.headers.stale) > 0"
+after = "\tcount(input.headers.stale) > 9999"
+killers = ["tests/test_policy_headers.py::test_a_baseline_entry_that_names_its_path_now_is_refused_as_stale"]

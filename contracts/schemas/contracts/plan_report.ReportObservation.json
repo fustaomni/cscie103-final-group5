@@ -1,0 +1,47 @@
+{
+  "ids": [
+    "plan-report/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "plan-report/v1: which record was found, and whether it can be read as one moment.",
+    "properties": {
+      "contract": {
+        "const": "plan-report/v1",
+        "default": "plan-report/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "kept": {
+        "minimum": 0,
+        "title": "Kept",
+        "type": "integer"
+      },
+      "plan_matches": {
+        "title": "Plan Matches",
+        "type": "boolean"
+      },
+      "readable": {
+        "title": "Readable",
+        "type": "boolean"
+      },
+      "record": {
+        "title": "Record",
+        "type": "string"
+      }
+    },
+    "required": [
+      "record",
+      "kept",
+      "readable",
+      "plan_matches",
+      "detail"
+    ],
+    "title": "ReportObservation",
+    "type": "object"
+  }
+}

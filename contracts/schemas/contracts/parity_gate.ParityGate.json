@@ -1,0 +1,77 @@
+{
+  "ids": [
+    "parity-gate/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "OpenEntry": {
+        "additionalProperties": false,
+        "description": "One ledger entry neither done nor declined, and the step that would settle it.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "step"
+        ],
+        "title": "OpenEntry",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "parity-gate/v1: what is open, and which open entries this branch ports: facts only.",
+    "properties": {
+      "contract": {
+        "const": "parity-gate/v1",
+        "default": "parity-gate/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "title": "Declared",
+        "type": "boolean"
+      },
+      "named": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Named",
+        "type": "array"
+      },
+      "open": {
+        "items": {
+          "$ref": "#/$defs/OpenEntry"
+        },
+        "title": "Open",
+        "type": "array"
+      },
+      "porting": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Porting",
+        "type": "array"
+      }
+    },
+    "required": [
+      "declared",
+      "open",
+      "named",
+      "porting"
+    ],
+    "title": "ParityGate",
+    "type": "object"
+  }
+}

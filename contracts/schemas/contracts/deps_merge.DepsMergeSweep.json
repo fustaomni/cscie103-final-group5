@@ -1,0 +1,71 @@
+{
+  "ids": [
+    "deps-merge-sweep/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "LeftOpen": {
+        "additionalProperties": false,
+        "properties": {
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "reason"
+        ],
+        "title": "LeftOpen",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "deps-merge-sweep/v1: what was listed, what merged, and what was left open and why.",
+    "properties": {
+      "contract": {
+        "const": "deps-merge-sweep/v1",
+        "default": "deps-merge-sweep/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "left": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/LeftOpen"
+        },
+        "title": "Left",
+        "type": "array"
+      },
+      "listed": {
+        "title": "Listed",
+        "type": "boolean"
+      },
+      "merged": {
+        "default": [],
+        "items": {
+          "type": "integer"
+        },
+        "title": "Merged",
+        "type": "array"
+      },
+      "updates": {
+        "default": [],
+        "items": {
+          "type": "integer"
+        },
+        "title": "Updates",
+        "type": "array"
+      }
+    },
+    "required": [
+      "listed"
+    ],
+    "title": "DepsMergeSweep",
+    "type": "object"
+  }
+}

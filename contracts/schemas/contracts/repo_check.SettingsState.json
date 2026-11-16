@@ -1,0 +1,77 @@
+{
+  "ids": [
+    "repository-settings-state/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "MergeSettings": {
+        "additionalProperties": false,
+        "description": "The five merge settings the repository must hold, strictly typed.",
+        "properties": {
+          "allow_auto_merge": {
+            "title": "Allow Auto Merge",
+            "type": "boolean"
+          },
+          "allow_merge_commit": {
+            "title": "Allow Merge Commit",
+            "type": "boolean"
+          },
+          "allow_rebase_merge": {
+            "title": "Allow Rebase Merge",
+            "type": "boolean"
+          },
+          "allow_squash_merge": {
+            "title": "Allow Squash Merge",
+            "type": "boolean"
+          },
+          "delete_branch_on_merge": {
+            "title": "Delete Branch On Merge",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allow_auto_merge",
+          "allow_merge_commit",
+          "allow_squash_merge",
+          "allow_rebase_merge",
+          "delete_branch_on_merge"
+        ],
+        "title": "MergeSettings",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "repository-settings-state/v1: the declared settings and what GitHub reported.",
+    "properties": {
+      "contract": {
+        "const": "repository-settings-state/v1",
+        "default": "repository-settings-state/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "$ref": "#/$defs/MergeSettings"
+      },
+      "observed": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": "Observed",
+        "type": "object"
+      }
+    },
+    "required": [
+      "declared",
+      "observed"
+    ],
+    "title": "SettingsState",
+    "type": "object"
+  }
+}

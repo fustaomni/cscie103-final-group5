@@ -1,0 +1,30 @@
+# contracts/mutations/d378.toml
+# D.378: release:verify reproduces a tag without deploying it.
+
+[[mutants]]
+id = "job-unchecked"
+file = "scripts/release_verify.py"
+before = "            if job not in declared:"
+after = "            if False:"
+killers = ["tests/test_release_verify.py::test_a_job_the_tags_bundle_does_not_declare_is_refused"]
+
+[[mutants]]
+id = "record-unchecked"
+file = "scripts/release_verify.py"
+before = "    elif not run_id:"
+after = "    elif False:"
+killers = ["tests/test_release_verify.py::test_a_tag_without_a_recorded_run_is_refused"]
+
+[[mutants]]
+id = "deploys-instead"
+file = "scripts/release_verify.py"
+before = 'VALIDATE = ("databricks", "bundle", "validate",'
+after = 'VALIDATE = ("databricks", "bundle", "deploy",'
+killers = ["tests/test_release_verify.py::test_nothing_is_deployed_or_run"]
+
+[[mutants]]
+id = "undeclared-allowed"
+file = "policies/runs/release_verify/release_verify.rego"
+before = "\tinput.verify.failed_step == \"job\""
+after = "\tinput.verify.failed_step == \"never\""
+killers = ["tests/test_release_verify.py::test_a_job_the_tags_bundle_does_not_declare_is_refused"]

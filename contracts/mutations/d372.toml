@@ -1,0 +1,24 @@
+# contracts/mutations/d372.toml
+# D.372: pending is its own outcome with exit 8, and the ledger and the gateway record it as
+# pending, never as fail.
+
+[[mutants]]
+id = "pending-exits-as-failed"
+file = "scripts/command_outcome.py"
+before = '"refused": 2, "pending": 8}'
+after = '"refused": 2, "pending": 1}'
+killers = ["tests/test_command_outcome.py::test_a_pending_outcome_is_neither_a_failure_nor_a_refusal"]
+
+[[mutants]]
+id = "ledger-records-pending-as-fail"
+file = "scripts/run_ledger.py"
+before = 'return "pending"'
+after = 'return "fail"'
+killers = ["tests/test_run_ledger.py::test_a_pending_outcome_is_recorded_as_pending"]
+
+[[mutants]]
+id = "gateway-never-reads-pending"
+file = "scripts/run_task.py"
+before = 'if run.exit_code == EXIT_CODES["pending"]:'
+after = "if False:"
+killers = ["tests/test_run_task.py::test_a_task_exiting_pending_is_recorded_as_pending"]

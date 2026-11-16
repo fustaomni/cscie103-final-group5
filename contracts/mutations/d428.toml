@@ -1,0 +1,37 @@
+# contracts/mutations/d428.toml
+# D.428's guards, each broken once, and the proof that must notice (mutation:check).
+
+[[mutants]]
+id = "undeclared-started"
+file = "scripts/run_detach.py"
+before = "    known = task in declared"
+after = "    known = True"
+killers = ["tests/test_run_detach.py::test_an_undeclared_task_is_refused"]
+
+[[mutants]]
+id = "same-session"
+file = "scripts/run_detach.py"
+before = "                start_new_session=True,"
+after = "                start_new_session=False,"
+killers = ["tests/test_run_detach.py::test_a_detached_run_survives_its_terminal_closing"]
+
+[[mutants]]
+id = "launch-unrecorded"
+file = "scripts/run_detach.py"
+before = '    (runs / f"{run_id}.json").write_text(run.model_dump_json(indent=2), encoding="utf-8")'
+after = "    pass"
+killers = ["tests/test_run_detach.py::test_the_launch_is_recorded_with_its_task_pid_and_log"]
+
+[[mutants]]
+id = "summary-ignored"
+file = "scripts/run_detach.py"
+before = "    return seen.exit_code if seen.contract == SUMMARY_ID else None"
+after = "    return None"
+killers = ["tests/test_run_detach.py::test_run_watch_reports_running_then_the_exit_code"]
+
+[[mutants]]
+id = "never-running"
+file = "scripts/run_detach.py"
+before = "    return DetachedState(id=run_id, running=_alive(run.pid), exit_code=None)"
+after = "    return DetachedState(id=run_id, running=False, exit_code=None)"
+killers = ["tests/test_run_detach.py::test_run_watch_reports_running_then_the_exit_code"]

@@ -1,0 +1,58 @@
+{
+  "ids": [
+    "port-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "port-request/v1: what a port names, observed before anything is read.",
+    "properties": {
+      "contract": {
+        "const": "port-request/v1",
+        "default": "port-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "into": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Into"
+      },
+      "out": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Out"
+      },
+      "paths": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Paths",
+        "type": "array"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      }
+    },
+    "required": [
+      "into",
+      "out",
+      "source",
+      "paths"
+    ],
+    "title": "PortRequest",
+    "type": "object"
+  }
+}

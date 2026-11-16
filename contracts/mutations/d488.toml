@@ -1,0 +1,9 @@
+# contracts/mutations/d488.toml
+# D.488: branch:push carries pr's ssh keepalive through gitenv.
+
+[[mutants]]
+id = "keepalive-dropped"
+file = "scripts/branch_push.py"
+before = "        extra_env=_push_env(),"
+after = "        extra_env=None,"
+killers = ["tests/test_branch_push.py::test_the_push_keeps_its_ssh_connection_alive"]

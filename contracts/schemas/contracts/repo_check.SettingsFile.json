@@ -1,0 +1,67 @@
+{
+  "ids": [
+    "repository-settings/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "MergeSettings": {
+        "additionalProperties": false,
+        "description": "The five merge settings the repository must hold, strictly typed.",
+        "properties": {
+          "allow_auto_merge": {
+            "title": "Allow Auto Merge",
+            "type": "boolean"
+          },
+          "allow_merge_commit": {
+            "title": "Allow Merge Commit",
+            "type": "boolean"
+          },
+          "allow_rebase_merge": {
+            "title": "Allow Rebase Merge",
+            "type": "boolean"
+          },
+          "allow_squash_merge": {
+            "title": "Allow Squash Merge",
+            "type": "boolean"
+          },
+          "delete_branch_on_merge": {
+            "title": "Delete Branch On Merge",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allow_auto_merge",
+          "allow_merge_commit",
+          "allow_squash_merge",
+          "allow_rebase_merge",
+          "delete_branch_on_merge"
+        ],
+        "title": "MergeSettings",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "repository-settings/v1: contracts/repository-settings.json, as committed.",
+    "properties": {
+      "$comment": {
+        "default": "",
+        "title": "$Comment",
+        "type": "string"
+      },
+      "contract": {
+        "const": "repository-settings/v1",
+        "default": "repository-settings/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "settings": {
+        "$ref": "#/$defs/MergeSettings"
+      }
+    },
+    "required": [
+      "settings"
+    ],
+    "title": "SettingsFile",
+    "type": "object"
+  }
+}

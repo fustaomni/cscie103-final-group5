@@ -1,0 +1,22 @@
+# contracts/authored-trees.toml
+# WHAT THIS REPOSITORY AUTHORS, as opposed to what it keeps from elsewhere (D.351). Every
+# authored file in a format that can carry a comment opens with its own path; each exemption
+# below is a decision with its reason, not a directory nobody got to.
+contract = "authored-trees/v1"
+authored = [
+  "scripts/",
+  "bootstrap/",
+  "tests/",
+  "policies/",
+  "contracts/",
+  "context/",
+  ".github/",
+  "mise.toml",
+  "flake.nix",
+  "lefthook.yml",
+  "pyproject.toml",
+]
+
+[[vendored]]
+prefix = "tests/fixtures/"
+reason = "fixtures reproduce other repositories' files byte for byte; a header would name a path they do not have"

@@ -1,0 +1,30 @@
+# contracts/mutations/d438.toml
+# D.438's guards, each broken once, and the proof that must notice (mutation:check).
+
+[[mutants]]
+id = "tracker-not-proposed"
+file = "scripts/branches_prune.py"
+before = "        and (branch.position in WITHOUT_REMOTE or branch.upstream == INTEGRATION_UPSTREAM)\n"
+after = "        and branch.position in WITHOUT_REMOTE\n"
+killers = ["tests/test_branches_prune.py::test_a_merged_branch_tracking_the_integration_branch_is_proposed"]
+
+[[mutants]]
+id = "tracker-ref-wrong"
+file = "scripts/branches_prune.py"
+before = 'INTEGRATION_UPSTREAM = f"refs/remotes/{REMOTE}/{INTEGRATION_BRANCH}"'
+after = 'INTEGRATION_UPSTREAM = f"refs/heads/{INTEGRATION_BRANCH}"'
+killers = ["tests/test_branches_prune.py::test_a_merged_branch_tracking_the_integration_branch_is_proposed"]
+
+[[mutants]]
+id = "unmerged-tracker-proposed"
+file = "scripts/branches_prune.py"
+before = "        if branch.is_merged\n        and branch.held_by is None\n        and not branch.is_protected\n        and (branch.position"
+after = "        if True\n        and branch.held_by is None\n        and not branch.is_protected\n        and (branch.position"
+killers = ["tests/test_branches_prune.py::test_an_unmerged_branch_tracking_the_integration_branch_is_kept"]
+
+[[mutants]]
+id = "held-tracker-proposed"
+file = "scripts/branches_prune.py"
+before = "        and branch.held_by is None\n        and not branch.is_protected\n        and (branch.position"
+after = "        and True\n        and not branch.is_protected\n        and (branch.position"
+killers = ["tests/test_branches_prune.py::test_an_unmerged_branch_tracking_the_integration_branch_is_kept"]

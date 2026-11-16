@@ -1,0 +1,16 @@
+# contracts/mutations/d478.toml
+# D.478: machine:trust's declared task hands every digest to its script.
+
+[[mutants]]
+id = "digest-argument-single"
+file = "mise.toml"
+before = 'arg "[sha256]" var=#true help="The digest its reviewer names for each edited config'
+after = 'arg "[sha256]" help="The digest its reviewer names for each edited config'
+killers = ["tests/test_machine_trust_usage.py::test_the_declared_task_hands_every_digest_to_the_script"]
+
+[[mutants]]
+id = "digests-never-handed-on"
+file = "mise.toml"
+before = 'eval "set -- ${usage_sha256:-}"; '
+after = 'set --; '
+killers = ["tests/test_machine_trust_usage.py::test_the_declared_task_hands_every_digest_to_the_script"]

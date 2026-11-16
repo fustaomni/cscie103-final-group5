@@ -1,0 +1,30 @@
+# contracts/mutations/d466.toml
+# D.466: every sibling task and the survey read one declared location, with ~ expanded.
+
+[[mutants]]
+id = "declared-path-ignored"
+file = "scripts/sibling_checkout.py"
+before = '    return parent / sibling.name if place is None else place'
+after = '    return parent / sibling.name'
+killers = ["tests/test_sibling_location.py::test_a_sibling_is_judged_where_siblings_toml_declares_it"]
+
+[[mutants]]
+id = "relative-read-from-the-hub"
+file = "scripts/centralization_survey.py"
+before = '    base = home(ROOT if root is None else root)'
+after = '    base = home(ROOT)'
+killers = ["tests/test_sibling_location.py::test_a_relative_path_resolves_from_the_checkouts_root"]
+
+[[mutants]]
+id = "survey-home-left-unexpanded"
+file = "scripts/centralization_survey.py"
+before = '        name: (base / Path(path).expanduser()).resolve()'
+after = '        name: (base / path).resolve()'
+killers = ["tests/test_sibling_location.py::test_a_home_relative_path_resolves_under_the_home_directory"]
+
+[[mutants]]
+id = "missing-register-read"
+file = "scripts/sibling_checkout.py"
+before = '    text = register.read_text(encoding="utf-8") if register.exists() else ""'
+after = '    text = register.read_text(encoding="utf-8")'
+killers = ["tests/test_sibling_location.py::test_a_project_without_the_register_keeps_the_derived_location"]

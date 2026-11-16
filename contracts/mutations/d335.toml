@@ -1,0 +1,30 @@
+# contracts/mutations/d335.toml
+# D.335: a merge-queue removal is confirmed on a second consecutive poll and refused with its reason.
+
+[[mutants]]
+id = "confirmations-one"
+file = "scripts/pr.py"
+before = "REMOVAL_CONFIRMATIONS = 2"
+after = "REMOVAL_CONFIRMATIONS = 1"
+killers = ["tests/test_merge_queue.py::test_a_removal_is_confirmed_on_a_second_poll"]
+
+[[mutants]]
+id = "reason-dropped"
+file = "scripts/pr.py"
+before = '    return reasons[-1] if reasons else "GitHub recorded no reason"'
+after = '    return "GitHub recorded no reason"'
+killers = ["tests/test_merge_queue.py::test_a_confirmed_removal_names_its_reason"]
+
+[[mutants]]
+id = "reason-not-raised"
+file = "scripts/pr.py"
+before = "                    named = removal(seen)"
+after = '                    named = "removed"'
+killers = ["tests/test_merge_queue.py::test_a_confirmed_removal_names_its_reason"]
+
+[[mutants]]
+id = "count-not-reset"
+file = "scripts/pr.py"
+before = "                unqueued = 0"
+after = "                pass"
+killers = ["tests/test_merge_queue.py::test_a_requeued_pull_request_starts_its_count_again"]

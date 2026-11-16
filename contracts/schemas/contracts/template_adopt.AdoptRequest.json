@@ -1,0 +1,69 @@
+{
+  "ids": [
+    "template-adopt/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "template-adopt/v1: the sibling as observed, and the files it keeps.",
+    "properties": {
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "clean": {
+        "title": "Clean",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "template-adopt/v1",
+        "default": "template-adopt/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "generated": {
+        "title": "Generated",
+        "type": "boolean"
+      },
+      "kept": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Kept",
+        "type": "array"
+      },
+      "ref": {
+        "title": "Ref",
+        "type": "string"
+      },
+      "repository": {
+        "title": "Repository",
+        "type": "boolean"
+      },
+      "sibling": {
+        "title": "Sibling",
+        "type": "string"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      },
+      "step": {
+        "title": "Step",
+        "type": "string"
+      }
+    },
+    "required": [
+      "sibling",
+      "source",
+      "ref",
+      "step",
+      "repository",
+      "clean",
+      "branch",
+      "generated",
+      "kept"
+    ],
+    "title": "AdoptRequest",
+    "type": "object"
+  }
+}

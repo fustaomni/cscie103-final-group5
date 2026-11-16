@@ -1,0 +1,45 @@
+# contracts/mutations/d305.toml
+# The hub surveys every declared sibling both ways; an unreadable one or an empty declaration is
+# refused (D.305). Each mutant is applied alone, so two may anchor the same line.
+
+[[mutants]]
+id = "up-unlisted"
+file = "scripts/centralization_survey.py"
+before = "        measured.append(Measured(name, tuple(sorted(theirs - ours)), len(ours - theirs)))"
+after = "        measured.append(Measured(name, (), len(ours - theirs)))"
+killers = ["tests/test_centralization_survey.py::test_a_capability_only_a_sibling_has_is_listed"]
+
+[[mutants]]
+id = "down-uncounted"
+file = "scripts/centralization_survey.py"
+before = "        measured.append(Measured(name, tuple(sorted(theirs - ours)), len(ours - theirs)))"
+after = "        measured.append(Measured(name, tuple(sorted(theirs - ours)), 0))"
+killers = ["tests/test_centralization_survey.py::test_the_hub_capabilities_a_sibling_lacks_are_counted"]
+
+[[mutants]]
+id = "unreadable-passed"
+file = "scripts/centralization_survey.py"
+before = "    return tuple(name for name, root in siblings.items() if not (root / \"mise.toml\").is_file())"
+after = "    return ()"
+killers = ["tests/test_centralization_survey.py::test_an_unreadable_declared_sibling_is_refused_by_name"]
+
+[[mutants]]
+id = "empty-passed"
+file = "scripts/centralization_survey.py"
+before = "    if not siblings:"
+after = "    if False:"
+killers = ["tests/test_centralization_survey.py::test_a_survey_with_no_declared_sibling_is_refused"]
+
+[[mutants]]
+id = "empty-allowed"
+file = "policies/runs/centralization_survey/centralization_survey.rego"
+before = "\tcount(input.centralization_survey.declared) == 0"
+after = "\tfalse"
+killers = ["tests/test_centralization_survey.py::test_an_empty_declaration_is_refused_by_its_code"]
+
+[[mutants]]
+id = "unreadable-allowed"
+file = "policies/runs/centralization_survey/centralization_survey.rego"
+before = "\tsome name in input.centralization_survey.unreadable"
+after = "\tsome name in []"
+killers = ["tests/test_centralization_survey.py::test_an_unreadable_sibling_is_refused_by_its_code"]

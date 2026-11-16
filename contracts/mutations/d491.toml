@@ -1,0 +1,16 @@
+# contracts/mutations/d491.toml
+# D.491: a dispatcher takes the effect and the lock of the task it dispatches.
+
+[[mutants]]
+id = "dispatcher-own-effect"
+file = "scripts/run_task.py"
+before = "    mutating = (inner or task) not in reads"
+after = "    mutating = task not in reads"
+killers = ["tests/test_run_gateway.py::test_a_dispatched_read_only_task_takes_no_lock"]
+
+[[mutants]]
+id = "dispatcher-own-lock"
+file = "scripts/run_task.py"
+before = '    key = task if inner is None else " ".join((task, *arguments[: DISPATCH[task] + 1]))'
+after = "    key = task"
+killers = ["tests/test_run_gateway.py::test_dispatches_of_different_tasks_never_refuse_each_other"]

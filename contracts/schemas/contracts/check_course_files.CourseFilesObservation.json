@@ -1,0 +1,90 @@
+{
+  "ids": [
+    "course-files/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "ManifestJudgement": {
+        "additionalProperties": false,
+        "description": "One course manifest, judged: readable, generated, and its files where they are staged.",
+        "properties": {
+          "differing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Differing",
+            "type": "array"
+          },
+          "generated": {
+            "title": "Generated",
+            "type": "boolean"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "readable": {
+            "title": "Readable",
+            "type": "boolean"
+          },
+          "staged": {
+            "enum": [
+              "absent",
+              "complete",
+              "partial"
+            ],
+            "title": "Staged",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "readable",
+          "generated",
+          "staged",
+          "missing",
+          "differing"
+        ],
+        "title": "ManifestJudgement",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "course-files/v1: every course manifest here, and every committed one now gone.",
+    "properties": {
+      "contract": {
+        "const": "course-files/v1",
+        "default": "course-files/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "dropped": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Dropped",
+        "type": "array"
+      },
+      "manifests": {
+        "items": {
+          "$ref": "#/$defs/ManifestJudgement"
+        },
+        "title": "Manifests",
+        "type": "array"
+      }
+    },
+    "required": [
+      "manifests",
+      "dropped"
+    ],
+    "title": "CourseFilesObservation",
+    "type": "object"
+  }
+}

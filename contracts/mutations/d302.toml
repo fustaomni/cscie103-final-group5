@@ -1,0 +1,52 @@
+# contracts/mutations/d302.toml
+# Every branch refuses a force push on the remote: the guard is observed, judged on each way it
+# could leak, and applied (D.302). Rego anchors use \t escapes: no literal tab is ever pasted.
+
+[[mutants]]
+id = "absent-allowed"
+file = "policies/runs/check_ruleset/check_ruleset.rego"
+before = "\tnot guard.found"
+after = "\tfalse"
+killers = ["tests/test_ruleset.py::test_every_branch_refuses_a_force_push"]
+
+[[mutants]]
+id = "inactive-allowed"
+file = "policies/runs/check_ruleset/check_ruleset.rego"
+before = "\tguard.enforcement != \"active\""
+after = "\tfalse"
+killers = ["tests/test_ruleset.py::test_a_guard_that_lets_a_force_push_through_is_refused[inactive]"]
+
+[[mutants]]
+id = "sparing-allowed"
+file = "policies/runs/check_ruleset/check_ruleset.rego"
+before = "\tnot \"~ALL\" in guard.refs"
+after = "\tfalse"
+killers = ["tests/test_ruleset.py::test_a_guard_that_lets_a_force_push_through_is_refused[sparing]"]
+
+[[mutants]]
+id = "ruleless-allowed"
+file = "policies/runs/check_ruleset/check_ruleset.rego"
+before = "\tnot \"non_fast_forward\" in guard.rule_types"
+after = "\tfalse"
+killers = ["tests/test_ruleset.py::test_a_guard_that_lets_a_force_push_through_is_refused[ruleless]"]
+
+[[mutants]]
+id = "bypass-allowed"
+file = "policies/runs/check_ruleset/check_ruleset.rego"
+before = "\tnot guard.bypass_actor_count == 0"
+after = "\tfalse"
+killers = ["tests/test_ruleset.py::test_a_guard_that_lets_a_force_push_through_is_refused[bypassed]"]
+
+[[mutants]]
+id = "guard-misread"
+file = "scripts/check_ruleset.py"
+before = '    match = next((summary for summary in listing if summary.name == FORCE_GUARD_NAME), None)'
+after = '    match = next((summary for summary in listing if summary.name == RULESET_NAME), None)'
+killers = ["tests/test_ruleset.py::test_every_branch_refuses_a_force_push"]
+
+[[mutants]]
+id = "guard-unapplied"
+file = "scripts/repo_configure.py"
+before = '        apply_ruleset(gh, FORCE_GUARD_NAME, FORCE_GUARD)'
+after = '        pass'
+killers = ["tests/test_repo_settings.py::test_settings_and_ruleset_are_applied_then_verified"]

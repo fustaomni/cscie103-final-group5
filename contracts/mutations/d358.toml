@@ -1,0 +1,37 @@
+# contracts/mutations/d358.toml
+# D.358: env:describe reports which declared variables are set, never their values.
+
+[[mutants]]
+id = "presence-ignored"
+file = "scripts/env_describe.py"
+before = "set=name in present"
+after = "set=False"
+killers = ["tests/test_env_describe.py::test_env_describe_reports_every_declared_variable_set_or_not"]
+
+[[mutants]]
+id = "secret-unmarked"
+file = "scripts/env_describe.py"
+before = "secret=name in secrets"
+after = "secret=False"
+killers = ["tests/test_env_describe.py::test_env_describe_reports_every_declared_variable_set_or_not"]
+
+[[mutants]]
+id = "undeclared-dropped"
+file = "scripts/env_describe.py"
+before = "undeclared = tuple(sorted(unknown_owned_variables()))"
+after = "undeclared = ()"
+killers = ["tests/test_env_describe.py::test_an_undeclared_owned_variable_is_named_not_shown"]
+
+[[mutants]]
+id = "undeclared-values-printed"
+file = "scripts/env_describe.py"
+before = "undeclared = tuple(sorted(unknown_owned_variables()))"
+after = "undeclared = tuple(sorted(unknown_owned_variables().values()))"
+killers = ["tests/test_env_describe.py::test_env_describe_never_prints_a_value"]
+
+[[mutants]]
+id = "validated-before-described"
+file = "scripts/env_describe.py"
+before = "    present = set_aliases()"
+after = '    present = set_aliases() if __import__("environment").snapshot() else set()'
+killers = ["tests/test_env_describe.py::test_a_malformed_declared_value_is_still_reported_as_set"]

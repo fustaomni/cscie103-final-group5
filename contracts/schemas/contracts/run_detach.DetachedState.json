@@ -1,0 +1,43 @@
+{
+  "ids": [
+    "detached-state/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "detached-state/v1: a launch read back: still running, or exited with its code.",
+    "properties": {
+      "contract": {
+        "const": "detached-state/v1",
+        "default": "detached-state/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "exit_code": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Exit Code"
+      },
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "running": {
+        "title": "Running",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "running",
+      "exit_code"
+    ],
+    "title": "DetachedState",
+    "type": "object"
+  }
+}

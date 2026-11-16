@@ -1,0 +1,86 @@
+# contracts/mutations/d293.toml
+# D.293: the anchored ledger, the gated trust, the re-trusts, the CI lane and the FAS auto_install.
+
+[[mutants]]
+id = "held-dropped"
+file = "scripts/run_ledger.py"
+before = "        held[position] = (record.run_id, record.sha256)"
+after = "        pass"
+killers = ["tests/test_ledger_anchor.py::test_an_anchor_never_moves_past_a_broken_one"]
+
+[[mutants]]
+id = "anchor-never-broken"
+file = "scripts/run_ledger.py"
+before = "    return held.get(anchor.position) != (anchor.run_id, anchor.sha256)"
+after = "    return False"
+killers = ["tests/test_ledger_anchor.py::test_an_anchor_never_moves_past_a_broken_one"]
+
+[[mutants]]
+id = "anchor-rule-blind"
+file = "policies/runs/ledger/ledger.rego"
+before = "\tinput.ledger.anchor_broken"
+after = "\tfalse"
+killers = ["tests/test_ledger_anchor.py::test_a_broken_anchor_is_refused_by_the_ledger_policy"]
+
+[[mutants]]
+id = "trust-ungated"
+file = "scripts/machine_trust.py"
+before = "    trusted = allowed and run([\"mise\", \"trust\", str(config)], Path.home(), None).returncode == 0"
+after = "    trusted = run([\"mise\", \"trust\", str(config)], Path.home(), None).returncode == 0"
+killers = ["tests/test_machine_tasks.py::test_the_trust_task_gates_before_it_trusts"]
+
+[[mutants]]
+id = "ungated-allowed"
+file = "policies/runs/machine_trust/machine_trust.rego"
+before = "\tnot decision.committed"
+after = "\tfalse"
+killers = ["tests/test_machine_tasks.py::test_a_config_its_gate_refused_is_never_reported_trusted"]
+
+[[mutants]]
+id = "sync-retrusts-always"
+file = "scripts/sync.py"
+before = "    if diff.returncode == 0:"
+after = "    if False:"
+killers = ["tests/test_sync_retrust.py::test_a_sync_that_leaves_mise_toml_alone_trusts_nothing"]
+
+[[mutants]]
+id = "sync-refusal-swallowed"
+file = "scripts/sync.py"
+before = "    if not decision.trusted:"
+after = "    if False:"
+killers = ["tests/test_sync_retrust.py::test_a_refused_retrust_fails_the_sync"]
+
+[[mutants]]
+id = "refresh-retrusts-always"
+file = "scripts/worktree.py"
+before = "    if diff.returncode == 0:"
+after = "    if False:"
+killers = ["tests/test_worktree_retrust.py::test_a_refresh_that_leaves_mise_toml_alone_trusts_nothing"]
+
+[[mutants]]
+id = "refresh-refusal-swallowed"
+file = "scripts/worktree.py"
+before = "    if not decision.trusted:"
+after = "    if False:"
+killers = ["tests/test_worktree_retrust.py::test_a_refused_retrust_fails_the_refresh"]
+
+[[mutants]]
+id = "refresh-retrust-unwired"
+file = "scripts/worktree.py"
+before = "    _retrust_if_rewritten(path, before)\n"
+after = "    pass\n"
+killers = ["tests/test_worktree_retrust.py::test_a_refresh_that_changes_mise_toml_retrusts_it"]
+
+[[mutants]]
+id = "machine-lane-dropped"
+file = "scripts/check_all.py"
+before = "    chosen = (spec for spec in chosen if hooks or not ci or spec.runs_in_ci or spec.name in also)"
+after = "    chosen = (spec for spec in chosen if hooks or spec.runs_in_ci or spec.name in also)"
+killers = ["tests/test_machine_lane.py::test_a_machine_claim_runs_here_and_never_on_ci"]
+
+[[mutants]]
+id = "auto-install-on"
+file = "mise.ood.toml"
+before = "auto_install = false"
+after = "auto_install = true"
+killers = ["tests/test_task_coverage.py::test_a_tool_arrives_only_through_tools_install"]

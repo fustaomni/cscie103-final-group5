@@ -1,0 +1,58 @@
+{
+  "ids": [
+    "green-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "green-request/v1: a GREEN run's scope, its reason, its targets and its required proofs.",
+    "properties": {
+      "contract": {
+        "const": "green-request/v1",
+        "default": "green-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "explanation": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Explanation"
+      },
+      "required": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Required",
+        "type": "array"
+      },
+      "scope": {
+        "enum": [
+          "full",
+          "selected"
+        ],
+        "title": "Scope",
+        "type": "string"
+      },
+      "targets": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Targets",
+        "type": "array"
+      }
+    },
+    "required": [
+      "scope",
+      "explanation",
+      "required",
+      "targets"
+    ],
+    "title": "GreenRequest",
+    "type": "object"
+  }
+}

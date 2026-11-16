@@ -1,0 +1,45 @@
+# contracts/mutations/d281.toml
+# D.281: a release re-run from a clean checkout of its tag, verified only when it all holds.
+
+[[mutants]]
+id = "unresolved-allowed"
+file = "policies/runs/release_verify/release_verify.rego"
+before = "\tinput.verify.resolved == false"
+after = "\tinput.verify.resolved == \"never\""
+killers = ["tests/test_release_verify.py::test_the_tag_is_resolved_before_anything_is_checked_out"]
+
+[[mutants]]
+id = "failed-run-allowed"
+file = "policies/runs/release_verify/release_verify.rego"
+before = "\tinput.verify.result_state != \"SUCCESS\""
+after = "\tinput.verify.result_state == \"never\""
+killers = ["tests/test_release_verify.py::test_a_run_that_did_not_succeed_fails_the_verification"]
+
+[[mutants]]
+id = "ambiguity-allowed"
+file = "policies/runs/release_verify/release_verify.rego"
+before = "\tinput.verify.notebook_views != 1"
+after = "\tinput.verify.notebook_views == 99"
+killers = ["tests/test_release_verify.py::test_an_export_of_several_notebooks_fails_the_verification"]
+
+[[mutants]]
+id = "empty-allowed"
+file = "policies/runs/release_verify/release_verify.rego"
+before = "\tinput.verify.export_bytes < input.verify.minimum_bytes"
+after = "\tinput.verify.export_bytes < 0"
+killers = ["tests/test_release_verify.py::test_an_export_too_small_to_hold_outputs_fails_the_verification"]
+
+
+[[mutants]]
+id = "runs-from-the-working-tree"
+file = "scripts/release_verify.py"
+before = "        yield tree"
+after = "        yield root"
+killers = ["tests/test_release_verify.py::test_a_release_is_verified_from_a_clean_checkout_of_its_tag"]
+
+[[mutants]]
+id = "checkout-left-behind"
+file = "scripts/release_verify.py"
+before = "        git(\"worktree\", \"remove\", str(tree), cwd=root)"
+after = "        pass"
+killers = ["tests/test_release_verify.py::test_the_checkout_is_removed_whatever_happens"]

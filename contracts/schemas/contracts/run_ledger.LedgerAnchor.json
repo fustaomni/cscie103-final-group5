@@ -1,0 +1,45 @@
+{
+  "ids": [
+    "ledger-anchor/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "ledger-anchor/v1: the ledger's record at a position has this run id and digest (D.293).\n\nCommitted and pushed, it sits where no process writing the ledger can reach. An append never\ndisturbs it; cutting the tail, or cutting it and writing new records in its place, does.",
+    "properties": {
+      "contract": {
+        "const": "ledger-anchor/v1",
+        "default": "ledger-anchor/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "ledger": {
+        "minLength": 1,
+        "title": "Ledger",
+        "type": "string"
+      },
+      "position": {
+        "exclusiveMinimum": 0,
+        "title": "Position",
+        "type": "integer"
+      },
+      "run_id": {
+        "pattern": "^[0-9a-f]{32}$",
+        "title": "Run Id",
+        "type": "string"
+      },
+      "sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Sha256",
+        "type": "string"
+      }
+    },
+    "required": [
+      "ledger",
+      "position",
+      "run_id",
+      "sha256"
+    ],
+    "title": "LedgerAnchor",
+    "type": "object"
+  }
+}

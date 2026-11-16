@@ -1,0 +1,66 @@
+{
+  "ids": [
+    "template-update/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "template-update/v1: the project as observed, and the commit it would move to.",
+    "properties": {
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "clean": {
+        "title": "Clean",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "template-update/v1",
+        "default": "template-update/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "current": {
+        "title": "Current",
+        "type": "string"
+      },
+      "generated": {
+        "title": "Generated",
+        "type": "boolean"
+      },
+      "project": {
+        "title": "Project",
+        "type": "string"
+      },
+      "ref": {
+        "title": "Ref",
+        "type": "string"
+      },
+      "repository": {
+        "title": "Repository",
+        "type": "boolean"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      },
+      "step": {
+        "title": "Step",
+        "type": "string"
+      }
+    },
+    "required": [
+      "project",
+      "ref",
+      "step",
+      "repository",
+      "clean",
+      "branch",
+      "generated",
+      "current",
+      "source"
+    ],
+    "title": "UpdateRequest",
+    "type": "object"
+  }
+}

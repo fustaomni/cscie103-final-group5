@@ -1,0 +1,31 @@
+# contracts/mutations/d349.toml
+# D.349: deps:merge sweeps only Dependabot's updates, leaves a refused one open and goes on, and
+# refuses a list it could not read.
+
+[[mutants]]
+id = "author-unfiltered"
+file = "scripts/deps_merge.py"
+before = "    ours = [update for update in listed if update.author.login == DEPENDENCY_AUTHOR]"
+after = "    ours = list(listed)"
+killers = ["tests/test_deps_merge.py::test_only_dependabot_updates_are_swept"]
+
+[[mutants]]
+id = "sweep-stops-at-first-refusal"
+file = "scripts/deps_merge.py"
+before = "            refusal = str(stopped)"
+after = "            raise"
+killers = ["tests/test_deps_merge.py::test_every_ready_update_merges_and_one_not_ready_is_left_open"]
+
+[[mutants]]
+id = "returned-refusal-counted-merged"
+file = "scripts/deps_merge.py"
+before = "        if refusal is None:"
+after = "        if True:"
+killers = ["tests/test_deps_merge.py::test_every_ready_update_merges_and_one_not_ready_is_left_open"]
+
+[[mutants]]
+id = "list-unread-rule-neutralised"
+file = "policies/runs/deps_merge/deps_merge.rego"
+before = "\tsweep.listed == false"
+after = "\tsweep.listed == \"never\""
+killers = ["tests/test_deps_merge.py::test_an_unreadable_list_is_refused_never_reported_empty"]

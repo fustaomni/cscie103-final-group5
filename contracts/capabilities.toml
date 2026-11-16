@@ -1,0 +1,1042 @@
+# contracts/capabilities.toml
+# capabilities/v1 (D.292): every task as a versioned capability, planned by
+# capabilities:draft and held to mise.toml and each implementation by its proofs.
+contract = "capabilities/v1"
+
+[[capabilities]]
+task = "actions:pin"
+version = "1.0.0"
+implementation = "scripts/actions_pin.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "artifacts:path"
+version = "1.0.0"
+implementation = "scripts/artifacts_path.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "audit:assertions"
+version = "1.0.0"
+implementation = "scripts/assertion_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "audit:capabilities"
+version = "1.0.0"
+implementation = "scripts/capability_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "audit:evidence"
+version = "1.0.0"
+implementation = "scripts/evidence_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "audit:exemptions"
+version = "1.0.0"
+implementation = "scripts/exemptions.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "audit:layers"
+version = "1.0.0"
+implementation = "scripts/layer_audit.py"
+emits = "text"
+
+[[capabilities]]
+task = "audit:models"
+version = "1.0.0"
+implementation = "scripts/model_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "audit:problems"
+version = "1.0.0"
+implementation = "scripts/problem_codes.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "audit:schemas"
+version = "1.0.0"
+implementation = "scripts/schema_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "audit:suppressions"
+version = "1.0.0"
+implementation = "scripts/suppression_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "audit:workflows"
+version = "1.0.0"
+implementation = "scripts/workflow_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "auth:describe"
+version = "1.0.0"
+implementation = "scripts/auth_describe.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "auth:federate-ci"
+version = "1.0.0"
+implementation = "scripts/ci_federation.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "auth:login"
+version = "1.0.0"
+implementation = "scripts/auth_login.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "auth:rotate-ci-secret"
+version = "1.0.0"
+implementation = "scripts/ci_secret.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bootstrap"
+version = "1.0.0"
+implementation = "scripts/bootstrap.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bootstrap:catalog"
+version = "1.0.0"
+implementation = "scripts/bootstrap_catalog.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bootstrap:identity"
+version = "2.0.0"
+implementation = "scripts/bootstrap_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bootstrap:toolchain"
+version = "1.0.0"
+implementation = "scripts/bootstrap_toolchain.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "branch:push"
+version = "1.0.0"
+implementation = "scripts/branch_push.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "branches:back-merge"
+version = "1.0.0"
+implementation = "scripts/back_merge.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "branches:prune"
+version = "1.0.0"
+implementation = "scripts/branches_prune.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "branches:retire"
+version = "1.0.0"
+implementation = "scripts/branches_retire.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bundle:deploy"
+version = "1.0.0"
+implementation = "scripts/bundle.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bundle:run"
+version = "1.0.0"
+implementation = "scripts/bundle.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "capabilities:draft"
+version = "1.0.0"
+implementation = "scripts/capabilities.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "capabilities:list"
+version = "1.0.0"
+implementation = "scripts/capabilities.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "centralization:inventory"
+version = "1.0.0"
+implementation = "scripts/centralization.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "centralization:record"
+version = "1.0.0"
+implementation = "scripts/centralization.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "centralization:survey"
+version = "1.0.0"
+implementation = "scripts/centralization_survey.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "check"
+version = "1.0.0"
+implementation = "scripts/check_all.py"
+emits = "text"
+
+[[capabilities]]
+task = "check:ci"
+version = "1.0.0"
+implementation = "scripts/check_all.py"
+emits = "text"
+
+[[capabilities]]
+task = "check:config-policy"
+version = "1.0.0"
+implementation = "scripts/config_policy.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "check:course-files"
+version = "1.0.0"
+implementation = "scripts/check_course_files.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "check:deps"
+version = "1.0.0"
+implementation = "scripts/check_deps.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "check:env-parity"
+version = "1.0.0"
+implementation = "scripts/check_env_parity.py"
+emits = "text"
+
+[[capabilities]]
+task = "check:fixtures"
+version = "1.0.0"
+implementation = "scripts/update_fixtures.py"
+emits = "text"
+
+[[capabilities]]
+task = "check:offline"
+version = "1.0.0"
+implementation = "scripts/check_all.py"
+emits = "text"
+
+[[capabilities]]
+task = "check:parity"
+version = "1.0.0"
+implementation = "scripts/parity_gate.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "check:policy"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "check:policy-decisions"
+version = "1.0.0"
+implementation = "scripts/evaluate_policies.py"
+emits = "text"
+
+[[capabilities]]
+task = "check:prereqs"
+version = "1.0.0"
+implementation = "scripts/check_prereqs.py"
+emits = "text"
+
+[[capabilities]]
+task = "check:ruleset"
+version = "1.0.0"
+implementation = "scripts/check_ruleset.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "ci:report"
+version = "1.0.0"
+implementation = "scripts/ci_report.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "ci:rerun"
+version = "1.0.0"
+implementation = "scripts/ci_rerun.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "claims:audit"
+version = "1.0.0"
+implementation = "scripts/claims_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "commit"
+version = "1.0.0"
+implementation = "scripts/commit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "commit:unstage"
+version = "1.0.0"
+implementation = "scripts/commit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "course:vendor"
+version = "1.0.0"
+implementation = "scripts/course_vendor.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "data:load"
+version = "1.0.0"
+implementation = "scripts/load_assignment_data.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "data:stage"
+version = "1.0.0"
+implementation = "scripts/data_stage.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deps:add"
+version = "1.0.0"
+implementation = "scripts/deps_add.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deps:install"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "deps:merge"
+version = "1.0.0"
+implementation = "scripts/deps_merge.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deps:remove"
+version = "1.0.0"
+implementation = "scripts/deps_remove.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deps:upgrade"
+version = "1.0.0"
+implementation = "scripts/deps_upgrade.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "env:describe"
+version = "1.0.0"
+implementation = "scripts/env_describe.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "export:copy"
+version = "1.0.0"
+implementation = "scripts/export_copy.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "fixtures:update"
+version = "1.0.0"
+implementation = "scripts/update_fixtures.py"
+emits = "text"
+
+[[capabilities]]
+task = "fmt"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "hook:fast-forward"
+version = "1.0.0"
+implementation = "scripts/push_lineage.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "identity:set"
+version = "1.0.0"
+implementation = "scripts/project_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "keys:provision"
+version = "1.0.0"
+implementation = "scripts/signing.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "keys:revoke"
+version = "1.0.0"
+implementation = "scripts/signing.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "keys:rotate"
+version = "1.0.0"
+implementation = "scripts/signing.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "ledger:anchor"
+version = "1.0.0"
+implementation = "scripts/ledger_anchor.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "lint"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "machine:mode"
+version = "1.0.0"
+implementation = "scripts/machine_mode.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "machine:trust"
+version = "1.0.0"
+implementation = "scripts/machine_trust.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "merge:abort"
+version = "1.0.0"
+implementation = "scripts/merge_state.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "mise:bootstrap"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "mutation:check"
+version = "1.0.0"
+implementation = "scripts/mutation_check.py"
+emits = "text"
+
+[[capabilities]]
+task = "nix:bootstrap"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "nix:contract"
+version = "1.0.0"
+implementation = "scripts/nix_contract.py"
+emits = "text"
+
+[[capabilities]]
+task = "nix:flake-check"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "nix:lock-update"
+version = "1.0.0"
+implementation = "scripts/nix_lock_update.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "nix:policy"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "nix:shell"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "notebook:html"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "plan:add"
+version = "1.0.0"
+implementation = "scripts/plan_edit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:amend"
+version = "1.0.0"
+implementation = "scripts/plan_edit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:init"
+version = "1.0.0"
+implementation = "scripts/plan_init.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:matrix"
+version = "1.0.0"
+implementation = "scripts/plan_matrix.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:parity"
+version = "1.0.0"
+implementation = "scripts/plan_parity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:record"
+version = "1.0.0"
+implementation = "scripts/plan_edit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:report"
+version = "1.0.0"
+implementation = "scripts/plan_report.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:resolve"
+version = "1.0.0"
+implementation = "scripts/plan_conflicts.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:retire"
+version = "1.0.0"
+implementation = "scripts/plan_edit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:retract"
+version = "1.0.0"
+implementation = "scripts/plan_edit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:status"
+version = "1.0.0"
+implementation = "scripts/plan_status.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:step"
+version = "1.0.0"
+implementation = "scripts/plan_step.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:trace"
+version = "1.0.0"
+implementation = "scripts/plan_files.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:trailers"
+version = "1.0.0"
+implementation = "scripts/plan_trailers.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "policies:admit"
+version = "1.0.0"
+implementation = "scripts/policy_admission.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "policy:headers"
+version = "1.0.0"
+implementation = "scripts/policy_headers.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "pr"
+version = "1.0.0"
+implementation = "scripts/pr.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "pr-status"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "pr:checks"
+version = "1.0.0"
+implementation = "scripts/pr_checks.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "pr:logs"
+version = "1.0.0"
+implementation = "scripts/pr_logs.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "pr:merge"
+version = "1.0.0"
+implementation = "scripts/pr_merge.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "pr:revert"
+version = "1.0.0"
+implementation = "scripts/pr_revert.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "problems:register"
+version = "1.0.0"
+implementation = "scripts/problem_codes.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "provenance:adapt"
+version = "1.0.0"
+implementation = "scripts/provenance_adapt.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "pull"
+version = "1.0.0"
+implementation = "scripts/pull.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "rebase:abandon"
+version = "1.0.0"
+implementation = "scripts/merge_state.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "release"
+version = "1.0.0"
+implementation = "scripts/release.py"
+emits = "text"
+
+[[capabilities]]
+task = "release:template"
+version = "1.0.0"
+implementation = "scripts/template_release.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "release:verify"
+version = "1.0.0"
+implementation = "scripts/release_verify.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "repo:check"
+version = "1.0.0"
+implementation = "scripts/repo_check.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "repo:configure"
+version = "1.0.0"
+implementation = "scripts/repo_configure.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "repo:history"
+version = "1.0.0"
+implementation = "scripts/repo_history.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "repo:state"
+version = "1.0.0"
+implementation = "scripts/repo_report.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run"
+version = "1.0.0"
+implementation = "scripts/run_task.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "runs:verify"
+version = "1.0.0"
+implementation = "scripts/run_ledger.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "safeguards:prove"
+version = "1.0.0"
+implementation = "scripts/safeguards.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "schemas:snapshot"
+version = "1.0.0"
+implementation = "scripts/schema_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "secrets:report"
+version = "1.0.0"
+implementation = "scripts/secrets_report.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "security:credentials"
+version = "1.0.0"
+implementation = "scripts/security_credentials.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "setup"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "sibling:checkout"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sibling:conclude"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sibling:conflicts"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sibling:origin"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sibling:override"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sibling:pin"
+version = "1.0.0"
+implementation = "scripts/sibling_pins.py"
+emits = "text"
+
+[[capabilities]]
+task = "sibling:refresh"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sibling:run"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sibling:run-in"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sibling:setup"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sibling:trust"
+version = "1.0.0"
+implementation = "scripts/sibling_checkout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source:apply"
+version = "1.0.0"
+implementation = "scripts/source_apply.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source:diff"
+version = "1.0.0"
+implementation = "scripts/source_diff.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source:outline"
+version = "1.0.0"
+implementation = "scripts/source_outline.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source:port"
+version = "1.0.0"
+implementation = "scripts/source_port.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source:read"
+version = "1.0.0"
+implementation = "scripts/source_read.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source:restore"
+version = "1.0.0"
+implementation = "scripts/source_restore.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source:search"
+version = "1.0.0"
+implementation = "scripts/source_search.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source:structure"
+version = "1.0.0"
+implementation = "scripts/source_structure.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source:units"
+version = "1.0.0"
+implementation = "scripts/source_units.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "start:check"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "start:here"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "status"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "status:paths"
+version = "1.0.0"
+implementation = "scripts/status_paths.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "sync"
+version = "1.0.0"
+implementation = "scripts/sync.py"
+emits = "text"
+
+[[capabilities]]
+task = "tags:list"
+version = "1.0.0"
+implementation = "scripts/tags_list.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "tags:remove"
+version = "1.0.0"
+implementation = "scripts/tags_remove.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "tasks:list"
+version = "1.0.0"
+implementation = "scripts/tasks_list.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "template:adopt"
+version = "1.0.0"
+implementation = "scripts/template_adopt.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "template:discard"
+version = "1.0.0"
+implementation = "scripts/template_discard.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "template:identity"
+version = "1.0.0"
+implementation = "scripts/template_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "template:init"
+version = "1.0.0"
+implementation = "scripts/template_init.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "template:new"
+version = "1.0.0"
+implementation = "scripts/template_new.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "template:publish"
+version = "1.0.0"
+implementation = "scripts/template_publish.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "template:update"
+version = "1.0.0"
+implementation = "scripts/template_update.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "test"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "test:green"
+version = "1.0.0"
+implementation = "scripts/green_verify.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "test:integration"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "test:red"
+version = "1.0.0"
+implementation = "scripts/red_verify.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "tools:install"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "tools:lock"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "types"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "types:warm"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "upstream:checkout"
+version = "1.0.0"
+implementation = "scripts/upstream.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "upstream:copies"
+version = "1.0.0"
+implementation = "scripts/upstream_copies.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "upstream:tip"
+version = "1.0.0"
+implementation = "scripts/upstream.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:add"
+version = "1.0.0"
+implementation = "scripts/worktree.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:apply"
+version = "1.0.0"
+implementation = "scripts/worktree_apply.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:conflicts"
+version = "1.0.0"
+implementation = "scripts/merge_state.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:continue"
+version = "1.0.0"
+implementation = "scripts/merge_state.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:list"
+version = "1.0.0"
+implementation = "scripts/worktree.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:refresh"
+version = "1.0.0"
+implementation = "scripts/worktree.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:remove"
+version = "1.0.0"
+implementation = "scripts/worktree.py"
+emits = "command-outcome/v1"

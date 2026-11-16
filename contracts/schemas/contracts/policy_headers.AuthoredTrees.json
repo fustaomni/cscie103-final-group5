@@ -1,0 +1,61 @@
+{
+  "ids": [
+    "authored-trees/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Vendored": {
+        "additionalProperties": false,
+        "description": "A tree kept from elsewhere, and why a header there is not ours to write.",
+        "properties": {
+          "prefix": {
+            "minLength": 1,
+            "title": "Prefix",
+            "type": "string"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prefix",
+          "reason"
+        ],
+        "title": "Vendored",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "authored-trees/v1: what this repository writes, and what it keeps from elsewhere.",
+    "properties": {
+      "authored": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Authored",
+        "type": "array"
+      },
+      "contract": {
+        "const": "authored-trees/v1",
+        "default": "authored-trees/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "vendored": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Vendored"
+        },
+        "title": "Vendored",
+        "type": "array"
+      }
+    },
+    "required": [
+      "authored"
+    ],
+    "title": "AuthoredTrees",
+    "type": "object"
+  }
+}

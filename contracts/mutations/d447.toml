@@ -1,0 +1,9 @@
+# contracts/mutations/d447.toml
+# D.447: the FAS mode keeps temporary files on node-local /dev/shm.
+
+[[mutants]]
+id = "temp-on-network-lustre"
+file = "mise.ood.toml"
+before = 'TMPDIR = "/dev/shm"'
+after = 'TMPDIR = "/tmp"'
+killers = ["tests/test_fas_mode.py::test_the_fas_mode_keeps_temporary_files_on_node_local_storage"]

@@ -1,0 +1,9 @@
+# contracts/mutations/d483.toml
+# D.483: worktree:refresh refuses a branch plan its model cannot read as data, not a traceback.
+
+[[mutants]]
+id = "unreadable-plan-raises"
+file = "scripts/worktree.py"
+before = "        return _plan_unreadable(path, unreadable)"
+after = "        raise unreadable"
+killers = ["tests/test_worktree_refresh.py::test_a_branch_plan_the_model_cannot_read_is_refused_as_data"]

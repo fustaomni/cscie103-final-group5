@@ -1,0 +1,9 @@
+# contracts/mutations/d379.toml
+# D.379: a release:verify record is evidence under .artifacts, never a tracked file.
+
+[[mutants]]
+id = "record-in-the-tree"
+file = "scripts/release_verify.py"
+before = 'RECORDS = Path(".artifacts") / "verifications"'
+after = 'RECORDS = Path("verifications")'
+killers = ["tests/test_release_verify.py::test_the_record_is_kept_out_of_the_tree"]

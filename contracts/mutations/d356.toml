@@ -1,0 +1,31 @@
+# contracts/mutations/d356.toml
+# D.356: a vulnerable package is refused by the policy, a scan that saw nothing halts, every
+# package is listed so an empty scan is visible, and the gate stays out of the hooks.
+
+[[mutants]]
+id = "vulnerable-rule-blind"
+file = "policies/runs/check_deps/check_deps.rego"
+before = "\tsome finding in input.check_deps.findings"
+after = "\tsome finding in []"
+killers = ["tests/test_check_deps.py::test_a_vulnerable_package_is_refused_by_its_advisory"]
+
+[[mutants]]
+id = "empty-inventory-passes"
+file = "scripts/check_deps.py"
+before = "    if not packages:"
+after = "    if False:"
+killers = ["tests/test_check_deps.py::test_zero_packages_halt_even_when_the_scanner_exits_zero"]
+
+[[mutants]]
+id = "every-package-unlisted"
+file = "scripts/check_deps.py"
+before = "    \"--all-packages\",\n"
+after = ""
+killers = ["tests/test_check_deps.py::test_the_scan_names_uv_lock_and_lists_every_package"]
+
+[[mutants]]
+id = "deps-gate-in-hooks"
+file = "scripts/check_all.py"
+before = "scripts/check_deps.py\"),\n        runs_in_hooks=False,"
+after = "scripts/check_deps.py\"),\n        runs_in_hooks=True,"
+killers = ["tests/test_check_deps.py::test_check_runs_the_deps_gate_online_only"]

@@ -1,0 +1,259 @@
+{
+  "ids": [
+    "ci-report/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "GateReport": {
+        "additionalProperties": false,
+        "description": "gate-report/v1: every gate run of one check, written with --report for a caller (D.178).",
+        "properties": {
+          "contract": {
+            "const": "gate-report/v1",
+            "default": "gate-report/v1",
+            "title": "Contract",
+            "type": "string"
+          },
+          "gates": {
+            "items": {
+              "$ref": "#/$defs/GateRun"
+            },
+            "title": "Gates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gates"
+        ],
+        "title": "GateReport",
+        "type": "object"
+      },
+      "GateRun": {
+        "additionalProperties": false,
+        "description": "How one gate ended (R3): executed and passed or failed, timed out, or reused.",
+        "properties": {
+          "duration_seconds": {
+            "title": "Duration Seconds",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "output": {
+            "title": "Output",
+            "type": "string"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provenance"
+          },
+          "state": {
+            "enum": [
+              "executed_passed",
+              "executed_failed",
+              "timed_out",
+              "reused"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "state",
+          "duration_seconds",
+          "output"
+        ],
+        "title": "GateRun",
+        "type": "object"
+      },
+      "GhCall": {
+        "additionalProperties": false,
+        "description": "One gh call: its arguments and how it exited.",
+        "properties": {
+          "args": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Args",
+            "type": "array"
+          },
+          "exit_code": {
+            "title": "Exit Code",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "args",
+          "exit_code"
+        ],
+        "title": "GhCall",
+        "type": "object"
+      },
+      "StepTime": {
+        "additionalProperties": false,
+        "description": "One step of the gate job and how long it took.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "number",
+          "seconds"
+        ],
+        "title": "StepTime",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "ci-report/v1: what gh answered for one pull request's CI run, and the report it kept.",
+    "properties": {
+      "artifact_kept": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Artifact Kept"
+      },
+      "calls": {
+        "items": {
+          "$ref": "#/$defs/GhCall"
+        },
+        "title": "Calls",
+        "type": "array"
+      },
+      "contract": {
+        "const": "ci-report/v1",
+        "default": "ci-report/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "gate_job_found": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Gate Job Found"
+      },
+      "head_sha": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Head Sha"
+      },
+      "number": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Number"
+      },
+      "readable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Readable"
+      },
+      "report": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GateReport"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "request": {
+        "title": "Request",
+        "type": "string"
+      },
+      "run_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Run Id"
+      },
+      "run_url": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Run Url"
+      },
+      "steps": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StepTime"
+        },
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "request",
+      "number",
+      "calls"
+    ],
+    "title": "CiReport",
+    "type": "object"
+  }
+}

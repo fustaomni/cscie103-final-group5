@@ -1,0 +1,102 @@
+{
+  "ids": [
+    "config-policy/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "_MypyExpected": {
+        "additionalProperties": false,
+        "properties": {
+          "error_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Error Codes",
+            "type": "array"
+          },
+          "exclude": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Exclude",
+            "type": "array"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "strict": {
+            "title": "Strict",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "strict",
+          "flags",
+          "error_codes"
+        ],
+        "title": "_MypyExpected",
+        "type": "object"
+      },
+      "_RuffExpected": {
+        "additionalProperties": false,
+        "properties": {
+          "exclude": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Exclude",
+            "type": "array"
+          },
+          "ignore": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Ignore",
+            "type": "array"
+          },
+          "select": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Select",
+            "type": "array"
+          }
+        },
+        "required": [
+          "select"
+        ],
+        "title": "_RuffExpected",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "config-policy/v1: what pyproject.toml must still say.",
+    "properties": {
+      "contract": {
+        "const": "config-policy/v1",
+        "default": "config-policy/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "mypy": {
+        "$ref": "#/$defs/_MypyExpected"
+      },
+      "ruff": {
+        "$ref": "#/$defs/_RuffExpected"
+      }
+    },
+    "required": [
+      "ruff",
+      "mypy"
+    ],
+    "title": "ConfigPolicy",
+    "type": "object"
+  }
+}

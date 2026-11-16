@@ -1,0 +1,108 @@
+{
+  "ids": [
+    "parity-evidence/v2"
+  ],
+  "json_schema": {
+    "$defs": {
+      "ParityEntry": {
+        "additionalProperties": false,
+        "description": "One inventory entry, the state plan:status decided for its step, and its decision.",
+        "properties": {
+          "decision_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "declined",
+                  "deferred",
+                  "superseded"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Decision State"
+          },
+          "id": {
+            "pattern": "^[A-Z][A-Z0-9]*[.][0-9]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "enum": [
+                  "done",
+                  "unknown",
+                  "in_progress",
+                  "ready",
+                  "blocked"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Step"
+          },
+          "upstream": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Upstream"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ParityEntry",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "parity-evidence/v2: every entry of the inventory, on the ref plan:status observed.",
+    "properties": {
+      "contract": {
+        "const": "parity-evidence/v2",
+        "default": "parity-evidence/v2",
+        "title": "Contract",
+        "type": "string"
+      },
+      "entries": {
+        "items": {
+          "$ref": "#/$defs/ParityEntry"
+        },
+        "minItems": 1,
+        "title": "Entries",
+        "type": "array"
+      },
+      "ref": {
+        "minLength": 1,
+        "title": "Ref",
+        "type": "string"
+      }
+    },
+    "required": [
+      "ref",
+      "entries"
+    ],
+    "title": "ParityEvidence",
+    "type": "object"
+  }
+}

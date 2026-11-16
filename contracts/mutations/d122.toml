@@ -1,0 +1,9 @@
+# contracts/mutations/d122.toml
+# D.122: a loop proving by pytest.raises over an unpinned collection is vacuous, as an assert's is.
+
+[[mutants]]
+id = "raises-not-counted"
+file = "scripts/assertion_audit.py"
+before = "        and item.context_expr.func.attr == \"raises\""
+after = "        and item.context_expr.func.attr == \"never\""
+killers = ["tests/test_assertion_audit.py::test_a_loop_proving_by_an_expected_exception_is_refused"]

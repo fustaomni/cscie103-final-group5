@@ -1,0 +1,134 @@
+{
+  "ids": [
+    "claims-register/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Claim": {
+        "additionalProperties": false,
+        "description": "An assessment claim and the verdict the register's findings reach on it.",
+        "properties": {
+          "claim": {
+            "title": "Claim",
+            "type": "string"
+          },
+          "contradicted_by": {
+            "default": [],
+            "items": {
+              "pattern": "^C[0-9]+$",
+              "type": "string"
+            },
+            "title": "Contradicted By",
+            "type": "array"
+          },
+          "decided_by": {
+            "items": {
+              "pattern": "^C[0-9]+$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Decided By",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "pattern": "^C[0-9]+$",
+            "title": "Source",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "held",
+              "partly_held",
+              "agreed",
+              "refuted"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "claim",
+          "verdict",
+          "decided_by"
+        ],
+        "title": "Claim",
+        "type": "object"
+      },
+      "Pillar": {
+        "additionalProperties": false,
+        "description": "A pillar: its contract, the task producing it, its proofs, and runs where it acted.",
+        "properties": {
+          "contract": {
+            "title": "Contract",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "proofs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Proofs",
+            "type": "array"
+          },
+          "runs": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "contract",
+          "task",
+          "proofs"
+        ],
+        "title": "Pillar",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "claims-register/v1: the pillars and the assessment claims, each with its evidence.",
+    "properties": {
+      "claims": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Claim"
+        },
+        "title": "Claims",
+        "type": "array"
+      },
+      "contract": {
+        "const": "claims-register/v1",
+        "default": "claims-register/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "pillars": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Pillar"
+        },
+        "title": "Pillars",
+        "type": "array"
+      }
+    },
+    "title": "ClaimsRegister",
+    "type": "object"
+  }
+}

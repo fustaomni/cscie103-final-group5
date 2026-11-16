@@ -1,0 +1,9 @@
+# contracts/mutations/d470.toml
+# D.470: source:apply judges every whole line a write leaves, never the fragment it wrote.
+
+[[mutants]]
+id = "fragment-measured"
+file = "scripts/source_apply.py"
+before = '        written = _touched(current or "", after) if target.suffix == ".py" else []'
+after = '        written = [] if target.suffix == ".py" else []'
+killers = ["tests/test_source_apply.py::test_an_inline_replace_that_lengthens_a_line_past_the_limit_is_refused"]

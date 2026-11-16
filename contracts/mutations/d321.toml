@@ -1,0 +1,30 @@
+# contracts/mutations/d321.toml
+# D.321: a sibling is adopted pinned, clean, once, never over a file it tracks.
+
+[[mutants]]
+id = "generated-allowed"
+file = "policies/runs/template/adopt/adopt.rego"
+before = "\tinput.template_adopt.generated == true"
+after = "\tinput.template_adopt.generated == \"never\""
+killers = ["tests/test_template_adopt.py::test_a_sibling_already_generated_is_refused"]
+
+[[mutants]]
+id = "dirty-allowed"
+file = "policies/runs/template/adopt/adopt.rego"
+before = "\tinput.template_adopt.clean == false"
+after = "\tinput.template_adopt.clean == \"never\""
+killers = ["tests/test_template_adopt.py::test_a_dirty_sibling_is_refused"]
+
+[[mutants]]
+id = "exclusion-emptied"
+file = "scripts/template_adopt.py"
+before = '                exclude=[f"/{path}" for path in made.kept],'
+after = "                exclude=[],"
+killers = ["tests/test_template_adopt.py::test_a_file_the_sibling_already_has_is_never_overwritten"]
+
+[[mutants]]
+id = "step-unnamed"
+file = "scripts/template_adopt.py"
+before = '    message = f"chore(template): adopt template commit {ref[:12]}\n\nPlan-Step: {step}"'
+after = '    message = f"chore(template): adopt template commit {ref[:12]}"'
+killers = ["tests/test_template_adopt.py::test_the_adoption_commit_names_its_plan_step"]

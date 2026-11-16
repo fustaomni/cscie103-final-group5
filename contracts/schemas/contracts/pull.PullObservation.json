@@ -1,0 +1,63 @@
+{
+  "ids": [
+    "pull-observation/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "pull-observation/v1: the current branch against its upstream, as git reports it.",
+    "properties": {
+      "ahead": {
+        "minimum": 0,
+        "title": "Ahead",
+        "type": "integer"
+      },
+      "behind": {
+        "minimum": 0,
+        "title": "Behind",
+        "type": "integer"
+      },
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "contract": {
+        "const": "pull-observation/v1",
+        "default": "pull-observation/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "fetched": {
+        "title": "Fetched",
+        "type": "boolean"
+      },
+      "protected": {
+        "title": "Protected",
+        "type": "boolean"
+      },
+      "tracked_dirty": {
+        "title": "Tracked Dirty",
+        "type": "boolean"
+      },
+      "upstream": {
+        "title": "Upstream",
+        "type": "string"
+      }
+    },
+    "required": [
+      "branch",
+      "protected",
+      "tracked_dirty",
+      "upstream",
+      "fetched",
+      "detail",
+      "ahead",
+      "behind"
+    ],
+    "title": "PullObservation",
+    "type": "object"
+  }
+}

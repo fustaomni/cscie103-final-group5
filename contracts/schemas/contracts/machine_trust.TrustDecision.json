@@ -1,0 +1,46 @@
+{
+  "ids": [
+    "trust-decision/v2"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "trust-decision/v2: one checkout's mise.toml, observed by its gate, then trusted.",
+    "properties": {
+      "committed": {
+        "title": "Committed",
+        "type": "boolean"
+      },
+      "config": {
+        "title": "Config",
+        "type": "string"
+      },
+      "contract": {
+        "const": "trust-decision/v2",
+        "default": "trust-decision/v2",
+        "title": "Contract",
+        "type": "string"
+      },
+      "reviewed": {
+        "default": false,
+        "title": "Reviewed",
+        "type": "boolean"
+      },
+      "sha256": {
+        "title": "Sha256",
+        "type": "string"
+      },
+      "trusted": {
+        "title": "Trusted",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "config",
+      "sha256",
+      "committed",
+      "trusted"
+    ],
+    "title": "TrustDecision",
+    "type": "object"
+  }
+}

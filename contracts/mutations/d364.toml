@@ -1,0 +1,31 @@
+# contracts/mutations/d364.toml
+# D.364: a gate still running at pr's ceiling is pending, never failed, in the loop, in pr and in
+# pr:merge.
+
+[[mutants]]
+id = "loop-ends-as-before"
+file = "scripts/pr.py"
+before = "raise ChecksPendingError(still_pending, CHECKS_COMPLETE_TIMEOUT)"
+after = 'raise SystemExit(", ".join(still_pending))'
+killers = ["tests/test_pr_progress.py::test_a_gate_still_running_at_the_ceiling_is_pending_not_failed"]
+
+[[mutants]]
+id = "envelope-says-failed"
+file = "scripts/pr.py"
+before = 'outcome="pending",'
+after = 'outcome="failed",'
+killers = ["tests/test_pr_title.py::test_a_gate_pending_at_the_ceiling_ends_pr_as_pending"]
+
+[[mutants]]
+id = "pr-does-not-catch"
+file = "scripts/pr.py"
+before = "except ChecksPendingError as pending:"
+after = "except LookupError as pending:"
+killers = ["tests/test_pr_title.py::test_a_gate_pending_at_the_ceiling_ends_pr_as_pending"]
+
+[[mutants]]
+id = "pr-merge-does-not-catch"
+file = "scripts/pr_merge.py"
+before = "except ChecksPendingError as pending:"
+after = "except LookupError as pending:"
+killers = ["tests/test_pr_merge.py::test_a_gate_pending_at_the_ceiling_ends_pr_merge_as_pending"]

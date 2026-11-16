@@ -1,0 +1,44 @@
+{
+  "_comment": "WHAT A MACHINE WITHOUT NIX NEEDS BEFORE MISE CAN INSTALL THE REST (D.348). mise and gh only: the FAS mode (mise.ood.toml, D.289) installs the flake's other tools. Pins and digests are cs1090a-recsys's toolchain.json entries, official release artifacts whose sha256 values match each release's published checksums. `binaries` are paths inside each archive's `dir`, installed under their file names.",
+  "contract": "bootstrap-toolchain/v1",
+  "tools": {
+    "mise": {
+      "version": "2026.9.9",
+      "artifacts": {
+        "aarch64-darwin": {
+          "url": "https://github.com/jdx/mise/releases/download/v2026.9.9/mise-v2026.9.9-macos-arm64.tar.gz",
+          "sha256": "0f13937fb7c548c4f39e3faca914f8c591c5b43a150b80db8a178afc60d4f581",
+          "dir": "mise",
+          "kind": "archive"
+        },
+        "x86_64-linux": {
+          "url": "https://github.com/jdx/mise/releases/download/v2026.9.9/mise-v2026.9.9-linux-x64.tar.gz",
+          "sha256": "e4767e4854af5daeff2191b2bbdc94f834742a23efad591dbd33187861d41604",
+          "dir": "mise",
+          "kind": "archive"
+        }
+      },
+      "binaries": ["bin/mise"],
+      "probe": {"args": ["--version"], "pattern": "^{version} "}
+    },
+    "gh": {
+      "version": "2.101.0",
+      "artifacts": {
+        "aarch64-darwin": {
+          "url": "https://github.com/cli/cli/releases/download/v2.101.0/gh_2.101.0_macOS_arm64.zip",
+          "sha256": "e4303e39d8f07141c4bad4b99b01079f05029c59b27076e8fbc825c985ecdd8b",
+          "dir": "gh_2.101.0_macOS_arm64",
+          "kind": "archive"
+        },
+        "x86_64-linux": {
+          "url": "https://github.com/cli/cli/releases/download/v2.101.0/gh_2.101.0_linux_amd64.tar.gz",
+          "sha256": "9bca2d1c16825f109907a23307628a2f0698fbf99662b73a5cf0b020293072b8",
+          "dir": "gh_2.101.0_linux_amd64",
+          "kind": "archive"
+        }
+      },
+      "binaries": ["bin/gh"],
+      "probe": {"args": ["--version"], "pattern": "^gh version {version} "}
+    }
+  }
+}

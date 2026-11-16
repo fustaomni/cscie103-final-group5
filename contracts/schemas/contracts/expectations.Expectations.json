@@ -1,0 +1,65 @@
+{
+  "ids": [
+    "expectations/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Expectation": {
+        "additionalProperties": false,
+        "description": "One evidence kind: the record that shows it held at run time, and its producer.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "path",
+              "task",
+              "release",
+              "pr",
+              "proof"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "producer": {
+            "minLength": 1,
+            "title": "Producer",
+            "type": "string"
+          },
+          "record": {
+            "pattern": "^[a-z][a-z-]*/v[0-9]+$",
+            "title": "Record",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "record",
+          "producer"
+        ],
+        "title": "Expectation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "expectations/v1: each evidence kind the plan uses, with its record and producer.",
+    "properties": {
+      "contract": {
+        "const": "expectations/v1",
+        "default": "expectations/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "expectations": {
+        "items": {
+          "$ref": "#/$defs/Expectation"
+        },
+        "title": "Expectations",
+        "type": "array"
+      }
+    },
+    "required": [
+      "expectations"
+    ],
+    "title": "Expectations",
+    "type": "object"
+  }
+}

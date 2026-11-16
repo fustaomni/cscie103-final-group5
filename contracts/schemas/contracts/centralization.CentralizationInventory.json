@@ -1,0 +1,47 @@
+{
+  "ids": [
+    "centralization-inventory/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "centralization-inventory/v1: what this checkout has that its source lacks, observed.",
+    "properties": {
+      "absent": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Absent",
+        "type": "array"
+      },
+      "commit": {
+        "title": "Commit",
+        "type": "string"
+      },
+      "contract": {
+        "const": "centralization-inventory/v1",
+        "default": "centralization-inventory/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      },
+      "unclassified": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Unclassified",
+        "type": "array"
+      }
+    },
+    "required": [
+      "source",
+      "commit",
+      "absent",
+      "unclassified"
+    ],
+    "title": "CentralizationInventory",
+    "type": "object"
+  }
+}

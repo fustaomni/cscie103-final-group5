@@ -1,0 +1,16 @@
+# contracts/mutations/d337.toml
+# D.337: a named path inside another repository is refused, never searched as nothing.
+
+[[mutants]]
+id = "nested-searched"
+file = "scripts/source_search.py"
+before = "        elif (nested := _inside_another_repository(arg)) is not None:"
+after = "        elif False:"
+killers = ["tests/test_source_search.py::test_a_named_path_inside_another_repository_is_refused"]
+
+[[mutants]]
+id = "git-marker-unseen"
+file = "scripts/source_search.py"
+before = '        if (parent / ".git").exists():'
+after = "        if False:"
+killers = ["tests/test_source_search.py::test_a_named_path_inside_another_repository_is_refused"]

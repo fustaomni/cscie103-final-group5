@@ -1,0 +1,30 @@
+# contracts/mutations/d274.toml
+# D.274: port-inventory/v1 read through its contract, ported from cs1090a (its PI.93).
+
+[[mutants]]
+id = "ids-repeated-allowed"
+file = "scripts/port_inventory.py"
+before = "    if duplicated:"
+after = "    if False:"
+killers = ["tests/test_port_inventory.py::test_a_repeated_id_is_refused"]
+
+[[mutants]]
+id = "upstream-unchecked"
+file = "scripts/port_inventory.py"
+before = "    upstream: str | None = Field(default=None, pattern=UPSTREAM)"
+after = "    upstream: str | None = None"
+killers = ["tests/test_port_inventory.py::test_an_upstream_disposition_is_pending_ported_or_declined"]
+
+[[mutants]]
+id = "new-iff-upstream-dropped"
+file = "scripts/port_inventory.py"
+before = '        if (self.state == "new") != (self.upstream is not None):'
+after = "        if False:"
+killers = ["tests/test_port_inventory.py::test_upstream_is_required_exactly_when_state_is_new"]
+
+[[mutants]]
+id = "prefix-narrowed-to-pi"
+file = "scripts/port_inventory.py"
+before = '    id: str = Field(pattern=r"^[A-Z][A-Z0-9]*[.][0-9]+$")'
+after = '    id: str = Field(pattern=r"^PI[.][0-9]{2,}$")'
+killers = ["tests/test_port_inventory.py::test_a_siblings_own_id_prefix_is_accepted"]

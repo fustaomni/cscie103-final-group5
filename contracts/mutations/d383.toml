@@ -1,0 +1,30 @@
+# contracts/mutations/d383.toml
+# D.383: a template release tags the promoted main, refusing every reason before it moves.
+
+[[mutants]]
+id = "series-loosened"
+file = "policies/runs/template/release/release.rego"
+before = "\tnot regex.match(`^template-v[1-9][0-9]*$`, input.template_release.tag)"
+after = "\tnot regex.match(`^.*$`, input.template_release.tag)"
+killers = ["tests/test_template_release.py::test_a_tag_outside_the_template_series_is_refused"]
+
+[[mutants]]
+id = "existing-tag-allowed"
+file = "policies/runs/template/release/release.rego"
+before = "\tinput.template_release.tag_exists == true"
+after = "\tinput.template_release.tag_exists == \"never\""
+killers = ["tests/test_template_release.py::test_an_existing_tag_is_refused"]
+
+[[mutants]]
+id = "behind-allowed"
+file = "policies/runs/template/release/release.rego"
+before = "\tinput.template_release.develop_contains_main == false"
+after = "\tinput.template_release.develop_contains_main == \"never\""
+killers = ["tests/test_template_release.py::test_a_develop_that_lacks_main_is_refused"]
+
+[[mutants]]
+id = "develop-tagged"
+file = "scripts/template_release.py"
+before = '    tagged = git("tag", "-a", tag, "origin/main", "-m", message, cwd=root)'
+after = '    tagged = git("tag", "-a", tag, "origin/develop", "-m", message, cwd=root)'
+killers = ["tests/test_template_release.py::test_a_template_release_tags_the_promoted_main"]

@@ -1,0 +1,29 @@
+{
+  "ids": [
+    "red-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "red-request/v1: the proofs a RED run names, before pytest runs.",
+    "properties": {
+      "contract": {
+        "const": "red-request/v1",
+        "default": "red-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "nodes": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Nodes",
+        "type": "array"
+      }
+    },
+    "required": [
+      "nodes"
+    ],
+    "title": "RedRequest",
+    "type": "object"
+  }
+}

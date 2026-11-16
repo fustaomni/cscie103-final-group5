@@ -1,0 +1,48 @@
+{
+  "ids": [
+    "policy-admission/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "policy-admission/v1: what was judged, whether a manifest exists, and every finding.",
+    "properties": {
+      "contract": {
+        "const": "policy-admission/v1",
+        "default": "policy-admission/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "domains": {
+        "title": "Domains",
+        "type": "integer"
+      },
+      "findings": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Findings",
+        "type": "array"
+      },
+      "mode": {
+        "enum": [
+          "admit",
+          "plan"
+        ],
+        "title": "Mode",
+        "type": "string"
+      },
+      "registered": {
+        "title": "Registered",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "mode",
+      "registered",
+      "domains"
+    ],
+    "title": "AdmissionObservation",
+    "type": "object"
+  }
+}

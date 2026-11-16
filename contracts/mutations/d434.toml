@@ -1,0 +1,23 @@
+# contracts/mutations/d434.toml
+# D.434's guards, each broken once, and the proof that must notice (mutation:check).
+
+[[mutants]]
+id = "unknown-mode-accepted"
+file = "scripts/machine_mode.py"
+before = "    written = mode in modes and not foreign"
+after = "    written = not foreign"
+killers = ["tests/test_machine_mode.py::test_an_unknown_mode_is_refused"]
+
+[[mutants]]
+id = "foreign-miserc-overwritten"
+file = "scripts/machine_mode.py"
+before = "    written = mode in modes and not foreign"
+after = "    written = mode in modes"
+killers = ["tests/test_machine_mode.py::test_a_selection_it_did_not_write_is_refused"]
+
+[[mutants]]
+id = "selection-unreported"
+file = "scripts/machine_mode.py"
+before = "    if written:"
+after = "    if False:"
+killers = ["tests/test_machine_mode.py::test_the_machine_selects_its_mode_in_its_own_miserc"]

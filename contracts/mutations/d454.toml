@@ -1,0 +1,44 @@
+# contracts/mutations/d454.toml
+# D.454: one Databricks CLI boundary, every caller outside it declared; each deciding line, disabled.
+
+[[mutants]]
+id = "tuple-not-counted"
+file = "scripts/cli_boundary.py"
+before = "    if not isinstance(node, ast.List | ast.Tuple) or not node.elts:"
+after = "    if not isinstance(node, ast.List) or not node.elts:"
+killers = ["tests/test_cli_boundary.py::test_an_undeclared_direct_cli_call_is_found"]
+
+[[mutants]]
+id = "any-head-counts"
+file = "scripts/cli_boundary.py"
+before = '    return isinstance(first, ast.Constant) and first.value == "databricks"'
+after = "    return isinstance(first, ast.Constant)"
+killers = ["tests/test_cli_boundary.py::test_the_scripts_call_the_cli_only_through_the_boundary_or_a_declared_reason"]
+
+[[mutants]]
+id = "boundary-scanned"
+file = "scripts/cli_boundary.py"
+before = "        if module != BOUNDARY:"
+after = "        if True:"
+killers = ["tests/test_cli_boundary.py::test_the_scripts_call_the_cli_only_through_the_boundary_or_a_declared_reason"]
+
+[[mutants]]
+id = "empty-reason-admitted"
+file = "scripts/cli_boundary.py"
+before = "    reason: str = Field(min_length=1)"
+after = "    reason: str"
+killers = ["tests/test_cli_boundary.py::test_a_declared_caller_without_a_reason_is_refused"]
+
+[[mutants]]
+id = "undeclared-hidden"
+file = "scripts/cli_boundary.py"
+before = "    return tuple(each for each in found if each.module not in declared)"
+after = "    return ()"
+killers = ["tests/test_cli_boundary.py::test_an_undeclared_direct_cli_call_is_found"]
+
+[[mutants]]
+id = "stale-hidden"
+file = "scripts/cli_boundary.py"
+before = "    return tuple(caller.module for caller in register.callers if caller.module not in invoking)"
+after = "    return ()"
+killers = ["tests/test_cli_boundary.py::test_a_declared_module_that_invokes_nothing_is_stale"]

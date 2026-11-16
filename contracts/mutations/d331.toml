@@ -1,0 +1,59 @@
+# contracts/mutations/d331.toml
+# D.331: the merge queue is declared as code, merges by merge commit only, and is served by CI;
+# pr enqueues and verifies the landed merge keeps the gated head.
+
+[[mutants]]
+id = "queue-method-unchecked"
+file = "policies/runs/check_ruleset/check_ruleset.rego"
+before = "\tstate.queue_method != \"MERGE\""
+after = "\tstate.queue_method == \"never\""
+killers = ["tests/test_check_ruleset.py::test_a_queue_that_rewrites_lineage_is_refused[SQUASH]"]
+
+[[mutants]]
+id = "undeclared-rule-blind"
+file = "policies/runs/check_ruleset/check_ruleset.rego"
+before = "\tnot kind in state.declared_rule_types"
+after = "\tkind == \"never\""
+killers = ["tests/test_check_ruleset.py::test_a_rule_the_contract_does_not_declare_is_refused"]
+
+[[mutants]]
+id = "queue-method-unread"
+file = "scripts/check_ruleset.py"
+before = "            queue = params.merge_method"
+after = "            queue = None"
+killers = ["tests/test_check_ruleset.py::test_a_queue_that_rewrites_lineage_is_refused[REBASE]"]
+
+[[mutants]]
+id = "declared-widened"
+file = "scripts/check_ruleset.py"
+before = "    return tuple(sorted({rule.type for rule in declared.rules}))"
+after = "    return (\"required_linear_history\", *sorted({rule.type for rule in declared.rules}))"
+killers = ["tests/test_check_ruleset.py::test_a_rule_the_contract_does_not_declare_is_refused"]
+
+[[mutants]]
+id = "contract-rewrites"
+file = "contracts/ruleset-develop-and-main.json"
+before = "        \"merge_method\": \"MERGE\","
+after = "        \"merge_method\": \"SQUASH\","
+killers = ["tests/test_repo_settings.py::test_the_declared_ruleset_queues_by_merge_commit"]
+
+[[mutants]]
+id = "merge-group-dropped"
+file = ".github/workflows/ci.yml"
+before = "  merge_group:"
+after = "  workflow_dispatch:"
+killers = ["tests/test_merge_queue.py::test_ci_runs_on_merge_group"]
+
+[[mutants]]
+id = "queue-ignored"
+file = "scripts/pr.py"
+before = "    if target.queued:"
+after = "    if False:"
+killers = ["tests/test_merge_queue.py::test_a_queue_protected_base_is_enqueued_not_merged_directly"]
+
+[[mutants]]
+id = "lineage-unverified"
+file = "scripts/pr.py"
+before = "    if len(landed.parents) < 2 or head not in landed.parents:"
+after = "    if False:"
+killers = ["tests/test_merge_queue.py::test_a_queued_merge_is_verified_as_a_merge_commit"]

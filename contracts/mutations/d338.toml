@@ -1,0 +1,23 @@
+# contracts/mutations/d338.toml
+# D.338: plan:add records declined decisions, each with its reason, issued and traced.
+
+[[mutants]]
+id = "state-superseded"
+file = "scripts/plan_edit.py"
+before = '        table.add("state", "declined")'
+after = '        table.add("state", "superseded")'
+killers = ["tests/test_plan_add.py::test_a_declined_decision_is_added_issued_and_traced"]
+
+[[mutants]]
+id = "decision-ids-unchecked"
+file = "scripts/plan_edit.py"
+before = "    new_ids += [declined.id for declined in spec.decisions]"
+after = "    new_ids += []"
+killers = ["tests/test_plan_add.py::test_a_decision_id_already_issued_is_refused"]
+
+[[mutants]]
+id = "decision-unwritten"
+file = "scripts/plan_edit.py"
+before = "        decisions.append(table)"
+after = "        pass"
+killers = ["tests/test_plan_add.py::test_a_declined_decision_is_added_issued_and_traced"]

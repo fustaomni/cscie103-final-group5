@@ -1,0 +1,41 @@
+{
+  "ids": [
+    "artifacts-path/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "artifacts-path/v1: what git answered when asked for the main checkout (D.340).",
+    "properties": {
+      "answer": {
+        "enum": [
+          "checkout",
+          "bare",
+          "failure"
+        ],
+        "title": "Answer",
+        "type": "string"
+      },
+      "contract": {
+        "const": "artifacts-path/v1",
+        "default": "artifacts-path/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "path": {
+        "title": "Path",
+        "type": "string"
+      }
+    },
+    "required": [
+      "answer",
+      "path",
+      "detail"
+    ],
+    "title": "ArtifactsPathObservation",
+    "type": "object"
+  }
+}

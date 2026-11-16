@@ -1,0 +1,17 @@
+# contracts/mutations/d460.toml
+# A key no registry lists is published only with its device named, and rotation retires only
+# this device's key, leaving every other device's key active (D.460).
+
+[[mutants]]
+id = "device-not-required"
+file = "scripts/signing.py"
+before = "        if not before.listed and device is None:"
+after = "        if False:"
+killers = ["tests/test_key_lifecycle.py::test_publishing_a_new_key_requires_its_device"]
+
+[[mutants]]
+id = "rotation-retires-every-active-key"
+file = "scripts/signing.py"
+before = '        key.model_copy(update={"status": "retired", "not_after": now}) if key.keyid == old else key'
+after = '        key.model_copy(update={"status": "retired", "not_after": now}) if key.status == "active" else key'
+killers = ["tests/test_key_lifecycle.py::test_rotation_retires_only_this_devices_key"]

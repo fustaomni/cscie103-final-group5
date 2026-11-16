@@ -1,0 +1,35 @@
+# mise.ood.toml -- the FAS OnDemand mode (D.289), selected with MISE_ENV=ood.
+#
+# FAS OnDemand has no Nix, so tasks cannot enter nix develop. This runs them in bash and pins,
+# through mise, exactly the tools flake.lock's nixpkgs resolves, so FAS judges a change with
+# the toolchain the laptop and CI use. It is tracked, not local, so every checkout of a commit
+# carries it, pr's snapshot included, where an untracked file cannot reach and must not change
+# the gate. Nothing loads it without MISE_ENV=ood. tests/test_fas_mode.py holds the shell and
+# the tools to the flake's, and each version to nixpkgs at the locked revision.
+
+[task_config]
+shell = "bash -c"
+
+# A TOOL ARRIVES ONLY THROUGH tools:install (D.293, from cs1090a-recsys A.103). mise.toml has no
+# settings because the laptop installs no tool through mise (mise.toml:41); this mode does, and
+# auto_install, on by default, would install a missing one silently the moment a task ran.
+[settings]
+auto_install = false
+
+# TEMPORARY FILES STAY ON THE NODE (D.447). A FAS OnDemand job's /tmp is its directory on network
+# Lustre, so pr's snapshot and every test's tmp_path crossed the network and overran their bounds.
+# /dev/shm is node-local tmpfs and always exists; tempfile falls back to /tmp for a missing TMPDIR.
+[env]
+TMPDIR = "/dev/shm"
+
+[tools]
+betterleaks = "1.9.0"
+databricks-cli = "1.20.0"
+gh = "2.102.0"
+java = "temurin-17.0.20+101"
+lefthook = "2.1.15"
+opa = "1.19.1"
+osv-scanner = "2.7.0"
+regal = "0.43.0"
+uv = "0.13.1"
+zizmor = "1.31.1"

@@ -1,0 +1,65 @@
+{
+  "ids": [
+    "capabilities/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Capability": {
+        "additionalProperties": false,
+        "description": "One task: its version, what implements it, and the contract it emits.",
+        "properties": {
+          "emits": {
+            "pattern": "^(text|[a-z][a-z-]*/v[0-9]+)$",
+            "title": "Emits",
+            "type": "string"
+          },
+          "implementation": {
+            "minLength": 1,
+            "title": "Implementation",
+            "type": "string"
+          },
+          "task": {
+            "minLength": 1,
+            "title": "Task",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "version",
+          "implementation",
+          "emits"
+        ],
+        "title": "Capability",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "capabilities/v1: every task this repository declares, as a capability.",
+    "properties": {
+      "capabilities": {
+        "items": {
+          "$ref": "#/$defs/Capability"
+        },
+        "title": "Capabilities",
+        "type": "array"
+      },
+      "contract": {
+        "const": "capabilities/v1",
+        "default": "capabilities/v1",
+        "title": "Contract",
+        "type": "string"
+      }
+    },
+    "required": [
+      "capabilities"
+    ],
+    "title": "Capabilities",
+    "type": "object"
+  }
+}

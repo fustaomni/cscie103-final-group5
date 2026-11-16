@@ -1,0 +1,31 @@
+# contracts/mutations/d359.toml
+# D.359: a named package that did not rise is refused, anything unnamed that moved is refused,
+# and both a refusal and a failed uv restore the lock.
+
+[[mutants]]
+id = "not-raised-blind"
+file = "policies/runs/deps_upgrade/deps_upgrade.rego"
+before = "\tnot upgrade.rose"
+after = "\tfalse"
+killers = ["tests/test_deps_upgrade.py::test_a_named_package_that_did_not_rise_is_refused_and_restored"]
+
+[[mutants]]
+id = "collateral-blind"
+file = "policies/runs/deps_upgrade/deps_upgrade.rego"
+before = "\tsome name in array.concat(input.deps_upgrade.changed, input.deps_upgrade.removed)"
+after = "\tsome name in []"
+killers = ["tests/test_deps_upgrade.py::test_a_collateral_change_is_refused_and_restored"]
+
+[[mutants]]
+id = "refusal-keeps-the-lock"
+file = "scripts/deps_upgrade.py"
+before = "    if decision.action != \"proceed\":\n        restore()\n"
+after = "    if decision.action != \"proceed\":\n"
+killers = ["tests/test_deps_upgrade.py::test_a_collateral_change_is_refused_and_restored"]
+
+[[mutants]]
+id = "failed-uv-keeps-the-lock"
+file = "scripts/deps_upgrade.py"
+before = "            restore()\n            reason = f\"uv lock exited"
+after = "            reason = f\"uv lock exited"
+killers = ["tests/test_deps_upgrade.py::test_a_failed_uv_halts_and_restores"]

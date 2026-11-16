@@ -1,0 +1,23 @@
+# contracts/mutations/d346.toml
+# D.346: tags:list lists each tag once, and never reports an unread origin as empty.
+
+[[mutants]]
+id = "ls-remote-without-refs"
+file = "scripts/tags_list.py"
+before = '    there = git("ls-remote", "--tags", "--refs", "origin", cwd=root)'
+after = '    there = git("ls-remote", "--tags", "origin", cwd=root)'
+killers = ["tests/test_tags_list.py::test_an_annotated_tag_on_origin_is_listed_once"]
+
+[[mutants]]
+id = "unread-origin-reported-read"
+file = "scripts/tags_list.py"
+before = "        evidence = TagsEvidence(local_listed=True, origin_listed=False, error=error)"
+after = "        evidence = TagsEvidence(local_listed=True, origin_listed=True, error=error)"
+killers = ["tests/test_tags_list.py::test_an_unreadable_origin_is_refused_not_reported_empty"]
+
+[[mutants]]
+id = "origin-rule-neutralised"
+file = "policies/runs/tags_list/tags_list.rego"
+before = "\tnot input.tags_list.origin_listed"
+after = "\tinput.tags_list.origin_listed == \"never\""
+killers = ["tests/test_tags_list.py::test_an_unreadable_origin_is_refused_not_reported_empty"]

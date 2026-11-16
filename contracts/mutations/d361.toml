@@ -1,0 +1,23 @@
+# contracts/mutations/d361.toml
+# D.361: merge:abort abandons only a held merge, and really abandons it.
+
+[[mutants]]
+id = "rebase-not-refused"
+file = "policies/runs/merge_abort/merge_abort.rego"
+before = "\tinput.merge_abort.operation == \"rebase\""
+after = "\tinput.merge_abort.operation == \"never\""
+killers = ["tests/test_merge_abort.py::test_a_rebase_in_progress_is_refused_untouched"]
+
+[[mutants]]
+id = "nothing-held-not-refused"
+file = "policies/runs/merge_abort/merge_abort.rego"
+before = "\tinput.merge_abort.operation == \"none\""
+after = "\tinput.merge_abort.operation == \"never\""
+killers = ["tests/test_merge_abort.py::test_nothing_held_is_refused"]
+
+[[mutants]]
+id = "abort-does-nothing"
+file = "scripts/merge_state.py"
+before = "    aborted = git(\"merge\", \"--abort\", cwd=path)"
+after = "    aborted = git(\"status\", cwd=path)"
+killers = ["tests/test_merge_abort.py::test_a_held_merge_is_abandoned_with_head_branch_and_reflog_unmoved"]

@@ -1,0 +1,137 @@
+{
+  "ids": [
+    "config-observation/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "config-observation/v1: the configuration as written, beside what is declared.",
+    "properties": {
+      "contract": {
+        "const": "config-observation/v1",
+        "default": "config-observation/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "error_codes": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Error Codes",
+        "type": "array"
+      },
+      "expected_error_codes": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Expected Error Codes",
+        "type": "array"
+      },
+      "expected_flags": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Expected Flags",
+        "type": "array"
+      },
+      "expected_ignore": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Expected Ignore",
+        "type": "array"
+      },
+      "expected_mypy_exclude": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Expected Mypy Exclude",
+        "type": "array"
+      },
+      "expected_ruff_exclude": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Expected Ruff Exclude",
+        "type": "array"
+      },
+      "expected_select": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Expected Select",
+        "type": "array"
+      },
+      "expected_strict": {
+        "title": "Expected Strict",
+        "type": "boolean"
+      },
+      "flags": {
+        "additionalProperties": {
+          "type": "boolean"
+        },
+        "title": "Flags",
+        "type": "object"
+      },
+      "ignore": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Ignore",
+        "type": "array"
+      },
+      "mypy_exclude": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Mypy Exclude",
+        "type": "array"
+      },
+      "readable": {
+        "title": "Readable",
+        "type": "boolean"
+      },
+      "ruff_exclude": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Ruff Exclude",
+        "type": "array"
+      },
+      "select": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Select",
+        "type": "array"
+      },
+      "strict": {
+        "title": "Strict",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "readable",
+      "detail",
+      "select",
+      "ignore",
+      "ruff_exclude",
+      "strict",
+      "flags",
+      "error_codes",
+      "mypy_exclude",
+      "expected_select",
+      "expected_ignore",
+      "expected_ruff_exclude",
+      "expected_strict",
+      "expected_flags",
+      "expected_error_codes",
+      "expected_mypy_exclude"
+    ],
+    "title": "ConfigObservation",
+    "type": "object"
+  }
+}

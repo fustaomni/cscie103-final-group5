@@ -1,0 +1,37 @@
+# contracts/mutations/d348.toml
+# D.348: mise and gh arrive on a machine without Nix, verified by digest.
+
+[[mutants]]
+id = "digest-unchecked"
+file = "bootstrap/toolchain_prelude.py"
+before = "    if actual != artifact.sha256:"
+after = "    if False:"
+killers = ["tests/test_bootstrap_toolchain.py::test_a_digest_mismatch_installs_nothing_and_names_both_values"]
+
+[[mutants]]
+id = "probe-ignored"
+file = "bootstrap/toolchain_prelude.py"
+before = "        if reported is not None and expected.search(reported):"
+after = "        if False:"
+killers = ["tests/test_bootstrap_toolchain.py::test_a_tool_already_at_its_pinned_version_is_left_alone"]
+
+[[mutants]]
+id = "installs-without-yes"
+file = "bootstrap/toolchain_prelude.py"
+before = "    if not args or not pending:"
+after = "    if not pending:"
+killers = ["tests/test_bootstrap_toolchain.py::test_without_yes_it_plans_and_downloads_nothing"]
+
+[[mutants]]
+id = "platform-guessed"
+file = "bootstrap/toolchain_prelude.py"
+before = "    key = SUPPORTED.get(machine)"
+after = '    key = SUPPORTED.get(machine, "x86_64-linux")'
+killers = ["tests/test_bootstrap_toolchain.py::test_an_unsupported_platform_is_refused"]
+
+[[mutants]]
+id = "left-unexecutable"
+file = "bootstrap/toolchain_prelude.py"
+before = "            target.chmod(EXECUTABLE)"
+after = "            target.chmod(0o644)"
+killers = ["tests/test_bootstrap_toolchain.py::test_a_verified_archive_installs_its_binaries"]

@@ -1,0 +1,93 @@
+# contracts/mutations/d455.toml
+# D.455: a course .dbc becomes source notebooks through the workspace; each deciding line, disabled.
+
+[[mutants]]
+id = "archive-not-checked"
+file = "scripts/course_dbc.py"
+before = '    if archive.suffix != ".dbc" or not archive.is_file() or not _opens_as_zip(archive):'
+after = "    if False:"
+killers = ["tests/test_course_dbc.py::test_a_file_that_is_not_a_dbc_archive_is_refused_before_any_call"]
+
+[[mutants]]
+id = "suffix-ignored"
+file = "scripts/course_dbc.py"
+before = '    if archive.suffix != ".dbc" or not archive.is_file() or not _opens_as_zip(archive):'
+after = "    if not archive.is_file() or not _opens_as_zip(archive):"
+killers = ["tests/test_course_dbc.py::test_an_archive_without_the_dbc_suffix_or_zip_signature_is_refused"]
+
+[[mutants]]
+id = "signature-ignored"
+file = "scripts/course_dbc.py"
+before = "        return handle.read(len(DBC_MAGIC)) == DBC_MAGIC"
+after = "        return True"
+killers = ["tests/test_course_dbc.py::test_an_archive_without_the_dbc_suffix_or_zip_signature_is_refused"]
+
+[[mutants]]
+id = "import-dropped"
+file = "scripts/course_dbc.py"
+before = '    run("workspace", "import", target, "--file", str(archive), "--format", "DBC")'
+after = "    pass"
+killers = ["tests/test_course_dbc.py::test_a_dbc_archive_becomes_databricks_source_notebooks"]
+
+[[mutants]]
+id = "listing-ignored"
+file = "scripts/course_dbc.py"
+before = "        if not listing(scratch):"
+after = "        if False:"
+killers = ["tests/test_course_dbc.py::test_an_import_that_leaves_the_scratch_folder_empty_is_refused"]
+
+[[mutants]]
+id = "export-dropped"
+file = "scripts/course_dbc.py"
+before = '        run("workspace", "export-dir", scratch, str(out))'
+after = "        pass"
+killers = ["tests/test_course_dbc.py::test_a_dbc_archive_becomes_databricks_source_notebooks"]
+
+[[mutants]]
+id = "delete-skipped"
+file = "scripts/course_dbc.py"
+before = '        run("workspace", "delete", scratch, "--recursive")'
+after = "        pass"
+killers = ["tests/test_course_dbc.py::test_the_scratch_folder_is_deleted_when_the_export_fails"]
+
+[[mutants]]
+id = "header-ignored"
+file = "scripts/course_dbc.py"
+before = "        return handle.readline().rstrip() == NOTEBOOK_HEADER"
+after = "        return True"
+killers = ["tests/test_course_dbc.py::test_an_export_with_no_databricks_source_notebook_is_refused"]
+
+[[mutants]]
+id = "empty-export-accepted"
+file = "scripts/course_dbc.py"
+before = "    if not notebooks:"
+after = "    if False:"
+killers = ["tests/test_course_dbc.py::test_an_export_with_no_databricks_source_notebook_is_refused"]
+
+[[mutants]]
+id = "dbc-not-converted"
+file = "scripts/course_vendor.py"
+before = '        if archive.suffix == ".dbc" and archive.is_file():'
+after = "        if False:"
+killers = ["tests/test_course_dbc.py::test_course_vendor_vendors_the_notebooks_a_dbc_archive_converts_to"]
+
+[[mutants]]
+id = "converted-folder-ignored"
+file = "scripts/course_vendor.py"
+before = "            archive = out"
+after = "            pass"
+killers = ["tests/test_course_dbc.py::test_course_vendor_vendors_the_notebooks_a_dbc_archive_converts_to"]
+
+[[mutants]]
+id = "stale-output-kept"
+file = "scripts/course_vendor.py"
+before = "            shutil.rmtree(out, ignore_errors=True)"
+after = "            pass"
+killers = ["tests/test_course_dbc.py::test_a_reconversion_replaces_what_an_earlier_one_left"]
+
+[[mutants]]
+id = "tool-failure-escapes"
+file = "scripts/course_vendor.py"
+before = "    except (OSError, ValueError, ActionableError) as unreadable:"
+after = "    except (OSError, ValueError) as unreadable:"
+killers = ["tests/test_course_dbc.py::test_a_failed_conversion_is_refused_as_unreadable_evidence"]

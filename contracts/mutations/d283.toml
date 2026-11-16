@@ -1,0 +1,9 @@
+# contracts/mutations/d283.toml
+# D.283: plan:status counts each branch against the object id it listed, never its name again.
+
+[[mutants]]
+id = "counted-by-name"
+file = "scripts/plan_status.py"
+before = '        and int(_lines(root, "rev-list", "--count", f"{ref}..{tip}")[0]) > 0'
+after = '        and int(_lines(root, "rev-list", "--count", f"{ref}..{name}")[0]) > 0'
+killers = ["tests/test_plan_status.py::test_a_branch_deleted_after_listing_is_counted_from_its_listed_id"]

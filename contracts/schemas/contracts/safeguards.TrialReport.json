@@ -1,0 +1,64 @@
+{
+  "ids": [
+    "safeguards-trials/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Trial": {
+        "additionalProperties": false,
+        "description": "What happened to one safeguard's mutant.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "killed",
+              "survived",
+              "inconclusive",
+              "baseline_failed",
+              "mutation_invalid",
+              "proof_missing"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "outcome",
+          "detail"
+        ],
+        "title": "Trial",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "safeguards-trials/v1: every trial; only a report in which all are killed passes.",
+    "properties": {
+      "contract": {
+        "const": "safeguards-trials/v1",
+        "default": "safeguards-trials/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "trials": {
+        "items": {
+          "$ref": "#/$defs/Trial"
+        },
+        "title": "Trials",
+        "type": "array"
+      }
+    },
+    "required": [
+      "trials"
+    ],
+    "title": "TrialReport",
+    "type": "object"
+  }
+}

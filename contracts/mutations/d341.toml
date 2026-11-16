@@ -1,0 +1,58 @@
+# contracts/mutations/d341.toml
+# D.341: the lint selection, the exclusions and mypy's strictness are still configured.
+
+[[mutants]]
+id = "narrowing-allowed"
+file = "policies/runs/config_policy/config_policy.rego"
+before = "\tcount(narrowed) > 0"
+after = "\tcount(narrowed) > 99"
+killers = ["tests/test_config_policy.py::test_a_dropped_rule_family_is_refused"]
+
+[[mutants]]
+id = "global-ignore-allowed"
+file = "policies/runs/config_policy/config_policy.rego"
+before = "\tcount(ignored) > 0"
+after = "\tcount(ignored) > 99"
+killers = ["tests/test_config_policy.py::test_a_rule_ignored_everywhere_is_refused"]
+
+[[mutants]]
+id = "widening-allowed"
+file = "policies/runs/config_policy/config_policy.rego"
+before = "\tcount(wider) > 0"
+after = "\tcount(wider) > 99"
+killers = ["tests/test_config_policy.py::test_a_widened_lint_exclusion_is_refused"]
+
+[[mutants]]
+id = "lax-allowed"
+file = "policies/runs/config_policy/config_policy.rego"
+before = "\tinput.config.strict != true"
+after = "\tinput.config.strict == \"never\""
+killers = ["tests/test_config_policy.py::test_strict_switched_off_is_refused"]
+
+[[mutants]]
+id = "relaxed-allowed"
+file = "policies/runs/config_policy/config_policy.rego"
+before = "\tcount(relaxed) > 0"
+after = "\tcount(relaxed) > 99"
+killers = ["tests/test_config_policy.py::test_a_relaxed_fail_closed_flag_is_refused"]
+
+[[mutants]]
+id = "dropped-allowed"
+file = "policies/runs/config_policy/config_policy.rego"
+before = "\tcount(dropped) > 0"
+after = "\tcount(dropped) > 99"
+killers = ["tests/test_config_policy.py::test_a_dropped_error_code_is_refused"]
+
+[[mutants]]
+id = "type-check-exclusion-unread"
+file = "scripts/config_policy.py"
+before = "        mypy_exclude=mypy_exclude,"
+after = "        mypy_exclude=(),"
+killers = ["tests/test_config_policy.py::test_a_wider_type_check_exclusion_is_refused"]
+
+[[mutants]]
+id = "extend-exclude-unread"
+file = "scripts/config_policy.py"
+before = "ruff_exclude=ruff.exclude + ruff.extend_exclude,"
+after = "ruff_exclude=ruff.exclude,"
+killers = ["tests/test_config_policy.py::test_a_widened_lint_exclusion_is_refused"]

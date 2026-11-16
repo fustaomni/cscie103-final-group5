@@ -1,0 +1,80 @@
+{
+  "ids": [
+    "pr-revert/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "pr-revert/v1: the pull request, the steps its commits named, and this checkout.",
+    "properties": {
+      "base": {
+        "title": "Base",
+        "type": "string"
+      },
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "contract": {
+        "const": "pr-revert/v1",
+        "default": "pr-revert/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "detail": {
+        "title": "Detail",
+        "type": "string"
+      },
+      "dirty": {
+        "title": "Dirty",
+        "type": "boolean"
+      },
+      "merge_commit": {
+        "title": "Merge Commit",
+        "type": "string"
+      },
+      "number": {
+        "minimum": 0,
+        "title": "Number",
+        "type": "integer"
+      },
+      "protected": {
+        "title": "Protected",
+        "type": "boolean"
+      },
+      "read": {
+        "title": "Read",
+        "type": "boolean"
+      },
+      "state": {
+        "title": "State",
+        "type": "string"
+      },
+      "steps": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Steps",
+        "type": "array"
+      },
+      "title": {
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "number",
+      "read",
+      "detail",
+      "state",
+      "base",
+      "merge_commit",
+      "title",
+      "steps",
+      "branch",
+      "protected",
+      "dirty"
+    ],
+    "title": "RevertObservation",
+    "type": "object"
+  }
+}

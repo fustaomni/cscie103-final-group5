@@ -1,0 +1,52 @@
+# contracts/mutations/d370.toml
+# D.370: actions:pin pins the newest stable release past the cooldown, asks gh only for a real
+# owner/repo with a declared cooldown, records failed calls, and announces JSON.
+
+[[mutants]]
+id = "prerelease-pinned"
+file = "scripts/actions_pin.py"
+before = "            and not release.prerelease\n"
+after = "            and True\n"
+killers = ["tests/test_actions_pin.py::test_the_newest_cooled_release_is_pinned_to_its_commit"]
+
+[[mutants]]
+id = "cooldown-ignored"
+file = "scripts/actions_pin.py"
+before = "and release.age_days >= limit"
+after = "and release.age_days >= 0"
+killers = ["tests/test_actions_pin.py::test_the_newest_cooled_release_is_pinned_to_its_commit"]
+
+[[mutants]]
+id = "not-an-action-asked"
+file = "scripts/actions_pin.py"
+before = "    if action is None:\n        return seen()\n"
+after = "    if False:\n        return seen()\n"
+killers = ["tests/test_actions_pin.py::test_not_an_action_is_refused_before_github_is_asked"]
+
+[[mutants]]
+id = "failed-call-read"
+file = "scripts/actions_pin.py"
+before = "return out if code == 0 else None"
+after = "return out"
+killers = ["tests/test_actions_pin.py::test_a_failed_gh_call_is_refused"]
+
+[[mutants]]
+id = "announce-python-data"
+file = "scripts/actions_pin.py"
+before = 'data = pinned.model_dump(mode="json")'
+after = 'data = pinned.model_dump()'
+killers = ["tests/test_actions_pin.py::test_the_command_announces_the_pin_it_resolved"]
+
+[[mutants]]
+id = "none-cooled-allowed"
+file = "policies/runs/actions_pin/actions_pin.rego"
+before = "\tpin.cooled_tag == null"
+after = "\tpin.cooled_tag == \"never\""
+killers = ["tests/test_actions_pin.py::test_an_action_with_no_cooled_release_is_refused"]
+
+[[mutants]]
+id = "undeclared-cooldown-allowed"
+file = "policies/runs/actions_pin/actions_pin.rego"
+before = "\tpin.cooldown_days == null"
+after = "\tpin.cooldown_days == \"never\""
+killers = ["tests/test_actions_pin.py::test_an_undeclared_cooldown_is_refused_before_github_is_asked"]
