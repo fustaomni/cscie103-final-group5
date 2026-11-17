@@ -3,6 +3,7 @@
 contract = "plan-trace/v1"
 candidates = [
   { source = "TEMPLATE", ref = "day one", text = "its own plan, from day one", maps_to = ["A.1"] },
+  { source = "TEMPLATE", ref = "8f6659934973d710de6f202b4780034d68d428f2", text = "the project's birth (f9d69cc8) carried the template repository's course files; the template now excludes them (D.504), but an update does not delete what a template stops shipping, so removal is its own step; the update also brings plan:read, worktree:prune and collaborators:apply", maps_to = ["A.2", "A.3"] },
 ]
 
 [[sources]]

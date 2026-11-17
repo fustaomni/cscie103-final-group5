@@ -16,3 +16,27 @@ done_when = [
   { kind = "task", name = "plan:init" },
   {kind = "proof", test = "tests/test_plan_init.py::test_init_writes_a_plan_the_contracts_accept"},
 ]
+[[steps]]
+id = "A.2"
+title = "The project follows the platform template at 8f6659934973d710de6f202b4780034d68d428f2: its plan is read back from GitHub and its outside collaborators are reconciled from a declared list, each shown by the imported proofs running in this project's suite"
+thread = "A"
+depends_on = ["A.1"]
+because = { "A.1" = "the project was generated from the template, so it updates from it" }
+branch = "feature/template-update"
+done_when = [
+  { kind = "task", name = "template:update" },
+  { kind = "path", path = "contracts/collaborators.toml" },
+  { kind = "proof", test = "tests/test_plan_read.py::test_a_step_is_read_from_the_remote_plan_not_the_checkout" },
+  { kind = "proof", test = "tests/test_collaborators_apply.py::test_admin_or_maintain_is_refused" },
+  { kind = "proof", test = "tests/test_collaborators_apply.py::test_an_empty_list_proposes_nothing" },
+]
+[[steps]]
+id = "A.3"
+title = "The project carries none of the template repository's course files: its case study, the case study's proof, the course mutation specs, the template's README and its review record are removed, and a proof refuses any that return"
+thread = "A"
+depends_on = ["A.2"]
+because = { "A.2" = "the update brings the exclusions first, so a removed file is not shipped again" }
+branch = "feature/course-files-removed"
+done_when = [
+  { kind = "proof", test = "tests/test_course_files.py::test_no_template_course_file_remains" },
+]
