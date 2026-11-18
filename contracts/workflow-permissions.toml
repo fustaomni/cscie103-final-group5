@@ -19,6 +19,6 @@ reason = "the parity gate (D.380) asks GitHub which pull requests merged; it rea
 [[allowed]]
 workflow = ".github/workflows/ci.yml"
 job = "mirror"
-scope = "checks"
+scope = "statuses"
 access = "write"
-reason = "posts a dispatched gate's own result as the quality gate check the pull request counts (D.513)"
+reason = "posts a dispatched gate's own result as the quality gate commit status the pull request counts (D.515)"

@@ -37,6 +37,8 @@ def test_setup_runs_without_the_callers_virtual_env(
     monkeypatch.setattr(worktree, "_git", lambda *args, **kwargs: "")
     # THE FILL IS D.500's OWN PROOF: replaced here so this one never adds a real worktree.
     monkeypatch.setattr(worktree, "add_filled", lambda *args: None)
+    # THE CLAIM IS D.425's OWN PROOF: replaced here so this one never publishes to origin.
+    monkeypatch.setattr(worktree, "claim", lambda path, branch: True)
     monkeypatch.setattr(worktree, "sibling_path", lambda slug: tmp_path / slug)
     # THE TRUSTS ARE D.427's OWN PROOFS, faked at the names cmd_add looks up; this proof is the
     # setup run's environment (D.12), which no longer follows a bare mise trust.

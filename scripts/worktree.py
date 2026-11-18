@@ -128,6 +128,12 @@ def sibling_path(slug: str) -> Path:
     return main.parent / f"{main.name}-{slug}"
 
 
+def claim(path: Path, branch: str) -> bool:
+    """The new branch published to origin at once, by a plain push (D.425)."""
+    pushed = git_run("push", "--quiet", "origin", f"{branch}:refs/heads/{branch}", cwd=path)
+    return pushed.returncode == 0
+
+
 def cmd_add(slug: str) -> int:
     if not slug or not all(character.isalnum() or character == "-" for character in slug):
         raise SystemExit(f"slug must be lowercase kebab-case: {slug!r}")
@@ -139,12 +145,18 @@ def cmd_add(slug: str) -> int:
         raise SystemExit(f"{path} already exists. Remove it first: mise run worktree:remove {slug}")
 
     _git("fetch", "origin", "--prune", "--quiet")
+    # ONE SESSION PER BRANCH (D.425): a branch origin already holds is never cut again.
+    held = git_run("ls-remote", "--heads", "origin", f"refs/heads/{branch}")
+    if held.stdout.strip():
+        raise SystemExit(f"{branch}: origin already holds it, so another session owns it")
     # FILLED, NEVER CHECKED OUT (D.500): a checkout's reset moves a ref in the new tree, whose
     # reference-transaction hook needs the environment that setup, below, gives it.
     failure = add_filled(ROOT, path, ("-b", branch), "origin/develop", unprovisioned)
     if failure is not None:
         raise SystemExit(failure)
     print(f"created {path} on {branch}\n")
+    if not claim(path, branch):
+        raise SystemExit(f"{branch} could not be claimed on origin; remove {path}, then retry")
 
     # SETUP IS NOT OPTIONAL. Without it the worktree has no .venv, an untrusted
     # mise.toml and no hooks, so the gate cannot run and a commit is refused.
