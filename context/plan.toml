@@ -46,3 +46,36 @@ branch = "feature/course-files-removed"
 done_when = [
   { kind = "proof", test = "tests/test_course_files.py::test_no_template_course_file_remains" },
 ]
+[[steps]]
+id = "A.4"
+title = "The five team members are this repository's outside collaborators at push, each declared in contracts/collaborators.toml by GitHub username and invited by collaborators:apply, never as organization members"
+thread = "A"
+depends_on = ["A.2"]
+because = { "A.2" = "the update brought collaborators:apply and its declared list" }
+branch = "feature/team-collaborators"
+done_when = [
+  { kind = "task", name = "collaborators:apply" },
+  { kind = "proof", test = "tests/test_team.py::test_the_team_is_declared_as_push_collaborators" },
+]
+[[steps]]
+id = "A.5"
+title = "The five team members are workspace users in the project's team group, each declared by the email they sign in with and added by workspace:members, the group holding the project schema's read and write privileges while production writes stay with the CI principal"
+thread = "A"
+depends_on = ["A.2"]
+because = { "A.2" = "the template carries workspace:members once the platform's D.511 is merged" }
+branch = "feature/team-workspace"
+done_when = [
+  { kind = "task", name = "workspace:members" },
+  { kind = "proof", test = "tests/test_team.py::test_the_team_is_declared_as_workspace_members" },
+]
+[[steps]]
+id = "A.6"
+title = "The project's schema and its raw and audit volumes exist in the workspace, deployed from this repository by bundle:deploy, with their resource keys named for the project rather than the template's first assignment"
+thread = "A"
+depends_on = ["A.2"]
+because = { "A.2" = "the identity and catalog grants the deploy relies on" }
+branch = "feature/project-objects"
+done_when = [
+  { kind = "task", name = "bundle:deploy" },
+  { kind = "proof", test = "tests/test_project_objects.py::test_resources_are_named_for_the_project" },
+]
