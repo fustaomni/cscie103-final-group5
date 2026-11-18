@@ -34,6 +34,7 @@ from bounded import BoundedResult, Exited, LaunchFailed, Signaled, TimedOut, run
 from check_all import NIX_SHELL, GateReport, GateRun
 from contract_base import Contract
 from git_observe import GitObservationFailure, git, resolve, tree_state
+from worktree_fill import add_filled
 
 ROOT = Path(__file__).resolve().parent.parent
 ENVIRONMENT_CHECK = ("uv", "sync", "--locked", "--check")
@@ -143,17 +144,23 @@ def gate(
         return _result("unknown", commit.hex, "", reason, started)
     with tempfile.TemporaryDirectory(prefix="snapshot-gate-") as scratch:
         snapshot = Path(scratch) / "snapshot"
-        added = git(root, "worktree", "add", "--detach", str(snapshot), commit.hex)
-        if isinstance(added, GitObservationFailure):
-            reason = f"the snapshot was not created: {added.detail}"
-            return _result("unknown", commit.hex, tree.hex, reason, started)
         source = os.environ if environ is None else environ
         environment = (venv or Path(sys.prefix)).resolve()
         hermetic = allowed_environment(source, snapshot, environment)
-        try:
+
+        def provision(path: Path) -> None:
             # THE SNAPSHOT'S .venv IS THE PROVEN ONE (D.174): uv documents a symlinked .venv, and
             # the runtime contract resolves it to the running interpreter, trusting no variable.
-            (snapshot / ".venv").symlink_to(environment, target_is_directory=True)
+            (path / ".venv").symlink_to(environment, target_is_directory=True)
+
+        # FILLED, NEVER CHECKED OUT (D.500): a checkout's reset moves a ref inside the new tree,
+        # and the reference-transaction hook there needs an environment it does not have yet.
+        failure = add_filled(root, snapshot, ("--detach",), commit.hex, provision)
+        if failure is not None:
+            git(root, "worktree", "remove", "--force", str(snapshot))
+            reason = f"the snapshot was not created: {failure}"
+            return _result("unknown", commit.hex, tree.hex, reason, started)
+        try:
             # THE RUNS COME BACK AS DATA (D.178), written outside the snapshot so it stays clean.
             report = Path(scratch) / "gate-report.json"
             argv = [*command, "--report", str(report)]

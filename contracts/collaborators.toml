@@ -1,0 +1,7 @@
+# contracts/collaborators.toml
+# Who may write to this repository besides its organization's owners (D.510), as outside
+# collaborators: never members, whose base role would reach every private repository the
+# organization owns. Changed by reviewed pull request; collaborators:apply invites each name
+# at its permission, pull, triage or push. Empty until a classmate gives a GitHub username.
+contract = "collaborators/v1"
+collaborators = []

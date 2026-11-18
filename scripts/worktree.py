@@ -41,6 +41,7 @@ from gitenv import git as git_run
 from gitenv import scrubbed_env
 from plan_files import branch_steps, merge_message
 from setup_env import setup_environment
+from worktree_fill import add_filled, unprovisioned
 
 # TWO PARENTS, NOT THREE. This file moved from scripts/git/worktree.py to
 # scripts/worktree.py, and the depth moved with it. Three levels reached
@@ -138,7 +139,11 @@ def cmd_add(slug: str) -> int:
         raise SystemExit(f"{path} already exists. Remove it first: mise run worktree:remove {slug}")
 
     _git("fetch", "origin", "--prune", "--quiet")
-    _git("worktree", "add", "-b", branch, str(path), "origin/develop")
+    # FILLED, NEVER CHECKED OUT (D.500): a checkout's reset moves a ref in the new tree, whose
+    # reference-transaction hook needs the environment that setup, below, gives it.
+    failure = add_filled(ROOT, path, ("-b", branch), "origin/develop", unprovisioned)
+    if failure is not None:
+        raise SystemExit(failure)
     print(f"created {path} on {branch}\n")
 
     # SETUP IS NOT OPTIONAL. Without it the worktree has no .venv, an untrusted
@@ -165,6 +170,41 @@ def cmd_add(slug: str) -> int:
         return 1
 
     print(f"\nnext:\n  cd {path}")
+    return 0
+
+
+def _resolve(ref: str) -> str | None:
+    """The commit a ref names, peeled through an annotated tag, or None (D.503)."""
+    found = git_run("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", cwd=ROOT)
+    return found.stdout.strip() if found.returncode == 0 else None
+
+
+def cmd_inspect(slug: str, ref: str) -> int:
+    """Check a tag or commit out detached beside the clone, to be read and nothing else (D.503).
+
+    NO BRANCH, so nothing can be committed onto it or pushed from it by mistake, and NO SETUP OR
+    TRUST: an old revision's config never runs here, since source:port only reads its files. The
+    ref is resolved to its commit first, through an annotated tag, and that commit is what is
+    checked out, so what is read is exactly what was verified.
+    """
+    if not slug or not all(character.isalnum() or character == "-" for character in slug):
+        raise SystemExit(f"slug must be lowercase kebab-case: {slug!r}")
+    if not ref or ref.startswith("-"):
+        raise SystemExit(f"refusing {ref!r}: a ref is never option-shaped")
+    path = sibling_path(f"inspect-{slug}")
+    if path.exists():
+        raise SystemExit(
+            f"{path} already exists. Remove it first: mise run run worktree:remove inspect-{slug}"
+        )
+    _git("fetch", "origin", "--prune", "--quiet")
+    commit = _resolve(ref)
+    if commit is None:
+        raise SystemExit(f"refusing: {ref} names no commit in this repository")
+    failure = add_filled(ROOT, path, ("--detach",), commit, unprovisioned)
+    if failure is not None:
+        raise SystemExit(f"refusing: {failure}")
+    print(f"inspecting {ref} ({commit[:12]}) at {path}, detached, with no setup")
+    print(f"remove it with: mise run run worktree:remove inspect-{slug}")
     return 0
 
 
@@ -367,6 +407,15 @@ def _registered(path: Path) -> bool:
     return any(Path(entry["worktree"]).resolve() == resolved for entry in parse_worktrees())
 
 
+def _detached(path: Path) -> bool:
+    """Whether git records this worktree with a detached HEAD: an inspection (D.503)."""
+    resolved = path.resolve()
+    return any(
+        Path(entry["worktree"]).resolve() == resolved and "detached" in entry
+        for entry in parse_worktrees()
+    )
+
+
 def _orphan_differs(path: Path, branch: str, root: Path = ROOT) -> str | None:
     """None when an unregistered folder holds exactly its branch plus ignored files (D.241).
 
@@ -447,8 +496,13 @@ def cmd_remove(slug: str) -> int:
     if not _registered(path):
         return _remove_orphan(path, branch)
 
+    # AN INSPECTION HAS NO BRANCH (D.503): read while git still records the worktree, and then
+    # nothing is proven, kept or deleted for a branch that never existed.
+    detached = _detached(path)
     _git("worktree", "remove", str(path))
     print(f"removed {path}")
+    if detached:
+        return 0
     return _delete_branch(branch)
 
 
@@ -458,12 +512,15 @@ def main() -> int:
             return cmd_list()
         case ["add", slug]:
             return cmd_add(slug)
+        case ["inspect", slug, ref]:
+            return cmd_inspect(slug, ref)
         case ["refresh", slug]:
             return cmd_refresh(slug)
         case ["remove", slug]:
             return cmd_remove(slug)
         case other:
-            raise SystemExit(f"usage: worktree.py add|list|refresh|remove [slug]  (got {other})")
+            usage = "usage: worktree.py add|inspect|list|refresh|remove [slug] [ref]"
+            raise SystemExit(f"{usage}  (got {other})")
 
 
 if __name__ == "__main__":

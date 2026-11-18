@@ -1,0 +1,61 @@
+{
+  "ids": [
+    "worktree-prune-request/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Registration": {
+        "additionalProperties": false,
+        "description": "One worktree git registers: its path, and git's own prunable and locked markers.",
+        "properties": {
+          "locked": {
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "prunable": {
+            "title": "Prunable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "prunable",
+          "locked"
+        ],
+        "title": "Registration",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "worktree-prune-request/v1: what worktree:prune proposes, judged by runs.worktree_prune.",
+    "properties": {
+      "candidates": {
+        "items": {
+          "$ref": "#/$defs/Registration"
+        },
+        "title": "Candidates",
+        "type": "array"
+      },
+      "contract": {
+        "const": "worktree-prune-request/v1",
+        "default": "worktree-prune-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "execute": {
+        "title": "Execute",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "candidates",
+      "execute"
+    ],
+    "title": "PruneRequest",
+    "type": "object"
+  }
+}

@@ -1,0 +1,16 @@
+# contracts/mutations/d493.toml
+# D.493: the survey reads origin's fetched branch tip, and refuses by name a sibling it cannot fetch.
+
+[[mutants]]
+id = "unfetched-sibling-passed"
+file = "scripts/centralization_survey.py"
+before = "    lost = tuple(name for name, tip in tips.items() if tip is None)"
+after = "    lost = ()"
+killers = ["tests/test_centralization_survey.py::test_a_sibling_whose_origin_cannot_be_fetched_is_refused_by_name"]
+
+[[mutants]]
+id = "checked-out-commit-read"
+file = "scripts/centralization_survey.py"
+before = '    ref = f"refs/remotes/origin/{branch}"'
+after = '    ref = "HEAD"'
+killers = ["tests/test_centralization_survey.py::test_a_sibling_is_measured_at_its_fetched_branch_tip"]

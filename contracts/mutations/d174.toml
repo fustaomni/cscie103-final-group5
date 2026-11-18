@@ -33,7 +33,7 @@ killers = ["tests/test_publish_push.py::test_a_forged_marker_never_skips_the_gat
 [[mutants]]
 id = "snapshot-venv-unlinked"
 file = "scripts/snapshot_gate.py"
-before = '            (snapshot / ".venv").symlink_to(environment, target_is_directory=True)'
+before = '            (path / ".venv").symlink_to(environment, target_is_directory=True)'
 after = "            pass"
 killers = ["tests/test_snapshot_gate.py::test_the_snapshot_runs_on_the_proven_environment"]
 

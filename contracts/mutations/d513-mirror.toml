@@ -1,0 +1,39 @@
+# contracts/mutations/d513-mirror.toml
+# A dispatched gate posts its own verdict to the head as the counted check (D.513): each mutant
+# makes the mirror post a wrong verdict, to a wrong commit or name, at the wrong time, or not at
+# all, and exactly one named proof notices.
+
+[[mutants]]
+id = "forged-verdict"
+file = ".github/workflows/ci.yml"
+before = 'VERDICT: ${{ needs.check.result }}'
+after = 'VERDICT: success'
+killers = ["tests/test_ci_mirror.py::test_a_dispatched_gate_posts_its_verdict_to_the_head"]
+
+[[mutants]]
+id = "wrong-commit"
+file = ".github/workflows/ci.yml"
+before = 'SHA: ${{ github.sha }}'
+after = 'SHA: ${{ github.ref }}'
+killers = ["tests/test_ci_mirror.py::test_a_dispatched_gate_posts_its_verdict_to_the_head"]
+
+[[mutants]]
+id = "uncounted-name"
+file = ".github/workflows/ci.yml"
+before = 'name="quality gate"'
+after = 'name="mirrored gate"'
+killers = ["tests/test_ci_mirror.py::test_a_dispatched_gate_posts_its_verdict_to_the_head"]
+
+[[mutants]]
+id = "posted-for-every-event"
+file = ".github/workflows/ci.yml"
+before = "if: always() && github.event_name == 'workflow_dispatch'"
+after = 'if: always()'
+killers = ["tests/test_ci_mirror.py::test_the_verdict_is_posted_only_for_a_dispatch"]
+
+[[mutants]]
+id = "grant-not-scoped"
+file = ".github/workflows/ci.yml"
+before = 'checks: write'
+after = 'checks: read'
+killers = ["tests/test_ci_mirror.py::test_only_the_mirror_job_may_write_checks"]

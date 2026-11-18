@@ -1,0 +1,44 @@
+# contracts/mutations/d500.toml
+# D.500: git refuses a local lineage rewrite at its own hooks. Rego anchors use \t escapes.
+
+[[mutants]]
+id = "rewrite-allowed"
+file = "policies/runs/ref_lineage/ref_lineage.rego"
+before = "\tupdate.kind == \"rewrite\""
+after = "\tupdate.kind == \"never\""
+killers = ["tests/test_ref_lineage.py::test_an_amend_or_a_reset_of_a_branch_is_refused_by_its_code"]
+
+[[mutants]]
+id = "lost-deletion-allowed"
+file = "policies/runs/ref_lineage/ref_lineage.rego"
+before = "\tupdate.kind == \"lost_delete\""
+after = "\tupdate.kind == \"never\""
+killers = ["tests/test_ref_lineage.py::test_deleting_an_unmerged_branch_is_refused_by_its_code"]
+
+[[mutants]]
+id = "rebase-allowed"
+file = "policies/runs/ref_lineage/ref_lineage.rego"
+before = "\ttransaction.rebase\n"
+after = "\tnot transaction.rebase\n"
+killers = ["tests/test_ref_lineage.py::test_a_rebase_is_refused_before_it_starts"]
+
+[[mutants]]
+id = "forward-read-as-rewrite"
+file = "scripts/ref_lineage.py"
+before = '    return "forward" if forward else "rewrite"'
+after = '    return "rewrite" if forward else "forward"'
+killers = ["tests/test_ref_lineage.py::test_a_commit_and_a_merge_move_a_branch_forward"]
+
+[[mutants]]
+id = "prepared-guard-inverted"
+file = "scripts/ref_lineage.py"
+before = '    observed = observe(root, state, lines if state == PREPARED else ())'
+after = '    observed = observe(root, state, lines if state != PREPARED else ())'
+killers = ["tests/test_ref_lineage.py::test_an_amend_or_a_reset_of_a_branch_is_refused_by_its_code"]
+
+[[mutants]]
+id = "filled-by-checkout"
+file = "scripts/worktree_fill.py"
+before = '    added = git("worktree", "add", "--no-checkout", *options, str(path), revision, cwd=root)'
+after = '    added = git("worktree", "add", *options, str(path), revision, cwd=root)'
+killers = ["tests/test_worktree_fill.py::test_a_worktree_is_filled_with_no_ref_update_before_its_environment"]

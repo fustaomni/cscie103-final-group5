@@ -34,6 +34,7 @@ from gitenv import git
 from library_errors import PreconditionError
 from spine import decide, enforce, evaluate, reasons, refusal_code
 from verify_export import MINIMUM_EXPORT_BYTES, ExportResponse
+from worktree_fill import add_filled, unprovisioned
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMAND = "release:verify"
@@ -172,9 +173,12 @@ def _checkout(root: Path, tag: str, commit: str) -> Iterator[Path]:
     """The tag's commit as a detached scratch worktree, removed whatever happens inside."""
     tree = root / SCRATCH / tag
     tree.parent.mkdir(parents=True, exist_ok=True)
-    added = git("worktree", "add", "--detach", str(tree), commit, cwd=root)
-    if added.returncode != 0:
-        raise OSError(added.stderr.strip() or "git worktree add failed")
+    # FILLED, NEVER CHECKED OUT (D.500): the tree needs nothing before its files, and a checkout's
+    # reset would run the reference-transaction hook inside it first.
+    failure = add_filled(root, tree, ("--detach",), commit, unprovisioned)
+    if failure is not None:
+        git("worktree", "remove", "--force", str(tree), cwd=root)
+        raise OSError(failure)
     try:
         yield tree
     finally:

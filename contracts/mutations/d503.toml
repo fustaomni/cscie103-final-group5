@@ -1,0 +1,46 @@
+# contracts/mutations/d503.toml
+# D.503: each mutant removes one guard worktree:inspect relies on, and the named proof kills it.
+# The option-shaped-ref refusal has no mutant: without it, rev-parse still names no commit for
+# "-x^{commit}", so the ref is refused by the next guard; the mutant is equivalent.
+
+[[mutants]]
+id = "add-not-detached"
+file = "scripts/worktree.py"
+before = '    failure = add_filled(ROOT, path, ("--detach",), commit, unprovisioned)'
+after = '    failure = add_filled(ROOT, path, (), commit, unprovisioned)'
+killers = ["tests/test_worktree_inspect.py::test_an_inspection_is_checked_out_detached_at_the_named_ref"]
+
+[[mutants]]
+id = "checks-out-the-name"
+file = "scripts/worktree.py"
+before = '    failure = add_filled(ROOT, path, ("--detach",), commit, unprovisioned)'
+after = '    failure = add_filled(ROOT, path, ("--detach",), ref, unprovisioned)'
+killers = ["tests/test_worktree_inspect.py::test_an_inspection_is_checked_out_detached_at_the_named_ref"]
+
+[[mutants]]
+id = "setup-runs"
+file = "scripts/worktree.py"
+before = '    print(f"inspecting {ref} ({commit[:12]}) at {path}, detached, with no setup")'
+after = "    subprocess.run([\"mise\", \"run\", \"setup\"], cwd=path, check=False)\n    print(f\"inspecting {ref} ({commit[:12]}) at {path}, detached, with no setup\")"
+killers = ["tests/test_worktree_inspect.py::test_an_inspection_creates_no_branch_and_runs_no_setup"]
+
+[[mutants]]
+id = "unknown-ref-accepted"
+file = "scripts/worktree.py"
+before = "    if commit is None:"
+after = "    if False:"
+killers = ["tests/test_worktree_inspect.py::test_an_unknown_ref_is_refused"]
+
+[[mutants]]
+id = "occupied-path-reused"
+file = "scripts/worktree.py"
+before = "    path = sibling_path(f\"inspect-{slug}\")\n    if path.exists():"
+after = "    path = sibling_path(f\"inspect-{slug}\")\n    if False:"
+killers = ["tests/test_worktree_inspect.py::test_an_occupied_path_is_refused"]
+
+[[mutants]]
+id = "remove-judges-a-branch"
+file = "scripts/worktree.py"
+before = "    if detached:"
+after = "    if False:"
+killers = ["tests/test_worktree_inspect.py::test_worktree_remove_removes_an_inspection_and_no_branch"]

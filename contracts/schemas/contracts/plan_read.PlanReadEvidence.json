@@ -1,0 +1,71 @@
+{
+  "ids": [
+    "plan-read-evidence/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "plan-read-evidence/v1: what was observed reading one step from GitHub's plan.",
+    "properties": {
+      "blob_matches": {
+        "title": "Blob Matches",
+        "type": "boolean"
+      },
+      "blob_sha": {
+        "title": "Blob Sha",
+        "type": "string"
+      },
+      "contract": {
+        "const": "plan-read-evidence/v1",
+        "default": "plan-read-evidence/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "gh_floor": {
+        "title": "Gh Floor",
+        "type": "string"
+      },
+      "gh_meets_floor": {
+        "title": "Gh Meets Floor",
+        "type": "boolean"
+      },
+      "gh_version": {
+        "title": "Gh Version",
+        "type": "string"
+      },
+      "reachable": {
+        "title": "Reachable",
+        "type": "boolean"
+      },
+      "ref": {
+        "title": "Ref",
+        "type": "string"
+      },
+      "repository": {
+        "title": "Repository",
+        "type": "string"
+      },
+      "step_found": {
+        "title": "Step Found",
+        "type": "boolean"
+      },
+      "step_id": {
+        "title": "Step Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "step_id",
+      "repository",
+      "ref",
+      "gh_version",
+      "gh_floor",
+      "gh_meets_floor",
+      "reachable",
+      "blob_sha",
+      "blob_matches",
+      "step_found"
+    ],
+    "title": "PlanReadEvidence",
+    "type": "object"
+  }
+}
