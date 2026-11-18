@@ -18,7 +18,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.2"
-title = "The project follows the platform template at 9f5a60bd45ac793be7ddb3d2f8da1a05dd1b3203: its plan is read back from GitHub, its outside collaborators are reconciled from a declared list, and its gate runs on a pull request's head and counts even where GitHub creates no run there, each shown by the imported proofs running in this project's suite"
+title = "The project follows the platform template at c4c420bd2bc2d8224298c8cd34cd85c39c01ef49: its plan is read back from GitHub, its outside collaborators are reconciled from a declared list, and its gate runs on a pull request's head and on its merge queue's ref and counts even where GitHub creates no run there, each shown by the imported proofs running in this project's suite"
 thread = "A"
 depends_on = ["A.1"]
 because = { "A.1" = "the project was generated from the template, so it updates from it" }
