@@ -4,7 +4,7 @@ contract = "plan-trace/v1"
 candidates = [
   { source = "TEMPLATE", ref = "day one", text = "its own plan, from day one", maps_to = ["A.1"] },
   { source = "TEMPLATE", ref = "8f6659934973d710de6f202b4780034d68d428f2", text = "the project's birth (f9d69cc8) carried the template repository's course files; the template now excludes them (D.504), but an update does not delete what a template stops shipping, so removal is its own step; the update also brings plan:read, worktree:prune and collaborators:apply", maps_to = ["A.2", "A.3"] },
-  { source = "TEMPLATE", ref = "ab2188abe1ed25581803faadeda792b3c5bce098", text = "No push or pull_request run was ever created in this repository, so PR 1 could not merge at 8f665993. The template at ab2188ab adds ci:state (D.512), which names why CI cannot run, and ci:dispatch with a mirror job (D.513), which runs the gate on the head and posts its own verdict as the counted quality gate check. Taking it on PR 1's own branch is the only way this repository's first merge can happen", maps_to = ["A.2"] },
+  { source = "TEMPLATE", ref = "9f5a60bd45ac793be7ddb3d2f8da1a05dd1b3203", text = "On PR 1 ci:dispatch ran the gate and the hub PR 402 mirror posted quality gate as a check run, which joined the dispatch run's own check suite and so never reached the pull request. The template at hub PR 406 (D.515) posts the gate's verdict as a commit status, which has no check suite, success only when the gate succeeded; A.2 takes it on PR 1's own branch so this repository's first merge can count", maps_to = ["A.2"] },
 ]
 
 [[sources]]
