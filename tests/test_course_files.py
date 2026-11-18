@@ -161,6 +161,28 @@ def test_no_manifest_says_nothing_was_checked(
     assert "nothing checked" in str(outcome["message"])
 
 
+# THE TEMPLATE REPOSITORY'S OWN COURSEWORK (A.3): a generated project carries none of it, and the
+# template's README is known by its text, so the project may still write a README of its own.
+TEMPLATE_COURSE_FILES = (
+    "case-studies",
+    "tests/test_case_study_claims.py",
+    "contracts/mutations/e15.toml",
+    "contracts/mutations/e16.toml",
+    "context/review-d168.toml",
+)
+TEMPLATE_README = "Coursework repository: assignments, case studies, and final project."
+
+
+def test_no_template_course_file_remains() -> None:
+    """A.3: none of the template repository's coursework is carried here, and none returns."""
+    root = Path(__file__).resolve().parent.parent
+    present = [path for path in TEMPLATE_COURSE_FILES if (root / path).exists()]
+    readme = root / "README.md"
+    if readme.is_file() and TEMPLATE_README in readme.read_text(encoding="utf-8"):
+        present.append("README.md")
+    assert present == [], present
+
+
 def test_every_commit_runs_check_course_files_without_a_glob() -> None:
     """No glob, as upstream: the case worth catching is a commit touching something else."""
     hooks = yaml.safe_load((ROOT / "lefthook.yml").read_text(encoding="utf-8"))
