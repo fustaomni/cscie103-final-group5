@@ -18,17 +18,22 @@ done_when = [
 ]
 [[steps]]
 id = "A.2"
-title = "The project follows the platform template at 8f6659934973d710de6f202b4780034d68d428f2: its plan is read back from GitHub and its outside collaborators are reconciled from a declared list, each shown by the imported proofs running in this project's suite"
+title = "The project follows the platform template at ab2188abe1ed25581803faadeda792b3c5bce098: its plan is read back from GitHub, its outside collaborators are reconciled from a declared list, and its gate runs on a pull request's head and counts even where GitHub creates no run there, each shown by the imported proofs running in this project's suite"
 thread = "A"
 depends_on = ["A.1"]
 because = { "A.1" = "the project was generated from the template, so it updates from it" }
-branch = "feature/template-update"
+branch = "feature/plan-catch-up"
 done_when = [
   { kind = "task", name = "template:update" },
   { kind = "path", path = "contracts/collaborators.toml" },
   { kind = "proof", test = "tests/test_plan_read.py::test_a_step_is_read_from_the_remote_plan_not_the_checkout" },
   { kind = "proof", test = "tests/test_collaborators_apply.py::test_admin_or_maintain_is_refused" },
   { kind = "proof", test = "tests/test_collaborators_apply.py::test_an_empty_list_proposes_nothing" },
+  { kind = "proof", test = "tests/test_ci_state.py::test_a_repository_workflow_run_on_the_head_proceeds" },
+  { kind = "proof", test = "tests/test_ci_state.py::test_no_repository_workflow_run_is_refused_as_a_dropped_trigger" },
+  { kind = "proof", test = "tests/test_ci_dispatch.py::test_a_dropped_trigger_is_dispatched_and_its_run_seen" },
+  { kind = "proof", test = "tests/test_ci_mirror.py::test_a_dispatched_gate_posts_its_verdict_to_the_head" },
+  { kind = "proof", test = "tests/test_ci_mirror.py::test_the_verdict_is_posted_only_for_a_dispatch" },
 ]
 [[steps]]
 id = "A.3"
