@@ -134,7 +134,32 @@ def claim(path: Path, branch: str) -> bool:
     return pushed.returncode == 0
 
 
-def cmd_add(slug: str) -> int:
+def cut(root: Path, path: Path, branch: str, base: str | None) -> str:
+    """Cut `branch` at `path` from origin/develop, or from a published feature branch (D.304).
+
+    A STACKED BASE IS PUBLISHED FEATURE WORK: a fix to unmerged work is built on that work, and
+    nowhere else can it be. develop is the default and is never named; main is never a base.
+    The base must be on origin after the fetch: a branch cut from a commit nobody else has would
+    carry work no pull request can show.
+    """
+    if base is not None and not base.startswith("feature/"):
+        raise SystemExit(f"refusing base {base!r}: only a feature branch on origin is a base")
+    _git("fetch", "origin", "--prune", "--quiet", cwd=root)
+    ref = "origin/develop" if base is None else f"origin/{base}"
+    # ONLY A NAMED BASE IS VERIFIED (D.304): develop's cut, which D.425 proves, never was.
+    if base is not None:
+        found = git_run("rev-parse", "--verify", "--quiet", f"refs/remotes/{ref}", cwd=root)
+        if found.returncode != 0:
+            raise SystemExit(f"refusing base {base!r}: {ref} does not exist on origin")
+    # FILLED, NEVER CHECKED OUT (D.500): a checkout's reset moves a ref in the new tree, whose
+    # reference-transaction hook needs the environment that setup gives it.
+    failure = add_filled(root, path, ("-b", branch), ref, unprovisioned)
+    if failure is not None:
+        raise SystemExit(failure)
+    return ref
+
+
+def cmd_add(slug: str, base: str | None = None) -> int:
     if not slug or not all(character.isalnum() or character == "-" for character in slug):
         raise SystemExit(f"slug must be lowercase kebab-case: {slug!r}")
 
@@ -144,17 +169,12 @@ def cmd_add(slug: str) -> int:
     if path.exists():
         raise SystemExit(f"{path} already exists. Remove it first: mise run worktree:remove {slug}")
 
-    _git("fetch", "origin", "--prune", "--quiet")
     # ONE SESSION PER BRANCH (D.425): a branch origin already holds is never cut again.
     held = git_run("ls-remote", "--heads", "origin", f"refs/heads/{branch}")
     if held.stdout.strip():
         raise SystemExit(f"{branch}: origin already holds it, so another session owns it")
-    # FILLED, NEVER CHECKED OUT (D.500): a checkout's reset moves a ref in the new tree, whose
-    # reference-transaction hook needs the environment that setup, below, gives it.
-    failure = add_filled(ROOT, path, ("-b", branch), "origin/develop", unprovisioned)
-    if failure is not None:
-        raise SystemExit(failure)
-    print(f"created {path} on {branch}\n")
+    ref = cut(ROOT, path, branch, base)
+    print(f"created {path} on {branch}, from {ref}\n")
     if not claim(path, branch):
         raise SystemExit(f"{branch} could not be claimed on origin; remove {path}, then retry")
 
@@ -524,6 +544,8 @@ def main() -> int:
             return cmd_list()
         case ["add", slug]:
             return cmd_add(slug)
+        case ["add", slug, base]:
+            return cmd_add(slug, base)
         case ["inspect", slug, ref]:
             return cmd_inspect(slug, ref)
         case ["refresh", slug]:
@@ -531,7 +553,7 @@ def main() -> int:
         case ["remove", slug]:
             return cmd_remove(slug)
         case other:
-            usage = "usage: worktree.py add|inspect|list|refresh|remove [slug] [ref]"
+            usage = "usage: worktree.py add <slug> [base]|inspect|list|refresh|remove [slug] [ref]"
             raise SystemExit(f"{usage}  (got {other})")
 
 

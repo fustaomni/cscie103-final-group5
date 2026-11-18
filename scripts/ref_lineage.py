@@ -13,6 +13,8 @@ deletion whose tip origin/develop or another ref still holds or not. runs.ref_li
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -30,6 +32,9 @@ ENTRYPOINT = "data.runs.ref_lineage.deny"
 JUDGED = ("refs/heads/", "refs/tags/")
 BASE = "refs/remotes/origin/develop"
 PREPARED = "prepared"
+# pack-refs prunes a loose ref it has just packed; only that command's own prune is a move (D.511).
+PACKING = "pack-refs"
+ANCESTORS = 32
 
 Kind = Literal["create", "forward", "rewrite", "kept_delete", "lost_delete", "unknown"]
 
@@ -56,6 +61,52 @@ def _zero(sha: str) -> bool:
     return set(sha) == {"0"}
 
 
+def _subcommand(argv: Sequence[str]) -> str | None:
+    """The git subcommand an argv runs, past git's own options; None for another program."""
+    if not argv or Path(argv[0]).name != "git":
+        return None
+    index = 1
+    while index < len(argv) and argv[index].startswith("-"):
+        index += 2 if argv[index] in ("-c", "-C") else 1
+    return argv[index] if index < len(argv) else None
+
+
+def _ancestry() -> tuple[tuple[str, ...], ...]:
+    """Each ancestor's argv, nearest first, read with ps: bounded and cycle-guarded (D.511)."""
+    chain: list[tuple[str, ...]] = []
+    seen: set[int] = set()
+    current = os.getppid()
+    while current > 1 and current not in seen and len(chain) < ANCESTORS:
+        seen.add(current)
+        found = subprocess.run(
+            ["ps", "-o", "ppid=,args=", "-p", str(current)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        fields = found.stdout.split()
+        if found.returncode != 0 or len(fields) < 2 or not fields[0].isdigit():
+            break
+        chain.append(tuple(fields[1:]))
+        current = int(fields[0])
+    return tuple(chain)
+
+
+def _packing(ancestors: Sequence[Sequence[str]]) -> bool:
+    return any(_subcommand(argv) == PACKING for argv in ancestors)
+
+
+def _packed(root: Path, ref: str, tip: str) -> bool:
+    """Whether packed-refs holds ref at tip, as pack-refs leaves it before pruning (D.511)."""
+    where = git("rev-parse", "--path-format=absolute", "--git-path", "packed-refs", cwd=root)
+    if where.returncode != 0:
+        return False
+    path = Path(where.stdout.strip())
+    if not path.is_file():
+        return False
+    return f"{tip} {ref}" in path.read_text(encoding="utf-8").splitlines()
+
+
 def _ancestor(root: Path, older: str, newer: str) -> bool | None:
     """Whether older is an ancestor of newer, or None when git cannot tell."""
     found = git("merge-base", "--is-ancestor", older, newer, cwd=root)
@@ -72,10 +123,13 @@ def _kept(root: Path, ref: str, tip: str) -> bool | None:
     return any(name != ref for name in held.stdout.split())
 
 
-def _kind(root: Path, ref: str, old: str, new: str) -> Kind:
+def _kind(root: Path, ref: str, old: str, new: str, packing: bool = False) -> Kind:
     if _zero(old):
         return "create"
     if _zero(new):
+        # A PRUNE BY pack-refs (D.511): packed-refs already holds the ref at this commit.
+        if packing and _packed(root, ref, old):
+            return "kept_delete"
         kept = _kept(root, ref, old)
         if kept is None:
             return "unknown"
@@ -86,7 +140,7 @@ def _kind(root: Path, ref: str, old: str, new: str) -> Kind:
     return "forward" if forward else "rewrite"
 
 
-def observe(root: Path, state: str, lines: Sequence[str]) -> RefTransaction:
+def observe(root: Path, state: str, lines: Sequence[str], packing: bool = False) -> RefTransaction:
     """Every branch and tag update git queued, each with what it does to its history."""
     updates: list[RefChange] = []
     for line in lines:
@@ -98,13 +152,21 @@ def observe(root: Path, state: str, lines: Sequence[str]) -> RefTransaction:
             continue
         old, new, ref = fields
         if ref.startswith(JUDGED):
-            updates.append(RefChange(ref=ref, old=old, new=new, kind=_kind(root, ref, old, new)))
+            kind = _kind(root, ref, old, new, packing)
+            updates.append(RefChange(ref=ref, old=old, new=new, kind=kind))
     return RefTransaction(state=state, updates=tuple(updates))
 
 
-def judge(root: Path, state: str, lines: Sequence[str]) -> Decision:
+def judge(
+    root: Path,
+    state: str,
+    lines: Sequence[str],
+    *,
+    ancestry: Sequence[Sequence[str]] | None = None,
+) -> Decision:
     """The transaction's branch and tag updates, judged by runs.ref_lineage while prepared."""
-    observed = observe(root, state, lines if state == PREPARED else ())
+    packing = _packing(_ancestry() if ancestry is None else ancestry)
+    observed = observe(root, state, lines if state == PREPARED else (), packing)
     return decide(evaluate(observed, SUBJECT, POLICY, ENTRYPOINT))
 
 
@@ -127,7 +189,7 @@ def main(argv: Sequence[str] | None = None, stream: TextIO | None = None) -> int
         command = "hook:ref-lineage"
         state = args[0] if args else ""
         lines = (stream or sys.stdin).read().splitlines()
-        observed = observe(ROOT, state, lines if state == PREPARED else ())
+        observed = observe(ROOT, state, lines if state == PREPARED else (), _packing(_ancestry()))
     found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
     allowed = decision.action == "proceed"

@@ -96,6 +96,28 @@ def test_deleting_a_merged_branch_is_accepted(tmp_path: Path) -> None:
     assert decision.action == "proceed", decision
 
 
+PACKING = (("git", "pack-refs", "--all", "--prune"),)
+
+
+def test_packing_refs_is_not_a_deletion(tmp_path: Path) -> None:
+    """D.511: pack-refs prunes a loose ref packed-refs holds at the same commit: kept."""
+    repo, c = _repo(tmp_path)
+    _git(repo, "pack-refs", "--all")
+    line = _line(c["D"], ZERO, "refs/heads/topic")
+    decision = _module().judge(repo, "prepared", [line], ancestry=PACKING)
+    assert decision.action == "proceed", decision
+
+
+def test_deleting_a_packed_branch_outside_pack_refs_is_refused(tmp_path: Path) -> None:
+    """D.511: packed state alone never passes a deletion; only pack-refs' prune is a move."""
+    repo, c = _repo(tmp_path)
+    _git(repo, "pack-refs", "--all")
+    line = _line(c["D"], ZERO, "refs/heads/topic")
+    deleting = (("git", "branch", "-D", "topic"),)
+    decision = _module().judge(repo, "prepared", [line], ancestry=deleting)
+    assert decision.reason_code == "ERR_REF_DELETION_UNPRESERVED", decision
+
+
 def test_a_rebase_is_refused_before_it_starts(tmp_path: Path) -> None:
     repo, _ = _repo(tmp_path)
     decision = _module().judge_rebase(repo)

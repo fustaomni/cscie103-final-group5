@@ -1,0 +1,24 @@
+# contracts/mutations/d304.toml
+# worktree:add cuts from a named base: a published feature branch, never develop or main by name,
+# never one absent from origin, each refused by name before git runs (D.304).
+
+[[mutants]]
+id = "base-ignored"
+file = "scripts/worktree.py"
+before = '    ref = "origin/develop" if base is None else f"origin/{base}"'
+after = '    ref = "origin/develop"'
+killers = ["tests/test_worktree_base.py::test_a_worktree_is_cut_from_the_named_base"]
+
+[[mutants]]
+id = "non-feature-allowed"
+file = "scripts/worktree.py"
+before = '    if base is not None and not base.startswith("feature/"):'
+after = '    if False:'
+killers = ["tests/test_worktree_base.py::test_a_protected_base_is_refused"]
+
+[[mutants]]
+id = "absence-unnamed"
+file = "scripts/worktree.py"
+before = '        raise SystemExit(f"refusing base {base!r}: {ref} does not exist on origin")'
+after = '        pass'
+killers = ["tests/test_worktree_base.py::test_a_base_that_is_not_on_origin_is_refused"]

@@ -1386,8 +1386,9 @@ description = "Create a sibling worktree on a new feature branch, with setup run
 # cannot run and a commit is refused.
 usage = '''
 arg "<slug>" help="Short kebab-case description, e.g. workstation-as-code"
+arg "[base]" help="A published feature branch to stack on (D.304); origin/develop when omitted"
 '''
-run = 'uv run --no-sync python scripts/worktree.py add "${usage_slug?}"'
+run = 'uv run --no-sync python scripts/worktree.py add "${usage_slug?}" ${usage_base:-}'
 
 [tasks."worktree:list"]
 description = "List worktrees, their branches, and any locked or prunable flags"

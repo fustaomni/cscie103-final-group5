@@ -32,8 +32,8 @@ killers = ["tests/test_ref_lineage.py::test_a_commit_and_a_merge_move_a_branch_f
 [[mutants]]
 id = "prepared-guard-inverted"
 file = "scripts/ref_lineage.py"
-before = '    observed = observe(root, state, lines if state == PREPARED else ())'
-after = '    observed = observe(root, state, lines if state != PREPARED else ())'
+before = '    observed = observe(root, state, lines if state == PREPARED else (), packing)'
+after = '    observed = observe(root, state, lines if state != PREPARED else (), packing)'
 killers = ["tests/test_ref_lineage.py::test_an_amend_or_a_reset_of_a_branch_is_refused_by_its_code"]
 
 [[mutants]]

@@ -33,6 +33,7 @@ from typing import Literal
 from bounded import BoundedResult, Exited, LaunchFailed, Signaled, TimedOut, run
 from check_all import NIX_SHELL, GateReport, GateRun
 from contract_base import Contract
+from gate_reuse import passed_for_tree
 from git_observe import GitObservationFailure, git, resolve, tree_state
 from worktree_fill import add_filled
 
@@ -128,6 +129,7 @@ def gate(
     venv: Path | None = None,
     environ: Mapping[str, str] | None = None,
     deadline: float = GATE_DEADLINE,
+    ledger: Path | None = None,
 ) -> GateResult:
     """Prove the environment, snapshot HEAD, gate the snapshot, and verify it unchanged."""
     started = time.monotonic()
@@ -142,6 +144,10 @@ def gate(
     if isinstance(tree, GitObservationFailure):
         reason = f"the tree was not captured: {tree.detail}"
         return _result("unknown", commit.hex, "", reason, started)
+    # A CLEAN PASS RECORDED FOR THIS TREE IS REUSED (D.519): gating it again proves nothing.
+    if ledger is not None and passed_for_tree(tree.hex, ledger):
+        reused = "reused the clean pass recorded for this tree"
+        return _result("passed", commit.hex, tree.hex, reused, started)
     with tempfile.TemporaryDirectory(prefix="snapshot-gate-") as scratch:
         snapshot = Path(scratch) / "snapshot"
         source = os.environ if environ is None else environ

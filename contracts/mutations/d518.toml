@@ -1,0 +1,24 @@
+# contracts/mutations/d518.toml
+# pr dispatches the gate on the merge queue's ref only when no run is there (D.518): each mutant
+# dispatches beside a run, never dispatches, or dispatches on the wrong ref.
+
+[[mutants]]
+id = "dispatched-beside-a-run"
+file = "scripts/pr.py"
+before = 'if _Runs.model_validate_json(gh_read("api", runs_path)).total_count:'
+after = 'if False:'
+killers = ["tests/test_merge_queue.py::test_a_queued_entry_with_a_run_is_not_dispatched_again"]
+
+[[mutants]]
+id = "never-dispatched"
+file = "scripts/pr.py"
+before = 'gh("workflow", "run", GATE_WORKFLOW, "--ref", ref)'
+after = 'gh("workflow", "list")'
+killers = ["tests/test_merge_queue.py::test_a_queued_entry_without_a_run_is_dispatched"]
+
+[[mutants]]
+id = "dispatched-on-the-base"
+file = "scripts/pr.py"
+before = 'ref = found[-1].ref.removeprefix("refs/heads/")'
+after = 'ref = base'
+killers = ["tests/test_merge_queue.py::test_a_queued_entry_without_a_run_is_dispatched"]
