@@ -1,0 +1,32 @@
+# contracts/mutations/d506.toml
+# D.506: each mutant removes one guard worktree:prune relies on, and the named proof kills it.
+# Disabling the policy's live or locked rule has no mutant: the model never proposes such an
+# entry, so no proof can observe the rule today; it is defence in depth against a later change.
+
+[[mutants]]
+id = "live-proposed"
+file = "scripts/worktree_prune.py"
+before = '        entry for entry in inventory.worktrees if entry.prunable and not entry.locked'
+after = '        entry for entry in inventory.worktrees'
+killers = ["tests/test_worktree_prune.py::test_a_dry_run_lists_dangling_entries_and_removes_nothing"]
+
+[[mutants]]
+id = "locked-proposed"
+file = "scripts/worktree_prune.py"
+before = 'if entry.prunable and not entry.locked'
+after = 'if entry.prunable'
+killers = ["tests/test_worktree_prune.py::test_a_live_or_locked_worktree_is_never_pruned"]
+
+[[mutants]]
+id = "dry-run-prunes"
+file = "scripts/worktree_prune.py"
+before = '    if not execute:'
+after = '    if False:'
+killers = ["tests/test_worktree_prune.py::test_a_dry_run_lists_dangling_entries_and_removes_nothing"]
+
+[[mutants]]
+id = "prunes-nothing-anyway"
+file = "scripts/worktree_prune.py"
+before = '    if candidates and not (prune or prune_registrations)():'
+after = '    if not (prune or prune_registrations)():'
+killers = ["tests/test_worktree_prune.py::test_a_live_or_locked_worktree_is_never_pruned"]

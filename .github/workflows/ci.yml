@@ -15,6 +15,11 @@ on:
   # workflow's quality gate there. Without merge_group nothing reports, and nothing ever merges.
   merge_group:
     branches: [main, develop]
+  # DISPATCHABLE (D.513). In every repository generated from this template GitHub created no run
+  # for a push or a pull request while this workflow read registered and active; ci:dispatch
+  # runs the gate on a pull request's head through this trigger, and the mirror job below posts
+  # its verdict as the status the pull request counts (D.515).
+  workflow_dispatch:
 
 # LEAST PRIVILEGE AT THE WORKFLOW LEVEL. The default token is far broader than a
 # gate needs. This workflow reads code and nothing else; it publishes nothing,
@@ -273,3 +278,30 @@ jobs:
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
           DATABRICKS_AUTH_TYPE: oauth-m2m
+
+  mirror:
+    # THE VERDICT GITHUB WILL COUNT (D.513, D.515). A dispatched run's own checks never reach a
+    # pull request's rollup or its ruleset, and a check run posted from it joins that run's
+    # check suite, which GitHub leaves out too. So this posts the gate job's result -- and only
+    # that -- as the quality gate commit status, which has no check suite, on the exact commit
+    # the dispatch ran: success only when the gate succeeded, failure for anything else. A run
+    # from a push or a pull request is counted by GitHub itself, so this job is skipped there.
+    name: mirror quality gate
+    needs: check
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write  # posts the dispatched gate's verdict as the status the pull request counts
+    steps:
+      - name: post the gate's own verdict to the dispatched commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          STATE: ${{ needs.check.result == 'success' && 'success' || 'failure' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          gh api -X POST "repos/$REPO/statuses/$SHA"
+          -f context="quality gate" -f state="$STATE"
+          -f target_url="$RUN_URL"

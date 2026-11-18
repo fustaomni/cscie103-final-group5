@@ -1,0 +1,79 @@
+{
+  "ids": [
+    "ref-transaction/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "RefChange": {
+        "additionalProperties": false,
+        "description": "One branch or tag update git queued, and what it does to that ref's history.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "create",
+              "forward",
+              "rewrite",
+              "kept_delete",
+              "lost_delete",
+              "unknown"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "new": {
+            "title": "New",
+            "type": "string"
+          },
+          "old": {
+            "title": "Old",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "old",
+          "new",
+          "kind"
+        ],
+        "title": "RefChange",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "ref-transaction/v1: one transaction's branch and tag updates, or a rebase about to start.",
+    "properties": {
+      "contract": {
+        "const": "ref-transaction/v1",
+        "default": "ref-transaction/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "rebase": {
+        "default": false,
+        "title": "Rebase",
+        "type": "boolean"
+      },
+      "state": {
+        "title": "State",
+        "type": "string"
+      },
+      "updates": {
+        "items": {
+          "$ref": "#/$defs/RefChange"
+        },
+        "title": "Updates",
+        "type": "array"
+      }
+    },
+    "required": [
+      "state",
+      "updates"
+    ],
+    "title": "RefTransaction",
+    "type": "object"
+  }
+}

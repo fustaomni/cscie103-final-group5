@@ -45,15 +45,20 @@ class Commit(Contract):
 
 
 class RepoHistory(Contract):
-    """repo-history/v1: commits, newest first, with trailers and files."""
+    """repo-history/v2: commits, newest first, pinned, cut short or paged (D.268)."""
 
-    CONTRACT_ID: ClassVar[str] = "repo-history/v1"
+    CONTRACT_ID: ClassVar[str] = "repo-history/v2"
 
-    contract: Literal["repo-history/v1"] = "repo-history/v1"
+    # v2 ADDS REQUIRED FIELDS (resolved, truncated, next): a major bump, never v1 reshaped.
+    contract: Literal["repo-history/v2"] = "repo-history/v2"
     revision: str
     limit: PositiveInt
     commits: tuple[Commit, ...]
     count: NonNegativeInt
+    # PINNED AND PAGED (D.268): the commit read, whether the limit cut it short, and where on.
+    resolved: str
+    truncated: bool
+    next: str | None
 
 
 def _files(root: Path, sha: str) -> tuple[str, ...]:
@@ -62,17 +67,28 @@ def _files(root: Path, sha: str) -> tuple[str, ...]:
     shown = git(
         "show", "--name-only", "-z", "--format=", "--diff-merges=first-parent", sha, cwd=root
     )
+    if shown.returncode != 0:
+        # A LISTING GIT REFUSED IS NO EMPTY LISTING (D.268).
+        raise ValueError(shown.stderr.strip() or f"git show exited {shown.returncode}")
     return tuple(path.strip("\n") for path in shown.stdout.split("\0") if path.strip("\n"))
 
 
 def history(root: Path, revision: str, limit: int, grep: str | None = None) -> RepoHistory:
     """The newest `limit` commits reachable from `revision`."""
     grepped = (f"--grep={grep}",) if grep else ()
-    logged = git("log", f"-n{limit}", *grepped, FORMAT, revision, "--", cwd=root)
+    found = git("rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}", cwd=root)
+    if found.returncode != 0:
+        raise ValueError(f"{revision} names no commit")
+    pinned = found.stdout.strip()
+    # ONE MORE THAN ASKED (D.268): its presence is git's own answer that the read was cut short.
+    logged = git("log", f"-n{limit + 1}", *grepped, FORMAT, pinned, "--", cwd=root)
     if logged.returncode != 0:
         raise ValueError(logged.stderr.strip() or f"git log exited {logged.returncode}")
+    records = logged.stdout.split(RECORD)[1:]
+    truncated = len(records) > limit
+    following = records[limit].split("\0", 1)[0] if truncated else None
     commits = []
-    for record in logged.stdout.split(RECORD)[1:]:
+    for record in records[:limit]:
         fields = record.rstrip("\n").split("\0", 3)
         if len(fields) != 4:
             raise ValueError(f"malformed git log record: {record!r}")
@@ -90,7 +106,15 @@ def history(root: Path, revision: str, limit: int, grep: str | None = None) -> R
                 files=_files(root, sha),
             )
         )
-    return RepoHistory(revision=revision, limit=limit, commits=tuple(commits), count=len(commits))
+    return RepoHistory(
+        revision=revision,
+        limit=limit,
+        commits=tuple(commits),
+        count=len(commits),
+        resolved=pinned,
+        truncated=truncated,
+        next=following,
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:

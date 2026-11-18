@@ -63,6 +63,18 @@
         "title": "Branch",
         "type": "string"
       },
+      "clean": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Clean"
+      },
       "contract": {
         "default": "run-record/v3",
         "enum": [
@@ -132,6 +144,18 @@
         "minLength": 1,
         "title": "Task",
         "type": "string"
+      },
+      "tree": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tree"
       },
       "verdict": {
         "enum": [

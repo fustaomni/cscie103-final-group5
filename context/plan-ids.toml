@@ -3,4 +3,6 @@
 contract = "id-ledger/v1"
 issued = [
   { id = "A.1", first_title = "The project is generated from the platform template" },
+  { id = "A.2", first_title = "The project follows the platform template at 8f6659934973d710de6f202b4780034d68d428f2: its plan is read back from GitHub and its outside collaborators are reconciled from a declared list, each shown by the imported proofs running in this project's suite" },
+  { id = "A.3", first_title = "The project carries none of the template repository's course files: its case study, the case study's proof, the course mutation specs, the template's README and its review record are removed, and a proof refuses any that return" },
 ]

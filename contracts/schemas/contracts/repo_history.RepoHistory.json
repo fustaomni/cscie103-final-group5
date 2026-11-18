@@ -1,6 +1,6 @@
 {
   "ids": [
-    "repo-history/v1"
+    "repo-history/v2"
   ],
   "json_schema": {
     "$defs": {
@@ -65,7 +65,7 @@
       }
     },
     "additionalProperties": false,
-    "description": "repo-history/v1: commits, newest first, with trailers and files.",
+    "description": "repo-history/v2: commits, newest first, pinned, cut short or paged (D.268).",
     "properties": {
       "commits": {
         "items": {
@@ -75,8 +75,8 @@
         "type": "array"
       },
       "contract": {
-        "const": "repo-history/v1",
-        "default": "repo-history/v1",
+        "const": "repo-history/v2",
+        "default": "repo-history/v2",
         "title": "Contract",
         "type": "string"
       },
@@ -90,16 +90,38 @@
         "title": "Limit",
         "type": "integer"
       },
+      "next": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Next"
+      },
+      "resolved": {
+        "title": "Resolved",
+        "type": "string"
+      },
       "revision": {
         "title": "Revision",
         "type": "string"
+      },
+      "truncated": {
+        "title": "Truncated",
+        "type": "boolean"
       }
     },
     "required": [
       "revision",
       "limit",
       "commits",
-      "count"
+      "count",
+      "resolved",
+      "truncated",
+      "next"
     ],
     "title": "RepoHistory",
     "type": "object"

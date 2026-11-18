@@ -1,0 +1,16 @@
+# contracts/mutations/d511.toml
+# D.511: only pack-refs' own prune of a ref it has just packed is a move; every other deletion is judged.
+
+[[mutants]]
+id = "packed-prune-ignored"
+file = "scripts/ref_lineage.py"
+before = '        if packing and _packed(root, ref, old):'
+after = '        if False:'
+killers = ["tests/test_ref_lineage.py::test_packing_refs_is_not_a_deletion"]
+
+[[mutants]]
+id = "any-ancestor-packs"
+file = "scripts/ref_lineage.py"
+before = '    return any(_subcommand(argv) == PACKING for argv in ancestors)'
+after = '    return True'
+killers = ["tests/test_ref_lineage.py::test_deleting_a_packed_branch_outside_pack_refs_is_refused"]

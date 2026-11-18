@@ -1,0 +1,51 @@
+{
+  "ids": [
+    "template-setup/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "template-setup/v1: a generated project about to take its first setup, as observed.",
+    "properties": {
+      "answers_present": {
+        "title": "Answers Present",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "template-setup/v1",
+        "default": "template-setup/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "destination": {
+        "title": "Destination",
+        "type": "string"
+      },
+      "has_origin": {
+        "title": "Has Origin",
+        "type": "boolean"
+      },
+      "hooks_installed": {
+        "title": "Hooks Installed",
+        "type": "boolean"
+      },
+      "inside_source": {
+        "title": "Inside Source",
+        "type": "boolean"
+      },
+      "is_repository": {
+        "title": "Is Repository",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "destination",
+      "answers_present",
+      "is_repository",
+      "inside_source",
+      "has_origin",
+      "hooks_installed"
+    ],
+    "title": "SetupRequest",
+    "type": "object"
+  }
+}

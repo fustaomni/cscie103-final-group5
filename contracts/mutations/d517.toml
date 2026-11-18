@@ -1,0 +1,31 @@
+# contracts/mutations/d517.toml
+# pr reads a commit status as the rollup union carries it (D.517): each mutant names a status
+# wrongly or settles one state as another, and exactly one named proof notices.
+
+[[mutants]]
+id = "nameless-status"
+file = "scripts/pr.py"
+before = 'return {"name": value["context"], '
+after = 'return {"name": "", '
+killers = ["tests/test_pr_rollup.py::test_a_commit_status_is_named_by_its_context"]
+
+[[mutants]]
+id = "success-left-pending"
+file = "scripts/pr.py"
+before = '"SUCCESS": CheckConclusion.SUCCESS,'
+after = '"SUCCESS": None,'
+killers = ["tests/test_pr_rollup.py::test_a_successful_status_counts_as_passing"]
+
+[[mutants]]
+id = "pending-settles"
+file = "scripts/pr.py"
+before = '"PENDING": None,'
+after = '"PENDING": CheckConclusion.SUCCESS,'
+killers = ["tests/test_pr_rollup.py::test_a_pending_status_keeps_the_wait_open"]
+
+[[mutants]]
+id = "error-passes"
+file = "scripts/pr.py"
+before = '"ERROR": CheckConclusion.FAILURE,'
+after = '"ERROR": CheckConclusion.SUCCESS,'
+killers = ["tests/test_pr_rollup.py::test_a_failed_or_errored_status_fails_the_gate"]

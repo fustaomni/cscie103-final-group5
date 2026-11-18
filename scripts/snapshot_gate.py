@@ -33,7 +33,9 @@ from typing import Literal
 from bounded import BoundedResult, Exited, LaunchFailed, Signaled, TimedOut, run
 from check_all import NIX_SHELL, GateReport, GateRun
 from contract_base import Contract
+from gate_reuse import passed_for_tree
 from git_observe import GitObservationFailure, git, resolve, tree_state
+from worktree_fill import add_filled
 
 ROOT = Path(__file__).resolve().parent.parent
 ENVIRONMENT_CHECK = ("uv", "sync", "--locked", "--check")
@@ -127,6 +129,7 @@ def gate(
     venv: Path | None = None,
     environ: Mapping[str, str] | None = None,
     deadline: float = GATE_DEADLINE,
+    ledger: Path | None = None,
 ) -> GateResult:
     """Prove the environment, snapshot HEAD, gate the snapshot, and verify it unchanged."""
     started = time.monotonic()
@@ -141,19 +144,29 @@ def gate(
     if isinstance(tree, GitObservationFailure):
         reason = f"the tree was not captured: {tree.detail}"
         return _result("unknown", commit.hex, "", reason, started)
+    # A CLEAN PASS RECORDED FOR THIS TREE IS REUSED (D.519): gating it again proves nothing.
+    if ledger is not None and passed_for_tree(tree.hex, ledger):
+        reused = "reused the clean pass recorded for this tree"
+        return _result("passed", commit.hex, tree.hex, reused, started)
     with tempfile.TemporaryDirectory(prefix="snapshot-gate-") as scratch:
         snapshot = Path(scratch) / "snapshot"
-        added = git(root, "worktree", "add", "--detach", str(snapshot), commit.hex)
-        if isinstance(added, GitObservationFailure):
-            reason = f"the snapshot was not created: {added.detail}"
-            return _result("unknown", commit.hex, tree.hex, reason, started)
         source = os.environ if environ is None else environ
         environment = (venv or Path(sys.prefix)).resolve()
         hermetic = allowed_environment(source, snapshot, environment)
-        try:
+
+        def provision(path: Path) -> None:
             # THE SNAPSHOT'S .venv IS THE PROVEN ONE (D.174): uv documents a symlinked .venv, and
             # the runtime contract resolves it to the running interpreter, trusting no variable.
-            (snapshot / ".venv").symlink_to(environment, target_is_directory=True)
+            (path / ".venv").symlink_to(environment, target_is_directory=True)
+
+        # FILLED, NEVER CHECKED OUT (D.500): a checkout's reset moves a ref inside the new tree,
+        # and the reference-transaction hook there needs an environment it does not have yet.
+        failure = add_filled(root, snapshot, ("--detach",), commit.hex, provision)
+        if failure is not None:
+            git(root, "worktree", "remove", "--force", str(snapshot))
+            reason = f"the snapshot was not created: {failure}"
+            return _result("unknown", commit.hex, tree.hex, reason, started)
+        try:
             # THE RUNS COME BACK AS DATA (D.178), written outside the snapshot so it stays clean.
             report = Path(scratch) / "gate-report.json"
             argv = [*command, "--report", str(report)]

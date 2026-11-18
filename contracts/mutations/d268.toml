@@ -1,0 +1,23 @@
+# contracts/mutations/d268.toml
+# D.268: repo:history records the commit it read, says when it was cut short, and pages on.
+
+[[mutants]]
+id = "truncation-hidden"
+file = "scripts/repo_history.py"
+before = '    truncated = len(records) > limit'
+after = '    truncated = False'
+killers = ["tests/test_repo_history.py::test_a_truncated_read_says_so"]
+
+[[mutants]]
+id = "no-next-page"
+file = "scripts/repo_history.py"
+before = '    following = records[limit].split("\0", 1)[0] if truncated else None'
+after = '    following = None'
+killers = ["tests/test_repo_history.py::test_a_second_page_continues_where_the_first_ended"]
+
+[[mutants]]
+id = "revision-recorded"
+file = "scripts/repo_history.py"
+before = '        resolved=pinned,'
+after = '        resolved=revision,'
+killers = ["tests/test_repo_history.py::test_the_resolved_commit_is_recorded"]

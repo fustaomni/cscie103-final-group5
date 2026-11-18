@@ -64,6 +64,7 @@ def test_a_queue_protected_base_is_enqueued_not_merged_directly(
     monkeypatch.setattr(pr, "readiness", lambda observed: Readiness(decision="merge"))
     monkeypatch.setattr(pr, "observe_queue", lambda number: target)
     monkeypatch.setattr(pr, "enqueue", enqueued.append)
+    monkeypatch.setattr(pr, "dispatch_queue_gate", lambda number, base: False)
     monkeypatch.setattr(pr, "execute_merge", never)
     monkeypatch.setattr(pr, "await_queued_merge", lambda number: landed)
     result = pr.merge_when_green()
@@ -93,6 +94,7 @@ def test_a_pull_request_already_queued_is_awaited_not_enqueued_again(
     monkeypatch.setattr(pr, "readiness", lambda observed: Readiness(decision="merge"))
     monkeypatch.setattr(pr, "observe_queue", lambda number: target)
     monkeypatch.setattr(pr, "enqueue", refused)
+    monkeypatch.setattr(pr, "dispatch_queue_gate", lambda number, base: False)
     monkeypatch.setattr(pr, "await_queued_merge", lambda number: landed)
     result = pr.merge_when_green()
     assert result is not None and result.merged and result.sha == MERGED, result
@@ -153,6 +155,57 @@ def test_a_confirmed_removal_names_its_reason(monkeypatch: pytest.MonkeyPatch) -
     _answers(monkeypatch, removed, removed)
     with pytest.raises(SystemExit, match="FAILED_CHECKS"):
         pr.await_queued_merge(244)
+
+
+QUEUE_REF = "gh-readonly-queue/develop/pr-1-" + "c" * 40
+
+
+class _QueueReads:
+    """gh_read's answers for one queue ref and a count of runs on its commit (D.518)."""
+
+    def __init__(self, runs: int) -> None:
+        self.runs = runs
+
+    def __call__(self, *args: str) -> str:
+        joined = " ".join(args)
+        if "matching-refs" in joined:
+            sha = "d" * 40
+            return '[{"ref": "refs/heads/' + QUEUE_REF + '", "object": {"sha": "' + sha + '"}}]'
+        if "actions/runs" in joined:
+            return '{"total_count": ' + str(self.runs) + ', "workflow_runs": []}'
+        raise AssertionError(joined)
+
+
+def test_a_queued_entry_without_a_run_is_dispatched(monkeypatch: pytest.MonkeyPatch) -> None:
+    """D.518: no run on the queue's ref after the grace, so the gate is dispatched there once."""
+    dispatched: list[tuple[str, ...]] = []
+
+    def record(*args: str, check: bool = True) -> str:
+        dispatched.append(args)
+        return ""
+
+    monkeypatch.setattr(pr, "gh_read", _QueueReads(0))
+    monkeypatch.setattr(pr, "gh", record)
+    monkeypatch.setattr(pr, "poll_delay", lambda: 0.0)
+    assert pr.dispatch_queue_gate(1, "develop", grace=0.0)
+    assert dispatched == [("workflow", "run", "ci.yml", "--ref", QUEUE_REF)], dispatched
+
+
+def test_a_queued_entry_with_a_run_is_not_dispatched_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """D.518: a run already on the queue's ref is the gate, so nothing is dispatched."""
+    dispatched: list[tuple[str, ...]] = []
+
+    def record(*args: str, check: bool = True) -> str:
+        dispatched.append(args)
+        return ""
+
+    monkeypatch.setattr(pr, "gh_read", _QueueReads(1))
+    monkeypatch.setattr(pr, "gh", record)
+    monkeypatch.setattr(pr, "poll_delay", lambda: 0.0)
+    assert not pr.dispatch_queue_gate(1, "develop", grace=0.0)
+    assert dispatched == [], dispatched
 
 
 def test_a_requeued_pull_request_starts_its_count_again(monkeypatch: pytest.MonkeyPatch) -> None:

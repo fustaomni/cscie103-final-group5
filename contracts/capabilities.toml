@@ -40,6 +40,12 @@ implementation = "scripts/exemptions.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "policy:fix"
+version = "1.0.0"
+implementation = "scripts/policy_fix.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "audit:layers"
 version = "1.0.0"
 implementation = "scripts/layer_audit.py"
@@ -268,6 +274,12 @@ implementation = "scripts/check_ruleset.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "ci:dispatch"
+version = "1.0.0"
+implementation = "scripts/ci_dispatch.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "ci:report"
 version = "1.0.0"
 implementation = "scripts/ci_report.py"
@@ -280,9 +292,21 @@ implementation = "scripts/ci_rerun.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "ci:state"
+version = "1.0.0"
+implementation = "scripts/ci_state.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "claims:audit"
 version = "1.0.0"
 implementation = "scripts/claims_audit.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "collaborators:apply"
+version = "1.0.0"
+implementation = "scripts/collaborators_apply.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -373,6 +397,18 @@ emits = "text"
 task = "hook:fast-forward"
 version = "1.0.0"
 implementation = "scripts/push_lineage.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "hook:no-rebase"
+version = "1.0.0"
+implementation = "scripts/ref_lineage.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "hook:ref-lineage"
+version = "1.0.0"
+implementation = "scripts/ref_lineage.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -511,6 +547,12 @@ emits = "command-outcome/v1"
 task = "plan:parity"
 version = "1.0.0"
 implementation = "scripts/plan_parity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "plan:read"
+version = "1.0.0"
+implementation = "scripts/plan_read.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -928,6 +970,12 @@ implementation = "scripts/template_publish.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "template:setup"
+version = "1.0.0"
+implementation = "scripts/template_setup.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "template:update"
 version = "1.0.0"
 implementation = "scripts/template_update.py"
@@ -1024,9 +1072,21 @@ implementation = "scripts/merge_state.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "worktree:inspect"
+version = "1.0.0"
+implementation = "scripts/worktree.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "worktree:list"
 version = "1.0.0"
 implementation = "scripts/worktree.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:prune"
+version = "1.0.0"
+implementation = "scripts/worktree_prune.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]

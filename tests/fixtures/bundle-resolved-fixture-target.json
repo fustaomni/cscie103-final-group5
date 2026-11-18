@@ -1,275 +1,17 @@
 {
   "bundle": {
     "environment": "fixture",
-    "name": "cscie103-data-engineering",
+    "name": "cscie103-final-group5",
     "target": "fixture"
   },
   "include": [
-    "resources/assignment_01_job.yml",
-    "resources/assignment_02_job.yml",
-    "resources/assignment_03_job.yml",
-    "resources/assignment_04_job.yml",
-    "resources/assignment_quiz_01_job.yml",
-    "resources/coursework.yml",
     "resources/unity_catalog.yml"
   ],
   "resources": {
-    "jobs": {
-      "assignment_01_ingest": {
-        "deployment": {
-          "kind": "BUNDLE",
-          "metadata_file_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/state/metadata.json"
-        },
-        "edit_mode": "UI_LOCKED",
-        "email_notifications": {
-          "on_failure": [
-            "fixture-user@example.invalid"
-          ]
-        },
-        "environments": [
-          {
-            "environment_key": "default",
-            "spec": {
-              "environment_version": "5"
-            }
-          }
-        ],
-        "format": "MULTI_TASK",
-        "max_concurrent_runs": 1,
-        "name": "assignment-01-spark-api",
-        "parameters": [
-          {
-            "default": "cscie103_catalog",
-            "name": "catalog"
-          },
-          {
-            "default": "assignment_01",
-            "name": "schema"
-          },
-          {
-            "default": "/Volumes/cscie103_catalog/assignment_01/raw",
-            "name": "volume"
-          }
-        ],
-        "queue": {
-          "enabled": true
-        },
-        "tasks": [
-          {
-            "environment_key": "default",
-            "notebook_task": {
-              "notebook_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/files/assignments/assignment-01/notebooks/assignment_01_spark_api"
-            },
-            "task_key": "ingest"
-          }
-        ]
-      },
-      "assignment_02_etl": {
-        "deployment": {
-          "kind": "BUNDLE",
-          "metadata_file_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/state/metadata.json"
-        },
-        "edit_mode": "UI_LOCKED",
-        "email_notifications": {
-          "on_failure": [
-            "fixture-user@example.invalid"
-          ]
-        },
-        "environments": [
-          {
-            "environment_key": "default",
-            "spec": {
-              "dependencies": [
-                "plotly==6.3.0"
-              ],
-              "environment_version": "5"
-            }
-          }
-        ],
-        "format": "MULTI_TASK",
-        "max_concurrent_runs": 1,
-        "name": "assignment-02-etl",
-        "parameters": [
-          {
-            "default": "cscie103_catalog",
-            "name": "catalog"
-          },
-          {
-            "default": "assignment_02",
-            "name": "schema"
-          }
-        ],
-        "queue": {
-          "enabled": true
-        },
-        "tasks": [
-          {
-            "environment_key": "default",
-            "notebook_task": {
-              "notebook_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/files/assignments/assignment-02/notebooks/assignment_02_etl"
-            },
-            "task_key": "etl"
-          }
-        ]
-      },
-      "assignment_03_streaming": {
-        "deployment": {
-          "kind": "BUNDLE",
-          "metadata_file_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/state/metadata.json"
-        },
-        "edit_mode": "UI_LOCKED",
-        "email_notifications": {
-          "on_failure": [
-            "fixture-user@example.invalid"
-          ]
-        },
-        "environments": [
-          {
-            "environment_key": "default",
-            "spec": {
-              "dependencies": [
-                "pillow==12.3.0"
-              ],
-              "environment_version": "5"
-            }
-          }
-        ],
-        "format": "MULTI_TASK",
-        "max_concurrent_runs": 1,
-        "name": "assignment-03-streaming",
-        "parameters": [
-          {
-            "default": "cscie103_catalog",
-            "name": "catalog"
-          },
-          {
-            "default": "assignment_03",
-            "name": "schema"
-          },
-          {
-            "default": "18.225.104.26:9092",
-            "name": "kafka_bootstrap"
-          },
-          {
-            "default": "streaming-assignment-3",
-            "name": "kafka_topic"
-          }
-        ],
-        "queue": {
-          "enabled": true
-        },
-        "tasks": [
-          {
-            "environment_key": "default",
-            "notebook_task": {
-              "notebook_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/files/assignments/assignment-03/notebooks/assignment_03_streaming"
-            },
-            "task_key": "streaming"
-          }
-        ],
-        "timeout_seconds": 3600
-      },
-      "assignment_04_fraud": {
-        "deployment": {
-          "kind": "BUNDLE",
-          "metadata_file_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/state/metadata.json"
-        },
-        "edit_mode": "UI_LOCKED",
-        "email_notifications": {
-          "on_failure": [
-            "fixture-user@example.invalid"
-          ]
-        },
-        "environments": [
-          {
-            "environment_key": "default",
-            "spec": {
-              "environment_version": "5"
-            }
-          }
-        ],
-        "format": "MULTI_TASK",
-        "max_concurrent_runs": 1,
-        "name": "assignment-04-fraud",
-        "parameters": [
-          {
-            "default": "cscie103_catalog",
-            "name": "catalog"
-          },
-          {
-            "default": "assignment_04",
-            "name": "schema"
-          }
-        ],
-        "queue": {
-          "enabled": true
-        },
-        "tasks": [
-          {
-            "environment_key": "default",
-            "notebook_task": {
-              "notebook_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/files/assignments/assignment-04/notebooks/assignment_04_fraud"
-            },
-            "task_key": "fraud"
-          }
-        ],
-        "timeout_seconds": 10800
-      },
-      "quiz_01": {
-        "deployment": {
-          "kind": "BUNDLE",
-          "metadata_file_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/state/metadata.json"
-        },
-        "edit_mode": "UI_LOCKED",
-        "email_notifications": {
-          "on_failure": [
-            "fixture-user@example.invalid"
-          ]
-        },
-        "environments": [
-          {
-            "environment_key": "default",
-            "spec": {
-              "dependencies": [
-                "faker==40.28.1",
-                "plotly==6.8.0"
-              ],
-              "environment_version": "5"
-            }
-          }
-        ],
-        "format": "MULTI_TASK",
-        "max_concurrent_runs": 1,
-        "name": "quiz-01",
-        "parameters": [
-          {
-            "default": "cscie103_catalog",
-            "name": "catalog"
-          },
-          {
-            "default": "quiz_1",
-            "name": "schema"
-          }
-        ],
-        "queue": {
-          "enabled": true
-        },
-        "tasks": [
-          {
-            "environment_key": "default",
-            "notebook_task": {
-              "notebook_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/files/assignments/quiz-01/notebooks/quiz_01"
-            },
-            "task_key": "quiz"
-          }
-        ],
-        "timeout_seconds": 3600
-      }
-    },
     "schemas": {
       "assignment_01": {
         "catalog_name": "cscie103_catalog",
-        "comment": "This project's schema. Fully managed by the cscie103-data-engineering bundle. Objects created here by hand are drift.",
+        "comment": "This project's schema. Fully managed by the cscie103-final-group5 bundle. Objects created here by hand are drift.",
         "grants": [
           {
             "principal": "cscie103_readers",
@@ -282,75 +24,7 @@
         "lifecycle": {
           "prevent_destroy": true
         },
-        "name": "assignment_01"
-      },
-      "assignment_02": {
-        "catalog_name": "cscie103_catalog",
-        "comment": "Assignment 2 (TPC-H ETL). Fully managed by the cscie103-data-engineering bundle. Objects created here by hand are drift.",
-        "grants": [
-          {
-            "principal": "cscie103_readers",
-            "privileges": [
-              "USE_SCHEMA",
-              "SELECT"
-            ]
-          }
-        ],
-        "lifecycle": {
-          "prevent_destroy": true
-        },
-        "name": "assignment_02"
-      },
-      "assignment_03": {
-        "catalog_name": "cscie103_catalog",
-        "comment": "Assignment 3 (batch and streaming). Fully managed by the cscie103-data-engineering bundle. Objects created here by hand are drift.",
-        "grants": [
-          {
-            "principal": "cscie103_readers",
-            "privileges": [
-              "USE_SCHEMA",
-              "SELECT"
-            ]
-          }
-        ],
-        "lifecycle": {
-          "prevent_destroy": true
-        },
-        "name": "assignment_03"
-      },
-      "assignment_04": {
-        "catalog_name": "cscie103_catalog",
-        "comment": "Assignment 4 (MLflow, model registry and streaming scoring). Fully managed by the cscie103-data-engineering bundle. Objects created here by hand are drift.",
-        "grants": [
-          {
-            "principal": "cscie103_readers",
-            "privileges": [
-              "USE_SCHEMA",
-              "SELECT"
-            ]
-          }
-        ],
-        "lifecycle": {
-          "prevent_destroy": true
-        },
-        "name": "assignment_04"
-      },
-      "quiz_1": {
-        "catalog_name": "cscie103_catalog",
-        "comment": "Quiz 1 (bike trips and ETL). Fully managed by the cscie103-data-engineering bundle. Objects created here by hand are drift.",
-        "grants": [
-          {
-            "principal": "cscie103_readers",
-            "privileges": [
-              "USE_SCHEMA",
-              "SELECT"
-            ]
-          }
-        ],
-        "lifecycle": {
-          "prevent_destroy": true
-        },
-        "name": "quiz_1"
+        "name": "store_sales"
       }
     },
     "volumes": {
@@ -370,7 +44,7 @@
         },
         "name": "audit",
         "schema_name": "${resources.schemas.assignment_01.name}",
-        "volume_path": "/Volumes/cscie103_catalog/assignment_01/audit",
+        "volume_path": "/Volumes/cscie103_catalog/store_sales/audit",
         "volume_type": "MANAGED"
       },
       "assignment_01_raw": {
@@ -389,64 +63,7 @@
         },
         "name": "raw",
         "schema_name": "${resources.schemas.assignment_01.name}",
-        "volume_path": "/Volumes/cscie103_catalog/assignment_01/raw",
-        "volume_type": "MANAGED"
-      },
-      "assignment_03_data": {
-        "catalog_name": "cscie103_catalog",
-        "comment": "Landing zone for Assignment 3's user snapshots and profile images, loaded by data:load from assignments/assignment-03/data-manifest.toml.",
-        "grants": [
-          {
-            "principal": "cscie103_readers",
-            "privileges": [
-              "READ_VOLUME"
-            ]
-          }
-        ],
-        "lifecycle": {
-          "prevent_destroy": true
-        },
-        "name": "data",
-        "schema_name": "${resources.schemas.assignment_03.name}",
-        "volume_path": "/Volumes/cscie103_catalog/assignment_03/data",
-        "volume_type": "MANAGED"
-      },
-      "assignment_04_data": {
-        "catalog_name": "cscie103_catalog",
-        "comment": "Landing zone for Assignment 4's credit card fraud data, loaded by data:load from assignments/assignment-04/data-manifest.toml.",
-        "grants": [
-          {
-            "principal": "cscie103_readers",
-            "privileges": [
-              "READ_VOLUME"
-            ]
-          }
-        ],
-        "lifecycle": {
-          "prevent_destroy": true
-        },
-        "name": "data",
-        "schema_name": "${resources.schemas.assignment_04.name}",
-        "volume_path": "/Volumes/cscie103_catalog/assignment_04/data",
-        "volume_type": "MANAGED"
-      },
-      "quiz_1_bike_data": {
-        "catalog_name": "cscie103_catalog",
-        "comment": "Landing zone for Quiz 1's August 2015 bike trip data, loaded by data:load from assignments/quiz-01/data-manifest.toml.",
-        "grants": [
-          {
-            "principal": "cscie103_readers",
-            "privileges": [
-              "READ_VOLUME"
-            ]
-          }
-        ],
-        "lifecycle": {
-          "prevent_destroy": true
-        },
-        "name": "bike_data",
-        "schema_name": "${resources.schemas.quiz_1.name}",
-        "volume_path": "/Volumes/cscie103_catalog/quiz_1/bike_data",
+        "volume_path": "/Volumes/cscie103_catalog/store_sales/raw",
         "volume_type": "MANAGED"
       }
     }
@@ -478,21 +95,21 @@
       "value": "cscie103_readers"
     },
     "schema": {
-      "default": "assignment_01",
+      "default": "store_sales",
       "description": "Bare schema name. The RESOURCE keeps this plain value. Never interpolate schema_prefix into resources.schemas.*.name -- the CLI adds its own prefix on top and you get dev_user_dev_user_<schema>.",
-      "value": "assignment_01"
+      "value": "store_sales"
     },
     "schema_prefix": {
       "default": "",
-      "description": "What the CLI prepends in this target. Consumers -- job parameters, notebook widgets -- build the effective name as assignment_01 so nothing hardcodes a name that development mode is going to rewrite.",
+      "description": "What the CLI prepends in this target. Consumers -- job parameters, notebook widgets -- build the effective name as store_sales so nothing hardcodes a name that development mode is going to rewrite.",
       "value": ""
     }
   },
   "workspace": {
-    "artifact_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/artifacts",
-    "file_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/files",
-    "resource_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/resources",
-    "root_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering",
-    "state_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-data-engineering/state"
+    "artifact_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-final-group5/artifacts",
+    "file_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-final-group5/files",
+    "resource_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-final-group5/resources",
+    "root_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-final-group5",
+    "state_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-final-group5/state"
   }
 }

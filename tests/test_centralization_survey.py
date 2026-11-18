@@ -34,7 +34,29 @@ def _checkout(root: Path, scripts: tuple[str, ...], tasks: tuple[str, ...]) -> P
         (root / "scripts" / name).write_text("x = 1\n", encoding="utf-8")
     blocks = [f'[tasks."{task}"]\nrun = "true"\n' for task in tasks]
     (root / "mise.toml").write_text("\n".join(blocks), encoding="utf-8")
+    _published(root)
     return root
+
+
+def _published(root: Path) -> None:
+    """Commit to develop and push it to a local bare origin, so the survey fetches (D.493)."""
+    from gitenv import git
+
+    bare = root.with_name(f"{root.name}-origin.git")
+    who = ("-c", "user.name=probe", "-c", "user.email=probe@example.invalid")
+    steps = (
+        ("init", "-q", "-b", "develop"),
+        ("add", "-A"),
+        (*who, "commit", "-q", "-m", "seed"),
+        ("init", "-q", "--bare", str(bare)),
+        ("remote", "add", "origin", str(bare)),
+        ("push", "-q", "origin", "develop"),
+    )
+    from nonvacuous import nonempty
+
+    for step in nonempty(steps):
+        done = git(*step, cwd=root)
+        assert done.returncode == 0, (step, done.stderr)
 
 
 def test_a_capability_only_a_sibling_has_is_listed(tmp_path: Path) -> None:
@@ -275,3 +297,44 @@ def test_a_checkout_outside_git_resolves_siblings_from_itself(tmp_path: Path) ->
     plain = tmp_path / "plain"
     plain.mkdir()
     assert survey.home(plain) == plain.resolve()
+
+
+def _committed(repo: Path, message: str) -> str:
+    """One more empty commit on repo; its full id."""
+    from gitenv import git
+
+    identity = ("-c", "user.name=proof", "-c", "user.email=proof")
+    made = git(*identity, "commit", "-q", "--allow-empty", "-m", message, cwd=repo)
+    assert made.returncode == 0, made.stderr
+    return str(git("rev-parse", "HEAD", cwd=repo).stdout).strip()
+
+
+def test_a_sibling_is_measured_at_its_fetched_branch_tip(tmp_path: Path) -> None:
+    """D.493: the head is origin's develop after a fetch, never the commit checked out."""
+    from gitenv import git
+
+    survey = _survey()
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    assert git("init", "-q", "-b", "develop", cwd=origin).returncode == 0
+    _committed(origin, "start")
+    clone = tmp_path / "clone"
+    assert git("clone", "-q", str(origin), str(clone), cwd=tmp_path).returncode == 0
+    tip = _committed(origin, "moved on")
+    assert survey.fetched_tip(clone, "develop") == tip
+
+
+def test_a_sibling_whose_origin_cannot_be_fetched_is_refused_by_name(tmp_path: Path) -> None:
+    """D.493: an origin that cannot be fetched is refused by the sibling's name, never read."""
+    from gitenv import git
+
+    survey = _survey()
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    assert git("init", "-q", "-b", "develop", cwd=clone).returncode == 0
+    _committed(clone, "start")
+    gone = str(tmp_path / "gone")
+    assert git("remote", "add", "origin", gone, cwd=clone).returncode == 0
+    with pytest.raises(PreconditionError) as refused:
+        survey.judge_fetched({"lost-sibling": clone}, "develop")
+    assert "lost-sibling" in str(refused.value), refused.value

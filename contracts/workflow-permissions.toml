@@ -15,3 +15,10 @@ workflow = ".github/workflows/ci.yml"
 scope = "pull-requests"
 access = "read"
 reason = "the parity gate (D.380) asks GitHub which pull requests merged; it reads, and writes nothing"
+
+[[allowed]]
+workflow = ".github/workflows/ci.yml"
+job = "mirror"
+scope = "statuses"
+access = "write"
+reason = "posts a dispatched gate's own result as the quality gate commit status the pull request counts (D.515)"

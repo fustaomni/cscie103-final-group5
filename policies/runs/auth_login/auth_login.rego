@@ -5,6 +5,30 @@ package runs.auth_login
 
 import rego.v1
 
+# WHO LOGS IN (D.163): each declared profile with no valid observed one on its host.
+login contains profile.name if {
+	some profile in input.auth_login.desired
+	not _held(profile)
+}
+
+# WHO LEAVES (D.163): each observed profile that no declaration names.
+stale contains seen.name if {
+	some seen in input.auth_login.observed
+	not _declared(seen.name)
+}
+
+_held(profile) if {
+	some seen in input.auth_login.observed
+	seen.name == profile.name
+	seen.host == profile.host
+	seen.valid
+}
+
+_declared(name) if {
+	some profile in input.auth_login.desired
+	profile.name == name
+}
+
 # METADATA
 # title: The login plan is supplied, never assumed
 # custom:

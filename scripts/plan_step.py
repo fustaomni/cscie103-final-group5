@@ -41,12 +41,16 @@ class PlanStepView(Contract):
 
 
 def read_step(root: Path, step_id: str) -> PlanStepView:
-    """The entry -- a step or a decision -- validated, and its block as written.
+    """The entry in this checkout's plan, validated, and its block as written."""
+    return view_of((root / PLAN).read_text(encoding="utf-8"), step_id)
+
+
+def view_of(text: str, step_id: str) -> PlanStepView:
+    """The entry -- a step or a decision -- in a plan's text, wherever it was read (D.505).
 
     SEARCHED SEPARATELY. Merging steps and decisions into one sequence made mypy infer
     their join, a common base without `id`; each search here is over one concrete type.
     """
-    text = (root / PLAN).read_text(encoding="utf-8")
     plan = from_document(ProjectPlan, tomllib.loads(text))
     found = next((s.model_dump(mode="json") for s in plan.steps if s.id == step_id), None)
     if found is None:

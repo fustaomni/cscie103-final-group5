@@ -75,8 +75,17 @@ def read_baseline(root: Path) -> frozenset[str]:
 
 
 def previous_baseline(root: Path) -> frozenset[str] | None:
-    """origin/develop's baseline, or None where there is none to compare with yet."""
-    shown = git("show", f"{UPSTREAM}:{BASELINE.as_posix()}", cwd=root)
+    """The baseline where this branch left origin/develop, or None with none to compare with.
+
+    THE MERGE-BASE, NOT THE TIP (D.499), as D.269 reads the problem registry. Read at the
+    tip, every entry develop removed after the fork looked added here, so a checkout behind
+    develop was refused for D.120 and D.163, which it never touched. No merge-base, from a
+    missing ref or unrelated history, or no baseline there, leaves nothing to compare.
+    """
+    fork = git("merge-base", "HEAD", UPSTREAM, cwd=root)
+    if fork.returncode != 0:
+        return None
+    shown = git("show", f"{fork.stdout.strip()}:{BASELINE.as_posix()}", cwd=root)
     if shown.returncode != 0:
         return None
     return _parsed(shown.stdout)
