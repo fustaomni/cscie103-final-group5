@@ -9,7 +9,7 @@
   ],
   "resources": {
     "schemas": {
-      "assignment_01": {
+      "store_sales": {
         "catalog_name": "cscie103_catalog",
         "comment": "This project's schema. Fully managed by the cscie103-final-group5 bundle. Objects created here by hand are drift.",
         "grants": [
@@ -28,7 +28,7 @@
       }
     },
     "volumes": {
-      "assignment_01_audit": {
+      "store_sales_audit": {
         "catalog_name": "cscie103_catalog",
         "comment": "Immutable-by-convention archive of executed job runs. Job run results are retained by Databricks for 60 days; anything needed beyond that must be materialised. Written by the archive task, never by hand.\nDOCUMENTED GAP, NOT A SOLVED PROBLEM: a SOC 2 audit vault wants S3 Object Lock in a bucket the organisation owns, with a retention policy and access logging. Free Edition has no external locations and no storage credentials, so this is a MANAGED volume on Databricks-owned storage -- durable and versioned, but not immutable and not customer-controlled. Upgrading means an external location plus a storage credential, at which point only the volume declaration changes.",
         "grants": [
@@ -43,11 +43,11 @@
           "prevent_destroy": true
         },
         "name": "audit",
-        "schema_name": "${resources.schemas.assignment_01.name}",
+        "schema_name": "${resources.schemas.store_sales.name}",
         "volume_path": "/Volumes/cscie103_catalog/store_sales/audit",
         "volume_type": "MANAGED"
       },
-      "assignment_01_raw": {
+      "store_sales_raw": {
         "catalog_name": "cscie103_catalog",
         "comment": "Landing zone for this project's source data, loaded by task.",
         "grants": [
@@ -62,7 +62,7 @@
           "prevent_destroy": true
         },
         "name": "raw",
-        "schema_name": "${resources.schemas.assignment_01.name}",
+        "schema_name": "${resources.schemas.store_sales.name}",
         "volume_path": "/Volumes/cscie103_catalog/store_sales/raw",
         "volume_type": "MANAGED"
       }
