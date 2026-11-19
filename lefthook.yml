@@ -73,8 +73,9 @@ pre-push:
     - name: fast-forward only
       run: mise run hook:fast-forward
       use_stdin: true
+    # A CLEAN PASS FOR THIS TREE IS REUSED (D.519); any other tree runs the offline gate.
     - name: gate (offline)
-      run: mise run check:offline
+      run: mise run hook:gate
 
 reference-transaction:
   jobs:

@@ -1,0 +1,45 @@
+# contracts/mutations/d511-members.toml
+# D.511 (workspace:members): each mutant removes one guard, and the proof written for it kills it.
+# Named d511-members because d511.toml already holds the ref-lineage step that reused this number.
+
+[[mutants]]
+id = "dry-run-applies"
+file = "scripts/workspace_members.py"
+before = '    execute = "--yes" in args'
+after = '    execute = True'
+killers = ["tests/test_workspace_members.py::test_a_dry_run_lists_additions_and_changes_nothing"]
+
+[[mutants]]
+id = "member-joined-twice"
+file = "scripts/workspace_members.py"
+before = '        memberships=tuple(email for email in inventory.declared if email not in members),'
+after = '        memberships=inventory.declared,'
+killers = ["tests/test_workspace_members.py::test_yes_adds_each_declared_user_and_membership_once"]
+
+[[mutants]]
+id = "extra-privilege-unreported"
+file = "scripts/workspace_members.py"
+before = '        grants_extra=tuple(sorted(set(inventory.schema_privileges) - set(SCHEMA_PRIVILEGES))),'
+after = '        grants_extra=(),'
+killers = ["tests/test_workspace_members.py::test_the_team_group_holds_exactly_its_schema_privileges"]
+
+[[mutants]]
+id = "undeclared-unreported"
+file = "scripts/workspace_members.py"
+before = '        removals=tuple(sorted(members - set(inventory.declared))),'
+after = '        removals=(),'
+killers = ["tests/test_workspace_members.py::test_an_undeclared_member_is_proposed_for_removal"]
+
+[[mutants]]
+id = "empty-grants-more"
+file = "scripts/workspace_members.py"
+before = '    wanted = set(SCHEMA_PRIVILEGES) | set(CATALOG_PRIVILEGES)'
+after = '    wanted = set(SCHEMA_PRIVILEGES) | set(CATALOG_PRIVILEGES) | {"MANAGE"}'
+killers = ["tests/test_workspace_members.py::test_an_empty_list_proposes_nothing"]
+
+[[mutants]]
+id = "unreadable-misnamed"
+file = "scripts/workspace_members.py"
+before = '        return enforce(announce(COMMAND, stopped, "evidence_unreadable", reason, {}))'
+after = '        return enforce(announce(COMMAND, stopped, "members_unread", reason, {}))'
+killers = ["tests/test_workspace_members.py::test_an_unavailable_identity_api_is_refused"]

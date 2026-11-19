@@ -1,0 +1,44 @@
+# .github/workflows/deploy.yml
+name: Deploy
+
+# PRODUCTION DEPLOYS FROM main, BY HAND, AS THE CI PRINCIPAL (D.523). release:promote (D.521)
+# puts the reviewed develop on main; this deploys it to the prod target through the governed
+# bundle:deploy, which validates strictly, reads the plan as data and deploys exactly that
+# plan (D.91, D.251). Dispatched, so each production deploy is deliberate; one at a time, and
+# never cancelled midway.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy prod
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UV_NO_SYNC: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/determinate-nix-action@021c8a1bd3570eb21f5c20a054812b0c4d9ca614 # v3.22.3
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - name: enter the Nix devShell
+        run: nix develop --command true
+      - name: install dependencies
+        run: mise run deps:install
+      - name: deploy the prod target
+        run: mise run run bundle:deploy prod
+        env:
+          DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
+          DATABRICKS_CLIENT_ID: 223db154-8528-4bdb-b579-866010b8fc1c
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          DATABRICKS_AUTH_TYPE: oauth-m2m
+          BUNDLE_VAR_owner_email: ${{ secrets.OWNER_EMAIL }}

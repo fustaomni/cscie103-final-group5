@@ -1,0 +1,30 @@
+# contracts/mutations/d521.toml
+# A project release is vN, tagged once, from a clean tree, on the promoted main (D.521).
+
+[[mutants]]
+id = "series-loosened"
+file = "policies/runs/release/promote/promote.rego"
+before = "\tnot regex.match(`^v[1-9][0-9]*$`, input.release_promote.tag)"
+after = "\tnot regex.match(`^(template-)?v[1-9][0-9]*$`, input.release_promote.tag)"
+killers = ["tests/test_release_promote.py::test_a_tag_outside_the_project_series_is_refused"]
+
+[[mutants]]
+id = "existing-tag-allowed"
+file = "policies/runs/release/promote/promote.rego"
+before = "\tinput.release_promote.tag_exists == true"
+after = "\tinput.release_promote.tag_exists == \"never\""
+killers = ["tests/test_release_promote.py::test_an_existing_tag_is_refused"]
+
+[[mutants]]
+id = "dirty-allowed"
+file = "policies/runs/release/promote/promote.rego"
+before = "\tinput.release_promote.clean == false"
+after = "\tinput.release_promote.clean == \"never\""
+killers = ["tests/test_release_promote.py::test_a_dirty_tree_is_refused"]
+
+[[mutants]]
+id = "develop-tagged"
+file = "scripts/release_promote.py"
+before = '    tagged = git("tag", "-a", made.tag, "origin/main", "-m", note, cwd=root)'
+after = '    tagged = git("tag", "-a", made.tag, "origin/develop", "-m", note, cwd=root)'
+killers = ["tests/test_release_promote.py::test_a_release_tags_the_promoted_main"]

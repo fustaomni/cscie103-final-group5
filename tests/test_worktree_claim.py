@@ -71,7 +71,7 @@ def test_a_slug_whose_branch_origin_holds_is_refused(
 def test_a_new_branch_is_on_origin_once_cut(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """D.425: the new branch is claimed through the one publication before setup begins."""
+    """D.425: the new branch is claimed through the one publication once set up (D.524)."""
     _fake(tmp_path, monkeypatch, "")
     claimed: list[str] = []
 
@@ -79,7 +79,40 @@ def test_a_new_branch_is_on_origin_once_cut(
         claimed.append(branch)
         return True
 
+    from types import SimpleNamespace
+
+    trusted = SimpleNamespace(config="mise.toml", trusted=True)
+    monkeypatch.setattr(worktree, "setup_environment", dict)
+    monkeypatch.setattr(worktree, "_trust", lambda _path: trusted)
+    monkeypatch.setattr("machine_trust.trust_environments", lambda _path: ())
+    monkeypatch.setattr("subprocess.run", lambda *a, **_: subprocess.CompletedProcess(a, 0))
     monkeypatch.setattr(worktree, "claim", claim, raising=False)
-    with pytest.raises(_StoppedError):
-        worktree.cmd_add("fresh")
+    assert worktree.cmd_add("fresh") == 0
     assert claimed == ["feature/fresh"], claimed
+
+
+def test_a_new_worktree_is_set_up_before_its_branch_is_claimed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.524: setup runs first, so the claim's push meets hooks that have their environment."""
+    from types import SimpleNamespace
+
+    _fake(tmp_path, monkeypatch, "")
+    order: list[str] = []
+
+    def setup(*_: object, **__: object) -> subprocess.CompletedProcess[str]:
+        order.append("setup")
+        return subprocess.CompletedProcess([], 0, "", "")
+
+    def claim(_path: Path, _branch: str) -> bool:
+        order.append("claim")
+        return True
+
+    trusted = SimpleNamespace(config="mise.toml", trusted=True)
+    monkeypatch.setattr(worktree, "setup_environment", dict)
+    monkeypatch.setattr(worktree, "_trust", lambda _path: trusted)
+    monkeypatch.setattr("machine_trust.trust_environments", lambda _path: ())
+    monkeypatch.setattr("subprocess.run", setup)
+    monkeypatch.setattr(worktree, "claim", claim)
+    assert worktree.cmd_add("fresh") == 0
+    assert order == ["setup", "claim"], order

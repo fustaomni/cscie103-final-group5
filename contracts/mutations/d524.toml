@@ -1,0 +1,9 @@
+# contracts/mutations/d524.toml
+# The new branch is claimed only once the worktree is set up (D.524).
+
+[[mutants]]
+id = "claim-before-setup"
+file = "scripts/worktree.py"
+before = '    env = setup_environment(os.environ)'
+after = '    env = setup_environment(os.environ) if claim(path, branch) else {}'
+killers = ["tests/test_worktree_claim.py::test_a_new_worktree_is_set_up_before_its_branch_is_claimed"]

@@ -123,8 +123,9 @@ def test_a_project_is_bootstrapped_from_names_before_it_has_a_client_id(
     assert _bootstrap(monkeypatch, platform, str(spec)) == 0
     assert platform.created == ["probe-ci"]
     assert platform.assigned == {"probe-ci"}
-    assert platform.members == {"probe_readers": {"probe-ci"}}
-    assert platform.grants == {"probe_catalog": {"probe_readers": {"USE_CATALOG", "BROWSE"}}}
+    assert platform.members["probe_readers"] == {"probe-ci"}, platform.members
+    held = platform.grants["probe_catalog"]["probe_readers"]
+    assert held == {"USE_CATALOG", "BROWSE"}, platform.grants
 
 
 def test_the_principals_client_id_is_reported(
@@ -161,3 +162,33 @@ def test_a_declared_client_id_the_platform_disagrees_with_is_refused(
     assert platform.assigned == set(), "a disagreeing principal was assigned to the workspace"
     assert platform.members == {}, platform.members
     assert platform.grants == {}, platform.grants
+
+
+DEPLOYERS = "probe-ci-deployers"
+
+
+def test_the_ci_principal_deploys_through_a_deployer_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.522: a deployer group holds schema creation, and the CI principal joins it."""
+    spec = tmp_path / "names.toml"
+    spec.write_text(SPEC, encoding="utf-8")
+    platform = FakeDatabricks()
+    assert _bootstrap(monkeypatch, platform, str(spec)) == 0
+    assert platform.members.get(DEPLOYERS) == {"probe-ci"}, platform.members
+    held = platform.grants.get("probe_catalog", {}).get(DEPLOYERS)
+    assert held == {"USE_CATALOG", "CREATE_SCHEMA"}, platform.grants
+
+
+def test_only_the_deployer_group_may_create_schemas(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.522: readers stay read-only; CREATE_SCHEMA belongs to the deployer group alone."""
+    spec = tmp_path / "names.toml"
+    spec.write_text(SPEC, encoding="utf-8")
+    platform = FakeDatabricks()
+    assert _bootstrap(monkeypatch, platform, str(spec)) == 0
+    catalog = platform.grants.get("probe_catalog", {})
+    creators = {who for who, held in catalog.items() if "CREATE_SCHEMA" in held}
+    assert creators == {DEPLOYERS}, catalog
+    assert catalog.get("probe_readers") == {"USE_CATALOG", "BROWSE"}, catalog

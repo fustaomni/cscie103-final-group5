@@ -653,6 +653,11 @@ description = "Promote develop to main as a release does and tag it as a templat
 raw_args = true
 run = "uv run --no-sync python scripts/template_release.py"
 
+[tasks."release:promote"]
+description = "Promote develop to main as a release does and tag it as a project version: <tag>"
+# D.521: a generated project's release, vN, the main its production deploy runs from (D.523).
+run = "uv run --no-sync python scripts/release_promote.py"
+
 [tasks."check:parity"]
 description = "Refuse a branch while a sibling ledger entry is open, unless it ports one"
 # G6 OF THE HUB-PARITY EFFORT (D.380): the branch's ledgers and plan against what has merged on
@@ -997,6 +1002,10 @@ description = "Add plan steps, their ids and one trace entry from a spec, preser
 usage = 'arg "<spec>" help="TOML spec: [[steps]] and one [trace]"'
 run = 'uv run --no-sync python scripts/plan_edit.py add "${usage_spec?}"'
 
+[tasks."hook:gate"]
+description = "The pre-push gate: reuse a clean pass the ledger records for this tree, or run check:offline"
+run = "uv run --no-sync python scripts/pre_push_gate.py"
+
 [tasks."hook:fast-forward"]
 description = "Refuse a pushed ref update that is not a fast-forward of what the remote holds"
 # D.301: the pre-push hook hands git's ref lines on stdin; raw connects them to the task.
@@ -1300,6 +1309,13 @@ description = "Rotate the CI service principal's OAuth secret into GitHub"
 # D.90: the module finds the principal by its declared client id and stores the secret on stdin.
 run = "uv run --no-sync python scripts/ci_secret.py"
 
+[tasks."secrets:set"]
+description = "Store a repository secret the project declares, its value read from stdin, never shown"
+# D.526: the name must be one contracts/secrets.toml declares, judged by policies/runs/secrets_set;
+# the value arrives on stdin, never as an argument, and nothing printed carries it.
+raw_args = true
+run = "uv run --no-sync python scripts/secrets_set.py"
+
 # --- Repository configuration -------------------------------------------------
 
 [tasks."repo:configure"]
@@ -1414,6 +1430,10 @@ run = "uv run --no-sync python scripts/branches_prune.py"
 description = "Invite the declared outside collaborators at pull, triage or push, a dry run unless --yes"
 # D.510: removals are reported, never made; admin and maintain are refused.
 run = "uv run --no-sync python scripts/collaborators_apply.py"
+
+[tasks."workspace:members"]
+description = "Add the declared team to the workspace and its team group with the schema's privileges, a dry run unless --yes"
+run = "uv run --no-sync python scripts/workspace_members.py"
 
 [tasks."branches:retire"]
 description = "Retire a superseded unmerged branch for a plan step: archive its tip, then delete it; a dry run unless --yes"

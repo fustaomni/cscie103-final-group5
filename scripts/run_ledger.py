@@ -255,6 +255,11 @@ def _observed() -> tuple[str, bool]:
     return tree, not status.strip()
 
 
+def observed_tree() -> tuple[str, bool]:
+    """The tree HEAD holds and whether the checkout holds only it, as a run starts (D.519)."""
+    return _observed()
+
+
 def append(
     outcome: CommandOutcome,
     *,

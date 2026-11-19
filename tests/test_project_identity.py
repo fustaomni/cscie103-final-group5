@@ -57,10 +57,18 @@ def _decide(inventory: IdentityInventory) -> list[str]:
 def test_scripts_derive_identity_relations_from_the_declaration() -> None:
     probe = load(REPO).model_copy(update=PROBE)
     wanted = desired(probe)
-    assert wanted.groups == ("probe_readers",)
+    assert wanted.groups == ("probe_readers", "probe-ci-deployers")
     assert wanted.service_principals == ("probe-ci",)
-    assert wanted.memberships == {"probe_readers": ("probe-ci",)}
-    assert wanted.catalog_grants == {"probe_catalog": {"probe_readers": ("USE_CATALOG", "BROWSE")}}
+    assert wanted.memberships == {
+        "probe_readers": ("probe-ci",),
+        "probe-ci-deployers": ("probe-ci",),
+    }
+    assert wanted.catalog_grants == {
+        "probe_catalog": {
+            "probe_readers": ("USE_CATALOG", "BROWSE"),
+            "probe-ci-deployers": ("USE_CATALOG", "CREATE_SCHEMA"),
+        }
+    }
     needed = required(probe)
     assert (needed.catalog, needed.group) == ("probe_catalog", "probe_readers")
 

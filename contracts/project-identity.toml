@@ -42,4 +42,7 @@ slots = [
   { path = "contracts/environment-versions.json", line = '  "$id": "{repository}/contracts/environment-versions.json",' },
   { path = ".github/workflows/ci.yml", line = "          DATABRICKS_HOST: {workspace_host}" },
   { path = ".github/workflows/ci.yml", line = "          DATABRICKS_CLIENT_ID: {ci_client_id}" },
+  { path = ".github/workflows/deploy.yml", line = "          DATABRICKS_HOST: {workspace_host}" },
+  { path = ".github/workflows/deploy.yml", line = "          DATABRICKS_CLIENT_ID: {ci_client_id}" },
+  { path = "databricks.yml", line = "      service_principal_name: {ci_client_id}" },
 ]

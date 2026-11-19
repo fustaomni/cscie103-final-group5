@@ -22,3 +22,9 @@ job = "mirror"
 scope = "statuses"
 access = "write"
 reason = "posts a dispatched gate's own result as the quality gate commit status the pull request counts (D.515)"
+
+[[allowed]]
+workflow = ".github/workflows/deploy.yml"
+scope = "contents"
+access = "read"
+reason = "actions/checkout reads the release on main for the prod deploy; it writes nothing to GitHub (D.523)"

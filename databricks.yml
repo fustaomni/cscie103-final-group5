@@ -132,24 +132,12 @@ targets:
     # validate that artifact_path/file_path/root_path/state_path are not scoped
     # to a specific user, AND that run_as and permissions are declared.
     #
-    # Free Edition gives us no service principal, so we are in that second
-    # branch: the /Workspace/Shared root above is mandatory rather than a
-    # preference, and these two mappings are what the validator requires
-    # alongside it.
-    #
-    # DOCUMENTED GAP, NOT A SOLVED PROBLEM: run_as is a human identity. Real
-    # production runs as a service principal so deployments survive a person
-    # leaving and so job ownership is not tied to an individual. That upgrade is
-    # a platform-tier decision, not a config change.
+    # THE CI PRINCIPAL DEPLOYS AND RUNS PRODUCTION (D.523). The deploy workflow on main
+    # authenticates as it, and the deployer group it joins (D.522) creates the schema, so
+    # production survives a person leaving and owns nothing through an individual. Its id is
+    # the identity's ci_client_id, a slot, never a personal address.
     run_as:
-      # SUBSTITUTION, NOT A LITERAL ADDRESS. A hardcoded email is personal data
-      # committed to the repository, and it makes the bundle non-portable: anyone
-      # else deploying it would run as someone who is not them.
-      #
-      # Found by the PII scanner, and eliminated at source rather than added to
-      # an allowlist. Suppressing a true finding is how a scanner becomes
-      # decoration.
-      user_name: ${workspace.current_user.userName}
+      service_principal_name: 223db154-8528-4bdb-b579-866010b8fc1c
     # Explicitly acknowledges the /Workspace/Shared warning rather than silencing
     # it. On a single-user workspace 'users' is one person, so this grants
     # nothing new -- it states the intent the validator asked us to state.
