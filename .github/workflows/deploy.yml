@@ -38,7 +38,7 @@ jobs:
         run: mise run run bundle:deploy prod
         env:
           DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
-          DATABRICKS_CLIENT_ID: 223db154-8528-4bdb-b579-866010b8fc1c
+          DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
           DATABRICKS_AUTH_TYPE: oauth-m2m
           BUNDLE_VAR_owner_email: ${{ secrets.OWNER_EMAIL }}

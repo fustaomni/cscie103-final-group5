@@ -137,7 +137,7 @@ targets:
     # production survives a person leaving and owns nothing through an individual. Its id is
     # the identity's ci_client_id, a slot, never a personal address.
     run_as:
-      service_principal_name: 223db154-8528-4bdb-b579-866010b8fc1c
+      service_principal_name: 48f04ff0-2336-4d3e-8648-fccda7a1338d
     # Explicitly acknowledges the /Workspace/Shared warning rather than silencing
     # it. On a single-user workspace 'users' is one person, so this grants
     # nothing new -- it states the intent the validator asked us to state.
