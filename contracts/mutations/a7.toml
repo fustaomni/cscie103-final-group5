@@ -1,0 +1,17 @@
+# contracts/mutations/a7.toml
+# plan:record extends the [[sources]] a generated project is born with, and refuses as data a
+# trace it cannot extend (A.7, ported from pharma-biotech-ai-platform dc6d918, the template's D.270).
+
+[[mutants]]
+id = "day-one-source-dropped"
+file = "scripts/plan_edit.py"
+before = '        found.append(table)'
+after = '        pass'
+killers = ["tests/test_plan_trace.py::test_a_source_is_recorded_into_a_day_one_trace"]
+
+[[mutants]]
+id = "unextendable-guard-removed"
+file = "scripts/plan_edit.py"
+before = '    if unextendable:'
+after = '    if False:'
+killers = ["tests/test_plan_trace.py::test_a_trace_it_cannot_extend_is_refused_as_data"]

@@ -79,3 +79,16 @@ done_when = [
   { kind = "task", name = "bundle:deploy" },
   { kind = "proof", test = "tests/test_project_objects.py::test_resources_are_named_for_the_project" },
 ]
+[[steps]]
+id = "A.7"
+title = "plan:record extends the day-one trace a project is born with, and refuses as data a trace it cannot extend, ported from pharma-biotech-ai-platform dc6d918, the template's D.270"
+thread = "A"
+depends_on = ["A.1"]
+because = { "A.1" = "the day-one plan, trace and ledger this project was born with" }
+branch = "feature/plan-setup"
+done_when = [
+  { kind = "path", path = "contracts/mutations/a7.toml" },
+  { kind = "proof", test = "tests/test_plan_trace.py::test_a_source_is_recorded_into_a_day_one_trace" },
+  { kind = "proof", test = "tests/test_plan_trace.py::test_a_spec_source_is_validated_before_anything_is_written" },
+  { kind = "proof", test = "tests/test_plan_trace.py::test_a_trace_it_cannot_extend_is_refused_as_data" },
+]

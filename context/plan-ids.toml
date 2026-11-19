@@ -8,4 +8,5 @@ issued = [
   { id = "A.4", first_title = "The five team members are this repository's outside collaborators at push, each declared in contracts/collaborators.toml by GitHub username and invited by collaborators:apply, never as organization members" },
   { id = "A.5", first_title = "The five team members are workspace users in the project's team group, each declared by the email they sign in with and added by workspace:members, the group holding the project schema's read and write privileges while production writes stay with the CI principal" },
   { id = "A.6", first_title = "The project's schema and its raw and audit volumes exist in the workspace, deployed from this repository by bundle:deploy, with their resource keys named for the project rather than the template's first assignment" },
+  { id = "A.7", first_title = "plan:record extends the day-one trace a project is born with, and refuses as data a trace it cannot extend, ported from pharma-biotech-ai-platform dc6d918, the template's D.270" },
 ]
