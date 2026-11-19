@@ -161,7 +161,7 @@ variables:
       Bare schema name. The RESOURCE keeps this plain value. Never interpolate
       schema_prefix into resources.schemas.*.name -- the CLI adds its own prefix
       on top and you get dev_user_dev_user_<schema>.
-    default: store_sales
+    default: prosumers
   reader_principal:
     description: >-
       Account group granted read access to this bundle's UC objects. Provisioned

@@ -36,3 +36,8 @@ def test_resources_are_named_for_the_project() -> None:
     assert set(declared.schemas) == {schema}, declared.schemas
     assert set(declared.volumes) == {f"{schema}_raw", f"{schema}_audit"}, declared.volumes
     assert "assignment_01" not in text, RESOURCES
+
+
+def test_the_schema_is_named_for_the_chosen_dataset() -> None:
+    """A.9: the team chose Enefit's prosumer data, so the schema is named for it before deploy."""
+    assert load(ROOT).default_schema == "prosumers", load(ROOT).default_schema
