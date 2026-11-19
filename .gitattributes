@@ -3,3 +3,8 @@
 # course file by the SHA-256 of its shipped bytes; normalizing line endings on the way into git
 # would store other bytes, and no checkout would match its pin. -text leaves them as shipped.
 assignments/** -text
+
+# THE SETUP ENTRIES STAY LF ON EVERY CHECKOUT (D.528): a Windows clone would otherwise turn
+# bootstrap.sh into CRLF and break it inside WSL, and PowerShell reads LF on every platform.
+*.sh text eol=lf
+*.ps1 text eol=lf
