@@ -106,6 +106,12 @@ implementation = "scripts/ci_secret.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "secrets:set"
+version = "1.0.0"
+implementation = "scripts/secrets_set.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "bootstrap"
 version = "1.0.0"
 implementation = "scripts/bootstrap.py"
@@ -400,6 +406,12 @@ implementation = "scripts/push_lineage.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "hook:gate"
+version = "2.0.0"
+implementation = "scripts/pre_push_gate.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "hook:no-rebase"
 version = "1.0.0"
 implementation = "scripts/ref_lineage.py"
@@ -691,6 +703,12 @@ emits = "text"
 task = "release:template"
 version = "1.0.0"
 implementation = "scripts/template_release.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "release:promote"
+version = "1.0.0"
+implementation = "scripts/release_promote.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1045,6 +1063,12 @@ emits = "command-outcome/v1"
 task = "upstream:tip"
 version = "1.0.0"
 implementation = "scripts/upstream.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "workspace:members"
+version = "1.0.0"
+implementation = "scripts/workspace_members.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]

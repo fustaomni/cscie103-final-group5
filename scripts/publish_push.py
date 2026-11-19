@@ -44,7 +44,7 @@ from publish_lock import Refused, acquire
 from publish_policy import PublishEvidence, evidence, judge
 from publish_policy import expected as declared_gates
 from publish_states import State, advance, after_ambiguity, escalate
-from run_ledger import append, published_signer
+from run_ledger import append, default_ledger, published_signer
 from snapshot_gate import GateResult, command_for, gate
 from spine import Decision, Verdict, reasons
 
@@ -256,6 +256,11 @@ def _decision_outcome(
     return CommandOutcome(command="publish", outcome=ending, code=code, message=message, data=data)
 
 
+def gating(command: Sequence[str]) -> partial[GateResult]:
+    """The snapshot gate a publication runs, reusing a clean pass the ledger holds (D.519)."""
+    return partial(gate, command=command, ledger=default_ledger())
+
+
 def publish(
     root: Path,
     branch: str,
@@ -276,8 +281,8 @@ def publish(
         return _ended("unknown", branch, "", f"the lock was not taken: {held.detail}")
     recorder = record or _record
     with held:
-        gates, gating = declared, gate_fn
-        if gating is None:
+        gates, gated = declared, gate_fn
+        if gated is None:
             # WHAT THE CHANGES REQUIRE (D.234): an unread diff is unknown, never the base set.
             changed = changed_paths(root, f"{remote}/develop")
             if isinstance(changed, GitObservationFailure):
@@ -285,12 +290,12 @@ def publish(
                 return _ended("unknown", branch, "", reason)
             planned, command = plan_gates(changed)
             gates = planned if gates is None else gates
-            gating = partial(gate, command=command)
+            gated = gating(command)
         elif gates is None:
             # AN INJECTED GATE OWNS WHAT RUNS: the base expectation stands, as before D.234.
             gates = declared_gates()
         env = dict(extra_env or {})
-        return _held(root, branch, remote, gating, pusher, env, hook_exempt, recorder, gates)
+        return _held(root, branch, remote, gated, pusher, env, hook_exempt, recorder, gates)
 
 
 def _held(

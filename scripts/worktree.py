@@ -175,8 +175,6 @@ def cmd_add(slug: str, base: str | None = None) -> int:
         raise SystemExit(f"{branch}: origin already holds it, so another session owns it")
     ref = cut(ROOT, path, branch, base)
     print(f"created {path} on {branch}, from {ref}\n")
-    if not claim(path, branch):
-        raise SystemExit(f"{branch} could not be claimed on origin; remove {path}, then retry")
 
     # SETUP IS NOT OPTIONAL. Without it the worktree has no .venv, an untrusted
     # mise.toml and no hooks, so the gate cannot run and a commit is refused.
@@ -201,6 +199,10 @@ def cmd_add(slug: str, base: str | None = None) -> int:
         )
         return 1
 
+    # CLAIMED ONCE SET UP (D.524): the claim is a push, and the new worktree's own pre-push hook
+    # runs under the environment setup gives it, so a claim made before setup was refused.
+    if not claim(path, branch):
+        raise SystemExit(f"{branch} could not be claimed on origin; remove {path}, then retry")
     print(f"\nnext:\n  cd {path}")
     return 0
 

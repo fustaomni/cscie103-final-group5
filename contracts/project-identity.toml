@@ -10,7 +10,7 @@ name = "cscie103-final-group5"
 catalog = "cscie103_catalog"
 reader_group = "cscie103_readers"
 ci_principal = "cscie103-final-group5-ci"
-default_schema = "store_sales"
+default_schema = "prosumers"
 repository = "https://github.com/fustaomni/cscie103-final-group5"
 workspace_host = "https://dbc-c7e8aa56-e393.cloud.databricks.com"
 account_id = "a0144c7d-8847-4012-b4c2-3880901a4a1c"
@@ -42,4 +42,7 @@ slots = [
   { path = "contracts/environment-versions.json", line = '  "$id": "{repository}/contracts/environment-versions.json",' },
   { path = ".github/workflows/ci.yml", line = "          DATABRICKS_HOST: {workspace_host}" },
   { path = ".github/workflows/ci.yml", line = "          DATABRICKS_CLIENT_ID: {ci_client_id}" },
+  { path = ".github/workflows/deploy.yml", line = "          DATABRICKS_HOST: {workspace_host}" },
+  { path = ".github/workflows/deploy.yml", line = "          DATABRICKS_CLIENT_ID: {ci_client_id}" },
+  { path = "databricks.yml", line = "      service_principal_name: {ci_client_id}" },
 ]

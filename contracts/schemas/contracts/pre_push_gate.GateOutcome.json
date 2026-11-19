@@ -1,0 +1,41 @@
+{
+  "ids": [
+    "pre-push-gate/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "pre-push-gate/v1: the tree, whether its recorded pass was reused, and the gate's exit.",
+    "properties": {
+      "clean": {
+        "title": "Clean",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "pre-push-gate/v1",
+        "default": "pre-push-gate/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "exit_code": {
+        "title": "Exit Code",
+        "type": "integer"
+      },
+      "reused": {
+        "title": "Reused",
+        "type": "boolean"
+      },
+      "tree": {
+        "title": "Tree",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tree",
+      "clean",
+      "reused",
+      "exit_code"
+    ],
+    "title": "GateOutcome",
+    "type": "object"
+  }
+}

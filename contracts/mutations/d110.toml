@@ -26,6 +26,6 @@ killers = ["tests/test_ledger_signing.py::test_signed_records_verify_and_are_cla
 [[mutants]]
 id = "gateway-unsigned"
 file = "scripts/run_task.py"
-before = '    _summarise(run, append(outcome, ledger=ledger, signer=active), decision)'
-after = '    _summarise(run, append(outcome, ledger=ledger, signer=None), decision)'
+before = '    _summarise(run, append(outcome, ledger=ledger, signer=active, observed=started_on), decision)'
+after = '    _summarise(run, append(outcome, ledger=ledger, signer=None, observed=started_on), decision)'
 killers = ["tests/test_ledger_signing.py::test_the_gateway_signs_its_records"]
