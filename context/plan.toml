@@ -92,3 +92,57 @@ done_when = [
   { kind = "proof", test = "tests/test_plan_trace.py::test_a_spec_source_is_validated_before_anything_is_written" },
   { kind = "proof", test = "tests/test_plan_trace.py::test_a_trace_it_cannot_extend_is_refused_as_data" },
 ]
+[[steps]]
+id = "A.8"
+title = "Every teammate who has answered is an outside collaborator at push, declared in contracts/collaborators.toml and invited by collaborators:apply, while A.4 waits for all five"
+thread = "A"
+depends_on = ["A.2"]
+because = { "A.2" = "the update brought collaborators:apply and its declared list" }
+branch = "feature/team-answered"
+done_when = [
+  { kind = "task", name = "collaborators:apply" },
+  { kind = "proof", test = "tests/test_team_answered.py::test_every_answered_teammate_is_a_push_collaborator" },
+]
+[[steps]]
+id = "A.9"
+title = "The project's schema and its raw and audit volumes are named prosumers, for the chosen Enefit dataset, before the first production deploy creates them"
+thread = "A"
+depends_on = ["A.6"]
+because = { "A.6" = "it keyed the schema and volumes by the identity's default schema" }
+branch = "feature/enefit-schema"
+done_when = [
+  { kind = "proof", test = "tests/test_project_objects.py::test_the_schema_is_named_for_the_chosen_dataset" },
+]
+[[steps]]
+id = "A.10"
+title = "Every teammate who has answered is a workspace user in the project's team group, declared by sign-in email and added by workspace:members, while A.5 waits for all five"
+thread = "A"
+depends_on = ["A.9"]
+because = { "A.9" = "the first production deploy, after the rename, creates the schema whose grants workspace:members reads" }
+branch = "feature/workspace-answered"
+done_when = [
+  { kind = "task", name = "workspace:members" },
+  { kind = "proof", test = "tests/test_team_answered.py::test_every_answered_teammate_is_a_workspace_member" },
+]
+[[steps]]
+id = "A.11"
+title = "The README opens with the team, roles, dataset and delivery timeline rendered from contracts/team.toml, contracts/timeline.toml and contracts/deck.toml, and states the collaboration and git-history rules the repository enforces, each named with its contract, policy, enforcement point and proof, and a proof refuses a README that drifts from them"
+thread = "A"
+depends_on = ["A.1"]
+because = { "A.1" = "the project's own plan and the proofs that judge it" }
+branch = "feature/readme"
+done_when = [
+  { kind = "proof", test = "tests/test_readme.py::test_the_readme_is_rendered_from_its_contracts" },
+  { kind = "proof", test = "tests/test_timeline.py::test_every_deliverable_lands_by_december_sixth" },
+]
+[[steps]]
+id = "A.12"
+title = "A merge into develop or main needs one approving review from a code owner named in .github/CODEOWNERS, once the collaborators have accepted, applied by repo:configure and judged by check:ruleset"
+thread = "A"
+depends_on = ["A.8"]
+because = { "A.8" = "a code owner must already hold write access, so collaborators accept before review is required" }
+branch = "feature/code-owner-review"
+done_when = [
+  { kind = "task", name = "repo:configure" },
+  { kind = "proof", test = "tests/test_review_rules.py::test_a_merge_needs_a_code_owner_approval" },
+]
