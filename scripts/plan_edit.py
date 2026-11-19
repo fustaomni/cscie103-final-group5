@@ -128,6 +128,23 @@ def _array(document: TOMLDocument, key: str) -> Array:
     return found
 
 
+def _extendable(document: TOMLDocument, key: str) -> bool:
+    """Whether key holds a list the plan writers produce: [[key]] tables or an inline array."""
+    return isinstance(document.get(key), (AoT, Array))
+
+
+def _extend(document: TOMLDocument, key: str, entry: dict[str, JsonValue]) -> None:
+    """One entry joins the list in the shape the file holds it (A.7, ported from D.270)."""
+    found = document[key]
+    if isinstance(found, AoT):
+        table = tomlkit.table()
+        for name, value in entry.items():
+            table[name] = _value(value)
+        found.append(table)
+    else:
+        _array(document, key).add_line(_value(entry), indent="  ")
+
+
 def _steps(document: TOMLDocument) -> AoT:
     found = document["steps"]
     if not isinstance(found, AoT):
@@ -471,6 +488,17 @@ def record(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """plan:record <spec> -- sources, and candidates mapped to planned steps or declared not."""
     spec = from_document(TraceSpec, tomllib.loads(_spec_text(argv, "record")))
     documents = {relative: _parse(root, relative) for relative in (PLAN, TRACE)}
+    # A TRACE THIS WRITER CANNOT EXTEND IS REFUSED FIRST, before anything else reads it (A.7).
+    keys = ("sources", "candidates")
+    unextendable = [key for key in keys if not _extendable(documents[TRACE], key)]
+    if unextendable:
+        return _report(
+            "plan:record",
+            "refused",
+            "trace_unextendable",
+            f"cannot extend: {', '.join(unextendable)}",
+            {"keys": list(unextendable)},
+        )
     planned = {str(step["id"]) for step in _steps(documents[PLAN])}
     named = {step for candidate in spec.candidates for step in _mapped(candidate)}
     unplanned = sorted(named - planned)
@@ -496,9 +524,9 @@ def record(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
             {"repeated": list(listed)},
         )
     for source in spec.sources:
-        _array(documents[TRACE], "sources").add_line(_value(source), indent="  ")
+        _extend(documents[TRACE], "sources", source)
     for candidate in spec.candidates:
-        _array(documents[TRACE], "candidates").add_line(_value(candidate), indent="  ")
+        _extend(documents[TRACE], "candidates", candidate)
     try:
         rendered = _validated(documents)
     except ValidationError as error:
