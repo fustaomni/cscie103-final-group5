@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 COLLABORATORS = ROOT / "contracts" / "collaborators.toml"
 TEAM_SIZE = 5
 # REVISIT IF a teammate answers or changes account: the GitHub usernames given in Slack.
-ANSWERED = frozenset({"joeross999", "paulu3", "amano-20", "madisondong"})
+ANSWERED = frozenset({"joeross999", "paulu3", "amano-20", "madisondong", "vaibhav-ahuja028"})
 
 
 class _Collaborator(Reading):

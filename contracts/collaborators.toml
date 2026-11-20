@@ -9,4 +9,5 @@ collaborators = [
   { github = "Paulu3", permission = "push" },
   { github = "amano-20", permission = "push" },
   { github = "madisondong", permission = "push" },
+  { github = "vaibhav-ahuja028", permission = "push" },
 ]
