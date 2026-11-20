@@ -1,0 +1,20 @@
+# contracts/platforms.toml
+# The platforms a collaborator may set this project up on, each with its one command (D.528).
+# <repository> is the project's owner/name and <name> its name; the README renders both from
+# the project's identity. Commands are literal strings: what is written is what is run.
+contract = "platforms/v1"
+
+[[platforms]]
+name = "macos"
+entry = "script/bootstrap.sh"
+command = 'gh repo clone <repository> && cd <name> && sh script/bootstrap.sh'
+
+[[platforms]]
+name = "linux"
+entry = "script/bootstrap.sh"
+command = 'gh repo clone <repository> && cd <name> && sh script/bootstrap.sh'
+
+[[platforms]]
+name = "windows"
+entry = "script/bootstrap.ps1"
+command = 'gh repo clone <repository>; .\<name>\script\bootstrap.ps1'

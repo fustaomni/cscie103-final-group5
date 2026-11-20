@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Literal
 
 from bounded import BoundedResult, Exited, LaunchFailed, Signaled, TimedOut, run
-from check_all import NIX_SHELL, GateReport, GateRun
+from check_all import GATES, NIX_SHELL, GateReport, GateRun, selected
 from contract_base import Contract
 from gate_reuse import passed_for_tree
 from git_observe import GitObservationFailure, git, resolve, tree_state
@@ -144,10 +144,23 @@ def gate(
     if isinstance(tree, GitObservationFailure):
         reason = f"the tree was not captured: {tree.detail}"
         return _result("unknown", commit.hex, "", reason, started)
-    # A CLEAN PASS RECORDED FOR THIS TREE IS REUSED (D.519): gating it again proves nothing.
-    if ledger is not None and passed_for_tree(tree.hex, ledger):
+    # A CLEAN PASS RECORDED FOR THIS TREE IS REUSED (D.519): gating it again proves nothing. The
+    # reuse still names each offline gate it stands for, as a cache hit is reported per task, and a
+    # publication expecting more than that set (--also) is gated afresh.
+    if ledger is not None and "--also" not in command and passed_for_tree(tree.hex, ledger):
         reused = "reused the clean pass recorded for this tree"
-        return _result("passed", commit.hex, tree.hex, reused, started)
+        runs = tuple(
+            GateRun(
+                name=spec.name,
+                state="reused",
+                duration_seconds=0.0,
+                output="",
+                provenance=reused,
+            )
+            for spec in selected(GATES, hooks=True)
+        )
+        passed = _result("passed", commit.hex, tree.hex, reused, started)
+        return passed.model_copy(update={"gates": runs})
     with tempfile.TemporaryDirectory(prefix="snapshot-gate-") as scratch:
         snapshot = Path(scratch) / "snapshot"
         source = os.environ if environ is None else environ

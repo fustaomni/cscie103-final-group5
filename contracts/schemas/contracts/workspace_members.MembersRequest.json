@@ -1,0 +1,71 @@
+{
+  "ids": [
+    "workspace-members-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "workspace-members-request/v1: what a reconciliation proposes, judged by policy.",
+    "properties": {
+      "additions": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Additions",
+        "type": "array"
+      },
+      "contract": {
+        "const": "workspace-members-request/v1",
+        "default": "workspace-members-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "execute": {
+        "title": "Execute",
+        "type": "boolean"
+      },
+      "grants_extra": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Grants Extra",
+        "type": "array"
+      },
+      "grants_missing": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Grants Missing",
+        "type": "array"
+      },
+      "memberships": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Memberships",
+        "type": "array"
+      },
+      "removals": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Removals",
+        "type": "array"
+      },
+      "team_group": {
+        "title": "Team Group",
+        "type": "string"
+      }
+    },
+    "required": [
+      "team_group",
+      "additions",
+      "memberships",
+      "removals",
+      "grants_missing",
+      "grants_extra",
+      "execute"
+    ],
+    "title": "MembersRequest",
+    "type": "object"
+  }
+}

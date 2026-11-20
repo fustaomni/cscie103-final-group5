@@ -33,7 +33,7 @@ from securesystemslib.signer import Signer
 from command_outcome import EXIT_CODES, CommandOutcome
 from contract_base import Contract, Reading, from_document
 from pr_logs import ANSI
-from run_ledger import RunRecord, append, default_ledger, sealed
+from run_ledger import RunRecord, append, default_ledger, observed_tree, sealed
 from signing import load_signer
 from spine import Decision, decide, evaluate
 
@@ -325,6 +325,9 @@ def _launch(
     launcher: Sequence[str],
 ) -> int:
     """Start the task, stream it, record it, and return its own exit code."""
+    # THE TREE THE RUN STARTED ON (D.519): observed before the task can change it, so a gate's
+    # pass is recorded for the tree it judged.
+    started_on = observed_tree()
     started = time.monotonic()
     digest = hashlib.sha256()
     tail: list[str] = []
@@ -361,7 +364,7 @@ def _launch(
         tail=tuple(tail),
     )
     outcome = outcome_of(run)
-    _summarise(run, append(outcome, ledger=ledger, signer=active), decision)
+    _summarise(run, append(outcome, ledger=ledger, signer=active, observed=started_on), decision)
     return exit_code
 
 

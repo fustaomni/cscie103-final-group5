@@ -1,0 +1,58 @@
+# contracts/mutations/d519.toml
+# D.519: each mutant removes one guard of gate reuse, and the proof written for that guard kills it.
+
+[[mutants]]
+id = "dirty-pass-reused"
+file = "scripts/gate_reuse.py"
+before = '    return latest is not None and latest.verdict == "pass" and latest.clean is True'
+after = '    return latest is not None and latest.verdict == "pass"'
+killers = ["tests/test_gate_reuse.py::test_a_changed_tree_runs_the_gate"]
+
+[[mutants]]
+id = "broken-ledger-trusted"
+file = "scripts/gate_reuse.py"
+before = '    if not ledger.exists() or not verify(ledger).intact:'
+after = '    if not ledger.exists():'
+killers = ["tests/test_gate_reuse.py::test_a_pass_in_a_broken_ledger_is_not_reused"]
+
+[[mutants]]
+id = "snapshot-never-reuses"
+file = "scripts/snapshot_gate.py"
+before = '    if ledger is not None and "--also" not in command and passed_for_tree(tree.hex, ledger):'
+after = '    if False:'
+killers = ["tests/test_gate_reuse.py::test_the_snapshot_gate_reuses_a_pass_for_its_tree"]
+
+[[mutants]]
+id = "tree-observed-after"
+file = "scripts/run_task.py"
+before = '    _summarise(run, append(outcome, ledger=ledger, signer=active, observed=started_on), decision)'
+after = '    _summarise(run, append(outcome, ledger=ledger, signer=active), decision)'
+killers = ["tests/test_gate_reuse.py::test_a_run_records_the_tree_it_started_on"]
+
+[[mutants]]
+id = "publish-without-ledger"
+file = "scripts/publish_push.py"
+before = '    return partial(gate, command=command, ledger=default_ledger())'
+after = '    return partial(gate, command=command)'
+killers = ["tests/test_gate_reuse.py::test_publish_gates_through_the_ledger"]
+
+[[mutants]]
+id = "hook-never-reuses"
+file = "scripts/pre_push_gate.py"
+before = '    if clean and passed_for_tree(tree, ledger or default_ledger()):'
+after = '    if False:'
+killers = ["tests/test_gate_reuse.py::test_the_pre_push_gate_reuses_a_clean_pass_for_its_tree"]
+
+[[mutants]]
+id = "reuse-names-nothing"
+file = "scripts/snapshot_gate.py"
+before = '            for spec in selected(GATES, hooks=True)'
+after = '            for spec in ()'
+killers = ["tests/test_snapshot_reuse.py::test_a_reused_snapshot_names_every_gate_it_stands_for"]
+
+[[mutants]]
+id = "more-gates-reused"
+file = "scripts/snapshot_gate.py"
+before = '    if ledger is not None and "--also" not in command and passed_for_tree(tree.hex, ledger):'
+after = '    if ledger is not None and passed_for_tree(tree.hex, ledger):'
+killers = ["tests/test_snapshot_reuse.py::test_a_publication_expecting_more_gates_is_not_reused"]

@@ -13,6 +13,8 @@ killers = ["tests/test_fas_mode.py::test_the_fas_mode_runs_tasks_in_bash"]
 [[mutants]]
 id = "tool-dropped"
 file = "mise.ood.toml"
-before = 'zizmor = "1.31.1"'
-after = ''
+# ANCHORED ON THE TOOL'S KEY, NOT ITS VERSION (D.86): every lock refresh moves the version, which
+# left this mutant matching nothing; the key survives every refresh and still drops a tool.
+before = 'zizmor = "'
+after = 'zizmor-dropped = "'
 killers = ["tests/test_fas_mode.py::test_the_fas_mode_pins_the_flakes_tools"]

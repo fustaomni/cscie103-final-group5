@@ -4,4 +4,10 @@
 # organization owns. Changed by reviewed pull request; collaborators:apply invites each name
 # at its permission, pull, triage or push. Empty until a classmate gives a GitHub username.
 contract = "collaborators/v1"
-collaborators = []
+collaborators = [
+  { github = "joeross999", permission = "push" },
+  { github = "Paulu3", permission = "push" },
+  { github = "amano-20", permission = "push" },
+  { github = "madisondong", permission = "push" },
+  { github = "vaibhav-ahuja028", permission = "push" },
+]

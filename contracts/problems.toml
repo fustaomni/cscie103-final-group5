@@ -2788,3 +2788,73 @@ severity = "error"
 code = "ERR_CI_DISPATCH_UNOBSERVED"
 title = "Every state a dispatch depends on was read"
 severity = "error"
+
+[[problems]]
+code = "ERR_WORKSPACE_MEMBERS_INPUT_MISSING"
+title = "The workspace:members request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKSPACE_MEMBERS_NOT_AN_EMAIL"
+title = "A teammate is named by an email address"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_DEVELOP_BEHIND"
+title = "develop contains main before it is promoted"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_DIRTY"
+title = "A release is made from a clean tree"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_INPUT_MISSING"
+title = "The release request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_NOT_PROMOTED"
+title = "The promotion landed before main is tagged"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_TAG_EXISTS"
+title = "A project version is tagged once"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_TAG_UNSERIES"
+title = "The tag is a project version"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_UNFETCHED"
+title = "The release judges origin as it now stands"
+severity = "error"
+
+[[problems]]
+code = "ERR_PRE_PUSH_GATE_FAILED"
+title = "A gate that ran passed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PRE_PUSH_GATE_INPUT_MISSING"
+title = "The gate's outcome is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECRETS_SET_INPUT_MISSING"
+title = "The secrets:set request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECRETS_SET_UNDECLARED"
+title = "A secret is stored only under a name contracts/secrets.toml declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECRETS_SET_VALUE_EMPTY"
+title = "A secret is stored only with a value"
+severity = "error"

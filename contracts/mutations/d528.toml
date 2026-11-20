@@ -1,0 +1,23 @@
+# contracts/mutations/d528.toml
+# One portable setup command on macOS, Linux or Windows (D.528).
+
+[[mutants]]
+id = "setup-outside-the-flake"
+file = "script/bootstrap.sh"
+before = 'MISE_TRUSTED_CONFIG_PATHS="$(pwd)" nix develop --command mise run setup'
+after = 'MISE_TRUSTED_CONFIG_PATHS="$(pwd)" mise run setup'
+killers = ["tests/test_bootstrap_scripts.py::test_the_shell_bootstrap_runs_only_the_governed_steps"]
+
+[[mutants]]
+id = "shell-endings-unpinned"
+file = ".gitattributes"
+before = "*.sh text eol=lf"
+after = "*.sh text"
+killers = ["tests/test_bootstrap_scripts.py::test_scripts_keep_lf_line_endings_on_every_checkout"]
+
+[[mutants]]
+id = "distro-unpinned"
+file = "script/bootstrap.ps1"
+before = "wsl --install -d $Distro"
+after = "wsl --install"
+killers = ["tests/test_bootstrap_scripts.py::test_the_windows_entry_runs_the_toolchain_inside_wsl"]

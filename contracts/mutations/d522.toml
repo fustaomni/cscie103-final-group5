@@ -1,0 +1,23 @@
+# contracts/mutations/d522.toml
+# The CI principal joins the deployer group, the deployer group alone creates schemas (D.522).
+
+[[mutants]]
+id = "deployers-not-joined"
+file = "scripts/bootstrap_identity.py"
+before = '            deployers: (identity.ci_principal,),'
+after = '            deployers: (),'
+killers = ["tests/test_bootstrap_identity.py::test_the_ci_principal_deploys_through_a_deployer_group"]
+
+[[mutants]]
+id = "readers-create-schemas"
+file = "scripts/bootstrap_identity.py"
+before = 'CATALOG_PRIVILEGES = ("USE_CATALOG", "BROWSE")'
+after = 'CATALOG_PRIVILEGES = ("USE_CATALOG", "BROWSE", "CREATE_SCHEMA")'
+killers = ["tests/test_bootstrap_identity.py::test_only_the_deployer_group_may_create_schemas"]
+
+[[mutants]]
+id = "deployers-cannot-create"
+file = "scripts/bootstrap_identity.py"
+before = 'DEPLOYER_PRIVILEGES = ("USE_CATALOG", "CREATE_SCHEMA")'
+after = 'DEPLOYER_PRIVILEGES = ("USE_CATALOG",)'
+killers = ["tests/test_bootstrap_identity.py::test_the_ci_principal_deploys_through_a_deployer_group"]
