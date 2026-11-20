@@ -12,6 +12,7 @@ import tomllib
 from pathlib import Path
 
 from contract_base import Reading, from_document
+from nonvacuous import nonempty
 
 ROOT = Path(__file__).resolve().parent.parent
 COLLABORATORS = ROOT / "contracts" / "collaborators.toml"
@@ -33,4 +34,4 @@ def test_the_team_is_declared_as_push_collaborators() -> None:
     declared = from_document(_Collaborators, tomllib.loads(text)).collaborators
     assert len({one.github.lower() for one in declared}) == TEAM_SIZE, declared
     assert len(declared) == TEAM_SIZE, declared
-    assert all(one.permission == "push" for one in declared), declared
+    assert all(one.permission == "push" for one in nonempty(declared)), declared
