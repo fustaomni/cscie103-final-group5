@@ -14,6 +14,19 @@ dependencies = [
     "unidiff==1.0.1",
 ]
 
+# THE PROJECT IS BUILT AND INSTALLED (A.13). Without a build system uv installs only the
+# dependencies, so the pipeline package could be imported only through a path hack. uv_build
+# is uv's own backend: the upper bound keeps the build stable across uv's minor releases, and
+# the lower bound is the uv the FAS mode pins (mise.ood.toml).
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14"]
+build-backend = "uv_build"
+
+# uv would otherwise derive the module name from the distribution name in [project];
+# the package is named for what it holds.
+[tool.uv.build-backend]
+module-name = "prosumers_pipeline"
+
 [dependency-groups]
 dev = [
   "mypy>=1.14",
@@ -84,7 +97,7 @@ line-length = 100
 #
 # It belongs under [tool.ruff], not [tool.ruff.lint.isort] -- the isort table
 # holds isort's own settings, and putting src there would be silently ignored.
-src = ["scripts", "bootstrap", "."]
+src = ["src", "scripts", "bootstrap", "."]
 
 [tool.ruff.lint]
 # Deliberately broader than defaults. S is bandit: a sibling project's audit
@@ -124,7 +137,7 @@ python_version = "3.12"
 strict = true
 # THE FILE SET, DECLARED ONCE. mypy checks these only when no path is given on
 # the command line, so policies/typing refuses any invocation naming one.
-files = ["scripts", "tests", "bootstrap"]
+files = ["src", "scripts", "tests", "bootstrap"]
 # Notebooks are excluded for the same reason F821 is disabled for them: spark,
 # dbutils and display have no importable types, so every cell would report errors
 # describing the checker's model rather than the code.

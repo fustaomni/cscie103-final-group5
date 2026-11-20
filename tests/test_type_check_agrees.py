@@ -44,7 +44,7 @@ WITH_PATH = [*BARE, "scripts"]
 def test_the_task_and_the_gate_check_the_same_files() -> None:
     """THE REAL TASK AND THE REAL GATE: no paths, one declared file set."""
     observed = observe(ROOT)
-    assert set(observed.files) == {"scripts", "tests", "bootstrap"}
+    assert set(observed.files) == {"src", "scripts", "tests", "bootstrap"}
     sources = {invocation.source for invocation in observed.invocations}
     assert "task:types" in sources, sources
     assert any(source.startswith("gate:types") for source in sources), sources

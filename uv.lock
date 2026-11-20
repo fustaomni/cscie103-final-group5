@@ -338,7 +338,7 @@ wheels = [
 [[package]]
 name = "cscie103-final-group5"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "defusedxml" },
     { name = "securesystemslib", extra = ["crypto"] },
