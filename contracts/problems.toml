@@ -2858,3 +2858,18 @@ severity = "error"
 code = "ERR_SECRETS_SET_VALUE_EMPTY"
 title = "A secret is stored only with a value"
 severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_LOCK_INPUT_MISSING"
+title = "The re-lock's evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_LOCK_MEMBERSHIP_CHANGED"
+title = "No package joins or leaves the lock"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_LOCK_VERSION_CHANGED"
+title = "Every locked package keeps its version"
+severity = "error"

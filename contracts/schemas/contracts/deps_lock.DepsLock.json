@@ -1,0 +1,50 @@
+{
+  "ids": [
+    "deps-lock/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "deps-lock/v1: what a re-lock did to every locked package.",
+    "properties": {
+      "added": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Added",
+        "type": "array"
+      },
+      "changed": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Changed",
+        "type": "array"
+      },
+      "contract": {
+        "const": "deps-lock/v1",
+        "default": "deps-lock/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "lock_current": {
+        "title": "Lock Current",
+        "type": "boolean"
+      },
+      "removed": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Removed",
+        "type": "array"
+      }
+    },
+    "required": [
+      "lock_current",
+      "changed",
+      "added",
+      "removed"
+    ],
+    "title": "DepsLock",
+    "type": "object"
+  }
+}
