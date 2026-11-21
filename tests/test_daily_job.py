@@ -83,12 +83,12 @@ def test_every_task_depends_on_the_one_before_and_names_its_environment() -> Non
     job = _job()
     tasks = nonempty(job.tasks)
     assert tasks[0].depends_on == (), tasks[0]
-    for before, task in itertools.pairwise(tasks):
+    for before, task in nonempty(tuple(itertools.pairwise(tasks))):
         assert [one.task_key for one in task.depends_on] == [before.task_key], task
     wheels = {
         one.environment_key
         for one in job.environments
         if any(dependency.endswith(".whl") for dependency in one.spec.dependencies)
     }
-    for task in tasks:
+    for task in nonempty(tasks):
         assert task.environment_key in wheels, (task.task_key, sorted(wheels))
