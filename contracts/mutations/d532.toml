@@ -1,0 +1,23 @@
+# contracts/mutations/d532.toml
+# D.532: the resolved-bundle fixture writes the bundle root as <ROOT>, and nothing outside it.
+
+[[mutants]]
+id = "sibling-prefix-matched"
+file = "scripts/update_fixtures.py"
+before = "    if isinstance(node, str) and (node == root or node.startswith(root + \"/\")):\n"
+after = "    if isinstance(node, str) and (node == root or node.startswith(root)):\n"
+killers = ["tests/test_fixture_root.py::test_a_path_outside_the_bundle_root_is_kept_as_it_is"]
+
+[[mutants]]
+id = "root-itself-kept"
+file = "scripts/update_fixtures.py"
+before = "    if isinstance(node, str) and (node == root or node.startswith(root + \"/\")):\n"
+after = "    if isinstance(node, str) and node.startswith(root + \"/\"):\n"
+killers = ["tests/test_fixture_root.py::test_a_capture_from_another_checkout_serializes_to_the_same_fixture"]
+
+[[mutants]]
+id = "objects-not-walked"
+file = "scripts/update_fixtures.py"
+before = "        return {key: relocate(value, root) for key, value in node.items()}\n"
+after = "        return node\n"
+killers = ["tests/test_fixture_root.py::test_a_capture_from_another_checkout_serializes_to_the_same_fixture"]
