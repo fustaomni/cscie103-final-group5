@@ -1,0 +1,31 @@
+# contracts/mutations/d529.toml
+# D.529: a moved version is refused, a package joining or leaving is refused, and both a
+# refusal and a failed uv restore the lock.
+
+[[mutants]]
+id = "version-blind"
+file = "policies/runs/deps_lock/deps_lock.rego"
+before = "\tsome name in input.deps_lock.changed"
+after = "\tsome name in input.deps_lock.changed\n\tfalse"
+killers = ["tests/test_deps_lock.py::test_a_changed_version_is_refused_and_both_files_restored"]
+
+[[mutants]]
+id = "membership-blind"
+file = "policies/runs/deps_lock/deps_lock.rego"
+before = "\tsome name in array.concat(input.deps_lock.added, input.deps_lock.removed)"
+after = "\tsome name in array.concat(input.deps_lock.added, input.deps_lock.removed)\n\tfalse"
+killers = ["tests/test_deps_lock.py::test_an_added_or_removed_package_is_refused_and_restored"]
+
+[[mutants]]
+id = "refusal-keeps-the-lock"
+file = "scripts/deps_lock.py"
+before = "    if decision.action != \"proceed\":\n        restore()\n"
+after = "    if decision.action != \"proceed\":\n"
+killers = ["tests/test_deps_lock.py::test_a_changed_version_is_refused_and_both_files_restored"]
+
+[[mutants]]
+id = "failed-uv-keeps-the-lock"
+file = "scripts/deps_lock.py"
+before = "        restore()\n        reason = f\"uv lock exited"
+after = "        reason = f\"uv lock exited"
+killers = ["tests/test_deps_lock.py::test_a_failed_uv_halts_and_restores"]

@@ -146,3 +146,49 @@ done_when = [
   { kind = "task", name = "repo:configure" },
   { kind = "proof", test = "tests/test_review_rules.py::test_a_merge_needs_a_code_owner_approval" },
 ]
+[[steps]]
+id = "A.13"
+title = "The pipeline's code is the installed src/prosumers_pipeline package, one subpackage per layer (bronze, silver, gold, scoring, quality), imported by the tests as the job will import it"
+thread = "A"
+depends_on = ["A.6"]
+because = { "A.6" = "the schema and the raw and audit volumes the pipeline reads and writes" }
+branch = "feature/pipeline-skeleton"
+done_when = [
+  { kind = "path", path = "src/prosumers_pipeline/__init__.py" },
+  { kind = "proof", test = "tests/test_pipeline_layout.py::test_each_layer_is_an_importable_subpackage" },
+  { kind = "proof", test = "tests/test_pipeline_layout.py::test_the_package_is_imported_from_its_installation" },
+]
+[[steps]]
+id = "A.14"
+title = "One daily job in resources/daily_job.yml runs its tasks in sequence on serverless, with max_concurrent_runs 1 and queueing on so a second run waits instead of being skipped, each task naming an environment that installs the package's wheel"
+thread = "A"
+depends_on = ["A.13"]
+because = { "A.13" = "the package whose wheel the job's environment installs" }
+branch = "feature/daily-job"
+done_when = [
+  { kind = "path", path = "resources/daily_job.yml" },
+  { kind = "proof", test = "tests/test_daily_job.py::test_a_second_run_queues_instead_of_running_or_being_skipped" },
+  { kind = "proof", test = "tests/test_daily_job.py::test_every_task_depends_on_the_one_before_and_names_its_environment" },
+]
+[[steps]]
+id = "A.15"
+title = "Bronze ingests a staged Enefit source file into a Delta table whose every row carries its source file path, the file's modification time and its load time, and whose row count equals the admitted file rows"
+thread = "A"
+depends_on = ["A.13", "A.14"]
+because = { "A.13" = "the bronze subpackage the ingest lives in", "A.14" = "the daily job its task is added to" }
+branch = "feature/bronze-ingest"
+done_when = [
+  { kind = "proof", test = "tests/test_bronze.py::test_every_admitted_row_carries_its_source_file_and_load_time" },
+  { kind = "proof", test = "tests/test_bronze.py::test_the_row_count_equals_the_admitted_file_rows" },
+]
+[[steps]]
+id = "A.16"
+title = "The integration smoke test is recorded in contracts/smoke-test.toml: each check names its owner, backup and fallback, and an outcome of PASS, FAIL or NOT_RUN, and a PASS or FAIL without a run id or log as evidence is refused"
+thread = "A"
+depends_on = ["A.6"]
+because = { "A.6" = "the deployed schema and volumes the smoke test exercises" }
+branch = "feature/smoke-test"
+done_when = [
+  { kind = "path", path = "contracts/smoke-test.toml" },
+  { kind = "proof", test = "tests/test_smoke_test.py::test_every_decided_check_names_its_evidence" },
+]

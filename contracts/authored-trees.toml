@@ -4,6 +4,7 @@
 # below is a decision with its reason, not a directory nobody got to.
 contract = "authored-trees/v1"
 authored = [
+  "src/",
   "scripts/",
   "bootstrap/",
   "tests/",

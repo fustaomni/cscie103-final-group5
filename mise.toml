@@ -987,6 +987,12 @@ description = "Add a dependency with uv and its lock, refusing any change to pac
 raw_args = true
 run = "uv run --no-sync python scripts/deps_add.py"
 
+[tasks."deps:lock"]
+description = "Re-resolve uv.lock after a pyproject.toml change, refusing any moved locked version"
+# A RE-LOCK MOVES NOTHING (D.529): every locked package keeps its version and none joins or
+# leaves; a refusal or a failed uv restores both files.
+run = "uv run --no-sync python scripts/deps_lock.py"
+
 [tasks."deps:upgrade"]
 description = "Raise named locked packages to newer releases, refusing any other change to uv.lock"
 # THE REMEDY check:deps NEEDS (D.359). Each named package gets its own --upgrade-package; the

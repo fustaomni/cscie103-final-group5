@@ -364,6 +364,12 @@ implementation = "scripts/deps_merge.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "deps:lock"
+version = "1.0.0"
+implementation = "scripts/deps_lock.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "deps:remove"
 version = "1.0.0"
 implementation = "scripts/deps_remove.py"
