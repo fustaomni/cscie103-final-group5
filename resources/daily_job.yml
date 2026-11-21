@@ -1,0 +1,98 @@
+# resources/daily_job.yml
+# The pipeline's one daily job (A.14).
+#
+# ONE RUN AT A TIME, AND NONE LOST. Free Edition runs at most five job tasks at once, and a run
+# that starts while the job is already at max_concurrent_runs is SKIPPED unless the job queues.
+# So the job allows one run and queues the next: a second trigger waits for the first instead of
+# overlapping it or vanishing (timeline, rule 12).
+#
+# IN SEQUENCE, ON THE PACKAGE'S WHEEL. Each task depends on the one before it and runs an entry
+# point of the wheel this bundle builds from src/ (the pipeline artifact in databricks.yml), so
+# the job runs the same prosumers_pipeline code the tests import. Each stage's entry point is
+# added with that stage's own step, bronze first (A.15).
+#
+# PAUSED UNTIL THE SKELETON PASSES. The 9 PM ET schedule is declared but paused; the walking
+# skeleton unpauses it in its own pull request.
+#
+# TIME BUDGET (timeline, page 5): a task times out at 60 minutes with one retry after 5 minutes;
+# the job times out at 2 hours and warns when a run passes 60 minutes.
+resources:
+  jobs:
+    prosumers_daily:
+      name: prosumers-daily
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      timeout_seconds: 7200
+      health:
+        rules:
+          - metric: RUN_DURATION_SECONDS
+            op: GREATER_THAN
+            value: 3600
+      schedule:
+        quartz_cron_expression: "0 0 21 * * ?"
+        timezone_id: America/New_York
+        pause_status: PAUSED
+      email_notifications:
+        on_failure:
+          - ${var.owner_email}
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema_prefix}${var.schema}
+      environments:
+        - environment_key: pipeline
+          spec:
+            environment_version: ${var.environment_version}
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: bronze
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: cscie103_final_group5
+            entry_point: bronze
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: cscie103_final_group5
+            entry_point: silver
+        - task_key: quality
+          depends_on:
+            - task_key: silver
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: cscie103_final_group5
+            entry_point: quality
+        - task_key: gold
+          depends_on:
+            - task_key: quality
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: cscie103_final_group5
+            entry_point: gold
+        - task_key: scoring
+          depends_on:
+            - task_key: gold
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: cscie103_final_group5
+            entry_point: scoring
