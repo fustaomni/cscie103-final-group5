@@ -223,4 +223,6 @@ xfail_strict = true
 # KNOWN DEBT: shared helper code belongs in an installed src/ package. The 2026
 # guidance is explicit -- prefer the src layout, deprecate PYTHONPATH hacks. That
 # migration is a change of its own.
-pythonpath = ["scripts", "bootstrap"]
+# src FIRST (A.13): a copy of this tree, as the snapshot gate makes, imports its own package
+# rather than the checkout the editable install points at.
+pythonpath = ["src", "scripts", "bootstrap"]
