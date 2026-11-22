@@ -18,4 +18,5 @@ issued = [
   { id = "A.14", first_title = "One daily job in resources/daily_job.yml runs its tasks in sequence on serverless, with max_concurrent_runs 1 and queueing on so a second run waits instead of being skipped, each task naming an environment that installs the package's wheel" },
   { id = "A.15", first_title = "Bronze ingests a staged Enefit source file into a Delta table whose every row carries its source file path, the file's modification time and its load time, and whose row count equals the admitted file rows" },
   { id = "A.16", first_title = "The integration smoke test is recorded in contracts/smoke-test.toml: each check names its owner, backup and fallback, and an outcome of PASS, FAIL or NOT_RUN, and a PASS or FAIL without a run id or log as evidence is refused" },
+  { id = "A.18", first_title = "The project follows the platform template at 0c03dd42175526a60c635f672dacb25bb3bd5e00: its resolved-bundle fixture writes the bundle root as <ROOT>, so the fixture captured in a worktree matches the gate's snapshot, shown by the imported proofs running in this project's suite" },
 ]

@@ -10,6 +10,7 @@ candidates = [
   { source = "TEAM", ref = "2026-11-19 dataset vote", text = "Vaibhav, Joseph and Amha chose Predict Energy Behavior of Prosumers (Enefit) by majority, while A.6 named the schema and its volumes for Store Sales, the dataset first proposed", maps_to = ["A.6"] },
   { source = "TEAM", ref = "2026-11-19 roles, invites and delivery timeline", text = "Joseph Ross, Paul Li and Amha Mulaw answered with GitHub usernames and Databricks emails and two teammates have not; the team set roles, a contract-first parallel plan, a timeline ending Sun Dec 6 and a slide budget, and asked for a README derived from the repository with enforced collaboration and git-history rules", maps_to = ["A.8", "A.9", "A.10", "A.11", "A.12"] },
   { source = "TEAM", ref = "2026-11-20 group5 timeline milestone", text = "the Fri Nov 20 milestone (integration smoke test) and Amha's question of where pipeline code lives and how a job task is registered, before bronze is due Tue Nov 24", maps_to = ["A.13", "A.14", "A.15", "A.16"] },
+  { source = "TEMPLATE", ref = "0c03dd42175526a60c635f672dacb25bb3bd5e00 (template D.532, merged as #425)", text = "The daily job's whl artifact resolves to the absolute checkout path, so A.14's fixture matched in its worktree and failed in the gate's snapshot; the template now writes the bundle root as <ROOT>", maps_to = ["A.18"] },
 ]
 
 [[sources]]
