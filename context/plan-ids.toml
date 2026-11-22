@@ -95,4 +95,5 @@ issued = [
   { id = "G.12", first_title = "The Canvas draft upload holds the demo assets, deck and forms early, replaced by finals on Dec 6 (owner Phong, backup Amha, due Sat Dec 5)" },
   { id = "G.13", first_title = "The internal freeze holds: deck, demo assets and group form are final on Canvas by Sun Dec 6 11:59 PM ET, with Dec 7 and 8 an untouched reserve (owner Phong, backup Amha, due Sun Dec 6)" },
   { id = "G.14", first_title = "The official Canvas deadline is met: a teammate who did not author it opens every item from Canvas by Tue Dec 8 11:59 PM ET (owner Dinh, backup Vaibhav, due Tue Dec 8)" },
+  { id = "A.19", first_title = "The project's data lives in its own catalog: the identity declares cscie103_final_group5 and the project's team group as its reader group, identity:set writes both to every slot, and a proof refuses an identity whose catalog or reader group is not the project's own" },
 ]
