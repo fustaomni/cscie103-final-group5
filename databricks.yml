@@ -155,7 +155,7 @@ targets:
 variables:
   catalog:
     description: Unity Catalog catalog. NOT created by this bundle - prerequisite.
-    default: cscie103_catalog
+    default: cscie103_final_group5
   schema:
     description: >-
       Bare schema name. The RESOURCE keeps this plain value. Never interpolate
@@ -179,7 +179,7 @@ variables:
 
       NOT a user identity: owners already hold all privileges, so a self-grant is
       redundant, and UC best practice is to avoid direct grants to users.
-    default: cscie103_readers
+    default: cscie103_final_group5_readers
   schema_prefix:
     description: >-
       What the CLI prepends in this target. Consumers -- job parameters, notebook
