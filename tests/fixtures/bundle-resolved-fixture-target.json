@@ -4,10 +4,10 @@
       "build": "uv build --wheel",
       "files": [
         {
-          "source": "/Users/thanhphongle/code/fustaomni/cscie103-final-group5-daily-job/dist/*.whl"
+          "source": "<ROOT>/dist/*.whl"
         }
       ],
-      "path": "/Users/thanhphongle/code/fustaomni/cscie103-final-group5-daily-job",
+      "path": "<ROOT>",
       "type": "whl"
     }
   },
