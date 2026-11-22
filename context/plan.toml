@@ -994,7 +994,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.19"
-title = "The project's data lives in its own catalog: the identity declares cscie103_final_group5 and the project's team group as its reader group, identity:set writes both to every slot, and a proof refuses an identity whose catalog or reader group is not the project's own"
+title = "The project's data lives in its own catalog: the identity declares cscie103_final_group5 and its readers group cscie103_final_group5_readers, identity:set writes both to every slot, and a proof refuses an identity whose catalog is not named for the project or whose readers group is not named for that catalog"
 thread = "A"
 depends_on = ["A.9"]
 because = { "A.9" = "the schema and volumes named prosumers, which redeploy into the project's own catalog" }

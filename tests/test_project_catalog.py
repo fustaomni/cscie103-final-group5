@@ -3,7 +3,7 @@
 
 Unity Catalog grants keep the team out of every other catalog; this proof keeps the project
 from pointing at one. The identity's catalog is the project name in catalog form, and its
-reader group is the project's own team group, so no identity value borrows another project's.
+readers group is named for that catalog, so no identity value borrows another project's.
 """
 
 from __future__ import annotations
@@ -20,4 +20,5 @@ def test_the_identity_names_the_project_catalog() -> None:
     identity = tomllib.loads(text)
     name = identity["name"]
     assert identity["catalog"] == name.replace("-", "_"), identity["catalog"]
-    assert identity["reader_group"] == f"{name}-team", identity["reader_group"]
+    readers = f"{identity['catalog']}_readers"
+    assert identity["reader_group"] == readers, identity["reader_group"]
