@@ -212,7 +212,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.1"
-title = "Gold table shapes are agreed BI-first with Joseph: one gold fact fact_energy_hourly at grain county x is_business x product_type x is_consumption x hour, measures, MERGE key and aggregation rules, shared with predictions and report_published (owner Amha, backup Phong, due Fri Nov 20)"
+title = "Gold table shapes are agreed BI-first with the bi-analyst: one gold fact fact_energy_hourly at grain county x is_business x product_type x is_consumption x hour, measures, MERGE key and aggregation rules, shared with predictions and report_published (owner data-engineer-ingestion, backup data-engineer-platform, due Fri Nov 20)"
 thread = "B"
 depends_on = ["A.13"]
 because = { "A.13" = "the pipeline package whose gold subpackage the shapes govern" }
@@ -223,7 +223,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.2"
-title = "train.csv is profiled: grain uniqueness, key, time coverage and duplicates, with the profile and the cross-block duplicate table posted (owner Amha, backup Phong, due Fri Nov 20)"
+title = "train.csv is profiled: grain uniqueness, key, time coverage and duplicates, with the profile and the cross-block duplicate table posted (owner data-engineer-ingestion, backup data-engineer-platform, due Fri Nov 20)"
 thread = "B"
 depends_on = ["A.13"]
 because = { "A.13" = "the package whose profiling query the profile records" }
@@ -234,7 +234,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.3"
-title = "All 7 Enefit tables are ingested into bronze Delta tables with file name, SHA-256 and load time, declared fields and types enforced, loaded rows equal to admitted file rows (rubric: Ingesting the data source into Delta Lake tables, 5 pts) (owner Amha, backup Phong, due Tue Nov 24)"
+title = "All 7 Enefit tables are ingested into bronze Delta tables with file name, SHA-256 and load time, declared fields and types enforced, loaded rows equal to admitted file rows (rubric: Ingesting the data source into Delta Lake tables, 5 pts) (owner data-engineer-ingestion, backup data-engineer-platform, due Tue Nov 24)"
 thread = "B"
 depends_on = ["A.15"]
 because = { "A.15" = "bronze ingestion of the first staged source, widened here to all seven" }
@@ -245,7 +245,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.4"
-title = "bronze to silver streams incrementally with trigger(availableNow=True), one checkpoint per source, MERGE on the business key in foreachBatch, proven by five tests: first batch, rerun adds 0 rows, new source batch adds only its rows, simulated correction, failure after the MERGE replays with no rows lost or duplicated (rubric: Stream from one Delta table to another incrementally using trigger once, 5 pts) (owner Amha, backup Phong, due Wed Nov 25)"
+title = "bronze to silver streams incrementally with trigger(availableNow=True), one checkpoint per source, MERGE on the business key in foreachBatch, proven by five tests: first batch, rerun adds 0 rows, new source batch adds only its rows, simulated correction, failure after the MERGE replays with no rows lost or duplicated (rubric: Stream from one Delta table to another incrementally using trigger once, 5 pts) (owner data-engineer-ingestion, backup data-engineer-platform, due Wed Nov 25)"
 thread = "B"
 depends_on = ["B.3"]
 because = { "B.3" = "the bronze tables the stream reads" }
@@ -256,7 +256,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.5"
-title = "The silver pipeline is complete: every join declares its type, unmatched policy and row-count rule, and the five join checks run in the pipeline and fail it when broken (owner Amha, backup Phong, due Sat Nov 28)"
+title = "The silver pipeline is complete: every join declares its type, unmatched policy and row-count rule, and the five join checks run in the pipeline and fail it when broken (owner data-engineer-ingestion, backup data-engineer-platform, due Sat Nov 28)"
 thread = "B"
 depends_on = ["B.4", "C.4"]
 because = { "B.4" = "the incremental silver the joins build on", "C.4" = "the source contracts each join enforces" }
@@ -266,7 +266,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.6"
-title = "ops_daily_completeness holds one row per business date with expected and received counts from the frozen profile and a status of PROVISIONAL, COMPLETE, CORRECTED or FAILED (owner Amha, backup Phong, due Sat Nov 28)"
+title = "ops_daily_completeness holds one row per business date with expected and received counts from the frozen profile and a status of PROVISIONAL, COMPLETE, CORRECTED or FAILED (owner data-engineer-ingestion, backup data-engineer-platform, due Sat Nov 28)"
 thread = "B"
 depends_on = ["B.5"]
 because = { "B.5" = "the silver tables whose arrivals are counted" }
@@ -276,7 +276,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.7"
-title = "Quality gates run as CHECK constraints and expectations: a bad row is quarantined with an alert and a direct silver insert that violates a constraint fails (owner Amha, backup Phong, due Sun Nov 22)"
+title = "Quality gates run as CHECK constraints and expectations: a bad row is quarantined with an alert and a direct silver insert that violates a constraint fails (owner data-engineer-ingestion, backup data-engineer-platform, due Sun Nov 22)"
 thread = "B"
 depends_on = ["A.15"]
 because = { "A.15" = "the bronze table whose rows the gates judge" }
@@ -286,7 +286,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.8"
-title = "Gold fact_energy_hourly is built by a deterministic set-based MERGE that never overwrites: one source row per key, unchanged rerun writes nothing, corrections update totals, proven by the worked correctness example (rubric: Use Delta and demonstrate upserts and merges in the gold layer, 5 pts) (owner Amha, backup Phong, due Sun Nov 29)"
+title = "Gold fact_energy_hourly is built by a deterministic set-based MERGE that never overwrites: one source row per key, unchanged rerun writes nothing, corrections update totals, proven by the worked correctness example (rubric: Use Delta and demonstrate upserts and merges in the gold layer, 5 pts) (owner data-engineer-ingestion, backup data-engineer-platform, due Sun Nov 29)"
 thread = "B"
 depends_on = ["B.5", "B.1"]
 because = { "B.5" = "the silver tables gold sums", "B.1" = "the agreed gold grain and MERGE key" }
@@ -297,7 +297,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.9"
-title = "Robustness proofs 1 to 4, 7, 8 and 9 hold on the data layers: rerun day N, day N+1 adds only new rows, duplicate input dropped, changed replay lands, gold MERGE twice unchanged, schema change with full rerun, two simulated corrections (owner Amha, backup Phong, due Tue Dec 1)"
+title = "Robustness proofs 1 to 4, 7, 8 and 9 hold on the data layers: rerun day N, day N+1 adds only new rows, duplicate input dropped, changed replay lands, gold MERGE twice unchanged, schema change with full rerun, two simulated corrections (owner data-engineer-ingestion, backup data-engineer-platform, due Tue Dec 1)"
 thread = "B"
 depends_on = ["B.8"]
 because = { "B.8" = "the gold MERGE the proofs replay" }
@@ -307,7 +307,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.10"
-title = "The design extends to a new use case: gold_energy_price_hourly is added by one PR with one job task, existing tables keep their content fingerprints, and Joseph adds its chart without editing other datasets (rubric: Is the design extensible, 1 pt; new insights, 2 pts) (owner Amha, backup Phong, due Tue Dec 1)"
+title = "The design extends to a new use case: gold_energy_price_hourly is added by one PR with one job task, existing tables keep their content fingerprints, and bi-analyst adds its chart without editing other datasets (rubric: Is the design extensible, 1 pt; new insights, 2 pts) (owner data-engineer-ingestion, backup data-engineer-platform, due Tue Dec 1)"
 thread = "B"
 depends_on = ["B.8"]
 because = { "B.8" = "the existing gold fact the extension must leave unchanged" }
@@ -317,7 +317,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.11"
-title = "The Kaggle source data is staged with a SHA-256 manifest in Git; Kaggle is the recovery source and raw files are never committed (owner Amha, backup Phong, due Fri Nov 20)"
+title = "The Kaggle source data is staged with a SHA-256 manifest in Git; Kaggle is the recovery source and raw files are never committed (owner data-engineer-ingestion, backup data-engineer-platform, due Fri Nov 20)"
 thread = "B"
 depends_on = ["A.9"]
 because = { "A.9" = "the raw volume the files are staged into" }
@@ -328,7 +328,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.12"
-title = "report_published is secured before the commit and checked after it: a contract-version precondition and a verify task prevent, a post_publish_probe detects, and an incident path revokes access (owner Amha, backup Phong, due Sun Nov 29)"
+title = "report_published is secured before the commit and checked after it: a contract-version precondition and a verify task prevent, a post_publish_probe detects, and an incident path revokes access (owner data-engineer-ingestion, backup data-engineer-platform, due Sun Nov 29)"
 thread = "B"
 depends_on = ["B.8", "D.2"]
 because = { "B.8" = "the gold the report publishes", "D.2" = "the row filters the precondition checks" }
@@ -339,7 +339,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.13"
-title = "Bronze is append-only: delta.appendOnly is set, an UPDATE or DELETE on bronze is refused, and a source correction arrives as a new row resolved in silver (owner Amha, backup Phong, due Sun Nov 22)"
+title = "Bronze is append-only: delta.appendOnly is set, an UPDATE or DELETE on bronze is refused, and a source correction arrives as a new row resolved in silver (owner data-engineer-ingestion, backup data-engineer-platform, due Sun Nov 22)"
 thread = "B"
 depends_on = ["A.15"]
 because = { "A.15" = "the bronze table the property governs" }
@@ -349,7 +349,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.14"
-title = "Ingestion state contracts hold: content-addressed file identity and states, record identity and quarantine, one disposition per record with count conservation, and a run-consistency gate across Delta commits (owner Amha, backup Phong, due Sat Nov 28)"
+title = "Ingestion state contracts hold: content-addressed file identity and states, record identity and quarantine, one disposition per record with count conservation, and a run-consistency gate across Delta commits (owner data-engineer-ingestion, backup data-engineer-platform, due Sat Nov 28)"
 thread = "B"
 depends_on = ["B.3"]
 because = { "B.3" = "the bronze admission the contracts govern" }
@@ -360,7 +360,7 @@ done_when = [
 ]
 [[steps]]
 id = "B.15"
-title = "Admission is complete and parsers agree: the frozen candidate listing is decided in the same run, and Python admission and Spark bronze parse the shared fixture to identical typed records (owner Amha, backup Phong, due Sat Nov 28)"
+title = "Admission is complete and parsers agree: the frozen candidate listing is decided in the same run, and Python admission and Spark bronze parse the shared fixture to identical typed records (owner data-engineer-ingestion, backup data-engineer-platform, due Sat Nov 28)"
 thread = "B"
 depends_on = ["B.14"]
 because = { "B.14" = "the admission states the listing decides" }
@@ -371,7 +371,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.1"
-title = "The contracts gate holds: the silver, gold and predictions schemas are contracts, each approved before code that uses it merges (owner Paul, backup Joseph, due Fri Nov 20)"
+title = "The contracts gate holds: the silver, gold and predictions schemas are contracts, each approved before code that uses it merges (owner data-architect, backup bi-analyst, due Fri Nov 20)"
 thread = "C"
 depends_on = ["A.13"]
 because = { "A.13" = "the package whose layers the schemas govern" }
@@ -382,7 +382,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.2"
-title = "The minimum slice contract for train (keys, time, schema, fixes) is approved before skeleton code merges (owner Paul, backup Amha, due Sat Nov 21)"
+title = "The minimum slice contract for train (keys, time, schema, fixes) is approved before skeleton code merges (owner data-architect, backup data-engineer-ingestion, due Sat Nov 21)"
 thread = "C"
 depends_on = ["B.2"]
 because = { "B.2" = "the train profile the contract is built from" }
@@ -393,7 +393,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.3"
-title = "The other six sources are profiled as observed: key uniqueness, nulls, time span and duplicates (owner Paul, backup Amha, due Sun Nov 22)"
+title = "The other six sources are profiled as observed: key uniqueness, nulls, time span and duplicates (owner data-architect, backup data-engineer-ingestion, due Sun Nov 22)"
 thread = "C"
 depends_on = ["B.11"]
 because = { "B.11" = "the staged files the profiles read" }
@@ -403,7 +403,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.4"
-title = "The remaining six source contracts declare grain, timestamp meaning, join key and cardinality and the 11:00 eligibility rule, built from the profiles and approved before widening (owner Paul, backup Amha, due Mon Nov 23)"
+title = "The remaining six source contracts declare grain, timestamp meaning, join key and cardinality and the 11:00 eligibility rule, built from the profiles and approved before widening (owner data-architect, backup data-engineer-ingestion, due Mon Nov 23)"
 thread = "C"
 depends_on = ["C.3"]
 because = { "C.3" = "the observed profiles the contracts replace assumptions with" }
@@ -413,7 +413,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.5"
-title = "The ERD of the gold star (fact_energy_hourly with dim_county, dim_product_type, dim_date; predictions; report_published) shows PK/FK, cardinality, indexes and the scale of every column, with 0 duplicate PKs and 0 orphan FKs (rubric: Create a detailed ERD, 4 pts) (owner Paul, backup Joseph, due Wed Nov 25)"
+title = "The ERD of the gold star (fact_energy_hourly with dim_county, dim_product_type, dim_date; predictions; report_published) shows PK/FK, cardinality, indexes and the scale of every column, with 0 duplicate PKs and 0 orphan FKs (rubric: Create a detailed ERD, 4 pts) (owner data-architect, backup bi-analyst, due Wed Nov 25)"
 thread = "C"
 depends_on = ["B.1"]
 because = { "B.1" = "the gold shapes the ERD draws" }
@@ -424,7 +424,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.6"
-title = "The business use case and problem statement fit one page, with a challenges table naming the design that solves each risk (rubric: Describe the business use case, the reader understands the technical challenges) (owner Paul, backup Joseph, due Fri Nov 20)"
+title = "The business use case and problem statement fit one page, with a challenges table naming the design that solves each risk (rubric: Describe the business use case, the reader understands the technical challenges) (owner data-architect, backup bi-analyst, due Fri Nov 20)"
 thread = "C"
 depends_on = ["A.11"]
 because = { "A.11" = "the README that links the use case" }
@@ -435,7 +435,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.7"
-title = "The technical challenges table maps each challenge to its lakehouse fix (owner Paul, backup Joseph, due Sun Nov 29)"
+title = "The technical challenges table maps each challenge to its lakehouse fix (owner data-architect, backup bi-analyst, due Sun Nov 29)"
 thread = "C"
 depends_on = ["C.6"]
 because = { "C.6" = "the use case whose challenges the table answers" }
@@ -445,7 +445,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.8"
-title = "Scale evidence is measured on a 1x and a scale-up run, with x10 and x100 shown only as labelled projections (rubric: Will it scale, 1 pt) (owner Paul, backup Joseph, due Mon Nov 30)"
+title = "Scale evidence is measured on a 1x and a scale-up run, with x10 and x100 shown only as labelled projections (rubric: Will it scale, 1 pt) (owner data-architect, backup bi-analyst, due Mon Nov 30)"
 thread = "C"
 depends_on = ["B.8"]
 because = { "B.8" = "the pipeline whose runs are measured" }
@@ -455,7 +455,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.9"
-title = "The streaming design answers the business ask with a proposed SLO, the timestamps that measure it and a cited case study, stated as design only (rubric: How would you design a streaming solution, 4 pts) (owner Paul, backup Joseph, due Sun Nov 29)"
+title = "The streaming design answers the business ask with a proposed SLO, the timestamps that measure it and a cited case study, stated as design only (rubric: How would you design a streaming solution, 4 pts) (owner data-architect, backup bi-analyst, due Sun Nov 29)"
 thread = "C"
 depends_on = ["B.4"]
 because = { "B.4" = "the incremental stream the design extends" }
@@ -466,7 +466,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.10"
-title = "Partitioning options are measured: 4 layouts of the silver train table by 3 workloads, each correctness-gated, the best passed layout named (rubric: Explain the impact and performance of various options for partitioning, 4 pts) (owner Paul, backup Joseph, due Mon Nov 30)"
+title = "Partitioning options are measured: 4 layouts of the silver train table by 3 workloads, each correctness-gated, the best passed layout named (rubric: Explain the impact and performance of various options for partitioning, 4 pts) (owner data-architect, backup bi-analyst, due Mon Nov 30)"
 thread = "C"
 depends_on = ["B.5"]
 because = { "B.5" = "the silver train table the layouts copy" }
@@ -476,7 +476,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.11"
-title = "CI/CD and DR are articulated as built and demonstrated: a portability test, an accidental-update restore and a rebuild from Git and source data, with measured RPO and RTO (rubric: Articulate the CI/CD deployment process and DR, 4 pts) (owner Paul, backup Joseph, due Thu Dec 3)"
+title = "CI/CD and DR are articulated as built and demonstrated: a portability test, an accidental-update restore and a rebuild from Git and source data, with measured RPO and RTO (rubric: Articulate the CI/CD deployment process and DR, 4 pts) (owner data-architect, backup bi-analyst, due Thu Dec 3)"
 thread = "C"
 depends_on = ["F.9"]
 because = { "F.9" = "the release whose pipeline is rebuilt" }
@@ -486,7 +486,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.12"
-title = "The end-to-end data-flow diagram of the built system shows sources to dashboard with the job DAG, the failure path, an ERD inset and measured numbers, checked against Unity Catalog lineage (rubric: Design of various tasks and end-to-end data flow; refine the data flow diagram, 4 pts) (owner Paul, backup Joseph, due Thu Dec 3)"
+title = "The end-to-end data-flow diagram of the built system shows sources to dashboard with the job DAG, the failure path, an ERD inset and measured numbers, checked against Unity Catalog lineage (rubric: Design of various tasks and end-to-end data flow; refine the data flow diagram, 4 pts) (owner data-architect, backup bi-analyst, due Thu Dec 3)"
 thread = "C"
 depends_on = ["C.5", "F.2"]
 because = { "C.5" = "the ERD inset", "F.2" = "the job DAG the diagram draws" }
@@ -497,7 +497,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.13"
-title = "The grader evidence handoff is posted with the deck: a shared allowlisted level in docs/evidence and a restricted per-user level, so a non-author can follow every path (owner Paul, backup Joseph, due Thu Dec 3)"
+title = "The grader evidence handoff is posted with the deck: a shared allowlisted level in docs/evidence and a restricted per-user level, so a non-author can follow every path (owner data-architect, backup bi-analyst, due Thu Dec 3)"
 thread = "C"
 depends_on = ["F.11"]
 because = { "F.11" = "the rubric evidence index the handoff ships" }
@@ -507,7 +507,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.14"
-title = "Each source has its evidence chain in docs/evidence/sources.csv: profile query and result, approved contract revision, join-cardinality results, 11:00 availability checks, then the bronze and feature tests (owner Paul, backup Joseph, due Mon Nov 23)"
+title = "Each source has its evidence chain in docs/evidence/sources.csv: profile query and result, approved contract revision, join-cardinality results, 11:00 availability checks, then the bronze and feature tests (owner data-architect, backup bi-analyst, due Mon Nov 23)"
 thread = "C"
 depends_on = ["C.4"]
 because = { "C.4" = "the contracts the chain cites" }
@@ -518,7 +518,7 @@ done_when = [
 ]
 [[steps]]
 id = "C.15"
-title = "Result commitments are bound to the query that produced them: SHA-256 of a salted canonical record, verified by statement_id and executing identity, refusing another publication's or another user's result (owner Paul, backup Joseph, due Thu Dec 3)"
+title = "Result commitments are bound to the query that produced them: SHA-256 of a salted canonical record, verified by statement_id and executing identity, refusing another publication's or another user's result (owner data-architect, backup bi-analyst, due Thu Dec 3)"
 thread = "C"
 depends_on = ["D.2"]
 because = { "D.2" = "the security queries whose results are committed" }
@@ -528,7 +528,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.1"
-title = "Two account groups exist, harju_readers and other_counties_readers, with GRANTs, proven by the same query from two non-admin users returning disjoint rows that sum to the job total (owner Joseph, backup Paul, due Sun Nov 22)"
+title = "Two account groups exist, harju_readers and other_counties_readers, with GRANTs, proven by the same query from two non-admin users returning disjoint rows that sum to the job total (owner bi-analyst, backup data-architect, due Sun Nov 22)"
 thread = "D"
 depends_on = ["A.6"]
 because = { "A.6" = "the schema the groups are granted on" }
@@ -538,7 +538,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.2"
-title = "The security model holds: two account groups, GRANTs and a row filter on the base gold, predictions and report_published tables, every cell of the authorization matrix tested by two real users with positive and negative tests (rubric: Create a security model with two groups, 5 pts) (owner Joseph, backup Paul, due Sun Nov 29)"
+title = "The security model holds: two account groups, GRANTs and a row filter on the base gold, predictions and report_published tables, every cell of the authorization matrix tested by two real users with positive and negative tests (rubric: Create a security model with two groups, 5 pts) (owner bi-analyst, backup data-architect, due Sun Nov 29)"
 thread = "D"
 depends_on = ["D.1"]
 because = { "D.1" = "the two groups the model filters by" }
@@ -549,7 +549,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.3"
-title = "Dashboard queries are saved and parameterized, each reading only report_published with explicit columns and the batch_id and model_version shown (rubric: Queries to populate the Databricks SQL dashboard, 5 pts) (owner Joseph, backup Paul, due Mon Nov 30)"
+title = "Dashboard queries are saved and parameterized, each reading only report_published with explicit columns and the batch_id and model_version shown (rubric: Queries to populate the Databricks SQL dashboard, 5 pts) (owner bi-analyst, backup data-architect, due Mon Nov 30)"
 thread = "D"
 depends_on = ["B.12"]
 because = { "B.12" = "report_published, the one table the queries read" }
@@ -559,7 +559,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.4"
-title = "The published AI/BI dashboard has the 6 named charts, including energy versus electricity price with a Spearman correlation and its interval (rubric: Relevant visualizations of the insights, 5 pts) (owner Joseph, backup Paul, due Tue Dec 1)"
+title = "The published AI/BI dashboard has the 6 named charts, including energy versus electricity price with a Spearman correlation and its interval (rubric: Relevant visualizations of the insights, 5 pts) (owner bi-analyst, backup data-architect, due Tue Dec 1)"
 thread = "D"
 depends_on = ["D.3"]
 because = { "D.3" = "the saved queries the charts use" }
@@ -569,7 +569,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.5"
-title = "The dashboard refresh task is the daily job's last task (owner Joseph, backup Paul, due Sun Nov 29)"
+title = "The dashboard refresh task is the daily job's last task (owner bi-analyst, backup data-architect, due Sun Nov 29)"
 thread = "D"
 depends_on = ["A.14"]
 because = { "A.14" = "the daily job the refresh task joins" }
@@ -579,7 +579,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.6"
-title = "The first unattended scheduled refresh runs PERIODIC with scoring and queries merged by 7 PM ET (owner Joseph, backup Paul, due Mon Nov 30)"
+title = "The first unattended scheduled refresh runs PERIODIC with scoring and queries merged by 7 PM ET (owner bi-analyst, backup data-architect, due Mon Nov 30)"
 thread = "D"
 depends_on = ["D.5"]
 because = { "D.5" = "the refresh task the schedule runs" }
@@ -589,7 +589,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.7"
-title = "Three unattended runs give freshness evidence: run 1 gold and scoring, runs 2 and 3 all six charts, with DAILY_REFRESH and RECOVERY judged as separate verdicts (rubric: Refresh dashboards daily, 5 pts) (owner Joseph, backup Paul, due Thu Dec 3)"
+title = "Three unattended runs give freshness evidence: run 1 gold and scoring, runs 2 and 3 all six charts, with DAILY_REFRESH and RECOVERY judged as separate verdicts (rubric: Refresh dashboards daily, 5 pts) (owner bi-analyst, backup data-architect, due Thu Dec 3)"
 thread = "D"
 depends_on = ["D.6"]
 because = { "D.6" = "the first unattended refresh" }
@@ -599,7 +599,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.8"
-title = "The performance proof records job runtime and dashboard query seconds on a deck slide (rubric: Will it be performant, 1 pt) (owner Joseph, backup Paul, due Tue Dec 1)"
+title = "The performance proof records job runtime and dashboard query seconds on a deck slide (rubric: Will it be performant, 1 pt) (owner bi-analyst, backup data-architect, due Tue Dec 1)"
 thread = "D"
 depends_on = ["D.3"]
 because = { "D.3" = "the dashboard queries that are timed" }
@@ -609,7 +609,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.9"
-title = "A new insight is shown: within-hour Spearman correlation of high price and lower net demand, descriptive not causal (rubric: Are new insights generated using the data, 2 pts) (owner Joseph, backup Paul, due Tue Dec 1)"
+title = "A new insight is shown: within-hour Spearman correlation of high price and lower net demand, descriptive not causal (rubric: Are new insights generated using the data, 2 pts) (owner bi-analyst, backup data-architect, due Tue Dec 1)"
 thread = "D"
 depends_on = ["D.4"]
 because = { "D.4" = "the dashboard chart the insight appears on" }
@@ -619,7 +619,7 @@ done_when = [
 ]
 [[steps]]
 id = "D.10"
-title = "The dashboard is published with individual data permissions, never shared, so the publisher's access cannot leak Harju rows (owner Joseph, backup Paul, due Wed Dec 2)"
+title = "The dashboard is published with individual data permissions, never shared, so the publisher's access cannot leak Harju rows (owner bi-analyst, backup data-architect, due Wed Dec 2)"
 thread = "D"
 depends_on = ["D.2"]
 because = { "D.2" = "the row filters each viewer runs under" }
@@ -629,7 +629,7 @@ done_when = [
 ]
 [[steps]]
 id = "E.1"
-title = "A trivial baseline is registered in MLflow, named and tagged BASELINE, and the job loads it (rubric: Build a model, the baseline part, 5 pts) (owner Vaibhav, backup Dinh, due Sun Nov 22)"
+title = "A trivial baseline is registered in MLflow, named and tagged BASELINE, and the job loads it (rubric: Build a model, the baseline part, 5 pts) (owner data-scientist-scoring, backup data-scientist-model, due Sun Nov 22)"
 thread = "E"
 depends_on = ["A.13"]
 because = { "A.13" = "the package whose scoring module loads the model" }
@@ -639,7 +639,7 @@ done_when = [
 ]
 [[steps]]
 id = "E.2"
-title = "Basic features are built without tuning: lags known at forecast time, calendar, then weather and prices (owner Dinh, backup Vaibhav, due Wed Nov 25)"
+title = "Basic features are built without tuning: lags known at forecast time, calendar, then weather and prices (owner data-scientist-model, backup data-scientist-scoring, due Wed Nov 25)"
 thread = "E"
 depends_on = ["B.5"]
 because = { "B.5" = "the silver tables the features read" }
@@ -649,7 +649,7 @@ done_when = [
 ]
 [[steps]]
 id = "E.3"
-title = "The trained model and its test MAE are logged in MLflow with the full reproducibility record: Git commit, feature-table version, split dates, parameters and package versions (rubric: Build a model; Use MLflow for its lifecycle management, 5 pts each) (owner Dinh, backup Vaibhav, due Mon Nov 30)"
+title = "The trained model and its test MAE are logged in MLflow with the full reproducibility record: Git commit, feature-table version, split dates, parameters and package versions (rubric: Build a model; Use MLflow for its lifecycle management, 5 pts each) (owner data-scientist-model, backup data-scientist-scoring, due Mon Nov 30)"
 thread = "E"
 depends_on = ["E.2", "E.8"]
 because = { "E.2" = "the features the model trains on", "E.8" = "the leakage-safe contract the training follows" }
@@ -659,7 +659,7 @@ done_when = [
 ]
 [[steps]]
 id = "E.4"
-title = "The evaluation and improvement-plan slide compares MAE overall and by segment with the seasonal-naive baseline and the previous Champion on the untouched test period (rubric: Evaluate the difference between your predicted estimate and the actuals, 5 pts) (owner Dinh, backup Vaibhav, due Mon Nov 30)"
+title = "The evaluation and improvement-plan slide compares MAE overall and by segment with the seasonal-naive baseline and the previous Champion on the untouched test period (rubric: Evaluate the difference between your predicted estimate and the actuals, 5 pts) (owner data-scientist-model, backup data-scientist-scoring, due Mon Nov 30)"
 thread = "E"
 depends_on = ["E.3"]
 because = { "E.3" = "the trained model being evaluated" }
@@ -669,7 +669,7 @@ done_when = [
 ]
 [[steps]]
 id = "E.5"
-title = "The Champion is chosen by the promotion contract: a Challenger replaces it only on validation evidence, and the alias moves only through the promotion task (owner Vaibhav, backup Dinh, due Mon Nov 30)"
+title = "The Champion is chosen by the promotion contract: a Challenger replaces it only on validation evidence, and the alias moves only through the promotion task (owner data-scientist-scoring, backup data-scientist-model, due Mon Nov 30)"
 thread = "E"
 depends_on = ["E.3"]
 because = { "E.3" = "the Challenger the contract judges" }
@@ -679,7 +679,7 @@ done_when = [
 ]
 [[steps]]
 id = "E.6"
-title = "A batch-scoring task in the daily job loads @Champion and MERGEs one forecast per target hour into predictions with batch_id, model_version and run_id (rubric: Incorporate the model into the pipeline to output predictions, 5 pts) (owner Vaibhav, backup Dinh, due Mon Nov 30)"
+title = "A batch-scoring task in the daily job loads @Champion and MERGEs one forecast per target hour into predictions with batch_id, model_version and run_id (rubric: Incorporate the model into the pipeline to output predictions, 5 pts) (owner data-scientist-scoring, backup data-scientist-model, due Mon Nov 30)"
 thread = "E"
 depends_on = ["E.5", "A.14"]
 because = { "E.5" = "the Champion alias the task loads", "A.14" = "the daily job the task joins" }
@@ -689,7 +689,7 @@ done_when = [
 ]
 [[steps]]
 id = "E.7"
-title = "Next-day imbalance risk by county (predicted production minus consumption) is flagged on the dashboard beside actuals (rubric: Creativity/Innovation, 1 pt) (owner Vaibhav, backup Dinh, due Tue Dec 1)"
+title = "Next-day imbalance risk by county (predicted production minus consumption) is flagged on the dashboard beside actuals (rubric: Creativity/Innovation, 1 pt) (owner data-scientist-scoring, backup data-scientist-model, due Tue Dec 1)"
 thread = "E"
 depends_on = ["E.6"]
 because = { "E.6" = "the predictions the risk is computed from" }
@@ -699,7 +699,7 @@ done_when = [
 ]
 [[steps]]
 id = "E.8"
-title = "The model contract is leakage-safe: 11:00 forecast time, D+1 horizon, per-source data_block_id cutoff, time-split validation and test, seasonal-naive baseline, every result carrying its MLflow run ID and model version (owner Dinh, backup Vaibhav, due Sat Nov 28)"
+title = "The model contract is leakage-safe: 11:00 forecast time, D+1 horizon, per-source data_block_id cutoff, time-split validation and test, seasonal-naive baseline, every result carrying its MLflow run ID and model version (owner data-scientist-model, backup data-scientist-scoring, due Sat Nov 28)"
 thread = "E"
 depends_on = ["C.4"]
 because = { "C.4" = "the eligibility rule per source" }
@@ -710,7 +710,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.1"
-title = "The walking skeleton passes all 9 acceptance checks in one bundle-deployed job run on a real Enefit sample, run 2 leaving business data unchanged, with run ID and table counts posted (owner Phong, backup Amha, due Sun Nov 22)"
+title = "The walking skeleton passes all 9 acceptance checks in one bundle-deployed job run on a real Enefit sample, run 2 leaving business data unchanged, with run ID and table counts posted (owner data-engineer-platform, backup data-engineer-ingestion, due Sun Nov 22)"
 thread = "F"
 depends_on = ["A.15", "A.16"]
 because = { "A.15" = "the bronze step the skeleton runs", "A.16" = "the smoke test whose identities the run uses" }
@@ -720,7 +720,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.2"
-title = "The daily job runs at 9 PM ET as a DAG of admit_files, ingest_silver, manifest, dispositions, gold_merge, features, score, report_staging, verify, publish, probe, reconcile and refresh, with a replay harness feeding Enefit day by day (rubric: Making the pipelines robust enough to be run daily, 5 pts) (owner Phong, backup Amha, due Sat Nov 28)"
+title = "The daily job runs at 9 PM ET as a DAG of admit_files, ingest_silver, manifest, dispositions, gold_merge, features, score, report_staging, verify, publish, probe, reconcile and refresh, with a replay harness feeding Enefit day by day (rubric: Making the pipelines robust enough to be run daily, 5 pts) (owner data-engineer-platform, backup data-engineer-ingestion, due Sat Nov 28)"
 thread = "F"
 depends_on = ["A.14"]
 because = { "A.14" = "the daily job the DAG fills" }
@@ -731,7 +731,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.3"
-title = "Observability: job warns at 60 min and times out at 2 h, tasks time out at 60 min with one retry after 5 min, alerts reach Slack and email independently, and each run writes a run record (owner Phong, backup Amha, due Sat Nov 28)"
+title = "Observability: job warns at 60 min and times out at 2 h, tasks time out at 60 min with one retry after 5 min, alerts reach Slack and email independently, and each run writes a run record (owner data-engineer-platform, backup data-engineer-ingestion, due Sat Nov 28)"
 thread = "F"
 depends_on = ["A.14"]
 because = { "A.14" = "the job whose limits are declared" }
@@ -741,7 +741,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.4"
-title = "CI on every pull request validates the bundle and the schemas and refuses a hardcoded catalog or schema name (owner Phong, backup Amha, due Mon Nov 23)"
+title = "CI on every pull request validates the bundle and the schemas and refuses a hardcoded catalog or schema name (owner data-engineer-platform, backup data-engineer-ingestion, due Mon Nov 23)"
 thread = "F"
 depends_on = ["A.2"]
 because = { "A.2" = "the template CI the checks extend" }
@@ -751,7 +751,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.5"
-title = "Robustness proofs 5 and 6 hold at the job level: a failure injected before and after every write is repaired with every task idempotent, and totals reconcile bronze to silver to gold (owner Phong, backup Amha, due Tue Dec 1)"
+title = "Robustness proofs 5 and 6 hold at the job level: a failure injected before and after every write is repaired with every task idempotent, and totals reconcile bronze to silver to gold (owner data-engineer-platform, backup data-engineer-ingestion, due Tue Dec 1)"
 thread = "F"
 depends_on = ["F.2"]
 because = { "F.2" = "the job whose writes the failures target" }
@@ -761,7 +761,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.6"
-title = "The second-run demo runs the whole daily job twice then N+1, and a snapshot diff of keys, values, totals and versions shows only the new day (owner Phong, backup Amha, due Tue Dec 1)"
+title = "The second-run demo runs the whole daily job twice then N+1, and a snapshot diff of keys, values, totals and versions shows only the new day (owner data-engineer-platform, backup data-engineer-ingestion, due Tue Dec 1)"
 thread = "F"
 depends_on = ["F.2"]
 because = { "F.2" = "the daily job that is run twice" }
@@ -771,7 +771,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.7"
-title = "Feature complete: every feature-changing PR is merged; only fixes and docs after this (owner Phong, backup Amha, due Tue Dec 1)"
+title = "Feature complete: every feature-changing PR is merged; only fixes and docs after this (owner data-engineer-platform, backup data-engineer-ingestion, due Tue Dec 1)"
 thread = "F"
 depends_on = ["F.2"]
 because = { "F.2" = "the daily job feature set" }
@@ -781,7 +781,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.8"
-title = "Release candidate integration checks pass: one batch agrees end to end and survives a retry (owner Phong, backup Amha, due Wed Dec 2)"
+title = "Release candidate integration checks pass: one batch agrees end to end and survives a retry (owner data-engineer-platform, backup data-engineer-ingestion, due Wed Dec 2)"
 thread = "F"
 depends_on = ["F.7"]
 because = { "F.7" = "the feature-complete develop the candidate is cut from" }
@@ -791,7 +791,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.9"
-title = "Code freeze and release: develop is promoted to main, prod reruns day N and N+1 with no duplicates, and the previous release is redeployed and restored once (owner Phong, backup Amha, due Wed Dec 2)"
+title = "Code freeze and release: develop is promoted to main, prod reruns day N and N+1 with no duplicates, and the previous release is redeployed and restored once (owner data-engineer-platform, backup data-engineer-ingestion, due Wed Dec 2)"
 thread = "F"
 depends_on = ["F.8"]
 because = { "F.8" = "the release candidate promoted" }
@@ -801,7 +801,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.10"
-title = "The six-person access check: each member has repo access, Databricks sign-in and one operation of their role working (owner Phong, backup Amha, due Mon Nov 23)"
+title = "The six-person access check: each member has repo access, Databricks sign-in and one operation of their role working (owner data-engineer-platform, backup data-engineer-ingestion, due Mon Nov 23)"
 thread = "F"
 depends_on = ["A.4"]
 because = { "A.4" = "the collaborators whose access is checked" }
@@ -811,7 +811,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.11"
-title = "The rubric evidence index links every red rubric line to its evidence through the six verification states, and a missing link is fixed before the deck is final (owner Phong, backup Paul, due Thu Dec 3)"
+title = "The rubric evidence index links every red rubric line to its evidence through the six verification states, and a missing link is fixed before the deck is final (owner data-engineer-platform, backup data-architect, due Thu Dec 3)"
 thread = "F"
 depends_on = ["A.11"]
 because = { "A.11" = "the README the index is linked from" }
@@ -822,7 +822,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.12"
-title = "Pipeline identities are rebuilt from an empty prosumers_ci namespace before Dec 2: provisioner, deployer by OIDC, runtime sp_daily_pipeline, and readers, each holding only its grants (owner Phong, backup Amha, due Tue Dec 1)"
+title = "Pipeline identities are rebuilt from an empty prosumers_ci namespace before Dec 2: provisioner, deployer by OIDC, runtime sp_daily_pipeline, and readers, each holding only its grants (owner data-engineer-platform, backup data-engineer-ingestion, due Tue Dec 1)"
 thread = "F"
 depends_on = ["A.16"]
 because = { "A.16" = "the smoke test that first settled the identities" }
@@ -833,7 +833,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.13"
-title = "Triggers and exclusive access: the daily job is schedule-only, a separate arrival job runs the daily job's task, and only sp_daily_pipeline reads and writes the monitored and checkpoint volumes (owner Phong, backup Amha, due Sat Nov 28)"
+title = "Triggers and exclusive access: the daily job is schedule-only, a separate arrival job runs the daily job's task, and only sp_daily_pipeline reads and writes the monitored and checkpoint volumes (owner data-engineer-platform, backup data-engineer-ingestion, due Sat Nov 28)"
 thread = "F"
 depends_on = ["A.14"]
 because = { "A.14" = "the daily job the arrival job triggers" }
@@ -844,7 +844,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.14"
-title = "The integration gate for the Mon Nov 30 scheduled run: every approval and deployment finished by 7 PM ET, and runtime provenance checked against the run's start (owner Phong, backup Amha, due Mon Nov 30)"
+title = "The integration gate for the Mon Nov 30 scheduled run: every approval and deployment finished by 7 PM ET, and runtime provenance checked against the run's start (owner data-engineer-platform, backup data-engineer-ingestion, due Mon Nov 30)"
 thread = "F"
 depends_on = ["E.6", "D.3"]
 because = { "E.6" = "the scoring task the gate requires", "D.3" = "the dashboard queries the gate requires" }
@@ -854,7 +854,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.1"
-title = "The slides master template exists: link posted, slide 1 title and roles, slides 2 to 20 assigned to owners (owner Vaibhav, backup Dinh, due Sat Nov 21)"
+title = "The slides master template exists: link posted, slide 1 title and roles, slides 2 to 20 assigned to owners (owner data-scientist-scoring, backup data-scientist-model, due Sat Nov 21)"
 thread = "G"
 depends_on = ["A.11"]
 because = { "A.11" = "the README that links the deck" }
@@ -864,7 +864,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.2"
-title = "Each member drafts their own slides, collected in the master deck (owner Vaibhav, backup Dinh, due Sun Nov 29)"
+title = "Each member drafts their own slides, collected in the master deck (owner data-scientist-scoring, backup data-scientist-model, due Sun Nov 29)"
 thread = "G"
 depends_on = ["G.1"]
 because = { "G.1" = "the master template the drafts fill" }
@@ -874,7 +874,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.3"
-title = "The final deck has title plus 19 slides with real results, MAE, plan, insight, extension, scale and performance, at most 20 slides (rubric: At most 20 slides; was it well articulated, 2 pts) (owner Vaibhav, backup Dinh, due Thu Dec 3)"
+title = "The final deck has title plus 19 slides with real results, MAE, plan, insight, extension, scale and performance, at most 20 slides (rubric: At most 20 slides; was it well articulated, 2 pts) (owner data-scientist-scoring, backup data-scientist-model, due Thu Dec 3)"
 thread = "G"
 depends_on = ["G.2"]
 because = { "G.2" = "the drafts the deck finalizes" }
@@ -884,7 +884,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.4"
-title = "A coordinator is named (the rubric's group leader) with every member's role, agreed in the channel and on the Group Information form (owner Paul, backup Phong, due Fri Nov 20)"
+title = "A coordinator is named (the rubric's group leader) with every member's role, agreed in the channel and on the Group Information form (owner data-architect, backup data-engineer-platform, due Fri Nov 20)"
 thread = "G"
 depends_on = ["A.11"]
 because = { "A.11" = "the README team roster" }
@@ -894,7 +894,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.5"
-title = "The meeting log records date and attendance for every meeting from Nov 20 and feeds the form (owner Dinh, backup Vaibhav, due Nov 20 to Dec 6)"
+title = "The meeting log records date and attendance for every meeting from Nov 20 and feeds the form (owner data-scientist-model, backup data-scientist-scoring, due Nov 20 to Dec 6)"
 thread = "G"
 depends_on = ["G.4"]
 because = { "G.4" = "the roles the log records" }
@@ -904,7 +904,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.6"
-title = "The Group Information form is submitted on Canvas with roles, tasks, meetings and special mentions (owner Dinh, backup Vaibhav, due Sun Dec 6)"
+title = "The Group Information form is submitted on Canvas with roles, tasks, meetings and special mentions (owner data-scientist-model, backup data-scientist-scoring, due Sun Dec 6)"
 thread = "G"
 depends_on = ["G.5"]
 because = { "G.5" = "the meeting log the form cites" }
@@ -914,7 +914,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.7"
-title = "Each member emails their individual ratings of teammates to the teaching staff; six sent posts are collected (owner Dinh, backup Vaibhav, due Sat Dec 5)"
+title = "Each member emails their individual ratings of teammates to the teaching staff; six sent posts are collected (owner data-scientist-model, backup data-scientist-scoring, due Sat Dec 5)"
 thread = "G"
 depends_on = ["G.4"]
 because = { "G.4" = "the roster whose members rate each other" }
@@ -924,7 +924,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.8"
-title = "Dress rehearsal and practice: each member times their own section, then two timed runs and a mock Q&A within 15:00, fixes applied by Sun Dec 6 6 PM (owner Dinh, backup Vaibhav, due Fri Dec 4 and Sat Dec 5)"
+title = "Dress rehearsal and practice: each member times their own section, then two timed runs and a mock Q&A within 15:00, fixes applied by Sun Dec 6 6 PM (owner data-scientist-model, backup data-scientist-scoring, due Fri Dec 4 and Sat Dec 5)"
 thread = "G"
 depends_on = ["G.3"]
 because = { "G.3" = "the final deck rehearsed" }
@@ -934,7 +934,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.9"
-title = "The live presentation is given to professors and TFs on Tue Dec 8 in class online, 15 min plus 5 min Q&A, all six present (owner Phong, backup Amha, due Tue Dec 8)"
+title = "The live presentation is given to professors and TFs on Tue Dec 8 in class online, 15 min plus 5 min Q&A, all six present (owner data-engineer-platform, backup data-engineer-ingestion, due Tue Dec 8)"
 thread = "G"
 depends_on = ["G.8"]
 because = { "G.8" = "the rehearsed deck" }
@@ -954,7 +954,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.11"
-title = "Demo assets are exported for Canvas by each owner: notebooks, SQL, job YAML, dashboard and diagrams (owner Vaibhav, backup Dinh, due Sat Dec 5)"
+title = "Demo assets are exported for Canvas by each owner: notebooks, SQL, job YAML, dashboard and diagrams (owner data-scientist-scoring, backup data-scientist-model, due Sat Dec 5)"
 thread = "G"
 depends_on = ["F.9"]
 because = { "F.9" = "the release the assets are exported from" }
@@ -964,7 +964,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.12"
-title = "The Canvas draft upload holds the demo assets, deck and forms early, replaced by finals on Dec 6 (owner Phong, backup Amha, due Sat Dec 5)"
+title = "The Canvas draft upload holds the demo assets, deck and forms early, replaced by finals on Dec 6 (owner data-engineer-platform, backup data-engineer-ingestion, due Sat Dec 5)"
 thread = "G"
 depends_on = ["G.11"]
 because = { "G.11" = "the assets uploaded" }
@@ -974,7 +974,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.13"
-title = "The internal freeze holds: deck, demo assets and group form are final on Canvas by Sun Dec 6 11:59 PM ET, with Dec 7 and 8 an untouched reserve (owner Phong, backup Amha, due Sun Dec 6)"
+title = "The internal freeze holds: deck, demo assets and group form are final on Canvas by Sun Dec 6 11:59 PM ET, with Dec 7 and 8 an untouched reserve (owner data-engineer-platform, backup data-engineer-ingestion, due Sun Dec 6)"
 thread = "G"
 depends_on = ["G.12"]
 because = { "G.12" = "the draft upload the finals replace" }
@@ -984,7 +984,7 @@ done_when = [
 ]
 [[steps]]
 id = "G.14"
-title = "The official Canvas deadline is met: a teammate who did not author it opens every item from Canvas by Tue Dec 8 11:59 PM ET (owner Dinh, backup Vaibhav, due Tue Dec 8)"
+title = "The official Canvas deadline is met: a teammate who did not author it opens every item from Canvas by Tue Dec 8 11:59 PM ET (owner data-scientist-model, backup data-scientist-scoring, due Tue Dec 8)"
 thread = "G"
 depends_on = ["G.13"]
 because = { "G.13" = "the frozen submission verified" }
