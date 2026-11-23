@@ -24,6 +24,7 @@ gates = [
   "schemas",
   "headers",
   "config policy",
+  "declared trailers",
   "nix contract",
   "siblings accounted",
 ]

@@ -53,3 +53,25 @@ def test_a_path_outside_the_bundle_root_is_kept_as_it_is() -> None:
     written = _written(INSIDE, document)
     assert sibling in written, written
     assert WORKSPACE in written, written
+
+
+def _nested(path: tuple[str, ...], leaf: str) -> dict[str, JsonValue]:
+    node: JsonValue = leaf
+    for key in reversed(path[1:]):
+        node = {key: node}
+    return {path[0]: node}
+
+
+def test_normalized_relocates_scrubs_and_redacts() -> None:
+    """D.537: one normalizer, the one capture() writes with and the identity proof compares by."""
+    assert hasattr(update_fixtures, "normalized"), "update_fixtures.normalized"
+    here = update_fixtures.normalized(_resolved(INSIDE), INSIDE)
+    there = update_fixtures.normalized(_resolved(SNAPSHOT), SNAPSHOT)
+    assert here == there, (here, there)
+    assert "<ROOT>" in json.dumps(here), here
+    path = tuple(update_fixtures.SCRUBBED_PATHS[0])
+    volatile = update_fixtures.normalized(_nested(path, "volatile"), INSIDE)
+    assert "volatile" not in json.dumps(volatile), volatile
+    address = "@".join(("a.deployer", "example.org"))
+    redacted = update_fixtures.normalized({"owner": address}, INSIDE)
+    assert address not in json.dumps(redacted), redacted

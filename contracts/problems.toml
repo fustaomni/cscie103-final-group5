@@ -2873,3 +2873,23 @@ severity = "error"
 code = "ERR_DEPS_LOCK_VERSION_CHANGED"
 title = "Every locked package keeps its version"
 severity = "error"
+
+[[problems]]
+code = "ERR_COMMIT_MESSAGE_UNOBSERVED"
+title = "The commit messages are observed, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_COAUTHOR"
+title = "A co-author is a declared collaborator"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_LINK"
+title = "No trailer carries a link"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_UNDECLARED"
+title = "Every trailer key is declared"
+severity = "error"

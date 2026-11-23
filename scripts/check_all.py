@@ -292,6 +292,22 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # DECLARED TRAILERS ON EVERY COMMIT THE BRANCH ADDS (D.540). commit-msg judges a message
+    # as it is written; rebase, cherry-pick and --no-verify skip that hook, so the range the
+    # branch adds is judged again at pre-push and in CI. Offline and quick.
+    GateSpec(
+        name="declared trailers",
+        command=(
+            "uv",
+            "run",
+            "python",
+            "scripts/commit_message.py",
+            "--range",
+            "origin/develop..HEAD",
+        ),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # PII BY CONTENT, alongside the secret scan and the structural checks.
     # .gitignore filters by format and test_no_data_in_repo filters by path;
     # both are proxies. This reads what is in the file.
