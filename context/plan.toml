@@ -1004,3 +1004,17 @@ done_when = [
   { kind = "proof", test = "tests/test_project_catalog.py::test_the_identity_names_the_project_catalog" },
   { kind = "task", name = "identity:set" },
 ]
+[[steps]]
+id = "A.20"
+title = "The project follows the platform template at 44e608b11639861ebdfe714905caafb7398c1b48: a commit message carries only the trailers contracts/trailers.toml declares, judged by commit:message in the commit-msg hook and over every commit a branch adds in the gate, and the release promotion is titled as a scoped subject, shown by the imported proofs running in this project's suite"
+thread = "A"
+depends_on = ["A.18"]
+branch = "feature/template-trailers"
+done_when = [
+  { kind = "task", name = "template:update" },
+  { kind = "task", name = "commit:message" },
+  { kind = "proof", test = "tests/test_trailers.py::test_an_undeclared_trailer_key_is_refused" },
+  { kind = "proof", test = "tests/test_trailers_wiring.py::test_the_gate_judges_every_commit_the_branch_adds" },
+  { kind = "proof", test = "tests/test_release_title.py::test_the_promotion_merge_message_carries_no_trailer" },
+]
+because = { "A.18" = "the template commit this update moves the project forward from" }
