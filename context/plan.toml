@@ -1062,3 +1062,15 @@ done_when = [
   { kind = "proof", test = "tests/test_model_card.py::test_champion_moves_only_to_a_version_with_an_approved_card" },
 ]
 because = { "E.4" = "the segment MAE the card reports", "E.5" = "the promotion contract the card gates" }
+[[steps]]
+id = "D.13"
+title = "Ask Genie on the published dashboard answers questions over report_published only: every dashboard dataset reads report_published and nothing else, so the companion Genie inherits the grants and row filter, and three benchmark questions each carry the SQL answer they are graded against (owner bi-analyst, backup data-architect, due Thu Dec 3)"
+thread = "D"
+depends_on = ["D.4", "D.2"]
+branch = "feature/dashboard-genie"
+done_when = [
+  { kind = "path", path = "contracts/genie-benchmarks.toml" },
+  { kind = "proof", test = "tests/test_dashboard_genie.py::test_a_dataset_reading_beyond_report_published_is_refused" },
+  { kind = "proof", test = "tests/test_dashboard_genie.py::test_a_benchmark_without_its_sql_answer_is_refused" },
+]
+because = { "D.4" = "the published dashboard whose datasets the companion Genie is generated from", "D.2" = "the grants and row filter Genie inherits when every dataset reads report_published" }
