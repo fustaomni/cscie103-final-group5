@@ -1018,3 +1018,34 @@ done_when = [
   { kind = "proof", test = "tests/test_release_title.py::test_the_promotion_merge_message_carries_no_trailer" },
 ]
 because = { "A.18" = "the template commit this update moves the project forward from" }
+[[steps]]
+id = "F.15"
+title = "Data quality monitoring watches the project schema's freshness and completeness: a governed task enables it from a declared contract and names the platform owner as the alert recipient when a table turns unhealthy (owner data-engineer-platform, backup data-architect, due Sat Nov 28)"
+thread = "F"
+depends_on = ["A.9", "A.14"]
+branch = "feature/quality-monitoring"
+done_when = [
+  { kind = "proof", test = "tests/test_quality_monitoring.py::test_the_schema_monitor_is_declared_with_an_alert_recipient" },
+]
+because = { "A.9" = "the project schema the monitor watches", "A.14" = "the daily job whose writes set each table's freshness and completeness" }
+[[steps]]
+id = "E.9"
+title = "predictions carries an inference-log profiling monitor declared in the bundle, regression problem type, with its profile and drift metrics tables and a SQL alert on MAE drift (owner data-scientist-model, backup data-scientist-scoring, due Tue Dec 1)"
+thread = "E"
+depends_on = ["E.6"]
+branch = "feature/model-monitor"
+done_when = [
+  { kind = "proof", test = "tests/test_model_monitor.py::test_predictions_has_an_inference_monitor_with_a_drift_alert" },
+]
+because = { "E.6" = "the batch-scoring task that writes the predictions table the monitor profiles" }
+[[steps]]
+id = "F.16"
+title = "Every bundle job carries the project's cost tags, and a usage report attributes serverless DBUs by those tags from system.billing.usage once a probe proves the table is readable in the workspace (owner data-engineer-platform, backup bi-analyst, due Sat Nov 28)"
+thread = "F"
+depends_on = ["A.14"]
+branch = "feature/cost-attribution"
+done_when = [
+  { kind = "proof", test = "tests/test_cost_attribution.py::test_every_job_carries_the_cost_tags" },
+  { kind = "proof", test = "tests/test_cost_attribution.py::test_the_usage_report_reads_billing_usage_by_tag" },
+]
+because = { "A.14" = "the daily job whose usage the tags attribute" }
