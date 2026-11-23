@@ -1018,3 +1018,47 @@ done_when = [
   { kind = "proof", test = "tests/test_release_title.py::test_the_promotion_merge_message_carries_no_trailer" },
 ]
 because = { "A.18" = "the template commit this update moves the project forward from" }
+[[steps]]
+id = "D.11"
+title = "Governed tags classify the project's data: a sensitivity tag with declared allowed values and a county_scoped tag are declared in contracts/governed-tags.toml and applied to every gold, predictions and report_published table, and a proof refuses a published table without them (owner data-architect, backup bi-analyst, due Sat Nov 28)"
+thread = "D"
+depends_on = ["A.19", "D.1"]
+branch = "feature/governed-tags"
+done_when = [
+  { kind = "path", path = "contracts/governed-tags.toml" },
+  { kind = "proof", test = "tests/test_governed_tags.py::test_every_published_table_carries_its_governed_tags" },
+]
+because = { "A.19" = "the project catalog the tags are applied in", "D.1" = "the reader groups the tags scope" }
+[[steps]]
+id = "D.12"
+title = "A catalog-level ABAC row filter policy matching the county_scoped governed tag filters every tagged table for the two reader groups, with the pipeline's run-as identity exempt, so a new gold table is filtered without its own row filter, and a proof refuses a county_scoped table no policy covers (owner bi-analyst, backup data-architect, due Sun Nov 29)"
+thread = "D"
+depends_on = ["D.11", "D.2"]
+branch = "feature/abac-policy"
+done_when = [
+  { kind = "path", path = "contracts/abac-policies.toml" },
+  { kind = "proof", test = "tests/test_abac_policy.py::test_a_county_scoped_table_no_policy_covers_is_refused" },
+]
+because = { "D.11" = "the governed tag the policy matches", "D.2" = "the security model the policy generalises" }
+[[steps]]
+id = "F.17"
+title = "Data classification runs on the project catalog and its results are audited: a report reads system.data_classification.results, and every class.* detection is either tagged and covered by a policy or recorded as a reviewed false positive, with a proof that refuses an unreviewed detection (owner data-engineer-platform, backup data-architect, due Tue Dec 1)"
+thread = "F"
+depends_on = ["D.11"]
+branch = "feature/classification-audit"
+done_when = [
+  { kind = "path", path = "contracts/classification-reviews.toml" },
+  { kind = "proof", test = "tests/test_classification_audit.py::test_an_unreviewed_classification_detection_is_refused" },
+]
+because = { "D.11" = "the governed tags a detection must carry" }
+[[steps]]
+id = "E.10"
+title = "Each registered model version carries a model card (intended use, training data and feature-table version, MAE overall and by county and business segment, limitations, approver), and the promotion task refuses to move the Champion alias to a version without an approved card (owner data-scientist-model, backup data-scientist-scoring, due Mon Nov 30)"
+thread = "E"
+depends_on = ["E.4", "E.5"]
+branch = "feature/model-card"
+done_when = [
+  { kind = "path", path = "contracts/model-card.toml" },
+  { kind = "proof", test = "tests/test_model_card.py::test_champion_moves_only_to_a_version_with_an_approved_card" },
+]
+because = { "E.4" = "the segment MAE the card reports", "E.5" = "the promotion contract the card gates" }
