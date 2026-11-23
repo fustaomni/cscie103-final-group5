@@ -992,3 +992,15 @@ branch = "feature/canvas-verified"
 done_when = [
   { kind = "proof", test = "tests/test_evidence.py::test_every_canvas_item_was_opened_by_a_non_author" },
 ]
+[[steps]]
+id = "A.19"
+title = "The project's data lives in its own catalog: the identity declares cscie103_final_group5 and its readers group cscie103_final_group5_readers, identity:set writes both to every slot, and a proof refuses an identity whose catalog is not named for the project or whose readers group is not named for that catalog"
+thread = "A"
+depends_on = ["A.9"]
+because = { "A.9" = "the schema and volumes named prosumers, which redeploy into the project's own catalog" }
+branch = "feature/project-catalog"
+done_when = [
+  { kind = "path", path = "contracts/mutations/a19.toml" },
+  { kind = "proof", test = "tests/test_project_catalog.py::test_the_identity_names_the_project_catalog" },
+  { kind = "task", name = "identity:set" },
+]

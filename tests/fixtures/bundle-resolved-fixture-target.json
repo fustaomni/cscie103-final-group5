@@ -10,11 +10,11 @@
   "resources": {
     "schemas": {
       "prosumers": {
-        "catalog_name": "cscie103_catalog",
+        "catalog_name": "cscie103_final_group5",
         "comment": "This project's schema. Fully managed by the cscie103-final-group5 bundle. Objects created here by hand are drift.",
         "grants": [
           {
-            "principal": "cscie103_readers",
+            "principal": "cscie103_final_group5_readers",
             "privileges": [
               "USE_SCHEMA",
               "SELECT"
@@ -29,11 +29,11 @@
     },
     "volumes": {
       "prosumers_audit": {
-        "catalog_name": "cscie103_catalog",
+        "catalog_name": "cscie103_final_group5",
         "comment": "Immutable-by-convention archive of executed job runs. Job run results are retained by Databricks for 60 days; anything needed beyond that must be materialised. Written by the archive task, never by hand.\nDOCUMENTED GAP, NOT A SOLVED PROBLEM: a SOC 2 audit vault wants S3 Object Lock in a bucket the organisation owns, with a retention policy and access logging. Free Edition has no external locations and no storage credentials, so this is a MANAGED volume on Databricks-owned storage -- durable and versioned, but not immutable and not customer-controlled. Upgrading means an external location plus a storage credential, at which point only the volume declaration changes.",
         "grants": [
           {
-            "principal": "cscie103_readers",
+            "principal": "cscie103_final_group5_readers",
             "privileges": [
               "READ_VOLUME"
             ]
@@ -44,15 +44,15 @@
         },
         "name": "audit",
         "schema_name": "${resources.schemas.prosumers.name}",
-        "volume_path": "/Volumes/cscie103_catalog/prosumers/audit",
+        "volume_path": "/Volumes/cscie103_final_group5/prosumers/audit",
         "volume_type": "MANAGED"
       },
       "prosumers_raw": {
-        "catalog_name": "cscie103_catalog",
+        "catalog_name": "cscie103_final_group5",
         "comment": "Landing zone for this project's source data, loaded by task.",
         "grants": [
           {
-            "principal": "cscie103_readers",
+            "principal": "cscie103_final_group5_readers",
             "privileges": [
               "READ_VOLUME"
             ]
@@ -63,7 +63,7 @@
         },
         "name": "raw",
         "schema_name": "${resources.schemas.prosumers.name}",
-        "volume_path": "/Volumes/cscie103_catalog/prosumers/raw",
+        "volume_path": "/Volumes/cscie103_final_group5/prosumers/raw",
         "volume_type": "MANAGED"
       }
     }
@@ -75,9 +75,9 @@
   },
   "variables": {
     "catalog": {
-      "default": "cscie103_catalog",
+      "default": "cscie103_final_group5",
       "description": "Unity Catalog catalog. NOT created by this bundle - prerequisite.",
-      "value": "cscie103_catalog"
+      "value": "cscie103_final_group5"
     },
     "environment_version": {
       "default": "5",
@@ -90,9 +90,9 @@
       "value": "fixture-user@example.invalid"
     },
     "reader_principal": {
-      "default": "cscie103_readers",
+      "default": "cscie103_final_group5_readers",
       "description": "Account group granted read access to this bundle's UC objects. Provisioned by `mise run bootstrap:identity`, NOT by this bundle -- groups are not a bundle resource type, so a bundle can only reference them.\nMUST BE AN ACCOUNT GROUP. `users` and `admins` are WORKSPACE-LOCAL, and workspace-local groups cannot hold privileges on UC securables at all. The API reports that attempt as PRINCIPAL_DOES_NOT_EXIST, which reads like a missing group but is a category error, and it is a documented common cause of UC access failures.\nNOT `account users` either: that exists and would work, but it means every account user. UC best practice is least privilege via purpose-named groups.\nNOT a user identity: owners already hold all privileges, so a self-grant is redundant, and UC best practice is to avoid direct grants to users.",
-      "value": "cscie103_readers"
+      "value": "cscie103_final_group5_readers"
     },
     "schema": {
       "default": "prosumers",
