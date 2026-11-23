@@ -11,6 +11,6 @@ killers = ["tests/test_worktree_claim.py::test_a_slug_whose_branch_origin_holds_
 [[mutants]]
 id = "claim-skipped"
 file = "scripts/worktree.py"
-before = '    if not claim(path, branch):'
-after = '    if False:'
+before = '    claim(path, branch)'
+after = '    pass'
 killers = ["tests/test_worktree_claim.py::test_a_new_branch_is_on_origin_once_cut"]

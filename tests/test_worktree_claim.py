@@ -116,3 +116,36 @@ def test_a_new_worktree_is_set_up_before_its_branch_is_claimed(
     monkeypatch.setattr(worktree, "claim", claim)
     assert worktree.cmd_add("fresh") == 0
     assert order == ["setup", "claim"], order
+
+
+def test_the_claim_keeps_its_ssh_connection_alive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.534: the claim's push idles through the pre-push gate, so it carries pr's keepalive."""
+    seen: dict[str, object] = {}
+
+    def git_run(*args: str, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        seen["env"] = kwargs.get("extra_env")
+        return subprocess.CompletedProcess(list(args), 0, "", "")
+
+    monkeypatch.setenv("GIT_SSH_COMMAND", "ssh")
+    monkeypatch.setattr(worktree, "git_run", git_run)
+    worktree.claim(tmp_path, "feature/fresh")
+    env = seen.get("env") or {}
+    command = str(env.get("GIT_SSH_COMMAND", "")) if isinstance(env, dict) else ""
+    assert "ServerAliveInterval=30" in command, env
+    assert "ServerAliveCountMax=4" in command, env
+
+
+def test_a_refused_claim_names_the_push_exit_and_stderr(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.534: a refused claim says how the push failed, so the next step is never a guess."""
+
+    def git_run(*args: str, **_: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(list(args), 128, "", "fatal: permission denied\\n")
+
+    monkeypatch.setenv("GIT_SSH_COMMAND", "ssh")
+    monkeypatch.setattr(worktree, "git_run", git_run)
+    with pytest.raises(SystemExit, match=r"exited 128: fatal: permission denied"):
+        worktree.claim(tmp_path, "feature/fresh")

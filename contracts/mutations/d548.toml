@@ -1,0 +1,9 @@
+# contracts/mutations/d548.toml
+# D.548: the release promotion's pull request is titled as a scoped subject.
+
+[[mutants]]
+id = "unscoped-title"
+file = "scripts/release.py"
+before = "PROMOTION_TITLE = \"chore(release): promote develop to main\""
+after = "PROMOTION_TITLE = \"release: promote develop to main\""
+killers = ["tests/test_release_title.py::test_the_promotion_merge_message_carries_no_trailer"]

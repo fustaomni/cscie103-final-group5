@@ -22,11 +22,12 @@ from pydantic import Field, RootModel, ValidationError
 
 from command_outcome import announce
 from contract_base import Contract, Reading
-from spine import decide, enforce, evaluate, halted, reasons, refusal_code
+from spine import decide, enforce, evaluate, halted, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMAND = "nix:lock-update"
 SUBJECT = "nix_lock"
+USAGE = "usage: mise run run nix:lock-update (no arguments)"
 POLICY = ROOT / "policies" / "runs" / "nix_lock"
 ENTRYPOINT = "data.runs.nix_lock.deny"
 INPUT = "nixpkgs"
@@ -120,8 +121,11 @@ def main(
     """nix:lock-update -- refresh nixpkgs in flake.lock; keep it only if policy allows."""
     args = list(sys.argv[1:] if argv is None else argv)
     lock = root / "flake.lock"
-    if args or not lock.is_file():
-        reason = "usage: mise run run nix:lock-update (no arguments), in a flake with flake.lock"
+    if args:
+        rejected = schema_verdict(SUBJECT, LockUpdateRequest, USAGE)
+        return enforce(announce(COMMAND, decide(rejected), "usage_invalid", reasons(rejected), {}))
+    if not lock.is_file():
+        reason = f"{USAGE}, in a flake with flake.lock"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, "usage", reason, {}))
     original = lock.read_bytes()
