@@ -78,6 +78,73 @@ def _job() -> _Job:
     return next(iter(jobs.values()))
 
 
+class _Rule(Reading):
+    metric: str
+    op: str
+    value: int
+
+
+class _Health(Reading):
+    rules: tuple[_Rule, ...] = ()
+
+
+class _Mail(Reading):
+    on_failure: tuple[str, ...] = ()
+    on_duration_warning_threshold_exceeded: tuple[str, ...] = ()
+
+
+class _Destination(Reading):
+    id: str
+
+
+class _Hooks(Reading):
+    on_failure: tuple[_Destination, ...] = ()
+    on_duration_warning_threshold_exceeded: tuple[_Destination, ...] = ()
+
+
+class _Budget(Reading):
+    task_key: str
+    timeout_seconds: int | None = None
+    max_retries: int | None = None
+    min_retry_interval_millis: int | None = None
+
+
+class _Watched(Reading):
+    timeout_seconds: int | None = None
+    health: _Health | None = None
+    email_notifications: _Mail | None = None
+    webhook_notifications: _Hooks | None = None
+    tasks: tuple[_Budget, ...] = ()
+
+
+class _WatchedJobs(Reading):
+    jobs: dict[str, _Watched]
+
+
+class _WatchedBundle(Reading):
+    resources: _WatchedJobs
+
+
+def test_every_alert_path_and_time_budget_is_declared() -> None:
+    """F.3: a 2-hour job with a 60-minute warning, 60-minute tasks retried once after 5 minutes,
+    and failure and warning alerts that reach email and a Slack destination independently."""
+    document = yaml.safe_load(JOB.read_text(encoding="utf-8"))
+    (job,) = from_document(_WatchedBundle, document).resources.jobs.values()
+    assert job.timeout_seconds == 7200, job.timeout_seconds
+    assert job.health is not None, job
+    warning = _Rule(metric="RUN_DURATION_SECONDS", op="GREATER_THAN", value=3600)
+    assert warning in job.health.rules, job.health
+    for task in nonempty(job.tasks):
+        budget = (task.timeout_seconds, task.max_retries, task.min_retry_interval_millis)
+        assert budget == (3600, 1, 300000), task
+    assert job.email_notifications is not None, job
+    assert job.email_notifications.on_failure, job.email_notifications
+    assert job.email_notifications.on_duration_warning_threshold_exceeded, job
+    assert job.webhook_notifications is not None, job
+    assert job.webhook_notifications.on_failure, job.webhook_notifications
+    assert job.webhook_notifications.on_duration_warning_threshold_exceeded, job
+
+
 def test_a_second_run_queues_instead_of_running_or_being_skipped() -> None:
     """One run at a time, and a run that arrives meanwhile waits in the queue."""
     job = _job()

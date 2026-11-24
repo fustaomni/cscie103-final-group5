@@ -116,6 +116,7 @@ targets:
       # example.invalid is the RFC-reserved TLD, guaranteed never to resolve.
       # This target is never deployed, so nothing is ever sent here.
       owner_email: owner@example.invalid
+      slack_destination_id: fixture-slack-destination
 
   prod:
     mode: production
@@ -205,6 +206,12 @@ variables:
       to the repository, which the PII scanner correctly reports. Each target
       supplies its own: a placeholder for fixture capture, the real address via
       BUNDLE_VAR_owner_email when deploying.
+  slack_destination_id:
+    description: >-
+      The workspace notification destination, a Slack channel, that job failure and slow-run
+      alerts reach beside email (F.3). Jobs reference destinations by id, never by webhook URL.
+      NO DEFAULT: each target supplies its own, a placeholder for fixture capture and the real
+      id via BUNDLE_VAR_slack_destination_id when deploying.
   environment_version:
     description: >-
       Databricks serverless environment version. AUTHORITATIVE: this value
