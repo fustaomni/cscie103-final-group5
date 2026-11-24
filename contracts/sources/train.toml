@@ -1,0 +1,79 @@
+# contracts/sources/train.toml
+# Train is one observation per segment, direction and local hour. B.2 records
+# the observed key and the expected null-target hours for the staged file.
+contract = "source-contract/v1"
+source = "train.csv"
+profile = "docs/evidence/profiles/train.toml"
+grain = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+
+[columns.county]
+type = "INT"
+nullable = false
+
+[columns.is_business]
+type = "INT"
+nullable = false
+allowed_values = [0, 1]
+
+[columns.product_type]
+type = "INT"
+nullable = false
+
+[columns.is_consumption]
+type = "INT"
+nullable = false
+allowed_values = [0, 1]
+
+[columns.datetime]
+type = "TIMESTAMP_NTZ"
+nullable = false
+
+# The hourly energy observation in kWh.
+[columns.target]
+type = "DOUBLE"
+nullable = true
+
+# Preserve the availability block, source row ID, and prediction unit ID.
+[columns.data_block_id]
+type = "INT"
+nullable = false
+
+[columns.row_id]
+type = "BIGINT"
+nullable = false
+
+[columns.prediction_unit_id]
+type = "INT"
+nullable = false
+
+# Europe/Tallinn describes the labels. Parse them as written: the source has
+# 24 labels even on clock-change days, so normalising to UTC would alter the key.
+[time]
+column = "datetime"
+source_format = "yyyy-MM-dd HH:mm:ss"
+local_zone = "Europe/Tallinn"
+meaning = "observation_hour_start"
+convert_timezone = false
+
+# A null target is expected only at these four source hour labels. Preserve
+# the Gold energy observation as NULL and exclude the row from model fitting
+# and MAE. Quarantine null targets at any other hour.
+[target_nulls]
+expected_hours = [
+  "2021-10-31 03:00:00",
+  "2022-03-27 03:00:00",
+  "2022-10-30 03:00:00",
+  "2023-03-26 03:00:00",
+]
+silver = "keep_and_flag"
+gold = "preserve_null"
+training = "exclude"
+mae = "exclude"
+unexpected = "quarantine"
+
+# B.2 observed no repeated grain keys. For a future revision, use the highest
+# block for the same key. A tie at that block is quarantined.
+[fixes]
+version_column = "data_block_id"
+winner = "highest_block"
+on_same_block_tie = "quarantine"
