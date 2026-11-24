@@ -33,9 +33,18 @@ resources:
         quartz_cron_expression: "0 0 21 * * ?"
         timezone_id: America/New_York
         pause_status: PAUSED
+      # ALERTS REACH TWO PATHS INDEPENDENTLY (F.3): email and a Slack destination each hear of a
+      # failure and of a run past the 60-minute warning, so one path failing never silences both.
       email_notifications:
         on_failure:
           - ${var.owner_email}
+        on_duration_warning_threshold_exceeded:
+          - ${var.owner_email}
+      webhook_notifications:
+        on_failure:
+          - id: ${var.slack_destination_id}
+        on_duration_warning_threshold_exceeded:
+          - id: ${var.slack_destination_id}
       parameters:
         - name: catalog
           default: ${var.catalog}
