@@ -16,6 +16,8 @@ candidates = [
   { source = "TEMPLATE", ref = "cscie103-data-engineering 44e608b11639861ebdfe714905caafb7398c1b48", text = "What the template gained since 0c03dd4: commit messages judged against the declared trailers in the commit-msg hook and the gate (D.540), and a scoped release promotion title (D.548)", maps_to = ["A.20"] },
   { source = "TEAM", ref = "CSCI E-103 Lecture 12, Data & AI Governance, slides 40 to 76", text = "The governance lecture asks for governed tags, attribute-based row filters and column masks on those tags, automated data classification with audited results, lineage, and AI governance through model documentation, fairness by segment and approval. The plan held grants and a per-table row filter (D.1, D.2), lineage checked by the data-flow diagram (C.12) and validation-gated promotion (E.5), but no governed tags, no tag-driven policy, no classification audit and no model card", maps_to = ["D.11", "D.12", "F.17", "E.10"] },
   { source = "TEAM", ref = "CSCI E-103 Lecture 11, Developing & Deploying LLMs & Agents, slides 16 and 25", text = "Agentic BI on the AI maturity curve: Genie with dashboards. Mapped to the rubric's final dashboard, new insights, extensible design and the BI security model; the lecture's other features map to no rubric line and are not planned.", maps_to = ["D.13"] },
+  { source = "COURSE", ref = "CSCI E-103 Lectures 1 to 13, features the rubric rewards", text = "Each lecture's features were weighed against the final project rubric. Five extend a planned step's proof: bronze keeps a malformed row in rescued data with its file metadata (B.3), no gold merge target declares an identity column (B.8), the ERD's scale and cardinality come from table statistics (C.5), the Genie benchmark meets a declared accuracy threshold (D.13), and scoring refuses input that breaks the model signature (E.6).", maps_to = ["B.3", "B.8", "C.5", "D.13", "E.6"] },
+  { source = "COURSE", ref = "CSCI E-103 Lectures 1 to 13, features no rubric line rewards", text = "Thirteen lecture reviews, each in two passes, kept an item only when a rubric line earns it. Items an existing step already holds became proofs on it: bronze keeps malformed rows with their file metadata (B.3), no MERGE target declares an identity column (B.8), the ERD's scale and cardinality come from table statistics (C.5), the Genie benchmark meets a declared accuracy (D.13), and scoring refuses input that breaks the model signature (E.6). Items no rubric line earns are declined (X.1 to X.7).", maps_to = ["X.1", "X.2", "X.3", "X.4", "X.5", "X.6", "X.7"] },
 ]
 
 [[sources]]
@@ -26,3 +28,7 @@ locator = ".copier-answers.yml"
 id = "TEAM"
 title = "the group's decisions in its final-project-group-5 Slack channel"
 locator = "Slack: cscie103fall2, #final-project-group-5"
+[[sources]]
+id = "COURSE"
+title = "the CSCI E-103 lectures and the final project rubric"
+locator = "Canvas: CSCI E-103, lectures 1 to 13 and the final project rubric"
