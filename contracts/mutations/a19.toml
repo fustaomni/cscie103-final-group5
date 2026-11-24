@@ -1,0 +1,16 @@
+# contracts/mutations/a19.toml
+# A.19: the identity names the project's own catalog and readers; each mutant borrows another's.
+
+[[mutants]]
+id = "catalog-borrowed"
+file = "contracts/project-identity.toml"
+before = 'catalog = "cscie103_final_group5"'
+after = 'catalog = "another_projects_catalog"'
+killers = ["tests/test_project_catalog.py::test_the_identity_names_the_project_catalog"]
+
+[[mutants]]
+id = "readers-borrowed"
+file = "contracts/project-identity.toml"
+before = 'reader_group = "cscie103_final_group5_readers"'
+after = 'reader_group = "another_projects_readers"'
+killers = ["tests/test_project_catalog.py::test_the_identity_names_the_project_catalog"]

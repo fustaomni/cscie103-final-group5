@@ -7,8 +7,8 @@
 # recorded operation -- and policies/identity refuses any copy that lives anywhere else.
 contract = "project-identity/v1"
 name = "cscie103-final-group5"
-catalog = "cscie103_catalog"
-reader_group = "cscie103_readers"
+catalog = "cscie103_final_group5"
+reader_group = "cscie103_final_group5_readers"
 ci_principal = "cscie103-final-group5-ci"
 default_schema = "prosumers"
 repository = "https://github.com/fustaomni/cscie103-final-group5"
@@ -29,6 +29,8 @@ exempt = [
   ".copier-answers.yml",
   # quoted verbatim: the mutants of D.248 change the declared repository line itself
   "contracts/mutations/d248.toml",
+  # quoted verbatim: the mutants of A.19 change the declared catalog and readers lines themselves
+  "contracts/mutations/a19.toml",
 ]
 
 # Lines that cannot read this file. Each renders exactly as the file holds it.

@@ -120,7 +120,7 @@ def test_fixture_is_identity_independent() -> None:
     """
     import subprocess
 
-    from update_fixtures import redact, scrub_nondeterministic
+    from update_fixtures import normalized
 
     raw = subprocess.run(
         ["databricks", "bundle", "validate", "-t", "fixture", "--output", "json"],
@@ -143,9 +143,7 @@ def test_fixture_is_identity_independent() -> None:
         "userName": "00000000-0000-0000-0000-000000000000",
     }
 
-    as_other_identity = (
-        json.dumps(redact(scrub_nondeterministic(document)), indent=2, sort_keys=True) + "\n"
-    )
+    as_other_identity = json.dumps(normalized(document, str(ROOT)), indent=2, sort_keys=True) + "\n"
 
     assert as_other_identity == FIXTURE.read_text(), (
         "the fixture differs when captured under another identity. Something "

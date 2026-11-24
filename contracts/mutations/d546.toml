@@ -1,0 +1,23 @@
+# contracts/mutations/d546.toml
+# D.546: source:diff reports the index as well as the tree, each side apart.
+
+[[mutants]]
+id = "index-side-dropped"
+file = "scripts/source_diff.py"
+before = '_patches(path, "--cached"), _patches(path)'
+after = '{}, _patches(path)'
+killers = ["tests/test_source_diff.py::test_staged_and_unstaged_hunks_are_named_apart"]
+
+[[mutants]]
+id = "tree-side-dropped"
+file = "scripts/source_diff.py"
+before = '_patches(path, "--cached"), _patches(path)'
+after = '_patches(path, "--cached"), {}'
+killers = ["tests/test_source_diff.py::test_staged_and_unstaged_hunks_are_named_apart"]
+
+[[mutants]]
+id = "index-only-paths-unlisted"
+file = "scripts/source_diff.py"
+before = 'whole.keys() | staged.keys() | unstaged.keys()'
+after = 'whole.keys()'
+killers = ["tests/test_source_diff.py::test_a_staged_change_reverted_in_the_tree_is_reported"]

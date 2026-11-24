@@ -144,6 +144,15 @@ def relocate(node: JsonValue, root: str) -> JsonValue:
     return node
 
 
+def normalized(document: dict[str, JsonValue], root: str) -> JsonValue:
+    """The one normalizer (D.537): scrub, write the root as <ROOT>, redact identity.
+
+    capture() writes the fixture with it and the identity proof compares by it, so a fixture
+    captured in one checkout matches the proof in any other checkout and in CI.
+    """
+    return redact(relocate(scrub_nondeterministic(document), root))
+
+
 def capture() -> str:
     result = subprocess.run(
         # THE FIXTURE TARGET, NOT dev. dev applies a name prefix and a user-scoped
@@ -160,8 +169,7 @@ def capture() -> str:
         print(result.stderr.strip(), file=sys.stderr)
         raise SystemExit("bundle validate failed; fixture not updated")
 
-    document = scrub_nondeterministic(_OBJECT.validate_json(result.stdout))
-    redacted = redact(relocate(document, str(ROOT)))
+    redacted = normalized(_OBJECT.validate_json(result.stdout), str(ROOT))
     serialised = json.dumps(redacted, indent=2, sort_keys=True) + "\n"
 
     # A redaction that silently missed would commit the address it was written to

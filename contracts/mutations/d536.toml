@@ -1,0 +1,24 @@
+# contracts/mutations/d536.toml
+# D.536: a refused spec names each field and its error. Each mutant puts back a reason that
+# hides something, and the proof that every error is named must kill it.
+
+[[mutants]]
+id = "count-only"
+file = "scripts/mutation_check.py"
+before = '''        return "; ".join(named)'''
+after = '''        return str(problem).splitlines()[0]'''
+killers = ["tests/test_mutation_check.py::test_an_invalid_spec_names_each_field_and_its_error"]
+
+[[mutants]]
+id = "no-location"
+file = "scripts/mutation_check.py"
+before = '''            f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}"'''
+after = '''            f"{error['msg']}"'''
+killers = ["tests/test_mutation_check.py::test_an_invalid_spec_names_each_field_and_its_error"]
+
+[[mutants]]
+id = "no-message"
+file = "scripts/mutation_check.py"
+before = '''            f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}"'''
+after = '''            f"{'.'.join(str(part) for part in error['loc'])}"'''
+killers = ["tests/test_mutation_check.py::test_an_invalid_spec_names_each_field_and_its_error"]

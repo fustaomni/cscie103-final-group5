@@ -40,6 +40,7 @@ from command_outcome import CommandOutcome
 from gitenv import git as git_run
 from gitenv import scrubbed_env
 from plan_files import branch_steps, merge_message
+from pr import _push_env
 from setup_env import setup_environment
 from worktree_fill import add_filled, unprovisioned
 
@@ -128,10 +129,18 @@ def sibling_path(slug: str) -> Path:
     return main.parent / f"{main.name}-{slug}"
 
 
-def claim(path: Path, branch: str) -> bool:
-    """The new branch published to origin at once, by a plain push (D.425)."""
-    pushed = git_run("push", "--quiet", "origin", f"{branch}:refs/heads/{branch}", cwd=path)
-    return pushed.returncode == 0
+def claim(path: Path, branch: str) -> None:
+    """The new branch published to origin at once (D.425), over a kept-alive ssh (D.534).
+
+    A REFUSED PUSH SAYS WHY (D.534): git's exit and its own stderr, never only that it failed.
+    """
+    refspec = f"{branch}:refs/heads/{branch}"
+    pushed = git_run("push", "--quiet", "origin", refspec, cwd=path, extra_env=_push_env())
+    if pushed.returncode != 0:
+        raise SystemExit(
+            f"{branch} could not be claimed on origin: git push exited {pushed.returncode}: "
+            f"{pushed.stderr.strip()}; remove {path}, then retry"
+        )
 
 
 def cut(root: Path, path: Path, branch: str, base: str | None) -> str:
@@ -201,8 +210,7 @@ def cmd_add(slug: str, base: str | None = None) -> int:
 
     # CLAIMED ONCE SET UP (D.524): the claim is a push, and the new worktree's own pre-push hook
     # runs under the environment setup gives it, so a claim made before setup was refused.
-    if not claim(path, branch):
-        raise SystemExit(f"{branch} could not be claimed on origin; remove {path}, then retry")
+    claim(path, branch)
     print(f"\nnext:\n  cd {path}")
     return 0
 

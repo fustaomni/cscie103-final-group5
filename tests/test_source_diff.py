@@ -53,6 +53,32 @@ def _subject() -> ModuleType:
     return module
 
 
+def test_a_staged_change_reverted_in_the_tree_is_reported(tmp_path: Path) -> None:
+    """D.546: staged, then changed back to HEAD's content, it is still a change git keeps."""
+    repo = _repo(tmp_path)
+    (repo / "f.txt").write_text("a\nB\nc\n", encoding="utf-8")
+    _git(repo, "add", "f.txt")
+    (repo / "f.txt").write_text("a\nb\nc\n", encoding="utf-8")
+    report = _subject().diff(repo)
+    assert [changed.path for changed in report.files] == ["f.txt"], report
+
+
+def test_staged_and_unstaged_hunks_are_named_apart(tmp_path: Path) -> None:
+    """D.546: the index's hunks and the tree's hunks are reported each on their own side."""
+    repo = _repo(tmp_path)
+    (repo / "f.txt").write_text("a\nB\nc\n", encoding="utf-8")
+    _git(repo, "add", "f.txt")
+    (repo / "f.txt").write_text("a\nB\nc\nd\n", encoding="utf-8")
+    changed = _subject().diff(repo).files[0]
+    staged = getattr(changed, "staged", None)
+    unstaged = getattr(changed, "unstaged", None)
+    assert staged is not None and unstaged is not None, changed
+    assert sum(hunk.added for hunk in staged) == 1, changed
+    assert sum(hunk.removed for hunk in staged) == 1, changed
+    assert sum(hunk.added for hunk in unstaged) == 1, changed
+    assert sum(hunk.removed for hunk in unstaged) == 0, changed
+
+
 def test_a_modified_file_reports_each_hunk_with_its_added_and_removed_lines(
     tmp_path: Path,
 ) -> None:

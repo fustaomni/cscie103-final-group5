@@ -1,0 +1,16 @@
+# contracts/mutations/d533.toml
+# D.533: an argument is refused as usage before anything is read, and the lock's ref is judged.
+
+[[mutants]]
+id = "argument-ignored"
+file = "scripts/nix_lock_update.py"
+before = "    if args:"
+after = "    if False:"
+killers = ["tests/test_nix_lock_update.py::test_an_argument_is_refused_before_anything_is_read"]
+
+[[mutants]]
+id = "ref-unobserved"
+file = "scripts/nix_lock_update.py"
+before = "        ref=None if after.original is None else after.original.ref,"
+after = "        ref=\"nixpkgs-unstable\","
+killers = ["tests/test_nix_lock_update.py::test_a_lock_off_nixpkgs_unstable_is_refused_and_restored"]
