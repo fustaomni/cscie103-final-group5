@@ -28,7 +28,8 @@ allowed_values = [0, 1]
 type = "TIMESTAMP_NTZ"
 nullable = false
 
-# The hourly energy observation in kWh.
+# The target is the hourly energy observation. We infer kWh from the
+# installed capacity in kW and the one-hour reporting interval.
 [columns.target]
 type = "DOUBLE"
 nullable = true
@@ -46,8 +47,9 @@ nullable = false
 type = "INT"
 nullable = false
 
-# Europe/Tallinn describes the labels. Parse them as written: the source has
-# 24 labels even on clock-change days, so normalising to UTC would alter the key.
+# We interpret the labels as Estonian local hours. The source has 24 labels
+# even on clock-change days, which leaves the time zone unverified. Parse
+# each source label as written and preserve it in the key.
 [time]
 column = "datetime"
 source_format = "yyyy-MM-dd HH:mm:ss"

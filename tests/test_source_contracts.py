@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from contract_base import Contract, from_document
+from nonvacuous import nonempty
 
 ROOT = Path(__file__).resolve().parent.parent
 TRAIN_CONTRACT = ROOT / "contracts" / "sources" / "train.toml"
@@ -86,5 +87,5 @@ def test_the_train_contract_declares_keys_time_and_schema() -> None:
     expected = tuple(hour["hour"] for hour in profiled_hours)
     assert len(expected) == len(set(expected)) == 4, expected
     assert contract.target_nulls.expected_hours == expected, contract.target_nulls
-    assert all(hour["null_target"] == hour["rows"] for hour in profiled_hours)
+    assert all(hour["null_target"] == hour["rows"] for hour in nonempty(profiled_hours))
     assert sum(hour["null_target"] for hour in profiled_hours) == 528
