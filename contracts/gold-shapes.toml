@@ -1,0 +1,190 @@
+# contracts/gold-shapes.toml
+# Shape of the gold fact fact_energy_hourly (B.1): its grain, MERGE key, columns, measures
+# with their aggregation rules, and the two tables that share its grain.
+#
+# Each entry names its basis. "plan" means the group plan states it. "profile" means it was
+# observed in the Kaggle source files. "proposed" means it is in neither and needs approval.
+# A column the plan fixes can still carry a `proposed` note, when its type or its conversion
+# is a proposal. Each such column is named by an [[undecided]] entry.
+# The [[undecided]] entries list what is still open and which role decides it. Question
+# numbers refer to Group5_Gold_Contract.md, posted in the group Slack channel on 2026-11-20.
+contract = "gold-shapes/v1"
+status = "proposed"
+
+[fact]
+name = "fact_energy_hourly"
+# Silver tables the fact is built from.
+sources = ["train", "electricity_prices", "gas_prices"]
+# One row per county x is_business x product_type x is_consumption x hour.
+grain = ["county", "is_business", "product_type", "is_consumption", "hour_utc"]
+# The MERGE key equals the grain.
+merge_key = ["county", "is_business", "product_type", "is_consumption", "hour_utc"]
+hour = "hour_utc"
+not_null = ["county", "is_business", "product_type", "is_consumption", "hour_utc"]
+
+[[fact.columns]]
+name = "county"
+type = "INT"
+role = "key"
+basis = "plan"
+definition = "County ID."
+
+[[fact.columns]]
+name = "is_business"
+type = "BOOLEAN"
+role = "key"
+basis = "plan"
+definition = "true for a business prosumer, false for a household."
+proposed = "BOOLEAN storage. The source stores 0 and 1 integers."
+
+[[fact.columns]]
+name = "product_type"
+type = "INT"
+role = "key"
+basis = "plan"
+definition = "Contract type code, 0 to 3."
+
+[[fact.columns]]
+name = "is_consumption"
+type = "BOOLEAN"
+role = "key"
+basis = "plan"
+definition = "true for consumption, false for production."
+proposed = "BOOLEAN storage. The source stores 0 and 1 integers."
+
+[[fact.columns]]
+name = "hour_utc"
+type = "TIMESTAMP_NTZ"
+role = "key"
+basis = "plan"
+definition = "Start of the observation hour."
+proposed = "TIMESTAMP_NTZ, cast from the source datetime without a time-zone conversion. The plan converts to UTC with Europe/Tallinn. train has 24 hourly slots on every clock-change day."
+
+[[fact.columns]]
+name = "hour_local"
+type = "TIMESTAMP_NTZ"
+role = "attribute"
+basis = "proposed"
+definition = "Same value as hour_utc, kept for chart axes."
+
+[[fact.columns]]
+name = "local_date"
+type = "DATE"
+role = "attribute"
+basis = "plan"
+definition = "Calendar date of the hour."
+
+[[fact.columns]]
+name = "source_row_count"
+type = "INT"
+role = "audit"
+basis = "proposed"
+definition = "Number of silver train rows summed into the row. Expected value: 1."
+
+[[fact.columns]]
+name = "max_data_block_id"
+type = "INT"
+role = "lineage"
+basis = "proposed"
+definition = "Highest data_block_id among the silver train rows summed into the row."
+
+[[fact.columns]]
+name = "origin_manifest_id"
+type = "STRING"
+role = "lineage"
+basis = "plan"
+definition = "Manifest of the run that last inserted or updated the row."
+
+[[fact.columns]]
+name = "row_hash"
+type = "BIGINT"
+role = "audit"
+basis = "plan"
+definition = "Hash of the measure columns. The MERGE updates a matched row only when it differs."
+
+[[fact.measures]]
+name = "energy_kwh"
+type = "DOUBLE"
+unit = "kWh"
+additive = true
+aggregation = "sum"
+basis = "plan"
+rule = "SUM over segments and hours, one direction at a time."
+
+[[fact.measures]]
+name = "electricity_price_eur_mwh"
+type = "DOUBLE"
+unit = "EUR/MWh"
+additive = false
+aggregation = "one_per_hour"
+basis = "plan"
+rule = "One value per hour. Never summed or averaged across segment rows. A daily price takes one price per hour of the day, then the AVG over those hours. Two hours with the same price both count."
+
+[[fact.measures]]
+name = "gas_price_low_eur_mwh"
+type = "DOUBLE"
+unit = "EUR/MWh"
+additive = false
+aggregation = "one_per_day"
+basis = "profile"
+rule = "One value per day. Never weighted by the number of fact rows."
+
+[[fact.measures]]
+name = "gas_price_high_eur_mwh"
+type = "DOUBLE"
+unit = "EUR/MWh"
+additive = false
+aggregation = "one_per_day"
+basis = "profile"
+rule = "One value per day. Never weighted by the number of fact rows."
+
+[[fact.derived]]
+name = "net_energy_kwh"
+stored = false
+rule = "Consumption minus production, computed in the query. Never a SUM over both directions."
+
+[[shares_grain]]
+name = "predictions"
+hour = "datetime"
+key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+
+[[shares_grain]]
+name = "report_published"
+hour = "hour_utc"
+key = ["county", "is_business", "product_type", "is_consumption", "hour_utc"]
+
+[[undecided]]
+ref = "Group5_Gold_Contract.md, question 1"
+decides = "bi-analyst"
+affects = ["is_consumption", "energy_kwh"]
+question = "Keep direction as a key, or publish consumption and production as two columns?"
+
+[[undecided]]
+ref = "Group5_Gold_Contract.md, question 4"
+decides = "bi-analyst"
+affects = ["gas_price_low_eur_mwh", "gas_price_high_eur_mwh"]
+question = "Show the daily low and high gas price, or one of them?"
+
+[[undecided]]
+ref = "Group5_Gold_Contract.md, question 6"
+decides = "bi-analyst"
+affects = ["hour_local"]
+question = "Use the local Estonian hour on every chart axis?"
+
+[[undecided]]
+ref = "Group5_Gold_Contract.md, question 10"
+decides = "data-architect"
+affects = ["hour_utc", "hour_local", "local_date"]
+question = "The plan converts the source datetime to UTC. train has 24 hourly slots on every clock-change day, so the proposal is to cast without a conversion. If accepted, hour_utc needs a name that does not say UTC."
+
+[[undecided]]
+ref = "Group5_Gold_Contract.md, Section 2"
+decides = "bi-analyst"
+affects = ["is_business", "is_consumption"]
+question = "Store both flags as BOOLEAN, or keep the source's 0 and 1 integers?"
+
+[[undecided]]
+ref = "Slack thread on the train contract (C.2), 2026-11-23"
+decides = "data-architect"
+affects = ["energy_kwh"]
+question = "train has 528 rows with no target, all at 03:00 on four clock-change dates. Proposal: keep and flag them at silver and leave energy_kwh NULL in gold."
