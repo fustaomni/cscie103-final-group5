@@ -164,7 +164,7 @@ title = "One daily job in resources/daily_job.yml runs its tasks in sequence on 
 thread = "A"
 depends_on = ["A.13"]
 because = { "A.13" = "the package whose wheel the job's environment installs" }
-branch = "feature/daily-job"
+branch = "feature/daily-job-current"
 done_when = [
   { kind = "path", path = "resources/daily_job.yml" },
   { kind = "proof", test = "tests/test_daily_job.py::test_a_second_run_queues_instead_of_running_or_being_skipped" },
