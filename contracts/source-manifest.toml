@@ -1,0 +1,54 @@
+# contracts/source-manifest.toml
+# Enefit source files this project stages in the raw volume (B.11). Keep the raw CSVs out of Git.
+# Each entry records the filename, size in bytes, data row count, and SHA-256 digest
+# of a CSV extracted from the Kaggle archive downloaded on 2026-11-19.
+#
+# To recover the files, accept the competition rules and download the archive from
+# the source URL below. Extract the CSVs, compute each file's SHA-256 digest, and
+# compare it with the digest listed for that filename.
+contract = "source-manifest/v1"
+source = "https://www.kaggle.com/competitions/predict-energy-behavior-of-prosumers/data"
+license = "CC BY-NC-SA 4.0"
+volume = "raw"
+
+[[files]]
+name = "train.csv"
+size_bytes = 98978994
+rows = 2018352
+sha256 = "1d1c936ddec7b5da3fa783830ba46db0c62cd27bf6f758a30beb918d9aca5cd1"
+
+[[files]]
+name = "client.csv"
+size_bytes = 1368122
+rows = 41919
+sha256 = "308945ae886d68b13eb506626f6665f1364c8c7bd0637ff5fb4672fee6f19fd7"
+
+[[files]]
+name = "historical_weather.csv"
+size_bytes = 180530222
+rows = 1710802
+sha256 = "41fc36cc45758b8e0c4bbffaa632d456c29011e2bdb78007a2fb88e53cd75284"
+
+[[files]]
+name = "forecast_weather.csv"
+size_bytes = 781119880
+rows = 3424512
+sha256 = "6b521b187ea0a4c812c94490cca90bbf8560281022b09c404a2e41989c8c76cc"
+
+[[files]]
+name = "electricity_prices.csv"
+size_bytes = 769348
+rows = 15286
+sha256 = "0f4179ece0fedebff9916c3f1221f79d9777c6b1487d67fc52867669fa76038b"
+
+[[files]]
+name = "gas_prices.csv"
+size_bytes = 23898
+rows = 637
+sha256 = "157ff6421c45e8e5e4ddbb5851e88cc3712556dccf3dff38e8856e7536d21df7"
+
+[[files]]
+name = "weather_station_to_county_mapping.csv"
+size_bytes = 2831
+rows = 112
+sha256 = "3369868b75594029fea40e4f7564adb7ae4208f55ad8cdf52fbe6735cb4a7757"
