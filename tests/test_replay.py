@@ -8,6 +8,7 @@ nothing new.
 
 from __future__ import annotations
 
+from nonvacuous import nonempty
 from prosumers_pipeline.bronze.replay import ReplayState, replay_once
 
 AVAILABLE = (0, 1, 2)
@@ -16,7 +17,7 @@ AVAILABLE = (0, 1, 2)
 def test_the_harness_replays_one_business_day_per_run() -> None:
     """F.2: each run lands the next unreplayed business day, and only that one."""
     state = ReplayState(available=AVAILABLE, landed=())
-    for day in AVAILABLE:
+    for day in nonempty(AVAILABLE):
         state = replay_once(state)
         assert state.landed == AVAILABLE[: day + 1]
     assert replay_once(state) == state
