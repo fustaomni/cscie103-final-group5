@@ -54,7 +54,7 @@ resources:
           max_retries: 1
           min_retry_interval_millis: 300000
           python_wheel_task:
-            package_name: cscie103_final_group5
+            package_name: ${bundle.name}
             entry_point: bronze
         - task_key: silver
           depends_on:
@@ -64,7 +64,7 @@ resources:
           max_retries: 1
           min_retry_interval_millis: 300000
           python_wheel_task:
-            package_name: cscie103_final_group5
+            package_name: ${bundle.name}
             entry_point: silver
         - task_key: quality
           depends_on:
@@ -74,7 +74,7 @@ resources:
           max_retries: 1
           min_retry_interval_millis: 300000
           python_wheel_task:
-            package_name: cscie103_final_group5
+            package_name: ${bundle.name}
             entry_point: quality
         - task_key: gold
           depends_on:
@@ -84,7 +84,7 @@ resources:
           max_retries: 1
           min_retry_interval_millis: 300000
           python_wheel_task:
-            package_name: cscie103_final_group5
+            package_name: ${bundle.name}
             entry_point: gold
         - task_key: scoring
           depends_on:
@@ -94,5 +94,5 @@ resources:
           max_retries: 1
           min_retry_interval_millis: 300000
           python_wheel_task:
-            package_name: cscie103_final_group5
+            package_name: ${bundle.name}
             entry_point: scoring

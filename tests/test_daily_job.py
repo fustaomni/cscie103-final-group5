@@ -12,7 +12,9 @@ runs the same prosumers_pipeline code the tests import.
 
 from __future__ import annotations
 
+import importlib
 import itertools
+import tomllib
 from pathlib import Path
 
 import yaml
@@ -32,10 +34,16 @@ class _Upstream(Reading):
     task_key: str
 
 
+class _Wheel(Reading):
+    package_name: str
+    entry_point: str
+
+
 class _Task(Reading):
     task_key: str
     environment_key: str | None = None
     depends_on: tuple[_Upstream, ...] = ()
+    python_wheel_task: _Wheel | None = None
 
 
 class _Spec(Reading):
@@ -92,3 +100,17 @@ def test_every_task_depends_on_the_one_before_and_names_its_environment() -> Non
     }
     for task in nonempty(tasks):
         assert task.environment_key in wheels, (task.task_key, sorted(wheels))
+
+
+def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
+    """Each task finds its function in the wheel's metadata, never by importing a dashed name."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))["bundle"]
+    assert bundle["name"] == project["name"], (bundle["name"], project["name"])
+    points = project["entry-points"]["packages"]
+    for task in nonempty(_job().tasks):
+        wheel = task.python_wheel_task
+        assert wheel is not None, task.task_key
+        assert wheel.package_name == "${bundle.name}", wheel
+        module, _, function = points[wheel.entry_point].partition(":")
+        assert callable(getattr(importlib.import_module(module), function)), wheel

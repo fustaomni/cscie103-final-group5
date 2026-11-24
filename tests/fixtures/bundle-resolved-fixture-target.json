@@ -58,7 +58,7 @@
         "name": "prosumers-daily",
         "parameters": [
           {
-            "default": "cscie103_catalog",
+            "default": "cscie103_final_group5",
             "name": "catalog"
           },
           {
@@ -81,7 +81,7 @@
             "min_retry_interval_millis": 300000,
             "python_wheel_task": {
               "entry_point": "bronze",
-              "package_name": "cscie103_final_group5"
+              "package_name": "cscie103-final-group5"
             },
             "task_key": "bronze",
             "timeout_seconds": 3600
@@ -97,7 +97,7 @@
             "min_retry_interval_millis": 300000,
             "python_wheel_task": {
               "entry_point": "gold",
-              "package_name": "cscie103_final_group5"
+              "package_name": "cscie103-final-group5"
             },
             "task_key": "gold",
             "timeout_seconds": 3600
@@ -113,7 +113,7 @@
             "min_retry_interval_millis": 300000,
             "python_wheel_task": {
               "entry_point": "quality",
-              "package_name": "cscie103_final_group5"
+              "package_name": "cscie103-final-group5"
             },
             "task_key": "quality",
             "timeout_seconds": 3600
@@ -129,7 +129,7 @@
             "min_retry_interval_millis": 300000,
             "python_wheel_task": {
               "entry_point": "scoring",
-              "package_name": "cscie103_final_group5"
+              "package_name": "cscie103-final-group5"
             },
             "task_key": "scoring",
             "timeout_seconds": 3600
@@ -145,7 +145,7 @@
             "min_retry_interval_millis": 300000,
             "python_wheel_task": {
               "entry_point": "silver",
-              "package_name": "cscie103_final_group5"
+              "package_name": "cscie103-final-group5"
             },
             "task_key": "silver",
             "timeout_seconds": 3600
