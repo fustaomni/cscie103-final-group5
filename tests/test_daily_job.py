@@ -114,3 +114,26 @@ def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
         assert wheel.package_name == "${bundle.name}", wheel
         module, _, function = points[wheel.entry_point].partition(":")
         assert callable(getattr(importlib.import_module(module), function)), wheel
+
+
+# F.2: the stages the daily DAG runs, in the order the delivery timeline gives them.
+STAGES = (
+    "admit_files",
+    "ingest_silver",
+    "manifest",
+    "dispositions",
+    "gold_merge",
+    "features",
+    "score",
+    "report_staging",
+    "verify",
+    "publish",
+    "probe",
+    "reconcile",
+    "refresh",
+)
+
+
+def test_the_dag_runs_every_stage_in_order() -> None:
+    """F.2: each stage is one task, named once, in order; the chain proof keeps them in sequence."""
+    assert tuple(task.task_key for task in nonempty(_job().tasks)) == STAGES
