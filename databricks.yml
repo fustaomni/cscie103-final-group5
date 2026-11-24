@@ -27,6 +27,14 @@ bundle:
 include:
   - resources/*.yml
 
+# THE PIPELINE'S WHEEL, BUILT BY uv AT DEPLOY (A.14). The daily job's serverless environment
+# installs it from ../dist/*.whl, so every task runs the installed prosumers_pipeline package.
+artifacts:
+  pipeline:
+    type: whl
+    build: uv build --wheel
+    path: .
+
 # --- Targets -------------------------------------------------------------------
 # dev is default so an unqualified `bundle deploy` cannot reach prod by accident.
 targets:

@@ -14,6 +14,16 @@ dependencies = [
     "unidiff==1.0.1",
 ]
 
+# THE DAILY JOB'S TASKS, NAMED IN THE WHEEL'S METADATA (A.14). A python_wheel_task looks its
+# entry point up in the distribution's metadata; only when it finds none does it import
+# package_name as a module, which a distribution name with dashes cannot be.
+[project.entry-points.packages]
+bronze = "prosumers_pipeline.bronze.job:main"
+silver = "prosumers_pipeline.silver.job:main"
+quality = "prosumers_pipeline.quality.job:main"
+gold = "prosumers_pipeline.gold.job:main"
+scoring = "prosumers_pipeline.scoring.job:main"
+
 # THE PROJECT IS BUILT AND INSTALLED (A.13). Without a build system uv installs only the
 # dependencies, so the pipeline package could be imported only through a path hack. uv_build
 # is uv's own backend: the upper bound keeps the build stable across uv's minor releases, and

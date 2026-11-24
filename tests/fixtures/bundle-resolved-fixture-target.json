@@ -1,13 +1,159 @@
 {
+  "artifacts": {
+    "pipeline": {
+      "build": "uv build --wheel",
+      "files": [
+        {
+          "source": "<ROOT>/dist/*.whl"
+        }
+      ],
+      "path": "<ROOT>",
+      "type": "whl"
+    }
+  },
   "bundle": {
     "environment": "fixture",
     "name": "cscie103-final-group5",
     "target": "fixture"
   },
   "include": [
+    "resources/daily_job.yml",
     "resources/unity_catalog.yml"
   ],
   "resources": {
+    "jobs": {
+      "prosumers_daily": {
+        "deployment": {
+          "kind": "BUNDLE",
+          "metadata_file_path": "/Workspace/.bundle-fixture-never-deployed/cscie103-final-group5/state/metadata.json"
+        },
+        "edit_mode": "UI_LOCKED",
+        "email_notifications": {
+          "on_failure": [
+            "fixture-user@example.invalid"
+          ]
+        },
+        "environments": [
+          {
+            "environment_key": "pipeline",
+            "spec": {
+              "dependencies": [
+                "./dist/*.whl"
+              ],
+              "environment_version": "5"
+            }
+          }
+        ],
+        "format": "MULTI_TASK",
+        "health": {
+          "rules": [
+            {
+              "metric": "RUN_DURATION_SECONDS",
+              "op": "GREATER_THAN",
+              "value": 3600
+            }
+          ]
+        },
+        "max_concurrent_runs": 1,
+        "name": "prosumers-daily",
+        "parameters": [
+          {
+            "default": "cscie103_final_group5",
+            "name": "catalog"
+          },
+          {
+            "default": "prosumers",
+            "name": "schema"
+          }
+        ],
+        "queue": {
+          "enabled": true
+        },
+        "schedule": {
+          "pause_status": "PAUSED",
+          "quartz_cron_expression": "0 0 21 * * ?",
+          "timezone_id": "America/New_York"
+        },
+        "tasks": [
+          {
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "bronze",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "bronze",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "quality"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "gold",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "gold",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "silver"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "quality",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "quality",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "gold"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "scoring",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "scoring",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "bronze"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "silver",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "silver",
+            "timeout_seconds": 3600
+          }
+        ],
+        "timeout_seconds": 7200
+      }
+    },
     "schemas": {
       "prosumers": {
         "catalog_name": "cscie103_final_group5",
