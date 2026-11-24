@@ -23,6 +23,14 @@ silver = "prosumers_pipeline.silver.job:main"
 quality = "prosumers_pipeline.quality.job:main"
 gold = "prosumers_pipeline.gold.job:main"
 scoring = "prosumers_pipeline.scoring.job:main"
+manifest = "prosumers_pipeline.bronze.manifest:main"
+features = "prosumers_pipeline.scoring.features:main"
+report_staging = "prosumers_pipeline.gold.report_staging:main"
+verify = "prosumers_pipeline.quality.verify:main"
+publish = "prosumers_pipeline.gold.publish:main"
+probe = "prosumers_pipeline.quality.probe:main"
+reconcile = "prosumers_pipeline.quality.reconcile:main"
+refresh = "prosumers_pipeline.gold.refresh:main"
 
 # THE PROJECT IS BUILT AND INSTALLED (A.13). Without a build system uv installs only the
 # dependencies, so the pipeline package could be imported only through a path hack. uv_build
