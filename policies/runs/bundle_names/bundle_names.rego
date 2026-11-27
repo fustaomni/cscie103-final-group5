@@ -1,3 +1,5 @@
+# policies/runs/bundle_names/bundle_names.rego
+
 # METADATA
 # title: bundle_names
 # description: A bundle resource takes its catalog and schema from variables, never literals.
