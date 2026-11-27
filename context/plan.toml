@@ -133,7 +133,7 @@ because = { "A.1" = "the project's own plan and the proofs that judge it" }
 branch = "feature/readme"
 done_when = [
   { kind = "proof", test = "tests/test_readme.py::test_the_readme_is_rendered_from_its_contracts" },
-  { kind = "proof", test = "tests/test_timeline.py::test_every_deliverable_lands_by_december_sixth" },
+  { kind = "proof", test = "tests/test_timeline.py::test_every_deliverable_lands_by_december_eighth" },
 ]
 [[steps]]
 id = "A.12"
