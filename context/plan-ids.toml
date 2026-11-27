@@ -101,4 +101,12 @@ issued = [
   { id = "D.12", first_title = "A catalog-level ABAC row filter policy matching the county_scoped governed tag filters every tagged table for the two reader groups, with the pipeline's run-as identity exempt, so a new gold table is filtered without its own row filter, and a proof refuses a county_scoped table no policy covers (owner bi-analyst, backup data-architect, due Sun Nov 29)" },
   { id = "F.17", first_title = "Data classification runs on the project catalog and its results are audited: a report reads system.data_classification.results, and every class.* detection is either tagged and covered by a policy or recorded as a reviewed false positive, with a proof that refuses an unreviewed detection (owner data-engineer-platform, backup data-architect, due Tue Dec 1)" },
   { id = "E.10", first_title = "Each registered model version carries a model card (intended use, training data and feature-table version, MAE overall and by county and business segment, limitations, approver), and the promotion task refuses to move the Champion alias to a version without an approved card (owner data-scientist-model, backup data-scientist-scoring, due Mon Nov 30)" },
+  { id = "D.13", first_title = "Ask Genie on the published dashboard answers questions over report_published only: every dashboard dataset reads report_published and nothing else, so the companion Genie inherits the grants and row filter, and three benchmark questions each carry the SQL answer they are graded against (owner bi-analyst, backup data-architect, due Thu Dec 3)" },
+  { id = "X.1", first_title = "No AI Functions narrative is built" },
+  { id = "X.2", first_title = "No generative-AI evaluation program is built" },
+  { id = "X.3", first_title = "The baseline is built by hand, not by AutoML" },
+  { id = "X.4", first_title = "No reverse ETL into a serving database" },
+  { id = "X.5", first_title = "Gold aggregates are not materialized views" },
+  { id = "X.6", first_title = "No metric view layer over report_published" },
+  { id = "X.7", first_title = "No Data Vault model" },
 ]

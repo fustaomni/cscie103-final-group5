@@ -1,0 +1,194 @@
+# contracts/gold-shapes.toml
+# Shape of the gold fact table fact_energy_hourly (B.1): its grain, MERGE key, columns, measures
+# with their aggregation rules, and the two tables that share its grain.
+#
+# Each entry names its basis. "plan" means the group plan states it. "profile" means it was
+# observed in the Kaggle source files. "team" means the group decided it and the plan does
+# not state it. A measure also names the basis of its aggregation rule, which can differ from
+# the basis of the column: the gas price columns come from the source file, their rule from
+# the plan.
+#
+# The shape was agreed in the group Slack channel on 2026-11-24 by the BI analyst, the data
+# architect and the ingestion data engineer. The [[decided]] entries record each decision and
+# the role that made it. Question numbers refer to Group5_Gold_Contract.md, posted in that
+# channel on 2026-11-20.
+contract = "gold-shapes/v2"
+status = "agreed"
+
+[fact]
+name = "fact_energy_hourly"
+# Silver tables the fact is built from.
+sources = ["train", "electricity_prices", "gas_prices"]
+# One row per county x is_business x product_type x is_consumption x hour.
+grain = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
+# The MERGE key equals the grain.
+merge_key = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
+hour = "hour_local"
+not_null = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
+
+[[fact.columns]]
+name = "county"
+type = "INT"
+role = "key"
+basis = "plan"
+definition = "County ID."
+
+[[fact.columns]]
+name = "is_business"
+type = "BOOLEAN"
+role = "key"
+basis = "plan"
+definition = "true for a business prosumer, false for a household."
+
+[[fact.columns]]
+name = "product_type"
+type = "INT"
+role = "key"
+basis = "plan"
+definition = "Contract type code, 0 to 3."
+
+[[fact.columns]]
+name = "is_consumption"
+type = "BOOLEAN"
+role = "key"
+basis = "plan"
+definition = "true for consumption, false for production."
+
+[[fact.columns]]
+name = "hour_local"
+type = "TIMESTAMP_NTZ"
+role = "key"
+basis = "team"
+definition = "Start of the observation hour as labelled in the source, with no time-zone conversion."
+
+[[fact.columns]]
+name = "local_date"
+type = "DATE"
+role = "attribute"
+basis = "plan"
+definition = "Calendar date of the hour."
+
+[[fact.columns]]
+name = "source_row_count"
+type = "INT"
+role = "audit"
+basis = "team"
+definition = "Number of silver train rows summed into the row. Expected value: 1."
+
+[[fact.columns]]
+name = "max_data_block_id"
+type = "INT"
+role = "lineage"
+basis = "team"
+definition = "Highest data_block_id among the silver train rows summed into the row."
+
+[[fact.columns]]
+name = "origin_manifest_id"
+type = "STRING"
+role = "lineage"
+basis = "plan"
+definition = "Manifest of the run that last inserted or updated the row."
+
+[[fact.columns]]
+name = "row_hash"
+type = "BIGINT"
+role = "audit"
+basis = "plan"
+definition = "Hash of the measure columns. The MERGE updates a matched row only when the incoming and stored hashes differ."
+
+[[fact.measures]]
+name = "energy_kwh"
+type = "DOUBLE"
+unit = "kWh"
+additive = true
+aggregation = "sum"
+basis = "plan"
+rule_basis = "plan"
+rule = "SUM over segments and hours, one direction at a time. NULL where the source target is missing."
+
+[[fact.measures]]
+name = "electricity_price_eur_mwh"
+type = "DOUBLE"
+unit = "EUR/MWh"
+additive = false
+aggregation = "one_per_hour"
+basis = "plan"
+rule_basis = "plan"
+rule = "One value per hour. Never summed or averaged across segment rows. A daily price takes one price per hour of the day, then the AVG over those hours. Two hours with the same price both count."
+
+[[fact.measures]]
+name = "gas_price_low_eur_mwh"
+type = "DOUBLE"
+unit = "EUR/MWh"
+additive = false
+aggregation = "one_per_day"
+basis = "profile"
+rule_basis = "plan"
+rule = "One value per day. Never weighted by the number of fact rows."
+
+[[fact.measures]]
+name = "gas_price_high_eur_mwh"
+type = "DOUBLE"
+unit = "EUR/MWh"
+additive = false
+aggregation = "one_per_day"
+basis = "profile"
+rule_basis = "plan"
+rule = "One value per day. Never weighted by the number of fact rows."
+
+[[fact.derived]]
+name = "net_energy_kwh"
+stored = false
+rule = "Consumption minus production, computed in the query. Never a SUM over both directions."
+
+[[shares_grain]]
+name = "predictions"
+hour = "datetime"
+key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+
+[[shares_grain]]
+name = "report_published"
+hour = "hour_local"
+key = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
+
+[[decided]]
+ref = "Group5_Gold_Contract.md, question 1"
+decided_by = "bi-analyst"
+on = "2026-11-24"
+affects = ["is_consumption", "energy_kwh"]
+decision = "Direction remains part of the key, so consumption and production occupy separate rows. Net energy is computed in the query."
+
+[[decided]]
+ref = "Group5_Gold_Contract.md, question 4"
+decided_by = "bi-analyst"
+on = "2026-11-24"
+affects = ["gas_price_low_eur_mwh", "gas_price_high_eur_mwh"]
+decision = "Both the daily low and the daily high gas price are kept."
+
+[[decided]]
+ref = "Group5_Gold_Contract.md, question 6"
+decided_by = "bi-analyst"
+on = "2026-11-24"
+affects = ["hour_local"]
+decision = "Chart axes use the source hour as labelled, with no UTC conversion."
+
+[[decided]]
+ref = "Group5_Gold_Contract.md, question 10"
+decided_by = "data-architect"
+on = "2026-11-24"
+affects = ["hour_local", "local_date"]
+decision = "The hour key is hour_local: the source datetime cast without a time-zone conversion."
+
+[[decided]]
+ref = "Group5_Gold_Contract.md, Section 2"
+decided_by = "bi-analyst"
+on = "2026-11-24"
+affects = ["is_business", "is_consumption"]
+decision = "Both flags are stored as BOOLEAN."
+
+[[decided]]
+ref = "Slack thread on the gold schema, 2026-11-24"
+decided_by = "data-architect"
+on = "2026-11-24"
+affects = ["energy_kwh"]
+decision = "The 528 source rows with no target are kept, with energy_kwh NULL in gold."

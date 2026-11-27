@@ -170,7 +170,7 @@ title = "One daily job in resources/daily_job.yml runs its tasks in sequence on 
 thread = "A"
 depends_on = ["A.13"]
 because = { "A.13" = "the package whose wheel the job's environment installs" }
-branch = "feature/daily-job"
+branch = "feature/daily-job-current"
 done_when = [
   { kind = "path", path = "resources/daily_job.yml" },
   { kind = "proof", test = "tests/test_daily_job.py::test_a_second_run_queues_instead_of_running_or_being_skipped" },
@@ -242,6 +242,7 @@ branch = "feature/bronze-seven"
 done_when = [
   { kind = "proof", test = "tests/test_bronze.py::test_every_source_lands_in_its_own_bronze_table_with_its_lineage" },
   { kind = "proof", test = "tests/test_bronze.py::test_bronze_rows_equal_the_admitted_file_rows_per_source" },
+  { kind = "proof", test = "tests/test_bronze.py::test_a_malformed_row_is_kept_in_rescued_data_with_its_file_metadata" },
 ]
 [[steps]]
 id = "B.4"
@@ -294,6 +295,7 @@ branch = "feature/gold-merge"
 done_when = [
   { kind = "proof", test = "tests/test_gold_merge.py::test_an_unchanged_rerun_merges_zero_inserts_and_zero_updates" },
   { kind = "proof", test = "tests/test_gold_merge.py::test_a_correction_updates_the_total_and_a_retry_changes_nothing" },
+  { kind = "proof", test = "tests/test_gold_merge.py::test_no_merge_target_declares_an_identity_column" },
 ]
 [[steps]]
 id = "B.9"
@@ -421,6 +423,7 @@ branch = "feature/erd"
 done_when = [
   { kind = "path", path = "docs/design/erd.md" },
   { kind = "proof", test = "tests/test_erd.py::test_the_erd_has_no_duplicate_primary_key_and_no_orphan_foreign_key" },
+  { kind = "proof", test = "tests/test_erd.py::test_the_erd_scale_and_cardinality_come_from_table_statistics" },
 ]
 [[steps]]
 id = "C.6"
@@ -686,6 +689,7 @@ because = { "E.5" = "the Champion alias the task loads", "A.14" = "the daily job
 branch = "feature/batch-scoring"
 done_when = [
   { kind = "proof", test = "tests/test_scoring.py::test_a_rerun_of_a_batch_changes_nothing_and_a_new_batch_is_logged_not_written" },
+  { kind = "proof", test = "tests/test_scoring.py::test_scoring_refuses_input_that_breaks_the_model_signature" },
 ]
 [[steps]]
 id = "E.7"
@@ -1062,3 +1066,57 @@ done_when = [
   { kind = "proof", test = "tests/test_model_card.py::test_champion_moves_only_to_a_version_with_an_approved_card" },
 ]
 because = { "E.4" = "the segment MAE the card reports", "E.5" = "the promotion contract the card gates" }
+[[steps]]
+id = "D.13"
+title = "Ask Genie on the published dashboard answers questions over report_published only: every dashboard dataset reads report_published and nothing else, so the companion Genie inherits the grants and row filter, and three benchmark questions each carry the SQL answer they are graded against (owner bi-analyst, backup data-architect, due Thu Dec 3)"
+thread = "D"
+depends_on = ["D.4", "D.2"]
+branch = "feature/dashboard-genie"
+done_when = [
+  { kind = "path", path = "contracts/genie-benchmarks.toml" },
+  { kind = "proof", test = "tests/test_dashboard_genie.py::test_a_dataset_reading_beyond_report_published_is_refused" },
+  { kind = "proof", test = "tests/test_dashboard_genie.py::test_a_benchmark_without_its_sql_answer_is_refused" },
+  { kind = "proof", test = "tests/test_dashboard_genie.py::test_the_benchmark_accuracy_meets_its_declared_threshold" },
+]
+because = { "D.4" = "the published dashboard whose datasets the companion Genie is generated from", "D.2" = "the grants and row filter Genie inherits when every dataset reads report_published" }
+[[decisions]]
+id = "X.1"
+title = "No AI Functions narrative is built"
+state = "declined"
+reason = "No rubric line asks for generated text; ai_query is in Public Preview with workspace prerequisites the course workspace may not meet; and a zero temperature does not make output deterministic, so a proof would have to judge the output itself."
+
+[[decisions]]
+id = "X.2"
+title = "No generative-AI evaluation program is built"
+state = "declined"
+reason = "It has a subject only once a narrative exists (X.1), and the rubric weighs it at most as Creativity, 1 point."
+
+[[decisions]]
+id = "X.3"
+title = "The baseline is built by hand, not by AutoML"
+state = "declined"
+reason = "AutoML is deprecated and is removed in the next major Databricks Runtime ML version; E.1 already registers a trivial baseline."
+
+[[decisions]]
+id = "X.4"
+title = "No reverse ETL into a serving database"
+state = "declined"
+reason = "Nothing in the project reads it: the dashboard and Ask Genie read report_published through Unity Catalog, and a second copy would need its own grants."
+
+[[decisions]]
+id = "X.5"
+title = "Gold aggregates are not materialized views"
+state = "declined"
+reason = "The rubric requires upserts and merges in the gold layer, which B.8's MERGE into fact_energy_hourly demonstrates."
+
+[[decisions]]
+id = "X.6"
+title = "No metric view layer over report_published"
+state = "declined"
+reason = "D.3 and D.13 prove every dashboard dataset reads report_published itself, which is how the companion Genie inherits D.2's grants and row filter; a metric view adds a second read path to secure, and dashboard-local metric views are in Public Preview."
+
+[[decisions]]
+id = "X.7"
+title = "No Data Vault model"
+state = "declined"
+reason = "No rubric line asks for one; the gold star C.5 draws serves the ERD line."
