@@ -204,3 +204,34 @@ STAGES = (
 def test_the_dag_runs_every_stage_in_order() -> None:
     """F.2: each stage is one task, named once, in order; the chain proof keeps them in sequence."""
     assert tuple(task.task_key for task in nonempty(_job().tasks)) == STAGES
+
+
+class _DashboardTask(Reading):
+    dashboard_id: str
+
+
+class _Refresh(Reading):
+    task_key: str
+    dashboard_task: _DashboardTask | None = None
+
+
+class _RefreshJob(Reading):
+    tasks: tuple[_Refresh, ...] = ()
+
+
+class _RefreshJobs(Reading):
+    jobs: dict[str, _RefreshJob]
+
+
+class _RefreshBundle(Reading):
+    resources: _RefreshJobs
+
+
+def test_the_dashboard_refresh_is_the_last_task() -> None:
+    """D.5: the job ends with a dashboard task refreshing the published dashboard by variable."""
+    document = yaml.safe_load(JOB.read_text(encoding="utf-8"))
+    (job,) = from_document(_RefreshBundle, document).resources.jobs.values()
+    last = nonempty(job.tasks)[-1]
+    assert last.task_key == "refresh", last
+    assert last.dashboard_task is not None, last
+    assert last.dashboard_task.dashboard_id.startswith("${"), last.dashboard_task
