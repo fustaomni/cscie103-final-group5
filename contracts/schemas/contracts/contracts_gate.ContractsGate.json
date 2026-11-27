@@ -1,0 +1,74 @@
+{
+  "ids": [
+    "contracts-gate/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "LayerEvidence": {
+        "additionalProperties": false,
+        "description": "One governed layer as observed: its schema status and the code its package holds.",
+        "properties": {
+          "implemented": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Implemented",
+            "type": "array"
+          },
+          "layer": {
+            "title": "Layer",
+            "type": "string"
+          },
+          "package": {
+            "title": "Package",
+            "type": "string"
+          },
+          "schema_file": {
+            "title": "Schema File",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "agreed",
+              "proposed",
+              "missing"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "layer",
+          "package",
+          "schema_file",
+          "status",
+          "implemented"
+        ],
+        "title": "LayerEvidence",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "contracts-gate/v1: every governed layer, its schema status and its implemented code.",
+    "properties": {
+      "contract": {
+        "const": "contracts-gate/v1",
+        "default": "contracts-gate/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "layers": {
+        "items": {
+          "$ref": "#/$defs/LayerEvidence"
+        },
+        "title": "Layers",
+        "type": "array"
+      }
+    },
+    "required": [
+      "layers"
+    ],
+    "title": "ContractsGate",
+    "type": "object"
+  }
+}

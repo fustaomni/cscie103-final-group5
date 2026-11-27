@@ -2893,3 +2893,13 @@ severity = "error"
 code = "ERR_TRAILER_UNDECLARED"
 title = "Every trailer key is declared"
 severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACTS_GATE_CODE_BEFORE_SCHEMA"
+title = "A layer holds code only once its schema is agreed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACTS_GATE_INPUT_MISSING"
+title = "The contracts gate observation is supplied, never assumed"
+severity = "error"
