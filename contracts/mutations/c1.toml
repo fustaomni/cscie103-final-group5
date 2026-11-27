@@ -28,6 +28,6 @@ killers = ["tests/test_contracts_gate_policy.py::test_code_behind_a_missing_sche
 [[mutants]]
 id = "agreed-schema-read-as-proposed"
 file = "scripts/contracts_gate.py"
-before = "    return from_document(_Status, document).status"
+before = "    return from_document(_Status, tomllib.loads(text)).status"
 after = "    return \"proposed\""
 killers = ["tests/test_contracts_gate_policy.py::test_code_behind_an_agreed_schema_passes"]

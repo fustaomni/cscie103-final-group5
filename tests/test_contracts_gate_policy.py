@@ -1,3 +1,4 @@
+# tests/test_contracts_gate_policy.py
 """C.1: no layer holds implemented code before its schema is agreed, judged by policy.
 
 contracts/schemas/layers.toml names each governed layer, its package and its schema file.

@@ -77,8 +77,8 @@ def _status(schema: Path) -> Status:
     """agreed or proposed as the schema file states it, missing when there is no file."""
     if not schema.is_file():
         return "missing"
-    document = tomllib.loads(schema.read_text(encoding="utf-8"))
-    return from_document(_Status, document).status
+    text = schema.read_text(encoding="utf-8")
+    return from_document(_Status, tomllib.loads(text)).status
 
 
 def _refuses(function: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
@@ -101,8 +101,8 @@ def _implemented(package: Path) -> tuple[str, ...]:
 
 def observe(root: Path) -> ContractsGate:
     """Every governed layer, read before any verdict."""
-    document = tomllib.loads((root / LAYERS).read_text(encoding="utf-8"))
-    declared = from_document(_Layers, document)
+    text = (root / LAYERS).read_text(encoding="utf-8")
+    declared = from_document(_Layers, tomllib.loads(text))
     evidence = tuple(
         LayerEvidence(
             layer=one.layer,
