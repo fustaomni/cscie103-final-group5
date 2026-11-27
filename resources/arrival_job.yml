@@ -1,0 +1,27 @@
+# resources/arrival_job.yml
+# The arrival job (F.13).
+#
+# ONE TRIGGER PER JOB. The daily job keeps its 9 PM schedule and nothing else; this job carries
+# the file arrival trigger on the raw volume and runs the daily job through run_job_task, so
+# the work is declared once and either trigger starts the same run.
+#
+# ONE RUN PER BATCH. A batch of files resets the wait on every arrival, so the run starts five
+# minutes after the last file, and runs are at least ten minutes apart. The daily job queues, so
+# an arrival during a scheduled run waits instead of overlapping it.
+#
+# PAUSED UNTIL THE SKELETON PASSES, as the daily schedule is.
+resources:
+  jobs:
+    prosumers_arrival:
+      name: prosumers-arrival
+      max_concurrent_runs: 1
+      trigger:
+        pause_status: PAUSED
+        file_arrival:
+          url: /Volumes/${var.catalog}/${resources.schemas.prosumers.name}/${resources.volumes.prosumers_raw.name}/
+          wait_after_last_change_seconds: 300
+          min_time_between_triggers_seconds: 600
+      tasks:
+        - task_key: run_daily
+          run_job_task:
+            job_id: ${resources.jobs.prosumers_daily.id}
