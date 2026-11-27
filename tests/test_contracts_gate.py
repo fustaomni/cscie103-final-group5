@@ -68,9 +68,9 @@ def test_every_layer_schema_is_a_contract_approved_before_its_code() -> None:
     """C.1: each layer names its schema; a layer without an agreed schema holds no code."""
     assert LAYERS.is_file(), LAYERS
     document = tomllib.loads(LAYERS.read_text(encoding="utf-8"))
-    layers = nonempty(from_document(_Layers, document).layers)
+    layers = from_document(_Layers, document).layers
     assert tuple(sorted(one.layer for one in layers)) == GOVERNED, layers
-    for one in layers:
+    for one in nonempty(layers):
         assert (PACKAGE / one.package / "__init__.py").is_file(), one.package
         if _agreed(ROOT / one.schema_file):
             continue
