@@ -1,0 +1,101 @@
+{
+  "ids": [
+    "job-dag-check/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "DagTask": {
+        "additionalProperties": false,
+        "description": "One declared task: its upstream tasks and the tables it reads and writes.",
+        "properties": {
+          "reads": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reads",
+            "type": "array"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "upstream": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Upstream",
+            "type": "array"
+          },
+          "writes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Writes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "task",
+          "upstream",
+          "reads",
+          "writes"
+        ],
+        "title": "DagTask",
+        "type": "object"
+      },
+      "RunTask": {
+        "additionalProperties": false,
+        "description": "One task as the bundle's job declares it, with the tasks it depends on.",
+        "properties": {
+          "depends_on": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On",
+            "type": "array"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "depends_on"
+        ],
+        "title": "RunTask",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "job-dag-check/v1: the declared DAG beside the job's own dependencies.",
+    "properties": {
+      "contract": {
+        "const": "job-dag-check/v1",
+        "default": "job-dag-check/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "items": {
+          "$ref": "#/$defs/DagTask"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "job": {
+        "items": {
+          "$ref": "#/$defs/RunTask"
+        },
+        "title": "Job",
+        "type": "array"
+      }
+    },
+    "required": [
+      "declared",
+      "job"
+    ],
+    "title": "JobDagCheck",
+    "type": "object"
+  }
+}

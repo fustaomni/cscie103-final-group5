@@ -1,0 +1,70 @@
+{
+  "ids": [
+    "job-dag/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "DagTask": {
+        "additionalProperties": false,
+        "description": "One declared task: its upstream tasks and the tables it reads and writes.",
+        "properties": {
+          "reads": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reads",
+            "type": "array"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "upstream": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Upstream",
+            "type": "array"
+          },
+          "writes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Writes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "task",
+          "upstream",
+          "reads",
+          "writes"
+        ],
+        "title": "DagTask",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "job-dag/v1: contracts/job-dag.toml.",
+    "properties": {
+      "contract": {
+        "const": "job-dag/v1",
+        "default": "job-dag/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "tasks": {
+        "items": {
+          "$ref": "#/$defs/DagTask"
+        },
+        "title": "Tasks",
+        "type": "array"
+      }
+    },
+    "required": [
+      "tasks"
+    ],
+    "title": "JobDag",
+    "type": "object"
+  }
+}
