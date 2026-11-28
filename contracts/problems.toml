@@ -3020,6 +3020,16 @@ title = "Each of the seven sources is declared in contracts/source-approvals.tom
 severity = "error"
 
 [[problems]]
+code = "ERR_IDENTITY_UNPROBED"
+title = "Every identity declares the probe that proves it"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_UNGRANTED"
+title = "A probe expects only access the authorization matrix grants"
+severity = "error"
+
+[[problems]]
 code = "ERR_GRANT_UNDECLARED"
 title = "A grant is made only to a principal a role declares"
 severity = "error"
