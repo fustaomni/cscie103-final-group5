@@ -1,0 +1,77 @@
+{
+  "ids": [
+    "source-approval/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Approval": {
+        "additionalProperties": false,
+        "description": "One source's approval: its profile, its schema hash and whether it is approved.",
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "profile": {
+            "title": "Profile",
+            "type": "string"
+          },
+          "schema_hash": {
+            "title": "Schema Hash",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "profile",
+          "schema_hash",
+          "approved"
+        ],
+        "title": "Approval",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "source-approval/v1: the seven sources, their approvals and what a change touches.",
+    "properties": {
+      "approvals": {
+        "items": {
+          "$ref": "#/$defs/Approval"
+        },
+        "title": "Approvals",
+        "type": "array"
+      },
+      "contract": {
+        "const": "source-approval/v1",
+        "default": "source-approval/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "expected": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Expected",
+        "type": "array"
+      },
+      "touched": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Touched",
+        "type": "array"
+      }
+    },
+    "required": [
+      "expected",
+      "approvals",
+      "touched"
+    ],
+    "title": "SourceApproval",
+    "type": "object"
+  }
+}

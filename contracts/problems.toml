@@ -3003,3 +3003,38 @@ severity = "error"
 code = "ERR_SKELETON_CONTRACT_UNREGISTERED"
 title = "A check names only a contract the registry holds"
 severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_NOT_APPROVED"
+title = "An ingestion change touches only approved sources"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_SCHEMA_HASH_MISSING"
+title = "A source an ingestion change touches carries its schema hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_UNDECLARED"
+title = "Each of the seven sources is declared in contracts/source-approvals.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRANT_UNDECLARED"
+title = "A grant is made only to a principal a role declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLE_OUTSIDE_ROW"
+title = "A role is granted only the actions its row permits"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_NOT_SATISFIED"
+title = "A role is recorded onboarded only by a satisfied nix:contract run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_RECORD_INCOMPLETE"
+title = "Every onboarding record names its platform and its run"
+severity = "error"
