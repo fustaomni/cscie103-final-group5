@@ -2893,3 +2893,18 @@ severity = "error"
 code = "ERR_TRAILER_UNDECLARED"
 title = "Every trailer key is declared"
 severity = "error"
+
+[[problems]]
+code = "ERR_DONE_BACKUP_IS_OWNER"
+title = "A done step's backup is a second role"
+severity = "error"
+
+[[problems]]
+code = "ERR_DONE_EVIDENCE_MISSING"
+title = "Every done_when entry of a done step has evidence on the ref"
+severity = "error"
+
+[[problems]]
+code = "ERR_DONE_ROLE_UNDECLARED"
+title = "A done step's owner and backup are declared roles"
+severity = "error"

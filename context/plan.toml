@@ -143,14 +143,14 @@ done_when = [
 ]
 [[steps]]
 id = "A.12"
-title = "A merge into develop or main needs one approving review from a code owner named in .github/CODEOWNERS, once the collaborators have accepted, applied by repo:configure and judged by check:ruleset"
+title = "A merge into develop or main needs no approving review: the pull request rule requires 0 approvals and the quality gate is the required check, pinned to its app and strict, applied by repo:configure and judged by check:ruleset"
 thread = "A"
 depends_on = ["A.8"]
 because = { "A.8" = "a code owner must already hold write access, so collaborators accept before review is required" }
 branch = "feature/code-owner-review"
 done_when = [
   { kind = "task", name = "repo:configure" },
-  { kind = "proof", test = "tests/test_review_rules.py::test_a_merge_needs_a_code_owner_approval" },
+  { kind = "proof", test = "tests/test_review_rules.py::test_a_merge_needs_no_review_and_the_quality_gate" },
 ]
 [[steps]]
 id = "A.13"
@@ -197,6 +197,17 @@ branch = "feature/smoke-test"
 done_when = [
   { kind = "path", path = "contracts/smoke-test.toml" },
   { kind = "proof", test = "tests/test_smoke_test.py::test_every_decided_check_names_its_evidence" },
+]
+[[steps]]
+id = "A.17"
+title = "The walking skeleton's nine acceptance checks are declared in contracts/skeleton-acceptance.toml before it is built, each naming its component, its minimum real behavior, its owner and the evidence that passes it, in the order the timeline's acceptance contract lists them"
+thread = "A"
+depends_on = ["A.14"]
+because = { "A.14" = "the daily job whose two runs the integration check judges" }
+branch = "feature/skeleton-acceptance"
+done_when = [
+  { kind = "path", path = "contracts/skeleton-acceptance.toml" },
+  { kind = "proof", test = "tests/test_skeleton_acceptance.py::test_every_component_declares_its_owner_and_passing_evidence" },
 ]
 [[steps]]
 id = "A.18"
@@ -380,7 +391,14 @@ because = { "A.13" = "the package whose layers the schemas govern" }
 branch = "feature/contracts-gate"
 done_when = [
   { kind = "path", path = "contracts/schemas/layers.toml" },
+  { kind = "path", path = "contracts/mutations/c1.toml" },
   { kind = "proof", test = "tests/test_contracts_gate.py::test_every_layer_schema_is_a_contract_approved_before_its_code" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_code_governed_by_a_draft_contract_is_refused" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_an_approval_is_a_merged_pull_request_whose_required_checks_passed" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_a_contract_approved_after_the_merge_base_is_refused" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_an_approval_counts_only_for_the_head_that_passed" },
+  { kind = "proof", test = "tests/test_contract_registry.py::test_an_edit_after_approval_returns_the_contract_to_draft" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_the_gate_judges_with_the_base_branch_policy" },
 ]
 [[steps]]
 id = "C.2"
@@ -1079,6 +1097,114 @@ done_when = [
   { kind = "proof", test = "tests/test_dashboard_genie.py::test_the_benchmark_accuracy_meets_its_declared_threshold" },
 ]
 because = { "D.4" = "the published dashboard whose datasets the companion Genie is generated from", "D.2" = "the grants and row filter Genie inherits when every dataset reads report_published" }
+[[steps]]
+id = "F.18"
+title = "The load-bearing order is declared: contracts/load-bearing-order.toml schedules the PRE, RUN and REL obligation of each of the 93 registry contracts, load-bearing-order/v1 validates it, and runs.load_bearing_order refuses a prerequisite scheduled at or after its dependent, a prerequisite never scheduled, an obligation scheduled twice, a contract missing one of its three obligations and a gap in the step numbers (owner data-engineer-platform, backup data-engineer-ingestion, due Sat Nov 28)"
+thread = "F"
+depends_on = ["C.1"]
+because = { "C.1" = "the contracts gate whose contracts the order schedules" }
+branch = "feature/load-bearing-order"
+done_when = [
+  { kind = "path", path = "contracts/load-bearing-order.toml" },
+  { kind = "path", path = "contracts/mutations/f18.toml" },
+  { kind = "proof", test = "tests/test_load_bearing_order.py::test_the_declared_order_schedules_every_prerequisite_first" },
+  { kind = "proof", test = "tests/test_load_bearing_order.py::test_a_prerequisite_scheduled_after_its_dependent_is_refused" },
+  { kind = "proof", test = "tests/test_load_bearing_order.py::test_a_contract_missing_one_of_its_obligations_is_refused" },
+  { kind = "proof", test = "tests/test_load_bearing_order.py::test_a_gap_in_the_step_numbers_is_refused" },
+]
+[[steps]]
+id = "F.19"
+title = "A test is never weakened silently: over a pull request's range, runs.test_weakening refuses a removed proof, a new skip or xfail, a removed mutant or killer and a changed fixture unless contracts/test-exceptions.toml declares it with its reason, its approving step and an expiry, judged with the policy at the base branch (GOV-002) (owner data-engineer-platform, backup data-engineer-ingestion, due Sat Nov 28)"
+thread = "F"
+depends_on = ["C.1"]
+because = { "C.1" = "the contracts gate whose proofs a weakened test would silently disarm" }
+branch = "feature/test-weakening"
+done_when = [
+  { kind = "path", path = "contracts/test-exceptions.toml" },
+  { kind = "path", path = "contracts/mutations/f19.toml" },
+  { kind = "proof", test = "tests/test_test_weakening.py::test_a_removed_proof_without_an_exception_is_refused" },
+  { kind = "proof", test = "tests/test_test_weakening.py::test_a_new_skip_or_xfail_without_an_exception_is_refused" },
+  { kind = "proof", test = "tests/test_test_weakening.py::test_a_removed_mutant_or_killer_without_an_exception_is_refused" },
+  { kind = "proof", test = "tests/test_test_weakening.py::test_an_expired_exception_is_refused" },
+  { kind = "proof", test = "tests/test_test_weakening.py::test_the_range_is_judged_with_the_base_branch_policy" },
+]
+[[steps]]
+id = "F.20"
+title = "Done means owned and evidenced: contracts/roles.toml declares the six roles, every plan step names an owner and a backup among them, and runs.definition_of_done refuses a step recorded done whose owner or backup is undeclared, whose backup is its owner, or one of whose done_when entries has no evidence on the ref (GOV-003) (owner data-engineer-platform, backup data-engineer-ingestion, due Sat Nov 28)"
+thread = "F"
+depends_on = ["C.1"]
+because = { "C.1" = "the contracts gate whose approvals a step's evidence must cite" }
+branch = "feature/definition-of-done"
+done_when = [
+  { kind = "path", path = "contracts/roles.toml" },
+  { kind = "path", path = "contracts/mutations/f20.toml" },
+  { kind = "proof", test = "tests/test_definition_of_done.py::test_a_step_without_a_declared_owner_and_backup_is_refused" },
+  { kind = "proof", test = "tests/test_definition_of_done.py::test_a_backup_that_is_its_owner_is_refused" },
+  { kind = "proof", test = "tests/test_definition_of_done.py::test_a_done_step_missing_evidence_for_one_entry_is_refused" },
+]
+[[steps]]
+id = "A.22"
+title = "The project follows the platform template at 133091fb0d7e8e8fe6dd044e3d5fba7fbabdcf4c: contracts/trailers.toml declares Plan-Step as the only trailer key, so a co-author trailer is refused as undeclared at commit-msg, at pre-push and in CI, shown by the imported proofs running in this project's suite"
+thread = "A"
+depends_on = ["A.20"]
+because = { "A.20" = "the template commit this update moves the project forward from" }
+branch = "feature/template-trailers-v2"
+done_when = [
+  { kind = "task", name = "template:update" },
+  { kind = "proof", test = "tests/test_trailers.py::test_a_co_author_is_refused_as_an_undeclared_trailer" },
+  { kind = "proof", test = "tests/test_trailers.py::test_the_declaration_names_plan_step_alone" },
+]
+[[steps]]
+id = "C.16"
+title = "Every Enefit source is approved before ingestion code: contracts/source-approvals.toml records each of the seven sources with its profile, its schema hash and its approval, source-approval/v1 validates it, and runs.source_approval refuses an ingestion change for a source that is not approved or is missing its schema hash (SRC-001 to SRC-007) (owner data-architect, backup bi-analyst, due Sun Nov 29)"
+thread = "C"
+depends_on = ["C.1"]
+because = { "C.1" = "the contracts gate whose approval a source contract must hold before code uses it" }
+branch = "feature/source-approval-gate"
+done_when = [
+  { kind = "path", path = "contracts/source-approvals.toml" },
+  { kind = "path", path = "contracts/mutations/c16.toml" },
+  { kind = "proof", test = "tests/test_source_approval.py::test_an_ingestion_change_for_an_unapproved_source_is_refused" },
+  { kind = "proof", test = "tests/test_source_approval.py::test_an_ingestion_change_missing_its_schema_hash_is_refused" },
+  { kind = "proof", test = "tests/test_source_approval.py::test_each_of_the_seven_sources_is_judged" },
+]
+[[steps]]
+id = "D.14"
+title = "Access is granted only by declaration: contracts/security-matrix.toml declares each role's permitted actions on each governed object, security-matrix/v1 validates it, and runs.authorization_matrix refuses a grant no role declares and a role granted an action outside its row (SEC-001) (owner bi-analyst, backup data-architect, due Sun Nov 29)"
+thread = "D"
+depends_on = ["C.1"]
+because = { "C.1" = "the contracts gate the security matrix is approved through before any grant is coded" }
+branch = "feature/authorization-matrix"
+done_when = [
+  { kind = "path", path = "contracts/security-matrix.toml" },
+  { kind = "path", path = "contracts/mutations/d14.toml" },
+  { kind = "proof", test = "tests/test_authorization_matrix.py::test_a_grant_no_role_declares_is_refused" },
+  { kind = "proof", test = "tests/test_authorization_matrix.py::test_a_role_acting_outside_its_row_is_refused" },
+]
+[[steps]]
+id = "F.21"
+title = "The walking skeleton is gated before its run: each of the nine checks in contracts/skeleton-acceptance.toml names the registry contract that governs it, and runs.skeleton_gate refuses a skeleton change that drops a check or names a contract the registry does not hold (INT-001) (owner data-engineer-platform, backup data-engineer-ingestion, due Sun Nov 29)"
+thread = "F"
+depends_on = ["C.1", "A.17"]
+because = { "C.1" = "the contracts gate whose registry each skeleton check must name", "A.17" = "the nine acceptance checks the gate judges" }
+branch = "feature/skeleton-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f21.toml" },
+  { kind = "proof", test = "tests/test_skeleton_gate.py::test_a_skeleton_missing_a_check_is_refused" },
+  { kind = "proof", test = "tests/test_skeleton_gate.py::test_a_check_naming_an_unregistered_contract_is_refused" },
+]
+[[steps]]
+id = "A.23"
+title = "The data-engineer-ingestion role's machine runs the project toolchain: nix:bootstrap installs Nix, nix:contract passes and setup completes in a fresh worktree, recorded in contracts/onboarding.toml with the role, the platform, the nix:contract verdict and its run id, and a proof refuses a role recorded onboarded without a passing nix:contract run (owner data-engineer-ingestion, backup data-engineer-platform, due Sun Nov 29)"
+thread = "A"
+depends_on = ["A.2"]
+because = { "A.2" = "the platform template pin whose flake.nix and nix tasks every role's machine must run before any task resolves a tool" }
+branch = "feature/team-nix"
+done_when = [
+  { kind = "path", path = "contracts/onboarding.toml" },
+  { kind = "proof", test = "tests/test_onboarding.py::test_a_role_onboarded_without_a_passing_nix_contract_run_is_refused" },
+  { kind = "proof", test = "tests/test_onboarding.py::test_every_onboarding_record_names_its_platform_and_run" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
