@@ -2998,3 +2998,13 @@ severity = "error"
 code = "ERR_ROLE_OUTSIDE_ROW"
 title = "A role is granted only the actions its row permits"
 severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_NOT_SATISFIED"
+title = "A role is recorded onboarded only by a satisfied nix:contract run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_RECORD_INCOMPLETE"
+title = "Every onboarding record names its platform and its run"
+severity = "error"
