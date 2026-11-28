@@ -2893,3 +2893,13 @@ severity = "error"
 code = "ERR_TRAILER_UNDECLARED"
 title = "Every trailer key is declared"
 severity = "error"
+
+[[problems]]
+code = "ERR_TEST_WEAKENED_EXPIRED"
+title = "A weakening's exception has not expired"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_WEAKENED_UNDECLARED"
+title = "A weakened proof has a declared exception"
+severity = "error"

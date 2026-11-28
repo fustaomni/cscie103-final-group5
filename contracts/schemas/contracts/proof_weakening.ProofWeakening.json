@@ -1,0 +1,97 @@
+{
+  "ids": [
+    "test-weakening/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Weakening": {
+        "additionalProperties": false,
+        "description": "One way the range weakens what the base branch proved.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "proof",
+              "skip",
+              "mutant",
+              "fixture"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "title": "Weakening",
+        "type": "object"
+      },
+      "WeakeningException": {
+        "additionalProperties": false,
+        "description": "One declared exception: what it covers, why, and until when.",
+        "properties": {
+          "expires": {
+            "format": "date",
+            "title": "Expires",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "expires",
+          "reason"
+        ],
+        "title": "WeakeningException",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "test-weakening/v1: the range's weakenings and the exceptions declared for them.",
+    "properties": {
+      "contract": {
+        "const": "test-weakening/v1",
+        "default": "test-weakening/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "exceptions": {
+        "items": {
+          "$ref": "#/$defs/WeakeningException"
+        },
+        "title": "Exceptions",
+        "type": "array"
+      },
+      "today": {
+        "format": "date",
+        "title": "Today",
+        "type": "string"
+      },
+      "weakenings": {
+        "items": {
+          "$ref": "#/$defs/Weakening"
+        },
+        "title": "Weakenings",
+        "type": "array"
+      }
+    },
+    "required": [
+      "today",
+      "weakenings",
+      "exceptions"
+    ],
+    "title": "ProofWeakening",
+    "type": "object"
+  }
+}

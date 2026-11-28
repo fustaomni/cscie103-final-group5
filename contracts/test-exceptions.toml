@@ -1,0 +1,6 @@
+# contracts/test-exceptions.toml
+# The declared exceptions that let a pull request remove a proof, add a skip or xfail, or
+# drop a mutant or killer (F.19, GOV-002). Each names its target, its reason and its expiry;
+# an expired exception covers nothing. Skips already on develop are the baseline, not new.
+contract = "test-exceptions/v1"
+exceptions = []

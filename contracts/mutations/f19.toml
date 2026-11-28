@@ -1,0 +1,28 @@
+# contracts/mutations/f19.toml
+# A test is never weakened silently (F.19): each half of the pair is reverted, one mutant at a
+# time, and each mutant is killed by the proofs that see the behaviour it removes.
+
+[[mutants]]
+id = "undeclared-weakening-ignored"
+file = "policies/runs/test_weakening/test_weakening.rego"
+before = 'not declared(weakening.target)'
+after = 'weakening.target == "never"'
+killers = [
+  "tests/test_test_weakening.py::test_a_removed_proof_without_an_exception_is_refused",
+  "tests/test_test_weakening.py::test_a_new_skip_or_xfail_without_an_exception_is_refused",
+  "tests/test_test_weakening.py::test_a_removed_mutant_or_killer_without_an_exception_is_refused",
+]
+
+[[mutants]]
+id = "expiry-ignored"
+file = "policies/runs/test_weakening/test_weakening.rego"
+before = 'exception.expires >= input.test_weakening.today'
+after = 'exception.target == exception.target'
+killers = ["tests/test_test_weakening.py::test_an_expired_exception_is_refused"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/proof_weakening.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_test_weakening.py::test_a_removed_proof_without_an_exception_is_refused"]
