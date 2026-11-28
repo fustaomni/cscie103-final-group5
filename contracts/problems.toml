@@ -2775,6 +2775,16 @@ title = "The gate workflow declares a workflow_dispatch trigger"
 severity = "error"
 
 [[problems]]
+code = "ERR_JOB_DAG_DRIFT"
+title = "Every job task depends exactly as the declared DAG says"
+severity = "error"
+
+[[problems]]
+code = "ERR_JOB_DAG_UNSOURCED_READ"
+title = "Every table a task reads is written by a task upstream of it"
+severity = "error"
+
+[[problems]]
 code = "ERR_CI_DISPATCH_NO_PR"
 title = "There is a pull request to dispatch on"
 severity = "error"
@@ -3020,8 +3030,28 @@ title = "Each of the seven sources is declared in contracts/source-approvals.tom
 severity = "error"
 
 [[problems]]
+code = "ERR_IDENTITY_UNPROBED"
+title = "Every identity declares the probe that proves it"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_UNGRANTED"
+title = "A probe expects only access the authorization matrix grants"
+severity = "error"
+
+[[problems]]
 code = "ERR_GRANT_UNDECLARED"
 title = "A grant is made only to a principal a role declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_REGIONAL_CASE_UNDECLARED"
+title = "Every required regional case is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_REGIONAL_CASE_NO_ROWS"
+title = "Every regional case names the rows its reader must see"
 severity = "error"
 
 [[problems]]
