@@ -2893,3 +2893,53 @@ severity = "error"
 code = "ERR_TRAILER_UNDECLARED"
 title = "Every trailer key is declared"
 severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_NAMES_INPUT_MISSING"
+title = "The observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_NAME_HARDCODED"
+title = "A catalog or schema name is a bundle substitution, never a literal"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACTS_GATE_CODE_BEFORE_SCHEMA"
+title = "A layer holds code only once its schema is agreed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACTS_GATE_INPUT_MISSING"
+title = "The contracts gate observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_DRAFT"
+title = "The governing contract is approved"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_LATE"
+title = "The governing contract was approved before the merge-base"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_CHANGED_AFTER_APPROVAL"
+title = "An approval holds only at the bytes it approved"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_FAMILY_UNDECLARED"
+title = "A contract names a declared family"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_REGISTRY_INPUT_MISSING"
+title = "The registry observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_SELF_APPROVED"
+title = "The role that wrote a contract never approves it"
+severity = "error"
