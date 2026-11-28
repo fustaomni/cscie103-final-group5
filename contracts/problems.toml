@@ -2988,3 +2988,13 @@ severity = "error"
 code = "ERR_CONTRACT_SELF_APPROVED"
 title = "The role that wrote a contract never approves it"
 severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_NOT_SATISFIED"
+title = "A role is recorded onboarded only by a satisfied nix:contract run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_RECORD_INCOMPLETE"
+title = "Every onboarding record names its platform and its run"
+severity = "error"

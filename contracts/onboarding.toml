@@ -1,0 +1,10 @@
+# contracts/onboarding.toml
+# Each role's machine, recorded onboarded only by a satisfied nix:contract run (A.23). A record
+# names the role, the platform nix:contract reported, its outcome and its run id.
+contract = "onboarding/v1"
+
+[[records]]
+role = "data-engineer-platform"
+platform = "aarch64-darwin"
+outcome = "satisfied"
+run_id = "b188d4e2-902e-4552-a9e3-9c8c329e3701"
