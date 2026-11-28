@@ -22,7 +22,7 @@ declared(source) if {
 deny contains denial if {
 	some source in input.source_approval.touched
 	not approved(source)
-	said := sprintf("an ingestion change touches %s, which is not approved", [source])
+	said := $"an ingestion change touches {source}, which is not approved"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
 
@@ -35,7 +35,7 @@ deny contains denial if {
 	some approval in input.source_approval.approvals
 	approval.source == source
 	approval.schema_hash == ""
-	said := sprintf("an ingestion change touches %s, whose schema hash is missing", [source])
+	said := $"an ingestion change touches {source}, whose schema hash is missing"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
 
@@ -46,6 +46,6 @@ deny contains denial if {
 deny contains denial if {
 	some source in input.source_approval.expected
 	not declared(source)
-	said := sprintf("%s is one of the seven sources, but no approval declares it", [source])
+	said := $"{source} is one of the seven sources, but no approval declares it"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
