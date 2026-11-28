@@ -1,0 +1,69 @@
+# contracts/smoke-test.toml
+# The integration smoke test (A.16): the nine checks on timeline page 5 that prove the job's
+# identity, groups, deploy path and alerts before the walking skeleton is built on them.
+# An outcome is PASS, FAIL or NOT_RUN. A PASS or FAIL cites the run id or log that shows it;
+# a FAIL switches to the fallback named here, and the slide states which one was taken.
+contract = "smoke-test/v1"
+
+[[checks]]
+name = "run-as: a service principal is the job's run-as identity"
+owner = "Phong"
+backup = "Amha"
+fallback = "REDUCED-ISOLATION: the job runs as Phong, a person, stated on the slide"
+outcome = "NOT_RUN"
+
+[[checks]]
+name = "groups: the two account groups exist and hold their grants"
+owner = "Phong"
+backup = "Amha"
+fallback = "SELECT to account users; the filter checks is_member() on two local groups; PARTIAL"
+outcome = "NOT_RUN"
+
+[[checks]]
+name = "deploy: the bundle deploys from GitHub Actions by OIDC federation"
+owner = "Phong"
+backup = "Amha"
+fallback = "the service principal's OAuth secret, else a scoped short-lived token, as a secret"
+outcome = "NOT_RUN"
+
+[[checks]]
+name = "layers: the job identity reads the Volume, writes every layer, refreshes the dashboard"
+owner = "Phong"
+backup = "Amha"
+fallback = "on LOCATION_OVERLAP, the working checkpoint location is recorded before Nov 22"
+outcome = "NOT_RUN"
+
+[[checks]]
+name = "repair: a run is started and repaired as Amha"
+owner = "Phong"
+backup = "Amha"
+fallback = "the page 17 fallback for run access, stated on the slide"
+outcome = "NOT_RUN"
+
+[[checks]]
+name = "scoring: one row is scored with the baseline through mlflow.pyfunc.spark_udf"
+owner = "Phong"
+backup = "Amha"
+fallback = "the page 17 fallback for scoring, stated on the slide"
+outcome = "NOT_RUN"
+
+[[checks]]
+name = "stream: a file-arrival trigger runs the stream and discovery_time is not NULL"
+owner = "Phong"
+backup = "Amha"
+fallback = "DETECTION LAG = N/A, never imputed"
+outcome = "NOT_RUN"
+
+[[checks]]
+name = "publish: the seven publication cases pass on row-filtered report_published"
+owner = "Phong"
+backup = "Amha"
+fallback = "the MERGE fallback, run through the same seven cases"
+outcome = "NOT_RUN"
+
+[[checks]]
+name = "alerts: Slack and email each deliver a task failure on their own"
+owner = "Phong"
+backup = "Amha"
+fallback = "email alone must pass before Sun Nov 22"
+outcome = "NOT_RUN"

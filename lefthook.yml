@@ -64,6 +64,9 @@ commit-msg:
     # --no-verify skips this; the gate, which CI runs, does not.
     - name: plan steps
       run: mise run plan:trailers {1}
+    # ONLY THE TRAILERS contracts/trailers.toml DECLARES (D.540), judged as the message is written.
+    - name: declared trailers
+      run: mise run commit:message {1}
 
 pre-push:
   jobs:

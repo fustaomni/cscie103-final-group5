@@ -49,6 +49,9 @@ from pr import merge_when_green
 from verify_export import fetch_export, verify
 
 ROOT = Path(__file__).resolve().parent.parent
+# A SCOPED SUBJECT, NEVER key: value (D.548). GitHub writes the promotion's merge commit with
+# this title as its last paragraph, and git reads an unscoped key: value line as a trailer.
+PROMOTION_TITLE = "chore(release): promote develop to main"
 NOTEBOOK_PATH = re.compile(
     r"/assignments/(?P<assignment>[^/]+)/notebooks/(?P<notebook>[^/.]+)(?:\.py)?$"
 )
@@ -174,7 +177,7 @@ def promote_develop_to_main() -> None:
             "--head",
             "develop",
             "--title",
-            "release: promote develop to main",
+            PROMOTION_TITLE,
             "--body",
             "Automated by `mise run release`. Export and tag follow.",
         )

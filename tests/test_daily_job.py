@@ -1,0 +1,206 @@
+# tests/test_daily_job.py
+"""One daily job runs the pipeline's tasks in sequence, one run at a time, on serverless (A.14).
+
+ONE RUN AT A TIME, AND NONE LOST. Databricks skips a run that starts while the job is already at
+its maximum concurrent runs unless the job queues, so the job allows one run and queues the next:
+a second trigger waits for the first instead of overlapping it or vanishing.
+
+IN SEQUENCE, ON THE PACKAGE'S WHEEL. Each task after the first depends on exactly the one before
+it, and names an environment whose dependencies install the wheel built from src/, so every task
+runs the same prosumers_pipeline code the tests import.
+"""
+
+from __future__ import annotations
+
+import importlib
+import itertools
+import tomllib
+from pathlib import Path
+
+import yaml
+
+from contract_base import Reading, from_document
+from nonvacuous import nonempty
+
+ROOT = Path(__file__).resolve().parent.parent
+JOB = ROOT / "resources" / "daily_job.yml"
+
+
+class _Queue(Reading):
+    enabled: bool = False
+
+
+class _Upstream(Reading):
+    task_key: str
+
+
+class _Wheel(Reading):
+    package_name: str
+    entry_point: str
+
+
+class _Task(Reading):
+    task_key: str
+    environment_key: str | None = None
+    depends_on: tuple[_Upstream, ...] = ()
+    python_wheel_task: _Wheel | None = None
+
+
+class _Spec(Reading):
+    dependencies: tuple[str, ...] = ()
+
+
+class _Environment(Reading):
+    environment_key: str
+    spec: _Spec
+
+
+class _Job(Reading):
+    max_concurrent_runs: int | None = None
+    queue: _Queue | None = None
+    tasks: tuple[_Task, ...] = ()
+    environments: tuple[_Environment, ...] = ()
+
+
+class _Resources(Reading):
+    jobs: dict[str, _Job]
+
+
+class _Bundle(Reading):
+    resources: _Resources
+
+
+def _job() -> _Job:
+    assert JOB.is_file(), JOB
+    document = yaml.safe_load(JOB.read_text(encoding="utf-8"))
+    jobs = from_document(_Bundle, document).resources.jobs
+    assert len(jobs) == 1, sorted(jobs)
+    return next(iter(jobs.values()))
+
+
+class _Rule(Reading):
+    metric: str
+    op: str
+    value: int
+
+
+class _Health(Reading):
+    rules: tuple[_Rule, ...] = ()
+
+
+class _Mail(Reading):
+    on_failure: tuple[str, ...] = ()
+    on_duration_warning_threshold_exceeded: tuple[str, ...] = ()
+
+
+class _Destination(Reading):
+    id: str
+
+
+class _Hooks(Reading):
+    on_failure: tuple[_Destination, ...] = ()
+    on_duration_warning_threshold_exceeded: tuple[_Destination, ...] = ()
+
+
+class _Budget(Reading):
+    task_key: str
+    timeout_seconds: int | None = None
+    max_retries: int | None = None
+    min_retry_interval_millis: int | None = None
+
+
+class _Watched(Reading):
+    timeout_seconds: int | None = None
+    health: _Health | None = None
+    email_notifications: _Mail | None = None
+    webhook_notifications: _Hooks | None = None
+    tasks: tuple[_Budget, ...] = ()
+
+
+class _WatchedJobs(Reading):
+    jobs: dict[str, _Watched]
+
+
+class _WatchedBundle(Reading):
+    resources: _WatchedJobs
+
+
+def test_every_alert_path_and_time_budget_is_declared() -> None:
+    """F.3: a 2-hour job with a 60-minute warning, 60-minute tasks retried once after 5 minutes,
+    and failure and warning alerts that reach email and a Slack destination independently."""
+    document = yaml.safe_load(JOB.read_text(encoding="utf-8"))
+    (job,) = from_document(_WatchedBundle, document).resources.jobs.values()
+    assert job.timeout_seconds == 7200, job.timeout_seconds
+    assert job.health is not None, job
+    warning = _Rule(metric="RUN_DURATION_SECONDS", op="GREATER_THAN", value=3600)
+    assert warning in job.health.rules, job.health
+    for task in nonempty(job.tasks):
+        budget = (task.timeout_seconds, task.max_retries, task.min_retry_interval_millis)
+        assert budget == (3600, 1, 300000), task
+    assert job.email_notifications is not None, job
+    assert job.email_notifications.on_failure, job.email_notifications
+    assert job.email_notifications.on_duration_warning_threshold_exceeded, job
+    assert job.webhook_notifications is not None, job
+    assert job.webhook_notifications.on_failure, job.webhook_notifications
+    assert job.webhook_notifications.on_duration_warning_threshold_exceeded, job
+
+
+def test_a_second_run_queues_instead_of_running_or_being_skipped() -> None:
+    """One run at a time, and a run that arrives meanwhile waits in the queue."""
+    job = _job()
+    assert job.max_concurrent_runs == 1, job.max_concurrent_runs
+    assert job.queue is not None, job
+    assert job.queue.enabled, job.queue
+
+
+def test_every_task_depends_on_the_one_before_and_names_its_environment() -> None:
+    """A chain of tasks, each on an environment that installs the package's wheel."""
+    job = _job()
+    tasks = nonempty(job.tasks)
+    assert tasks[0].depends_on == (), tasks[0]
+    for before, task in nonempty(tuple(itertools.pairwise(tasks))):
+        assert [one.task_key for one in task.depends_on] == [before.task_key], task
+    wheels = {
+        one.environment_key
+        for one in job.environments
+        if any(dependency.endswith(".whl") for dependency in one.spec.dependencies)
+    }
+    for task in nonempty(tasks):
+        assert task.environment_key in wheels, (task.task_key, sorted(wheels))
+
+
+def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
+    """Each task finds its function in the wheel's metadata, never by importing a dashed name."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))["bundle"]
+    assert bundle["name"] == project["name"], (bundle["name"], project["name"])
+    points = project["entry-points"]["packages"]
+    for task in nonempty(_job().tasks):
+        wheel = task.python_wheel_task
+        assert wheel is not None, task.task_key
+        assert wheel.package_name == "${bundle.name}", wheel
+        module, _, function = points[wheel.entry_point].partition(":")
+        assert callable(getattr(importlib.import_module(module), function)), wheel
+
+
+# F.2: the stages the daily DAG runs, in the order the delivery timeline gives them.
+STAGES = (
+    "admit_files",
+    "ingest_silver",
+    "manifest",
+    "dispositions",
+    "gold_merge",
+    "features",
+    "score",
+    "report_staging",
+    "verify",
+    "publish",
+    "probe",
+    "reconcile",
+    "refresh",
+)
+
+
+def test_the_dag_runs_every_stage_in_order() -> None:
+    """F.2: each stage is one task, named once, in order; the chain proof keeps them in sequence."""
+    assert tuple(task.task_key for task in nonempty(_job().tasks)) == STAGES

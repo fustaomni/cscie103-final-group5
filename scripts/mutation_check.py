@@ -28,7 +28,7 @@ import tomllib
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from contract_base import Contract, from_document
 from gitenv import git
@@ -227,6 +227,17 @@ def _summary(evidence: MutationEvidence) -> dict[str, object]:
     }
 
 
+def _reason(problem: OSError | ValueError) -> str:
+    """Every validation error as `location: message`, never only their count (D.536)."""
+    if isinstance(problem, ValidationError):
+        named = (
+            f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}"
+            for error in problem.errors()
+        )
+        return "; ".join(named)
+    return str(problem).splitlines()[0]
+
+
 def main(argv: list[str] | None = None) -> int:
     """mutation:check <spec.toml> -- the evidence judged, decided, and enforced."""
     args = sys.argv[1:] if argv is None else argv
@@ -238,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
         evidence = observe(from_document(MutationSpec, tomllib.loads(text)))
     except (OSError, ValueError) as problem:
         # UNREADABLE INPUT IS UNKNOWN: the decision halts, no traceback stands in for one.
-        found = unknown("mutation", ENTRYPOINT, POLICY, str(problem).splitlines()[0])
+        found = unknown("mutation", ENTRYPOINT, POLICY, _reason(problem))
     else:
         found = evaluate(evidence, "mutation", POLICY, ENTRYPOINT)
         summary = _summary(evidence)

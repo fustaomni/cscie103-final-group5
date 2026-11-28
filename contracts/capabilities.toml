@@ -622,6 +622,12 @@ implementation = "scripts/plan_files.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "commit:message"
+version = "1.0.0"
+implementation = "scripts/commit_message.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "plan:trailers"
 version = "1.0.0"
 implementation = "scripts/plan_trailers.py"

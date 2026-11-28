@@ -4,7 +4,7 @@
 [[mutants]]
 id = "hunks-dropped"
 file = "scripts/source_diff.py"
-before = "            hunks=tuple(_hunk(hunk) for hunk in patched),"
+before = "            hunks=_hunks(whole, name),"
 after = "            hunks=(),"
 killers = ["tests/test_source_diff.py::test_a_modified_file_reports_each_hunk_with_its_added_and_removed_lines"]
 
