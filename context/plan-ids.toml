@@ -109,4 +109,5 @@ issued = [
   { id = "X.5", first_title = "Gold aggregates are not materialized views" },
   { id = "X.6", first_title = "No metric view layer over report_published" },
   { id = "X.7", first_title = "No Data Vault model" },
+  { id = "A.23", first_title = "The data-engineer-ingestion role's machine runs the project toolchain: nix:bootstrap installs Nix, nix:contract passes and setup completes in a fresh worktree, recorded in contracts/onboarding.toml with the role, the platform, the nix:contract verdict and its run id, and a proof refuses a role recorded onboarded without a passing nix:contract run (owner data-engineer-ingestion, backup data-engineer-platform, due Sun Nov 29)" },
 ]
