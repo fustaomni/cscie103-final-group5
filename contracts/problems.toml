@@ -2988,3 +2988,13 @@ severity = "error"
 code = "ERR_CONTRACT_SELF_APPROVED"
 title = "The role that wrote a contract never approves it"
 severity = "error"
+
+[[problems]]
+code = "ERR_GRANT_UNDECLARED"
+title = "A grant is made only to a principal a role declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLE_OUTSIDE_ROW"
+title = "A role is granted only the actions its row permits"
+severity = "error"
