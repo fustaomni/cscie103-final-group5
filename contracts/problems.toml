@@ -2990,6 +2990,21 @@ title = "The role that wrote a contract never approves it"
 severity = "error"
 
 [[problems]]
+code = "ERR_SKELETON_CHECK_DROPPED"
+title = "Every governed check is still declared by the skeleton"
+severity = "error"
+
+[[problems]]
+code = "ERR_SKELETON_CHECK_UNGOVERNED"
+title = "Every skeleton check names the contract that governs it"
+severity = "error"
+
+[[problems]]
+code = "ERR_SKELETON_CONTRACT_UNREGISTERED"
+title = "A check names only a contract the registry holds"
+severity = "error"
+
+[[problems]]
 code = "ERR_SOURCE_NOT_APPROVED"
 title = "An ingestion change touches only approved sources"
 severity = "error"
