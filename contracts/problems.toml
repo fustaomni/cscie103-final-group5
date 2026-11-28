@@ -2905,6 +2905,21 @@ title = "A catalog or schema name is a bundle substitution, never a literal"
 severity = "error"
 
 [[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_APPROVAL_UNPROVEN"
+title = "An approval is a merged pull request whose required checks passed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_APPROVAL_STALE"
+title = "An approval counts only for the head that passed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_POLICY_NOT_BASE"
+title = "The gate judges with the base branch policy"
+severity = "error"
+
+[[problems]]
 code = "ERR_CONTRACTS_GATE_CODE_BEFORE_SCHEMA"
 title = "A layer holds code only once its schema is agreed"
 severity = "error"

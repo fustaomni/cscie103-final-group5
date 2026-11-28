@@ -22,6 +22,8 @@ candidates = [
   { source = "REGISTRY", ref = "load-bearing order step 1", text = "GOV-001, contract before code, is the first pre-merge gate and every other contract depends on it", maps_to = ["C.1"] },
   { source = "REGISTRY", ref = "load-bearing order wave A", text = "the load-bearing order names twelve pre-merge gates that need only the contracts gate; the order itself, GOV-002 and GOV-003 had no plan step, so they are registered before any gate code", maps_to = ["F.18", "F.19", "F.20"] },
   { source = "TEMPLATE", ref = "cscie103-data-engineering 133091fb0d7e8e8fe6dd044e3d5fba7fbabdcf4c", text = "What the template gained since 44e608b that this project lacks: D.552 declares Plan-Step as the only trailer key, retiring the co-author key, its address list, its rule and its problem code", maps_to = ["A.22"] },
+  { source = "REGISTRY", ref = "load-bearing order wave A, steps 5, 11 to 18 and 29", text = "SEC-001, SRC-001 to SRC-007 and INT-001 need only GOV-001 at pre-merge; with GOV-001 merged they are registered before any gate code, one step per gate family", maps_to = ["C.16", "D.14", "F.21"] },
+  { source = "TEAM", ref = "data-engineer-ingestion onboarding, Fri Nov 27", text = "The ingestion role cannot run any project task until Nix is installed and nix:contract passes on that machine", maps_to = ["A.23"] },
 ]
 
 [[sources]]
