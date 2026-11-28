@@ -143,14 +143,14 @@ done_when = [
 ]
 [[steps]]
 id = "A.12"
-title = "A merge into develop or main needs one approving review from a code owner named in .github/CODEOWNERS, once the collaborators have accepted, applied by repo:configure and judged by check:ruleset"
+title = "A merge into develop or main needs no approving review: the pull request rule requires 0 approvals and the quality gate is the required check, pinned to its app and strict, applied by repo:configure and judged by check:ruleset"
 thread = "A"
 depends_on = ["A.8"]
 because = { "A.8" = "a code owner must already hold write access, so collaborators accept before review is required" }
 branch = "feature/code-owner-review"
 done_when = [
   { kind = "task", name = "repo:configure" },
-  { kind = "proof", test = "tests/test_review_rules.py::test_a_merge_needs_a_code_owner_approval" },
+  { kind = "proof", test = "tests/test_review_rules.py::test_a_merge_needs_no_review_and_the_quality_gate" },
 ]
 [[steps]]
 id = "A.13"
@@ -380,7 +380,14 @@ because = { "A.13" = "the package whose layers the schemas govern" }
 branch = "feature/contracts-gate"
 done_when = [
   { kind = "path", path = "contracts/schemas/layers.toml" },
+  { kind = "path", path = "contracts/mutations/c1.toml" },
   { kind = "proof", test = "tests/test_contracts_gate.py::test_every_layer_schema_is_a_contract_approved_before_its_code" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_code_governed_by_a_draft_contract_is_refused" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_an_approval_is_a_merged_pull_request_whose_required_checks_passed" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_a_contract_approved_after_the_merge_base_is_refused" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_an_approval_counts_only_for_the_head_that_passed" },
+  { kind = "proof", test = "tests/test_contract_registry.py::test_an_edit_after_approval_returns_the_contract_to_draft" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_the_gate_judges_with_the_base_branch_policy" },
 ]
 [[steps]]
 id = "C.2"
