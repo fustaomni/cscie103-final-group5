@@ -2775,6 +2775,21 @@ title = "The gate workflow declares a workflow_dispatch trigger"
 severity = "error"
 
 [[problems]]
+code = "ERR_TEST_WEAKENED_UNDECLARED"
+title = "A weakened test is declared in contracts/test-exceptions.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_EXCEPTION_EXPIRED"
+title = "A test exception is honoured only until it expires"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_WEAKENING_POLICY_NOT_BASE"
+title = "A range is judged with the policy at its base"
+severity = "error"
+
+[[problems]]
 code = "ERR_JOB_DAG_DRIFT"
 title = "Every job task depends exactly as the declared DAG says"
 severity = "error"

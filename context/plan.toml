@@ -1118,7 +1118,7 @@ title = "A test is never weakened silently: over a pull request's range, runs.te
 thread = "F"
 depends_on = ["C.1"]
 because = { "C.1" = "the contracts gate whose proofs a weakened test would silently disarm" }
-branch = "feature/test-weakening"
+branch = "feature/test-weakening-v2"
 done_when = [
   { kind = "path", path = "contracts/test-exceptions.toml" },
   { kind = "path", path = "contracts/mutations/f19.toml" },

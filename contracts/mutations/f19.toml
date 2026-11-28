@@ -1,0 +1,31 @@
+# contracts/mutations/f19.toml
+# A test is never weakened silently (F.19): each half of the pair is reverted, one mutant at a
+# time, and each is killed by the proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "undeclared-weakening-ignored"
+file = "policies/runs/test_weakening/test_weakening.rego"
+before = 'not declared(found)'
+after = 'declared(found)'
+killers = ["tests/test_test_weakening.py::test_a_removed_proof_without_an_exception_is_refused"]
+
+[[mutants]]
+id = "expiry-ignored"
+file = "policies/runs/test_weakening/test_weakening.rego"
+before = 'exception.expires >= input.test_weakening.today'
+after = 'exception.expires != ""'
+killers = ["tests/test_test_weakening.py::test_an_expired_exception_is_refused"]
+
+[[mutants]]
+id = "judged-by-head-policy"
+file = "scripts/weakening.py"
+before = 'policy_ref=base,'
+after = 'policy_ref=head,'
+killers = ["tests/test_test_weakening.py::test_the_range_is_judged_with_the_base_branch_policy"]
+
+[[mutants]]
+id = "skip-marks-unseen"
+file = "scripts/weakening.py"
+before = 'inner.attr in MARKERS'
+after = 'inner.attr in ()'
+killers = ["tests/test_test_weakening.py::test_a_new_skip_or_xfail_without_an_exception_is_refused"]
