@@ -2895,6 +2895,16 @@ title = "Every trailer key is declared"
 severity = "error"
 
 [[problems]]
+code = "ERR_BUNDLE_NAMES_INPUT_MISSING"
+title = "The observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_NAME_HARDCODED"
+title = "A catalog or schema name is a bundle substitution, never a literal"
+severity = "error"
+
+[[problems]]
 code = "ERR_CONTRACTS_GATE_CODE_BEFORE_SCHEMA"
 title = "A layer holds code only once its schema is agreed"
 severity = "error"
