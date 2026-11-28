@@ -24,6 +24,8 @@ candidates = [
   { source = "TEMPLATE", ref = "cscie103-data-engineering 133091fb0d7e8e8fe6dd044e3d5fba7fbabdcf4c", text = "What the template gained since 44e608b that this project lacks: D.552 declares Plan-Step as the only trailer key, retiring the co-author key, its address list, its rule and its problem code", maps_to = ["A.22"] },
   { source = "REGISTRY", ref = "load-bearing order wave A, steps 5, 11 to 18 and 29", text = "SEC-001, SRC-001 to SRC-007 and INT-001 need only GOV-001 at pre-merge; with GOV-001 merged they are registered before any gate code, one step per gate family", maps_to = ["C.16", "D.14", "F.21"] },
   { source = "TEAM", ref = "data-engineer-ingestion onboarding, Fri Nov 27", text = "The ingestion role cannot run any project task until Nix is installed and nix:contract passes on that machine", maps_to = ["A.23"] },
+  { source = "REGISTRY", ref = "load-bearing order wave B", text = "with GOV-001 and the load-bearing order merged, the order's next pre-merge gates are registered before any gate code: INT-006 needs only GOV-001; GOV-005, GOV-004, INT-002, INT-003, SEC-004 and INT-007 wait on the wave A gate each names", maps_to = ["F.22", "F.23", "F.24", "F.25", "F.26", "D.15", "D.16"] },
+  { source = "REGISTRY", ref = "load-bearing order planned", text = "the load-bearing order schedules 279 obligations, 93 contracts each pre-merge, runtime and release, but the plan holds steps for only some pre-merge ones; every obligation is registered as a plan step before its gate is implemented, generated from the order rather than typed, and its coverage is held by a gate", maps_to = ["F.27"] },
 ]
 
 [[sources]]

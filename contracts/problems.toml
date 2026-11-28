@@ -3003,3 +3003,23 @@ severity = "error"
 code = "ERR_SOURCE_UNDECLARED"
 title = "Each of the seven sources is declared in contracts/source-approvals.toml"
 severity = "error"
+
+[[problems]]
+code = "ERR_GRANT_UNDECLARED"
+title = "A grant is made only to a principal a role declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLE_OUTSIDE_ROW"
+title = "A role is granted only the actions its row permits"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_NOT_SATISFIED"
+title = "A role is recorded onboarded only by a satisfied nix:contract run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_RECORD_INCOMPLETE"
+title = "Every onboarding record names its platform and its run"
+severity = "error"
