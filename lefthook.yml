@@ -57,6 +57,10 @@ pre-commit:
     # catching is a commit touching something else while a manifest is already gone or edited.
     - name: course files
       run: mise run check:course-files
+    # EVERY CONTRACT GOVERNED, EVERY COMMIT, NO GLOB (D.611): a contract edited after its approval
+    # returns to draft whatever else the commit touches.
+    - name: contract registry
+      run: mise run check:contract-registry
 
 commit-msg:
   jobs:

@@ -1,0 +1,70 @@
+{
+  "ids": [
+    "contract-before-code/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "GovernedStep": {
+        "additionalProperties": false,
+        "description": "One plan step the range names, with the contract that governs it.",
+        "properties": {
+          "approved_in_range": {
+            "title": "Approved In Range",
+            "type": "boolean"
+          },
+          "contract": {
+            "title": "Contract",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "approved"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "contract",
+          "state",
+          "approved_in_range"
+        ],
+        "title": "GovernedStep",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "contract-before-code/v1: a pull request's governed steps, seen at its merge-base.",
+    "properties": {
+      "base": {
+        "title": "Base",
+        "type": "string"
+      },
+      "contract": {
+        "const": "contract-before-code/v1",
+        "default": "contract-before-code/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "steps": {
+        "items": {
+          "$ref": "#/$defs/GovernedStep"
+        },
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "base",
+      "steps"
+    ],
+    "title": "ContractBeforeCode",
+    "type": "object"
+  }
+}

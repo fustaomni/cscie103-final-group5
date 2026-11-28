@@ -417,6 +417,12 @@ description = "Evaluate this repo's own tasks against the policies"
 # input proves the repo obeys its own rules.
 run = "uv run --no-sync python scripts/evaluate_policies.py"
 
+[tasks."check:contract-registry"]
+description = "Refuse a contract in an undeclared family, changed after its approval, or approved by its author"
+# D.611: contract-registry/v1 is the evidence and the registry policy decides; it runs on every
+# commit with no glob, because a contract can change in any file the registry names.
+run = "uv run --no-sync python scripts/check_contract_registry.py"
+
 [tasks."deps:install"]
 description = "Install exactly what uv.lock pins, refusing a lock that no longer resolves"
 # --locked, NOT --frozen: --frozen installs a stale lock without complaint and
