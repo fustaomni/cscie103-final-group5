@@ -1,0 +1,102 @@
+{
+  "ids": [
+    "environment-portability/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "ResourceValue": {
+        "additionalProperties": false,
+        "description": "One string a bundle resource file sets, with the key it is set under.",
+        "properties": {
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "key",
+          "value"
+        ],
+        "title": "ResourceValue",
+        "type": "object"
+      },
+      "Target": {
+        "additionalProperties": false,
+        "description": "One deploy target: its catalog, schema prefix and deploying identity.",
+        "properties": {
+          "catalog": {
+            "title": "Catalog",
+            "type": "string"
+          },
+          "identity": {
+            "title": "Identity",
+            "type": "string"
+          },
+          "schema_prefix": {
+            "title": "Schema Prefix",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "catalog",
+          "schema_prefix",
+          "identity"
+        ],
+        "title": "Target",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "environment-portability/v1: the declared targets beside what the bundle names.",
+    "properties": {
+      "bundle_targets": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Bundle Targets",
+        "type": "array"
+      },
+      "contract": {
+        "const": "environment-portability/v1",
+        "default": "environment-portability/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "items": {
+          "$ref": "#/$defs/Target"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "values": {
+        "items": {
+          "$ref": "#/$defs/ResourceValue"
+        },
+        "title": "Values",
+        "type": "array"
+      }
+    },
+    "required": [
+      "declared",
+      "bundle_targets",
+      "values"
+    ],
+    "title": "Portability",
+    "type": "object"
+  }
+}
