@@ -1,0 +1,16 @@
+# contracts/mutations/f4.toml
+# F.4: no bundle resource hardcodes a catalog or schema name.
+
+[[mutants]]
+id = "resources-unread"
+file = "scripts/bundle_names.py"
+before = "    return found + sorted((root / \"resources\").glob(\"*.yml\"))"
+after = "    return found"
+killers = ["tests/test_ci_bundle.py::test_no_resource_hardcodes_a_catalog_or_schema"]
+
+[[mutants]]
+id = "names-dropped"
+file = "scripts/bundle_names.py"
+before = "    return BundleNames(files=names, uses=tuple(uses))"
+after = "    return BundleNames(files=names, uses=())"
+killers = ["tests/test_ci_bundle.py::test_no_resource_hardcodes_a_catalog_or_schema"]
