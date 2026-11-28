@@ -4,10 +4,56 @@
   ],
   "json_schema": {
     "$defs": {
+      "Approval": {
+        "additionalProperties": false,
+        "description": "The pull request that approved a contract, and the head its required checks passed on.",
+        "properties": {
+          "checks_passed": {
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          },
+          "merged": {
+            "title": "Merged",
+            "type": "boolean"
+          },
+          "passed_head": {
+            "title": "Passed Head",
+            "type": "string"
+          },
+          "pr": {
+            "title": "Pr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pr",
+          "merged",
+          "checks_passed",
+          "head",
+          "passed_head"
+        ],
+        "title": "Approval",
+        "type": "object"
+      },
       "GovernedStep": {
         "additionalProperties": false,
         "description": "One plan step the range names, with the contract that governs it.",
         "properties": {
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Approval"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "approved_in_range": {
             "title": "Approved In Range",
             "type": "boolean"
@@ -51,6 +97,18 @@
         "default": "contract-before-code/v1",
         "title": "Contract",
         "type": "string"
+      },
+      "policy_ref": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Policy Ref"
       },
       "steps": {
         "items": {
