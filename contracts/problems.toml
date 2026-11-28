@@ -3078,3 +3078,23 @@ severity = "error"
 code = "ERR_SECOND_RUN_CONTENT"
 title = "A second run over the same inputs keeps every content hash"
 severity = "error"
+
+[[problems]]
+code = "ERR_ENV_TARGET_UNDECLARED"
+title = "Every target the bundle deploys to is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_CATALOG_UNDECLARED"
+title = "A resource names its catalog only through the catalog variable"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_HOST_HARDCODED"
+title = "A resource never hardcodes a workspace host"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_PATH_HARDCODED"
+title = "A resource reaches a workspace or volume path only through a variable"
+severity = "error"
