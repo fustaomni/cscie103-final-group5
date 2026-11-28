@@ -2915,6 +2915,36 @@ title = "The contracts gate observation is supplied, never assumed"
 severity = "error"
 
 [[problems]]
+code = "ERR_LOAD_BEARING_ORDER_INPUT_MISSING"
+title = "The load-bearing order observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_PREREQUISITE_LATE"
+title = "A prerequisite is scheduled before the step that needs it"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_PREREQUISITE_UNSCHEDULED"
+title = "Every prerequisite is scheduled by some step"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_SCHEDULED_TWICE"
+title = "An obligation is scheduled once"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_OBLIGATION_MISSING"
+title = "Every contract has its PRE, RUN and REL obligation scheduled"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_STEP_GAP"
+title = "The steps are numbered without a gap"
+severity = "error"
+
+[[problems]]
 code = "ERR_CONTRACT_BEFORE_CODE_DRAFT"
 title = "The governing contract is approved"
 severity = "error"
