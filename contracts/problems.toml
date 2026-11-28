@@ -3025,6 +3025,16 @@ title = "A grant is made only to a principal a role declares"
 severity = "error"
 
 [[problems]]
+code = "ERR_REGIONAL_CASE_UNDECLARED"
+title = "Every required regional case is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_REGIONAL_CASE_NO_ROWS"
+title = "Every regional case names the rows its reader must see"
+severity = "error"
+
+[[problems]]
 code = "ERR_ROLE_OUTSIDE_ROW"
 title = "A role is granted only the actions its row permits"
 severity = "error"
