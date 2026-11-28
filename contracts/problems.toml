@@ -2990,6 +2990,21 @@ title = "The role that wrote a contract never approves it"
 severity = "error"
 
 [[problems]]
+code = "ERR_SOURCE_NOT_APPROVED"
+title = "An ingestion change touches only approved sources"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_SCHEMA_HASH_MISSING"
+title = "A source an ingestion change touches carries its schema hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_UNDECLARED"
+title = "Each of the seven sources is declared in contracts/source-approvals.toml"
+severity = "error"
+
+[[problems]]
 code = "ERR_GRANT_UNDECLARED"
 title = "A grant is made only to a principal a role declares"
 severity = "error"
