@@ -203,6 +203,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # EVERY CONTRACT GOVERNED (D.611). The pre-commit job is the fast path; this entry is the
+    # push and CI path, which a --no-verify commit cannot skip.
+    GateSpec(
+        name="contract registry",
+        command=("mise", "run", "check:contract-registry"),
+        runs_in_hooks=True,
+        timeout_seconds=300.0,
+    ),
     GateSpec(
         name="secrets (history)",
         command=("betterleaks", "git", "--redact", "--no-banner"),
