@@ -16,7 +16,7 @@ declared(id) if {
 deny contains denial if {
 	some id in input.regional_matrix.required
 	not declared(id)
-	said := sprintf("case %s is required but no case declares it", [id])
+	said := $"case {id} is required but no case declares it"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
 
