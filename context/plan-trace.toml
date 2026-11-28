@@ -20,6 +20,7 @@ candidates = [
   { source = "COURSE", ref = "CSCI E-103 Lectures 1 to 13, features no rubric line rewards", text = "Thirteen lecture reviews, each in two passes, kept an item only when a rubric line earns it. Items an existing step already holds became proofs on it: bronze keeps malformed rows with their file metadata (B.3), no MERGE target declares an identity column (B.8), the ERD's scale and cardinality come from table statistics (C.5), the Genie benchmark meets a declared accuracy (D.13), and scoring refuses input that breaks the model signature (E.6). Items no rubric line earns are declined (X.1 to X.7).", maps_to = ["X.1", "X.2", "X.3", "X.4", "X.5", "X.6", "X.7"] },
   { source = "REGISTRY", ref = "load-bearing order step 1", text = "GOV-001, contract before code, is the first pre-merge gate and every other contract depends on it", maps_to = ["C.1"] },
   { source = "REGISTRY", ref = "load-bearing order wave A", text = "the load-bearing order names twelve pre-merge gates that need only the contracts gate; the order itself, GOV-002 and GOV-003 had no plan step, so they are registered before any gate code", maps_to = ["F.18", "F.19", "F.20"] },
+  { source = "TEMPLATE", ref = "cscie103-data-engineering 133091fb0d7e8e8fe6dd044e3d5fba7fbabdcf4c", text = "What the template gained since 44e608b that this project lacks: D.552 declares Plan-Step as the only trailer key, retiring the co-author key, its address list, its rule and its problem code", maps_to = ["A.22"] },
 ]
 
 [[sources]]
