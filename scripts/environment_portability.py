@@ -70,6 +70,18 @@ class _Bundle(Reading):
     targets: dict[str, object] = Field(default_factory=dict)
 
 
+class _Resources(Reading):
+    """A resources/*.yml file, read for the resources it declares."""
+
+    resources: dict[str, object] = Field(default_factory=dict)
+
+
+def _resources(path: Path) -> dict[str, object]:
+    """One resource file's resources, parsed straight into its model at the boundary."""
+    text = path.read_text(encoding="utf-8")
+    return from_document(_Resources, yaml.safe_load(text)).resources
+
+
 def leaves(node: object, key: str = "") -> Iterator[tuple[str, str]]:
     """Every string in a parsed YAML document, with the key it sits under."""
     if isinstance(node, dict):
@@ -91,7 +103,7 @@ def observe(root: Path = ROOT) -> Portability:
     values = tuple(
         ResourceValue(file=str(path.relative_to(root)), key=key, value=value)
         for path in sorted((root / RESOURCES).glob("*.yml"))
-        for key, value in leaves(yaml.safe_load(path.read_text(encoding="utf-8")))
+        for key, value in leaves(_resources(path))
     )
     return Portability(
         declared=declared.targets, bundle_targets=tuple(bundle.targets), values=values
