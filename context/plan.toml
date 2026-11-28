@@ -1205,6 +1205,97 @@ done_when = [
   { kind = "proof", test = "tests/test_onboarding.py::test_a_role_onboarded_without_a_passing_nix_contract_run_is_refused" },
   { kind = "proof", test = "tests/test_onboarding.py::test_every_onboarding_record_names_its_platform_and_run" },
 ]
+[[steps]]
+id = "F.22"
+title = "Every environment the bundle deploys to is declared: contracts/environments.toml names each target with its catalog, schema prefix and deploying identity, environments/v1 validates it, and runs.environment_portability refuses a resource that names a workspace host, catalog or path outside the declared variables (INT-006) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["C.1"]
+because = { "C.1" = "the contracts gate the environment contract is approved through before any target is coded" }
+branch = "feature/environment-portability"
+done_when = [
+  { kind = "path", path = "contracts/environments.toml" },
+  { kind = "path", path = "contracts/mutations/f22.toml" },
+  { kind = "proof", test = "tests/test_environment_portability.py::test_a_resource_naming_an_undeclared_catalog_is_refused" },
+  { kind = "proof", test = "tests/test_environment_portability.py::test_a_hardcoded_workspace_host_is_refused" },
+  { kind = "proof", test = "tests/test_environment_portability.py::test_every_target_declares_its_catalog_and_identity" },
+]
+[[steps]]
+id = "F.23"
+title = "Every rubric line is judged in a declared state: contracts/rubric-states.toml declares the six acceptance states and each rubric line's state with its evidence, rubric-states/v1 validates it, and runs.rubric_acceptance refuses a line in an undeclared state or a line accepted without evidence on the ref (GOV-005) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.20"]
+because = { "F.20" = "the definition of done whose evidence an accepted rubric line must cite" }
+branch = "feature/rubric-acceptance"
+done_when = [
+  { kind = "path", path = "contracts/rubric-states.toml" },
+  { kind = "path", path = "contracts/mutations/f23.toml" },
+  { kind = "proof", test = "tests/test_rubric_acceptance.py::test_a_line_in_an_undeclared_state_is_refused" },
+  { kind = "proof", test = "tests/test_rubric_acceptance.py::test_an_accepted_line_without_evidence_is_refused" },
+]
+[[steps]]
+id = "F.24"
+title = "After the freeze only a declared exception changes the release: contracts/freeze-exceptions.toml declares each exception with its reason, approving step and expiry, freeze-exceptions/v1 validates it, and runs.freeze_exception refuses a change merged after the freeze without one and a release artifact whose digest differs from the one built at the freeze (GOV-004) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.19"]
+because = { "F.19" = "the declared-exception pattern a freeze exception follows" }
+branch = "feature/freeze-exception"
+done_when = [
+  { kind = "path", path = "contracts/freeze-exceptions.toml" },
+  { kind = "path", path = "contracts/mutations/f24.toml" },
+  { kind = "proof", test = "tests/test_freeze_exception.py::test_a_change_after_the_freeze_without_an_exception_is_refused" },
+  { kind = "proof", test = "tests/test_freeze_exception.py::test_a_release_artifact_with_another_digest_is_refused" },
+]
+[[steps]]
+id = "F.25"
+title = "A second run changes nothing: runs.idempotency refuses a pipeline change whose second run over the same inputs alters a business table's row count or content hash, judged from the run records of two consecutive runs that idempotency/v1 validates (INT-002) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.21"]
+because = { "F.21" = "the walking skeleton gate whose two runs this judges" }
+branch = "feature/two-run-idempotency"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f25.toml" },
+  { kind = "proof", test = "tests/test_idempotency.py::test_a_second_run_that_changes_a_row_count_is_refused" },
+  { kind = "proof", test = "tests/test_idempotency.py::test_a_second_run_that_changes_a_content_hash_is_refused" },
+]
+[[steps]]
+id = "F.26"
+title = "The job runs the declared DAG: contracts/job-dag.toml declares each task's upstream tasks and the tables it reads and writes, job-dag/v1 validates it, and runs.job_dag refuses a resources/daily_job.yml whose dependencies differ from it or a task that reads a table no upstream task writes (INT-003) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.21"]
+because = { "F.21" = "the walking skeleton gate whose job this DAG orders" }
+branch = "feature/job-dag"
+done_when = [
+  { kind = "path", path = "contracts/job-dag.toml" },
+  { kind = "path", path = "contracts/mutations/f26.toml" },
+  { kind = "proof", test = "tests/test_job_dag.py::test_a_dependency_the_dag_does_not_declare_is_refused" },
+  { kind = "proof", test = "tests/test_job_dag.py::test_a_task_reading_a_table_no_upstream_writes_is_refused" },
+]
+[[steps]]
+id = "D.15"
+title = "Each county-scoped reader sees exactly its rows: contracts/regional-matrix.toml declares the positive and negative cases a to l with each case's reader and expected rows, regional-matrix/v1 validates it, and runs.regional_matrix refuses a security change that leaves a case undeclared or a case without its expected rows (SEC-004) (owner bi-analyst, backup data-architect)"
+thread = "D"
+depends_on = ["D.14"]
+because = { "D.14" = "the authorization matrix whose readers each case names" }
+branch = "feature/regional-matrix"
+done_when = [
+  { kind = "path", path = "contracts/regional-matrix.toml" },
+  { kind = "path", path = "contracts/mutations/d15.toml" },
+  { kind = "proof", test = "tests/test_regional_matrix.py::test_a_security_change_leaving_a_case_undeclared_is_refused" },
+  { kind = "proof", test = "tests/test_regional_matrix.py::test_a_case_without_its_expected_rows_is_refused" },
+]
+[[steps]]
+id = "D.16"
+title = "Every identity that deploys or reads is proven before the pipeline runs: contracts/identity-smoke.toml declares each identity, its expected access and the probe that proves it, identity-smoke/v1 validates it, and runs.identity_smoke refuses a deployment change whose identity has no declared probe or whose probe expects access the authorization matrix does not grant (INT-007) (owner bi-analyst, backup data-architect)"
+thread = "D"
+depends_on = ["D.14"]
+because = { "D.14" = "the authorization matrix every probed identity's access must match" }
+branch = "feature/identity-smoke"
+done_when = [
+  { kind = "path", path = "contracts/identity-smoke.toml" },
+  { kind = "path", path = "contracts/mutations/d16.toml" },
+  { kind = "proof", test = "tests/test_identity_smoke.py::test_an_identity_without_a_probe_is_refused" },
+  { kind = "proof", test = "tests/test_identity_smoke.py::test_a_probe_expecting_ungranted_access_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
