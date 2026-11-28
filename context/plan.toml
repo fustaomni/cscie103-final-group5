@@ -199,6 +199,17 @@ done_when = [
   { kind = "proof", test = "tests/test_smoke_test.py::test_every_decided_check_names_its_evidence" },
 ]
 [[steps]]
+id = "A.17"
+title = "The walking skeleton's nine acceptance checks are declared in contracts/skeleton-acceptance.toml before it is built, each naming its component, its minimum real behavior, its owner and the evidence that passes it, in the order the timeline's acceptance contract lists them"
+thread = "A"
+depends_on = ["A.14"]
+because = { "A.14" = "the daily job whose two runs the integration check judges" }
+branch = "feature/skeleton-acceptance"
+done_when = [
+  { kind = "path", path = "contracts/skeleton-acceptance.toml" },
+  { kind = "proof", test = "tests/test_skeleton_acceptance.py::test_every_component_declares_its_owner_and_passing_evidence" },
+]
+[[steps]]
 id = "A.18"
 title = "The project follows the platform template at 0c03dd42175526a60c635f672dacb25bb3bd5e00: its resolved-bundle fixture writes the bundle root as <ROOT>, so the fixture captured in a worktree matches the gate's snapshot, shown by the imported proofs running in this project's suite"
 thread = "A"
@@ -1130,6 +1141,30 @@ done_when = [
   { kind = "proof", test = "tests/test_definition_of_done.py::test_a_step_without_a_declared_owner_and_backup_is_refused" },
   { kind = "proof", test = "tests/test_definition_of_done.py::test_a_backup_that_is_its_owner_is_refused" },
   { kind = "proof", test = "tests/test_definition_of_done.py::test_a_done_step_missing_evidence_for_one_entry_is_refused" },
+]
+[[steps]]
+id = "A.22"
+title = "The project follows the platform template at 133091fb0d7e8e8fe6dd044e3d5fba7fbabdcf4c: contracts/trailers.toml declares Plan-Step as the only trailer key, so a co-author trailer is refused as undeclared at commit-msg, at pre-push and in CI, shown by the imported proofs running in this project's suite"
+thread = "A"
+depends_on = ["A.20"]
+because = { "A.20" = "the template commit this update moves the project forward from" }
+branch = "feature/template-trailers-v2"
+done_when = [
+  { kind = "task", name = "template:update" },
+  { kind = "proof", test = "tests/test_trailers.py::test_a_co_author_is_refused_as_an_undeclared_trailer" },
+  { kind = "proof", test = "tests/test_trailers.py::test_the_declaration_names_plan_step_alone" },
+]
+[[steps]]
+id = "A.23"
+title = "The data-engineer-ingestion role's machine runs the project toolchain: nix:bootstrap installs Nix, nix:contract passes and setup completes in a fresh worktree, recorded in contracts/onboarding.toml with the role, the platform, the nix:contract verdict and its run id, and a proof refuses a role recorded onboarded without a passing nix:contract run (owner data-engineer-ingestion, backup data-engineer-platform, due Sun Nov 29)"
+thread = "A"
+depends_on = ["A.2"]
+because = { "A.2" = "the platform template pin whose flake.nix and nix tasks every role's machine must run before any task resolves a tool" }
+branch = "feature/team-nix"
+done_when = [
+  { kind = "path", path = "contracts/onboarding.toml" },
+  { kind = "proof", test = "tests/test_onboarding.py::test_a_role_onboarded_without_a_passing_nix_contract_run_is_refused" },
+  { kind = "proof", test = "tests/test_onboarding.py::test_every_onboarding_record_names_its_platform_and_run" },
 ]
 [[decisions]]
 id = "X.1"
