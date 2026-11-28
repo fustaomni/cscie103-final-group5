@@ -192,3 +192,14 @@ done_when = [
   { kind = "path", path = "contracts/smoke-test.toml" },
   { kind = "proof", test = "tests/test_smoke_test.py::test_every_decided_check_names_its_evidence" },
 ]
+[[steps]]
+id = "A.17"
+title = "The walking skeleton's nine acceptance checks are declared in contracts/skeleton-acceptance.toml before it is built, each naming its component, its minimum real behavior, its owner and the evidence that passes it, in the order the timeline's acceptance contract lists them"
+thread = "A"
+depends_on = ["A.14"]
+because = { "A.14" = "the daily job whose two runs the integration check judges" }
+branch = "feature/skeleton-acceptance"
+done_when = [
+  { kind = "path", path = "contracts/skeleton-acceptance.toml" },
+  { kind = "proof", test = "tests/test_skeleton_acceptance.py::test_every_component_declares_its_owner_and_passing_evidence" },
+]
