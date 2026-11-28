@@ -803,6 +803,12 @@ description = "Decide each step's state from the evidence on origin/develop, and
 # .artifacts/plan-status/ so progress is compared from data, not from memory.
 run = "uv run --no-sync python scripts/plan_status.py"
 
+[tasks."commit:message"]
+description = "Refuse a commit message carrying a trailer contracts/trailers.toml does not declare"
+# PASS-THROUGH (D.540): a message file from the commit-msg hook, or --range <revision> over saved
+# commits; scripts/commit_message.py judges its own arguments.
+run = "uv run --no-sync python scripts/commit_message.py"
+
 [tasks."plan:trailers"]
 description = "Refuse a commit that names no plan step, or one never issued or retired"
 # TWO POINTS, ONE POLICY. With a message file it is the commit-msg hook; with

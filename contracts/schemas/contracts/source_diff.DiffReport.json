@@ -18,6 +18,14 @@
             "title": "Path",
             "type": "string"
           },
+          "staged": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/DiffHunk"
+            },
+            "title": "Staged",
+            "type": "array"
+          },
           "status": {
             "enum": [
               "added",
@@ -27,6 +35,14 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "unstaged": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/DiffHunk"
+            },
+            "title": "Unstaged",
+            "type": "array"
           }
         },
         "required": [

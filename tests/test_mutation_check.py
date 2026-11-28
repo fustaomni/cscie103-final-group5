@@ -9,6 +9,7 @@ alone in a copy of the tree, and its pytest exit code is the evidence: 1 or 2 ki
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from mutation_check import MutantSpec, MutationSpec, observe
+from mutation_check import MutantSpec, MutationSpec, main, observe
 from nonvacuous import nonempty
 from spine import Verdict, evaluate
 
@@ -278,6 +279,29 @@ def test_every_killer_is_given_an_empty_stdin_and_its_own_session(
     assert len(seen) == 1, seen
     assert seen[0].get("stdin") is subprocess.DEVNULL, seen
     assert seen[0].get("start_new_session") is True, seen
+
+
+def test_an_invalid_spec_names_each_field_and_its_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A refused spec names every field and its error, never only the count (D.536)."""
+    spec = tmp_path / "spec.toml"
+    lines = (
+        'contract = "mutation/v1"',
+        "",
+        "[[mutants]]",
+        'id = "minus"',
+        'file = "scripts/calc.py"',
+        f'before = "{KILL[0]}"',
+        f'after = "{KILL[1]}"',
+        "",
+    )
+    spec.write_text("\n".join(lines), encoding="utf-8")
+    code = main([str(spec)])
+    reason = str(json.loads(capsys.readouterr().out)["reason"])
+    assert code != 0, reason
+    assert "contract: Extra inputs are not permitted" in reason, reason
+    assert "mutants.0.killers: Field required" in reason, reason
 
 
 def test_the_declared_spec_help_names_the_mutation_spec() -> None:

@@ -1,0 +1,88 @@
+# docs/evidence/profiles/train.toml
+# Profile of train.csv (B.2). The SHA-256 digest identifies the file used for
+# this profile. In the pandas queries below, df is the full CSV loaded with
+# pandas.read_csv, and KEY is the list of columns in grain.key.
+contract = "source-profile/v1"
+source = "train.csv"
+sha256 = "1d1c936ddec7b5da3fa783830ba46db0c62cd27bf6f758a30beb918d9aca5cd1"
+profiled_on = "2026-11-23"
+tool = "pandas"
+
+[grain]
+key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+rows = 2018352
+distinct_keys = 2018352
+prediction_units = 69
+queries = [
+  'len(df)',
+  'len(df.drop_duplicates(KEY))',
+  'df["prediction_unit_id"].nunique()',
+]
+
+[nulls]
+# Number of rows with a missing value in at least one grain key column.
+key_columns = 0
+target = 528
+queries = [
+  'df[KEY].isna().any(axis=1).sum()',
+  'df["target"].isna().sum()',
+  'df[df["target"].isna()].groupby("datetime").size()',
+  'df[df["datetime"].isin(df.loc[df["target"].isna(), "datetime"])].groupby("datetime").size()',
+]
+
+[[nulls.target_hours]]
+hour = "2021-10-31 03:00:00"
+rows = 126
+null_target = 126
+
+[[nulls.target_hours]]
+hour = "2022-03-27 03:00:00"
+rows = 134
+null_target = 134
+
+[[nulls.target_hours]]
+hour = "2022-10-30 03:00:00"
+rows = 136
+null_target = 136
+
+[[nulls.target_hours]]
+hour = "2023-03-26 03:00:00"
+rows = 132
+null_target = 132
+
+[time]
+first = "2021-09-01 00:00:00"
+last = "2023-05-31 23:00:00"
+first_block = 0
+last_block = 637
+blocks = 638
+blocks_per_hour_max = 1
+days_per_block_max = 1
+hours_per_day_min = 24
+hours_per_day_max = 24
+queries = [
+  'df["datetime"].min()',
+  'df["datetime"].max()',
+  'df["data_block_id"].min()',
+  'df["data_block_id"].max()',
+  'df["data_block_id"].nunique()',
+  'df.groupby("datetime")["data_block_id"].nunique().max()',
+  'df.assign(day=df["datetime"].str[:10]).groupby("data_block_id")["day"].nunique().max()',
+  'df.assign(day=df["datetime"].str[:10]).groupby("day")["datetime"].nunique().min()',
+  'df.assign(day=df["datetime"].str[:10]).groupby("day")["datetime"].nunique().max()',
+]
+
+[duplicates]
+# The row count equals the distinct key count, so each grain key occurs once
+# in the file. No row is superseded, duplicated, or conflicted. Under the plan's
+# repeat-key rules, all 2,018,352 rows count as accepted_current.
+keys_in_more_than_one_block = 0
+superseded = 0
+duplicate = 0
+conflicted = 0
+accepted_current = 2018352
+queries = [
+  '(df.groupby(KEY)["data_block_id"].nunique() > 1).sum()',
+  '(df["data_block_id"] < df.groupby(KEY)["data_block_id"].transform("max")).sum()',
+  'df.duplicated(KEY + ["data_block_id"], keep=False).sum()',
+]

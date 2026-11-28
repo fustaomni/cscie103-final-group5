@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, RootModel, ValidationError
@@ -139,18 +140,35 @@ class ResolvedBundle(_Open):
     variables: dict[str, BundleVariable] = Field(default_factory=dict)
 
 
+# ONLY A TRANSIENT ANSWER IS RETRIED (D.530): Databricks documents TEMPORARILY_UNAVAILABLE as
+# a usually transient 503 to retry with backoff; every other failure still refuses at once.
+TRANSIENT = "TEMPORARILY_UNAVAILABLE"
+ATTEMPTS = 4
+BACKOFF_SECONDS = 2.0
+
+
+def _pause(seconds: float) -> None:
+    time.sleep(seconds)
+
+
 def _invoke(args: tuple[str, ...], cwd: Path | None = None) -> str:
-    result = subprocess.run(
-        ["databricks", *args], capture_output=True, text=True, check=False, cwd=cwd
-    )
-    if result.returncode != 0:
-        print(result.stderr.strip(), file=sys.stderr)
-        raise ToolFailedError(
-            f"databricks {' '.join(args)} failed",
-            remediation="Run the same databricks command by hand; check host and auth.",
-            tool="databricks",
+    attempt = 0
+    while True:
+        result = subprocess.run(
+            ["databricks", *args], capture_output=True, text=True, check=False, cwd=cwd
         )
-    return result.stdout
+        if result.returncode == 0:
+            return result.stdout
+        attempt += 1
+        if TRANSIENT not in result.stderr or attempt == ATTEMPTS:
+            break
+        _pause(BACKOFF_SECONDS * 2 ** (attempt - 1))
+    print(result.stderr.strip(), file=sys.stderr)
+    raise ToolFailedError(
+        f"databricks {' '.join(args)} failed",
+        remediation="Run the same databricks command by hand; check host and auth.",
+        tool="databricks",
+    )
 
 
 def cli[M: BaseModel](model: type[M], *args: str, cwd: Path | None = None) -> M:

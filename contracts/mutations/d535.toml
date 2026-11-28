@@ -1,0 +1,37 @@
+# contracts/mutations/d535.toml
+# Every D.535 proof must kill its own mutant: lineage and reproduction weakened.
+
+[[mutants]]
+id = "failure-reported-complete"
+file = "scripts/lineage.py"
+before = '_event("FAIL"'
+after = '_event("COMPLETE"'
+killers = ["tests/test_lineage.py::test_a_failing_stage_emits_fail_and_reraises"]
+
+[[mutants]]
+id = "trace-never-reaches-sources"
+file = "scripts/lineage.py"
+before = "if parents is None:"
+after = "if parents is not None:"
+killers = ["tests/test_lineage.py::test_an_output_traces_back_to_its_source_files"]
+
+[[mutants]]
+id = "changed-snapshot-rerun"
+file = "scripts/reproduce.py"
+before = "    if changed:"
+after = "    if not changed:"
+killers = ["tests/test_reproduce.py::test_a_changed_data_snapshot_is_refused_before_rerunning"]
+
+[[mutants]]
+id = "tolerance-widened"
+file = "scripts/reproduce.py"
+before = "if gap > tolerance:"
+after = "if gap > tolerance + 1:"
+killers = ["tests/test_reproduce.py::test_a_metric_outside_tolerance_is_named_with_its_gap"]
+
+[[mutants]]
+id = "missing-metric-forgiven"
+file = "scripts/reproduce.py"
+before = 'float("inf") if value is None'
+after = "0.0 if value is None"
+killers = ["tests/test_reproduce.py::test_a_metric_outside_tolerance_is_named_with_its_gap"]

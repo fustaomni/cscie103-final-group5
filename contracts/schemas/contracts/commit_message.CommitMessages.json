@@ -1,0 +1,125 @@
+{
+  "ids": [
+    "commit-message/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "MessageTrailers": {
+        "additionalProperties": false,
+        "description": "One commit message, saved or held by the hook, and its trailer block.",
+        "properties": {
+          "sha": {
+            "title": "Sha",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "trailers": {
+            "items": {
+              "$ref": "#/$defs/Trailer"
+            },
+            "title": "Trailers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sha",
+          "subject",
+          "trailers"
+        ],
+        "title": "MessageTrailers",
+        "type": "object"
+      },
+      "Trailer": {
+        "additionalProperties": false,
+        "description": "One trailer as git parsed it, with the address a co-author line names, if any.",
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "address"
+        ],
+        "title": "Trailer",
+        "type": "object"
+      },
+      "TrailerDeclaration": {
+        "additionalProperties": false,
+        "description": "trailers/v1: the trailer keys a message may carry and the co-authors it may name.",
+        "properties": {
+          "co_authors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Co Authors",
+            "type": "array"
+          },
+          "contract": {
+            "const": "trailers/v1",
+            "default": "trailers/v1",
+            "title": "Contract",
+            "type": "string"
+          },
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys",
+          "co_authors"
+        ],
+        "title": "TrailerDeclaration",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "commit-message/v1: the observed messages and the declaration they are judged by.",
+    "properties": {
+      "commits": {
+        "items": {
+          "$ref": "#/$defs/MessageTrailers"
+        },
+        "title": "Commits",
+        "type": "array"
+      },
+      "contract": {
+        "const": "commit-message/v1",
+        "default": "commit-message/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "$ref": "#/$defs/TrailerDeclaration"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      }
+    },
+    "required": [
+      "source",
+      "declared",
+      "commits"
+    ],
+    "title": "CommitMessages",
+    "type": "object"
+  }
+}

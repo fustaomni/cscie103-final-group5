@@ -1,0 +1,7 @@
+# contracts/trailers.toml
+# D.540: the only trailers a commit message may carry. A key absent here is refused, and a
+# co-author is admitted only by an address listed under co_authors. Decided by
+# policies/runs/commit_message at commit-msg, at pre-push and in CI.
+contract = "trailers/v1"
+keys = ["Plan-Step", "Co-Authored-By"]
+co_authors = []

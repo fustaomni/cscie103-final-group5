@@ -16,6 +16,7 @@ import subprocess
 
 import pytest
 
+import databricks_cli
 from databricks_cli import Catalogs, GroupDetail, Jobs, Runs, ScimList, call, cli
 from library_errors import ToolFailedError, ToolOutputUnreadableError
 
@@ -99,3 +100,50 @@ def test_there_is_one_boundary() -> None:
         tree = ast.parse((ROOT / "scripts" / name).read_text(encoding="utf-8"))
         defined = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
         assert "_cli" not in defined, f"{name} still defines its own CLI helper"
+
+
+TRANSIENT = '{"error_code":"TEMPORARILY_UNAVAILABLE","message":"try again later"}'
+
+
+def _replies(monkeypatch: pytest.MonkeyPatch, *replies: tuple[int, str]) -> list[list[str]]:
+    """The CLI answers each call with the next exit code and stderr; every pause is skipped."""
+    seen: list[list[str]] = []
+    pending = list(replies)
+
+    def fake(args: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        seen.append(args)
+        code, stderr = pending.pop(0)
+        return subprocess.CompletedProcess(args, code, "{}" if code == 0 else "", stderr)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    monkeypatch.setattr(databricks_cli, "_pause", lambda _seconds: None, raising=False)
+    return seen
+
+
+def test_a_temporarily_unavailable_call_is_retried_until_it_answers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Two transient refusals, then an answer: the call is read on its third attempt."""
+    seen = _replies(monkeypatch, (1, TRANSIENT), (1, TRANSIENT), (0, ""))
+    cli(ScimList, "api", "get", "/groups")
+    assert len(seen) == 3, seen
+
+
+def test_a_call_still_unavailable_after_its_retries_refuses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Four transient refusals exhaust the attempts, and the boundary refuses as before."""
+    seen = _replies(monkeypatch, *[(1, TRANSIENT)] * 4)
+    with pytest.raises(ToolFailedError, match="failed"):
+        cli(ScimList, "api", "get", "/groups")
+    assert len(seen) == 4, seen
+
+
+def test_a_failure_that_is_not_transient_is_never_retried(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Any other failure refuses on its first attempt."""
+    seen = _replies(monkeypatch, (1, "Error: PERMISSION_DENIED"), (0, ""))
+    with pytest.raises(ToolFailedError, match="failed"):
+        cli(ScimList, "api", "get", "/groups")
+    assert len(seen) == 1, seen

@@ -45,6 +45,9 @@ class ChangedFile(Contract):
     path: str
     status: Status
     hunks: tuple[DiffHunk, ...]
+    # D.546: each side apart, so a change the index holds is never read as no change.
+    staged: tuple[DiffHunk, ...] = ()
+    unstaged: tuple[DiffHunk, ...] = ()
 
 
 class Untracked(Contract):
@@ -81,22 +84,42 @@ def _hunk(hunk: Hunk) -> DiffHunk:
     )
 
 
-def diff(path: Path) -> DiffReport:
-    """Every tracked change since HEAD in the worktree at path, and every untracked path by size."""
-    shown = git("diff", "--no-color", "--no-ext-diff", "HEAD", cwd=path)
+def _patches(path: Path, *args: str) -> dict[str, PatchedFile]:
+    """One side of a change, by path: the tree against HEAD, the index, or the tree."""
+    shown = git("diff", "--no-color", "--no-ext-diff", *args, cwd=path)
     if shown.returncode != 0:
         raise ToolFailedError(
             shown.stderr.strip() or "git diff failed",
-            remediation="read a git worktree: git diff HEAD could not report its changes",
+            remediation=f"git diff {' '.join(args)} could not report the worktree's changes",
             tool="git diff",
         )
+    return {patched.path: patched for patched in PatchSet(shown.stdout)}
+
+
+def _hunks(patches: dict[str, PatchedFile], name: str) -> tuple[DiffHunk, ...]:
+    patched = patches.get(name)
+    return () if patched is None else tuple(_hunk(hunk) for hunk in patched)
+
+
+def diff(path: Path) -> DiffReport:
+    """Every tracked change in the worktree at path, each side named, and every untracked path.
+
+    THE INDEX IS A SIDE OF ITS OWN (D.546). A path staged and then changed back to HEAD's content
+    differs nowhere between the tree and HEAD, yet git refuses to remove the worktree for it. So
+    hunks compare the tree with HEAD, staged the index with HEAD, unstaged the tree with the
+    index, and a path changed on any side is listed.
+    """
+    whole, staged, unstaged = _patches(path, "HEAD"), _patches(path, "--cached"), _patches(path)
+    names = sorted(whole.keys() | staged.keys() | unstaged.keys())
     files = tuple(
         ChangedFile(
-            path=patched.path,
-            status=_status(patched),
-            hunks=tuple(_hunk(hunk) for hunk in patched),
+            path=name,
+            status=next(_status(side[name]) for side in (whole, staged, unstaged) if name in side),
+            hunks=_hunks(whole, name),
+            staged=_hunks(staged, name),
+            unstaged=_hunks(unstaged, name),
         )
-        for patched in PatchSet(shown.stdout)
+        for name in names
     )
     listed = git("ls-files", "--others", "--exclude-standard", "-z", cwd=path)
     if listed.returncode != 0:

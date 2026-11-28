@@ -21,7 +21,7 @@ NOW = 1_800_000_000.0
 NAMES = ["uv-0.13.0", "opa-1.20.0"]
 
 
-def _lock(rev: str, days_old: float, owner: str = "NixOS") -> str:
+def _lock(rev: str, days_old: float, owner: str = "NixOS", ref: str = "nixpkgs-unstable") -> str:
     locked = {
         "lastModified": int(NOW - days_old * DAY),
         "narHash": "sha256-x",
@@ -30,7 +30,7 @@ def _lock(rev: str, days_old: float, owner: str = "NixOS") -> str:
         "rev": rev,
         "type": "github",
     }
-    original = {"owner": "NixOS", "ref": "nixpkgs-unstable", "repo": "nixpkgs", "type": "github"}
+    original = {"owner": "NixOS", "ref": ref, "repo": "nixpkgs", "type": "github"}
     nodes = {
         "nixpkgs": {"locked": locked, "original": original},
         "root": {"inputs": {"nixpkgs": "nixpkgs"}},
@@ -133,3 +133,30 @@ def test_an_absent_request_is_refused_by_the_policy() -> None:
     found = spine.evaluate(request, "not_nix_lock", POLICY, ENTRYPOINT)
     codes = [rule.code for rule in found.rules if rule.outcome == "fail"]
     assert "ERR_NIX_LOCK_INPUT_MISSING" in codes, found
+
+
+def test_an_argument_is_refused_before_anything_is_read(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A usage error exits 2 before nix runs or the lock is read, so nothing moves (D.533).
+
+    IN PROCESS: the entry-point probe runs a child, which no mutant of this module reaches.
+    """
+    (tmp_path / "flake.lock").write_text(STALE, encoding="utf-8")
+    nix = FakeNix(tmp_path, _lock("b" * 40, 2))
+    code = main(["--no-such-option"], root=tmp_path, nix=nix, now=lambda: NOW)
+    printed = _printed(capsys)
+    assert (code, printed["code"]) == (2, "usage_invalid"), printed
+    assert nix.calls == [], nix.calls
+    assert (tmp_path / "flake.lock").read_text(encoding="utf-8") == STALE
+
+
+def test_a_lock_off_nixpkgs_unstable_is_refused_and_restored(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """flake.nix follows nixpkgs-unstable, so a lock on another branch is refused and undone."""
+    code, _ = _run(tmp_path, _lock("b" * 40, 2, ref="nixos-25.05"))
+    printed = _printed(capsys)
+    assert code == 2, printed
+    assert "ERR_NIX_LOCK_REF" in str(printed["message"]), printed
+    assert (tmp_path / "flake.lock").read_text(encoding="utf-8") == STALE
