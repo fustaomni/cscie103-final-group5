@@ -1,7 +1,7 @@
 # contracts/security-matrix.toml
 # Each role's permitted actions on each governed object (D.14, SEC-001). A grant in
 # resources/unity_catalog.yml is admitted only when a role here names its principal and that
-# role's row permits the action on the object, as kind:resource-key.
+# role's row permits the action on the object, as kind:name, the name the bundle declares.
 contract = "security-matrix/v1"
 
 [[roles]]
@@ -9,13 +9,13 @@ role = "team-reader"
 principal = "${var.reader_principal}"
 
 [[roles.permits]]
-object = "schema:prosumers"
+object = "schema:${var.schema}"
 actions = ["USE_SCHEMA", "SELECT"]
 
 [[roles.permits]]
-object = "volume:prosumers_raw"
+object = "volume:raw"
 actions = ["READ_VOLUME"]
 
 [[roles.permits]]
-object = "volume:prosumers_audit"
+object = "volume:audit"
 actions = ["READ_VOLUME"]

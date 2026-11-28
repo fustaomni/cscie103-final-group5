@@ -75,8 +75,9 @@ class _Granted(Reading):
 
 
 class _Resource(Reading):
-    """A bundle resource, read for its grants only."""
+    """A bundle resource, read for its name and grants only."""
 
+    name: str
     grants: tuple[_Granted, ...] = ()
 
 
@@ -97,9 +98,9 @@ def granted(bundle: _Bundle) -> tuple[Grant, ...]:
     """Every privilege the bundle grants, one Grant per object, principal and action."""
     kinds = (("schema", bundle.resources.schemas), ("volume", bundle.resources.volumes))
     return tuple(
-        Grant(object=f"{kind}:{key}", principal=entry.principal, action=action)
+        Grant(object=f"{kind}:{resource.name}", principal=entry.principal, action=action)
         for kind, declared in kinds
-        for key, resource in declared.items()
+        for resource in declared.values()
         for entry in resource.grants
         for action in entry.privileges
     )
@@ -109,8 +110,8 @@ def observe(root: Path = ROOT) -> Authorization:
     """The committed matrix and grants, validated at the boundary."""
     text = (root / MATRIX).read_text(encoding="utf-8")
     matrix = from_document(SecurityMatrix, tomllib.loads(text))
-    document = yaml.safe_load((root / GRANTS).read_text(encoding="utf-8"))
-    bundle = from_document(_Bundle, document)
+    grants = (root / GRANTS).read_text(encoding="utf-8")
+    bundle = from_document(_Bundle, yaml.safe_load(grants))
     return Authorization(roles=matrix.roles, grants=granted(bundle))
 
 

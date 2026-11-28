@@ -14,12 +14,12 @@ READER = "${var.reader_principal}"
 ROW = Role(
     role="team-reader",
     principal=READER,
-    permits=(Permit(object="schema:prosumers", actions=("USE_SCHEMA", "SELECT")),),
+    permits=(Permit(object="schema:${var.schema}", actions=("USE_SCHEMA", "SELECT")),),
 )
 
 
 def _judged(*, principal: str = READER, action: str = "SELECT") -> tuple[str, str]:
-    grant = Grant(object="schema:prosumers", principal=principal, action=action)
+    grant = Grant(object="schema:${var.schema}", principal=principal, action=action)
     decision, said = authorization_matrix.judge(Authorization(roles=(ROW,), grants=(grant,)))
     return decision.action, said
 
