@@ -314,6 +314,15 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # RUN BUDGET, ENFORCED (F.29): OPS-002's pair asked of the committed budget and job, so a job
     # or task whose timeout, retry or alert path differs from the declared budget cannot merge.
+    # SECURITY RUBRIC, ENFORCED (step, D.22): the rubric claims the verdict its six properties
+    # give, over the tested groups and two users. CI judges the real declaration; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="security rubric",
+        command=("uv", "run", "python", "scripts/security_rubric.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="run budget",
         command=("uv", "run", "python", "scripts/run_budget.py"),
