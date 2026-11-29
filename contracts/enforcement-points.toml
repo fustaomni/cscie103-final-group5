@@ -101,7 +101,7 @@ points = [
   { package = "runs.rebase_abandon", kind = "task", name = "rebase:abandon" },
   { package = "runs.red_verify", kind = "task", name = "test:red" },
   { package = "runs.ref_lineage", kind = "task", name = "hook:ref-lineage" },
-  { package = "runs.regional_matrix", kind = "planned", name = "D.64" },
+  { package = "runs.regional_matrix", kind = "gate", name = "regional matrix" },
   { package = "runs.release.promote", kind = "task", name = "release:promote" },
   { package = "runs.release_verify", kind = "task", name = "release:verify" },
   { package = "runs.repo_check", kind = "task", name = "repo:check" },

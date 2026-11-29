@@ -243,6 +243,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # REGIONAL MATRIX, ENFORCED (D.64): SEC-004's pair asked of the committed matrix, so a
+    # required case left undeclared cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="regional matrix",
+        command=("uv", "run", "python", "scripts/regional_matrix.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # EVIDENCE HOLDS OBSERVATIONS ONLY (D.142). Offline and sub-second, so the hooks run it.
     GateSpec(
         name="evidence",

@@ -17,6 +17,7 @@ gates = [
   "workflows",
   "source approval",
   "assertions",
+  "regional matrix",
   "evidence",
   "identity smoke",
   "models",
