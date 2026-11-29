@@ -69,6 +69,7 @@ points = [
   { package = "runs.identity_smoke", kind = "gate", name = "identity smoke" },
   { package = "runs.job_dag", kind = "gate", name = "job dag" },
   { package = "runs.run_budget", kind = "gate", name = "run budget" },
+  { package = "runs.trigger_timing", kind = "gate", name = "trigger timing" },
   { package = "runs.ledger", kind = "task", name = "runs:verify" },
   { package = "runs.lineage", kind = "planned", name = "F.104" },
   { package = "runs.load_bearing_order", kind = "planned", name = "F.104" },

@@ -2825,6 +2825,36 @@ title = "Every task times out at the declared limit and retries once after the d
 severity = "error"
 
 [[problems]]
+code = "ERR_TRIGGER_TIMING_NO_JOB"
+title = "The bundle declares the job the timing names"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_SCHEDULE"
+title = "The job is scheduled at the declared time"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_TIMEZONE"
+title = "The job is scheduled in the declared time zone"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_PAUSE"
+title = "The job states whether its schedule is paused"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_CONCURRENCY"
+title = "The job allows exactly the declared concurrent runs"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_QUEUE"
+title = "The job queues a run that finds it busy"
+severity = "error"
+
+[[problems]]
 code = "ERR_CI_DISPATCH_NO_PR"
 title = "There is a pull request to dispatch on"
 severity = "error"

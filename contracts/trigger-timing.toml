@@ -1,0 +1,7 @@
+# OPS-001 (F.28): when the daily job runs and how many of it may run at once.
+# scripts/trigger_timing.py asks resources/daily_job.yml for exactly these values.
+contract = "trigger-timing/v1"
+job = "prosumers_daily"
+quartz_cron_expression = "0 0 21 * * ?"
+timezone_id = "America/New_York"
+max_concurrent_runs = 1
