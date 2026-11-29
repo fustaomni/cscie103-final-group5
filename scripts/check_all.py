@@ -229,6 +229,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # SECURITY MATRIX, ENFORCED (D.63): SEC-001's pair asked of the committed matrix and grants,
+    # so a grant no role declares cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="security matrix",
+        command=("uv", "run", "python", "scripts/authorization_matrix.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # SOURCE APPROVAL, ENFORCED (F.103): C.16's pair asked of every path this branch changes, so
     # ingestion code for an unapproved source cannot merge. Offline and quick; CI runs it too.
     GateSpec(
