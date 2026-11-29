@@ -4347,7 +4347,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.26"
-title = "The data-engineer-ingestion role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine, and a proof refuses a team whose every role is not recorded (owner data-engineer-ingestion, backup data-engineer-platform)"
+title = "The data-engineer-ingestion role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member, and a proof refuses a team whose every role is not recorded (owner data-engineer-ingestion, backup data-engineer-platform)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy, which so far record only the data-engineer-platform role" }
@@ -4357,7 +4357,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.27"
-title = "The data-architect role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner data-architect, backup bi-analyst)"
+title = "The data-architect role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member (owner data-architect, backup bi-analyst)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
@@ -4367,7 +4367,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.28"
-title = "The bi-analyst role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner bi-analyst, backup data-architect)"
+title = "The bi-analyst role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member (owner bi-analyst, backup data-architect)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
@@ -4377,7 +4377,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.29"
-title = "The data-scientist-model role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner data-scientist-model, backup data-scientist-scoring)"
+title = "The data-scientist-model role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member (owner data-scientist-model, backup data-scientist-scoring)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
@@ -4387,7 +4387,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.30"
-title = "The data-scientist-scoring role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner data-scientist-scoring, backup data-scientist-model)"
+title = "The data-scientist-scoring role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member (owner data-scientist-scoring, backup data-scientist-model)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
