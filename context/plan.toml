@@ -4204,7 +4204,134 @@ done_when = [
   { kind = "proof", test = "tests/test_source_approval_gate.py::test_the_source_approval_gate_runs_in_ci" },
   { kind = "proof", test = "tests/test_source_approval_gate.py::test_a_malformed_approvals_file_fails_closed" },
 ]
-
+[[steps]]
+id = "F.104"
+title = "The platform's gate and task wiring reaches the group: the git spawns, lineage audit, contracts gate, bundle names, load-bearing order and onboarding gates run in scripts/check_all.py inside the required quality gate, run:detach and run:watch are tasks, and pr consults runs.publish, each declared held in contracts/enforcement-points.toml (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.102"]
+because = { "F.102" = "the registry that declares these points planned until this step holds them" }
+branch = "feature/platform-wiring-port"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f104.toml" },
+  { kind = "proof", test = "tests/test_project_enforcement_points.py::test_every_committed_package_declares_a_point_it_holds" },
+]
+[[steps]]
+id = "D.63"
+title = "Role and authorization matrix is enforced before merge, not only proven: a security matrix gate in scripts/check_all.py, run in CI inside the required quality gate, asks runs.authorization_matrix, refusing the merge of a change that breaks SEC-001 and failing closed on a malformed matrix (D.14, SEC-001) (owner bi-analyst, backup data-architect)"
+thread = "D"
+depends_on = ["D.14"]
+because = { "D.14" = "the SEC-001 pair this gate makes load-bearing" }
+branch = "feature/sec-001-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/d63.toml" },
+  { kind = "proof", test = "tests/test_security_matrix_gate.py::test_a_change_breaking_sec_001_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_security_matrix_gate.py::test_the_security_matrix_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_security_matrix_gate.py::test_a_malformed_security_matrix_fails_closed" },
+]
+[[steps]]
+id = "D.64"
+title = "Regional positive and negative matrix is enforced before merge, not only proven: a regional matrix gate in scripts/check_all.py, run in CI inside the required quality gate, asks runs.regional_matrix, refusing the merge of a change that breaks SEC-004 and failing closed on a malformed matrix (D.15, SEC-004) (owner bi-analyst, backup data-architect)"
+thread = "D"
+depends_on = ["D.15"]
+because = { "D.15" = "the SEC-004 pair this gate makes load-bearing" }
+branch = "feature/sec-004-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/d64.toml" },
+  { kind = "proof", test = "tests/test_regional_matrix_gate.py::test_a_change_breaking_sec_004_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_regional_matrix_gate.py::test_the_regional_matrix_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_regional_matrix_gate.py::test_a_malformed_regional_matrix_fails_closed" },
+]
+[[steps]]
+id = "D.65"
+title = "Access and deployment identity smoke test is enforced before merge, not only proven: an identity smoke gate in scripts/check_all.py, run in CI inside the required quality gate, asks runs.identity_smoke, refusing the merge of a change that breaks INT-007 and failing closed on a malformed declaration (D.16, INT-007) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "D"
+depends_on = ["D.16"]
+because = { "D.16" = "the INT-007 pair this gate makes load-bearing" }
+branch = "feature/int-007-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/d65.toml" },
+  { kind = "proof", test = "tests/test_identity_smoke_gate.py::test_a_change_breaking_int_007_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_identity_smoke_gate.py::test_the_identity_smoke_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_identity_smoke_gate.py::test_a_malformed_identity_declaration_fails_closed" },
+]
+[[steps]]
+id = "F.105"
+title = "Environment portability is enforced before merge, not only proven: an environment portability gate in scripts/check_all.py, run in CI inside the required quality gate, asks runs.environment_portability, refusing the merge of a change that breaks INT-006 and failing closed on a malformed declaration (F.22, INT-006) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.22"]
+because = { "F.22" = "the INT-006 pair this gate makes load-bearing" }
+branch = "feature/int-006-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f105.toml" },
+  { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_change_breaking_int_006_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_environment_portability_gate.py::test_the_environment_portability_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_malformed_environment_declaration_fails_closed" },
+]
+[[steps]]
+id = "F.106"
+title = "Two-run idempotency is enforced before merge, not only proven: an idempotency gate in scripts/check_all.py, run in CI inside the required quality gate, asks runs.idempotency, refusing the merge of a change that breaks INT-002 and failing closed on a malformed run record (F.25, INT-002) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.25"]
+because = { "F.25" = "the INT-002 pair this gate makes load-bearing" }
+branch = "feature/int-002-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f106.toml" },
+  { kind = "proof", test = "tests/test_idempotency_gate.py::test_a_change_breaking_int_002_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_idempotency_gate.py::test_the_idempotency_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_idempotency_gate.py::test_a_malformed_run_record_fails_closed" },
+]
+[[steps]]
+id = "F.107"
+title = "The declared job DAG is enforced before merge, not only proven: a job dag gate in scripts/check_all.py, run in CI inside the required quality gate, asks runs.job_dag, refusing the merge of a change that breaks INT-003 and failing closed on a malformed DAG declaration (F.26, INT-003) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.26"]
+because = { "F.26" = "the INT-003 pair this gate makes load-bearing" }
+branch = "feature/int-003-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f107.toml" },
+  { kind = "proof", test = "tests/test_job_dag_gate.py::test_a_change_breaking_int_003_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_job_dag_gate.py::test_the_job_dag_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_job_dag_gate.py::test_a_malformed_dag_declaration_fails_closed" },
+]
+[[steps]]
+id = "F.108"
+title = "The nine-check walking skeleton is enforced before merge, not only proven: a walking skeleton gate in scripts/check_all.py, run in CI inside the required quality gate, asks runs.skeleton_gate, refusing the merge of a change that breaks INT-001 and failing closed on a malformed check declaration (F.21, INT-001) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.21"]
+because = { "F.21" = "the INT-001 pair this gate makes load-bearing" }
+branch = "feature/int-001-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f108.toml" },
+  { kind = "proof", test = "tests/test_walking_skeleton_gate.py::test_a_change_breaking_int_001_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_walking_skeleton_gate.py::test_the_walking_skeleton_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_walking_skeleton_gate.py::test_a_malformed_check_declaration_fails_closed" },
+]
+[[steps]]
+id = "F.109"
+title = "Freeze exceptions are enforced before merge, not only proven: a freeze exception gate in scripts/check_all.py, run in CI inside the required quality gate, asks runs.freeze_exception, refusing the merge of a change that breaks GOV-004 and failing closed on a malformed exceptions file (F.24, GOV-004) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.24"]
+because = { "F.24" = "the GOV-004 pair this gate makes load-bearing" }
+branch = "feature/gov-004-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f109.toml" },
+  { kind = "proof", test = "tests/test_freeze_exception_gate.py::test_a_change_breaking_gov_004_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_freeze_exception_gate.py::test_the_freeze_exception_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_freeze_exception_gate.py::test_a_malformed_exceptions_file_fails_closed" },
+]
+[[steps]]
+id = "F.110"
+title = "A test is never weakened silently, enforced before merge: a test weakening gate in scripts/check_all.py, run in CI inside the required quality gate, asks runs.test_weakening over the pull request's range, refusing the merge of a change that breaks GOV-002 and failing closed on a malformed exceptions file (F.19, GOV-002) (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.19"]
+because = { "F.19" = "the GOV-002 pair this gate makes load-bearing" }
+branch = "feature/gov-002-gate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f110.toml" },
+  { kind = "proof", test = "tests/test_test_weakening_gate.py::test_a_change_breaking_gov_002_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_test_weakening_gate.py::test_the_test_weakening_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_test_weakening_gate.py::test_a_malformed_exceptions_file_fails_closed" },
+]
 [[steps]]
 id = "A.25"
 title = "No team member's name appears in the repository: every plan thread title names roles only, and a names gate in scripts/check_all.py, run in CI inside the required quality gate, observes every tracked file and asks runs.no_names, refusing a file that names a member from a denylist held only as a CI secret and a local untracked file, and failing closed when the denylist is absent in CI (owner data-engineer-platform, backup data-engineer-ingestion)"
