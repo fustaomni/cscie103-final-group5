@@ -328,6 +328,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=120.0,
     ),
+    # TRIGGER TIMING, ENFORCED (F.28): OPS-001's pair asked of the committed timing and job,
+    # so a schedule, zone, pause, concurrency or queue that differs from it cannot merge.
+    GateSpec(
+        name="trigger timing",
+        command=("uv", "run", "python", "scripts/trigger_timing.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # INLINE SUPPRESSIONS ARE PERMISSIONS (D.219, R55.4): one with no live exemption fails.
     GateSpec(
         name="suppressions",
