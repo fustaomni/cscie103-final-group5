@@ -2118,7 +2118,7 @@ depends_on = ["D.14"]
 because = { "D.14" = "the SEC-001 pre-merge obligation the load-bearing order schedules before this one" }
 branch = "feature/sec-001-run"
 done_when = [
-  { kind = "path", path = "contracts/mutations/d31.toml" },
+  { kind = "path", path = "contracts/mutations/sec-001-run.toml" },
   { kind = "proof", test = "tests/test_sec_001_run.py::test_a_run_breaking_sec_001_is_refused" },
 ]
 [[steps]]
