@@ -25,6 +25,7 @@ gates = [
   "exemptions",
   "suppressions",
   "problems",
+  "test weakening",
   "mutation anchors",
   "schemas",
   "headers",
