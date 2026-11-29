@@ -944,7 +944,12 @@ usage = '''
 arg "[target]" default="dev" help="Bundle target: dev, or prod from main"
 '''
 # D.91: runs.bundle_task judges first -- a declared target, every required variable valued.
-run = 'uv run --no-sync python scripts/bundle.py deploy "${usage_target}"'
+# F.48: before that, every weakening the deploy carries since its target's release base is
+# judged by runs.test_weakening; each step stops the task on failure, so nothing deploys.
+run = [
+  'uv run --no-sync python scripts/weakening.py "${usage_target}"',
+  'uv run --no-sync python scripts/bundle.py deploy "${usage_target}"',
+]
 
 [tasks."bundle:run"]
 description = "Run a deployed job and wait for it, failing when the job fails"
