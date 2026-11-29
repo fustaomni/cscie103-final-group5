@@ -278,6 +278,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # TEST WEAKENING, ENFORCED (F.110): GOV-002's pair asked of the range since origin/develop,
+    # judged by the base's policy, so a silently weakened test cannot merge. CI runs it too.
+    GateSpec(
+        name="test weakening",
+        command=("uv", "run", "python", "scripts/weakening.py"),
+        runs_in_hooks=True,
+        timeout_seconds=300.0,
+    ),
     # EVERY VERSIONED CONTRACT'S SCHEMA IS COMMITTED (D.147): a stale one, or a break under
     # the same identifiers, fails. Offline and quick, so the hooks run it.
     GateSpec(
