@@ -3135,6 +3135,36 @@ title = "A merge needs no approving review"
 severity = "error"
 
 [[problems]]
+code = "ERR_ENFORCEMENT_POINTS_GATE_ABSENT"
+title = "A declared gate is one check_all.py names"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_INPUT_MISSING"
+title = "The enforcement points observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_PACKAGE_ABSENT"
+title = "A declared point belongs to a package some policy declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_STEP_ABSENT"
+title = "A planned point names a step the plan holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_TASK_ABSENT"
+title = "A declared task is one mise.toml defines"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_UNDECLARED"
+title = "Every runs package names at least one enforcement point"
+severity = "error"
+
+[[problems]]
 code = "ERR_NO_NAMES_DENYLIST_ABSENT"
 title = "CI holds the denylist, or the gate fails closed"
 severity = "error"
