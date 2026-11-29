@@ -147,6 +147,7 @@ points = [
   { package = "runs.upstream_copies", kind = "task", name = "upstream:copies" },
   { package = "runs.workflows", kind = "task", name = "audit:workflows" },
   { package = "runs.workflows", kind = "gate", name = "workflows" },
+  { package = "runs.retry_recovery", kind = "gate", name = "retry recovery" },
   { package = "runs.workspace_members", kind = "task", name = "workspace:members" },
   { package = "runs.worktree_continue", kind = "task", name = "worktree:continue" },
   { package = "runs.worktree_prune", kind = "task", name = "worktree:prune" },

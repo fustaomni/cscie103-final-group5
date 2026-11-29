@@ -445,6 +445,15 @@ GATES: tuple[GateSpec, ...] = (
     # that fails on a plane is a hook people bypass with --no-verify, and a
     # bypassed hook catches nothing. CI is where these run.
     # Needs the bundle, so it needs the network.
+    # RETRY RECOVERY, ENFORCED (step, F.35): failures are injected before and after every write
+    # and repair to a clean run; retries verify, never trust the state row. CI judges the real
+    # record; its canaries run in the test gate.
+    GateSpec(
+        name="retry recovery",
+        command=("uv", "run", "python", "scripts/retry_recovery.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="fixtures",
         command=("uv", "run", "python", "scripts/update_fixtures.py", "--check"),
