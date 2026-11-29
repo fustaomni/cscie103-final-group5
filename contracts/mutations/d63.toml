@@ -1,0 +1,24 @@
+# contracts/mutations/d63.toml
+# The role and authorization matrix is enforced before merge (D.63): each half of the gate is
+# reverted, one mutant at a time, and each is killed by the proof that sees what it removes.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/authorization_matrix.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_security_matrix_gate.py::test_a_change_breaking_sec_001_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/authorization_matrix.py"
+before = '        return _unjudged(f"{MATRIX} or {GRANTS} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_security_matrix_gate.py::test_a_malformed_security_matrix_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/authorization_matrix.py"),'
+after = 'command=("uv", "run", "python", "scripts/authorization_matrix_unwired.py"),'
+killers = ["tests/test_security_matrix_gate.py::test_the_security_matrix_gate_runs_in_ci"]
