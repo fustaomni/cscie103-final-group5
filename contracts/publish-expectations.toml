@@ -24,6 +24,7 @@ gates = [
   "models",
   "environment portability",
   "exemptions",
+  "job dag",
   "suppressions",
   "walking skeleton",
   "problems",
