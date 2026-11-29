@@ -10,6 +10,7 @@ runs.test_weakening, read from the base so a range never loosens its own judge, 
 from __future__ import annotations
 
 import ast
+import sys
 import tomllib
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -30,6 +31,9 @@ FIXTURES = "tests/fixtures"
 TESTS = "tests"
 MARKERS = frozenset({"skip", "skipif", "xfail"})
 BASE = "origin/develop"
+# THE DEPLOY RANGE STARTS WHERE ITS TARGET WAS LAST INTEGRATED (F.48): develop for dev, main for
+# prod, so every weakening a deploy carries is judged before anything reaches the workspace.
+RELEASE_BASES = {"dev": "origin/develop", "prod": "origin/main"}
 COMMAND = "test-weakening:gate"
 
 Kind = Literal["removed_proof", "new_skip", "removed_mutant", "changed_fixture"]
@@ -215,5 +219,11 @@ def main(*, root: Path = ROOT, base: str = BASE) -> int:
     return enforce(announce(COMMAND, decision, "range_kept", message, {}))
 
 
+def at_deploy(target: str, *, root: Path = ROOT, bases: dict[str, str] | None = None) -> int:
+    """The deploy gate (F.48): the range a target's deploy carries, judged before it deploys."""
+    known = RELEASE_BASES if bases is None else bases
+    return main(root=root, base=known.get(target, f"no-release-base-for-{target}"))
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(at_deploy(sys.argv[1]) if len(sys.argv) > 1 else main())
