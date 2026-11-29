@@ -3113,3 +3113,8 @@ severity = "error"
 code = "ERR_ENV_PATH_HARDCODED"
 title = "A resource reaches a workspace or volume path only through a variable"
 severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_REVIEW_REQUIRED"
+title = "A merge needs no approving review"
+severity = "error"
