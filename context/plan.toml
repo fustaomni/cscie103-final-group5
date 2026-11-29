@@ -5,11 +5,11 @@ contract = "project-plan/v1"
 
 threads = [
   { id = "A", title = "Platform" },
-  { id = "B", title = "Ingestion and data layers (Data Engineer: Amha Mulaw, backup Phong Le)" },
-  { id = "C", title = "Data architecture (Data Architect: Paul Li, backup Joseph Ross)" },
-  { id = "D", title = "BI, dashboard and security (BI Analyst: Joseph Ross, backup Paul Li)" },
-  { id = "E", title = "Modeling and MLflow (Data Scientists: Dinh Dong Pham and Vaibhav Ahuja, each the other's backup)" },
-  { id = "F", title = "Orchestration, robustness and release (Data Engineer: Phong Le, backup Amha Mulaw)" },
+  { id = "B", title = "Ingestion and data layers (data-engineer-ingestion, backup data-engineer-platform)" },
+  { id = "C", title = "Data architecture (data-architect, backup bi-analyst)" },
+  { id = "D", title = "BI, dashboard and security (bi-analyst, backup data-architect)" },
+  { id = "E", title = "Modeling and MLflow (data-scientist-model and data-scientist-scoring, each the other's backup)" },
+  { id = "F", title = "Orchestration, robustness and release (data-engineer-platform, backup data-engineer-ingestion)" },
   { id = "G", title = "Group delivery and presentation (everyone)" },
 ]
 
