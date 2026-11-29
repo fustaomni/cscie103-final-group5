@@ -31,6 +31,7 @@ candidates = [
   { source = "REGISTRY", ref = "load-bearing order enforced", text = "The eleven group runs pairs are proven by their tests and mutants, yet no gate or task consults them: evaluate_policies.py skips the runs namespace by design. A pair no enforcement point consults decides nothing, so each must name its point, audited as the platform's D.698 audits its own.", maps_to = ["F.102"] },
   { source = "REGISTRY", ref = "source approval enforced", text = "C.16's pair is proven by its tests and mutants, but no gate asks it: a change to an unapproved source would merge. Ingestion code waits for an enforced approval, so this gate is on the critical path to Bronze (A.15).", maps_to = ["F.103"] },
   { source = "REGISTRY", ref = "roles not names", text = "The repository names roles, never people: the plan's thread titles still carry members' names. Generic PII scanners skip names, so the denylist lives only in a CI secret and an untracked local file, a gate refuses any tracked file matching it, and a CI run without the denylist fails closed.", maps_to = ["A.25"] },
+  { source = "TEAM", ref = "2026-11-29 ingestion role not yet onboarded", text = "A.23 is done, yet contracts/onboarding.toml records only the data-engineer-platform role; the data-engineer-ingestion role A.23 names has no record from its own machine", maps_to = ["A.26"] },
 ]
 
 [[sources]]
