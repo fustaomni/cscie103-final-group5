@@ -2585,6 +2585,36 @@ title = "The launch is supplied, never assumed"
 severity = "error"
 
 [[problems]]
+code = "ERR_STORAGE_LAYOUT_CATALOG"
+title = "Tests and CI use the CI catalog, never production"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_WATCHED"
+title = "The arrival trigger watches landing/incoming"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_REJECTED"
+title = "Rejected files leave incoming to rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_VOLUMES"
+title = "Staging, monitored and checkpoints are separate Volumes"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_HOLDER"
+title = "Only the pipeline principal holds the Volumes"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_REFERENCE"
+title = "Only the daily job references the production monitored path"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_DETACH_UNDECLARED"
 title = "Only a declared task is started"
 severity = "error"
