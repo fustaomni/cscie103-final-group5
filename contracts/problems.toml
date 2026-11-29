@@ -3113,3 +3113,18 @@ severity = "error"
 code = "ERR_ENV_PATH_HARDCODED"
 title = "A resource reaches a workspace or volume path only through a variable"
 severity = "error"
+
+[[problems]]
+code = "ERR_FREEZE_ARTIFACT_REBUILT"
+title = "The released artifact is the one built at the freeze"
+severity = "error"
+
+[[problems]]
+code = "ERR_FREEZE_CHANGE_UNDECLARED"
+title = "A change merged after the freeze is declared in contracts/freeze-exceptions.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_FREEZE_EXCEPTION_EXPIRED"
+title = "A freeze exception is honoured only until it expires"
+severity = "error"
