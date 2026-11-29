@@ -1,0 +1,31 @@
+# contracts/mutations/f103.toml
+# Source approval is enforced before merge (F.103): each part of the gate is reverted, one mutant
+# at a time, and each is killed by the proof that drives what it removes.
+
+[[mutants]]
+id = "refusal-exits-zero"
+file = "scripts/source_approval_gate.py"
+before = '        return 1'
+after = '        return 0'
+killers = ["tests/test_source_approval_gate.py::test_an_ingestion_change_for_an_unapproved_source_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "unnamed-ingestion-path-ignored"
+file = "scripts/source_approval_gate.py"
+before = '    if ingestion and not named:'
+after = '    if not ingestion and not named:'
+killers = ["tests/test_source_approval_gate.py::test_an_ingestion_change_for_an_unapproved_source_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "malformed-file-escapes"
+file = "scripts/source_approval_gate.py"
+before = '    except (OSError, ValueError) as failure:'
+after = '    except OSError as failure:'
+killers = ["tests/test_source_approval_gate.py::test_a_malformed_approvals_file_fails_closed"]
+
+[[mutants]]
+id = "gate-dropped-from-ci"
+file = "scripts/check_all.py"
+before = '"scripts/source_approval_gate.py"),'
+after = '"scripts/source_approval_gate.py"), runs_in_ci=False,'
+killers = ["tests/test_source_approval_gate.py::test_the_source_approval_gate_runs_in_ci"]
