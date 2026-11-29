@@ -1,0 +1,75 @@
+{
+  "ids": [
+    "dr-reconstruction/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Checks": {
+        "additionalProperties": false,
+        "description": "The four comparisons against production, each passed or failed.",
+        "properties": {
+          "gold_rule": {
+            "title": "Gold Rule",
+            "type": "boolean"
+          },
+          "layer_fingerprints": {
+            "title": "Layer Fingerprints",
+            "type": "boolean"
+          },
+          "source_manifest": {
+            "title": "Source Manifest",
+            "type": "boolean"
+          },
+          "training_fingerprint": {
+            "title": "Training Fingerprint",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source_manifest",
+          "training_fingerprint",
+          "layer_fingerprints",
+          "gold_rule"
+        ],
+        "title": "Checks",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "The committed record of the latest reconstruction and the name it claims.",
+    "properties": {
+      "checks": {
+        "$ref": "#/$defs/Checks"
+      },
+      "claimed": {
+        "minLength": 1,
+        "title": "Claimed",
+        "type": "string"
+      },
+      "contract": {
+        "const": "dr-reconstruction/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "production": {
+        "minLength": 1,
+        "title": "Production",
+        "type": "string"
+      },
+      "rebuilt_into": {
+        "minLength": 1,
+        "title": "Rebuilt Into",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "production",
+      "rebuilt_into",
+      "claimed",
+      "checks"
+    ],
+    "title": "DrReconstruction",
+    "type": "object"
+  }
+}

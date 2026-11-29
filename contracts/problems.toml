@@ -983,6 +983,26 @@ title = "A body that cannot be tokenised was not checked"
 severity = "error"
 
 [[problems]]
+code = "ERR_DR_RECONSTRUCTION_NAMING"
+title = "A reconstruction is named EXACT or FUNCTIONAL"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_OVERCLAIMED"
+title = "An EXACT reconstruction passed every check"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_UNDERCLAIMED"
+title = "A reconstruction passing every check is called EXACT"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_NAMESPACE"
+title = "A reconstruction is rebuilt outside the production namespace"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_DUPLICATE_EXECUTION"
 title = "A mutating task never runs twice at once in one worktree"
 severity = "error"
