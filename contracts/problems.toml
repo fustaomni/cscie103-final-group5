@@ -1018,6 +1018,31 @@ title = "A snapshot belongs to a versioned contract"
 severity = "error"
 
 [[problems]]
+code = "ERR_DASHBOARD_PUBLISH_PERMISSIONS"
+title = "The dashboard publishes with individual data permissions"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_CACHE"
+title = "A viewer's cache is at most 24 hours old"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_REFRESH"
+title = "The refresh runs as the job identity"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_TILE"
+title = "The freshness tile shows query_executed_at"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_USERS"
+title = "Freshness and security are checked under both test users"
+severity = "error"
+
+[[problems]]
 code = "ERR_SCHEMAS_STALE"
 title = "A changed schema is committed deliberately"
 severity = "error"

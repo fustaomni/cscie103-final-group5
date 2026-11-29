@@ -322,6 +322,15 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # TRIGGER TIMING, ENFORCED (F.28): OPS-001's pair asked of the committed timing and job,
     # so a schedule, zone, pause, concurrency or queue that differs from it cannot merge.
+    # DASHBOARD PUBLISH, ENFORCED (step, D.27): individual data permissions, a bounded viewer
+    # cache, a job-identity refresh and a freshness tile. CI judges the real declaration; its
+    # canaries run in the test gate.
+    GateSpec(
+        name="dashboard publish",
+        command=("uv", "run", "python", "scripts/dashboard_publish.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="trigger timing",
         command=("uv", "run", "python", "scripts/trigger_timing.py"),
