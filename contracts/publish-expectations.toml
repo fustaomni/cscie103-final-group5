@@ -21,6 +21,7 @@ gates = [
   "models",
   "exemptions",
   "suppressions",
+  "walking skeleton",
   "problems",
   "mutation anchors",
   "schemas",

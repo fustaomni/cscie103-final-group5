@@ -271,6 +271,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # WALKING SKELETON, ENFORCED (F.108): INT-001's pair asked of the committed checks, so a
+    # dropped or ungoverned skeleton check cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="walking skeleton",
+        command=("uv", "run", "python", "scripts/skeleton_gate.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # ONE REGISTRY OF PROBLEM CODES (D.177, R60): unregistered, repurposed or prose fails.
     GateSpec(
         name="problems",

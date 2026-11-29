@@ -118,7 +118,7 @@ points = [
   { package = "runs.sibling_trust", kind = "task", name = "sibling:trust" },
   { package = "runs.sibling_trust", kind = "task", name = "sibling:checkout" },
   { package = "runs.signing_keys", kind = "task", name = "keys:provision" },
-  { package = "runs.skeleton_gate", kind = "planned", name = "F.108" },
+  { package = "runs.skeleton_gate", kind = "gate", name = "walking skeleton" },
   { package = "runs.source_apply", kind = "task", name = "source:apply" },
   { package = "runs.source_approval", kind = "gate", name = "source approval" },
   { package = "runs.source_outline", kind = "task", name = "source:outline" },
