@@ -1,0 +1,24 @@
+# contracts/mutations/d64.toml
+# The regional matrix is enforced before merge (D.64): each half of the gate is reverted, one
+# mutant at a time, and each is killed by the proof that sees what it removes.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/regional_matrix.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_regional_matrix_gate.py::test_a_change_breaking_sec_004_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/regional_matrix.py"
+before = '        return _unjudged(f"{MATRIX} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_regional_matrix_gate.py::test_a_malformed_regional_matrix_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/regional_matrix.py"),'
+after = 'command=("uv", "run", "python", "scripts/regional_matrix_unwired.py"),'
+killers = ["tests/test_regional_matrix_gate.py::test_the_regional_matrix_gate_runs_in_ci"]
