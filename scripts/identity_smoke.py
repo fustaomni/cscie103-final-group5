@@ -14,14 +14,16 @@ from pathlib import Path
 from typing import ClassVar, Literal
 
 from authorization_matrix import MATRIX, Role, SecurityMatrix
+from command_outcome import announce
 from contract_base import Contract, from_document
-from spine import Decision, decide, evaluate, reasons
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "identity_smoke"
 POLICY = ROOT / "policies" / "runs" / "identity_smoke"
 ENTRYPOINT = "data.runs.identity_smoke.deny"
 SMOKE = "contracts/identity-smoke.toml"
+COMMAND = "identity-smoke:gate"
 
 
 class Probe(Contract):
@@ -69,3 +71,27 @@ def judge(observed: IdentityProof) -> tuple[Decision, str]:
     """runs.identity_smoke's decision over the declared identities."""
     found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
     return decide(found), reasons(found)
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, IdentityProof, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "identities_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT) -> int:
+    """The identity smoke gate (D.65): observed, judged by runs.identity_smoke, in one pass."""
+    try:
+        observed = observe(root)
+    except (OSError, ValueError) as failure:
+        return _unjudged(f"{SMOKE} or {MATRIX} cannot be validated: {failure}")
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "identity_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = f"{len(observed.identities)} identity(ies), each probed within the matrix"
+    return enforce(announce(COMMAND, decision, "identities_proven", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
