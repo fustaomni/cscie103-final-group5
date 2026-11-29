@@ -16,6 +16,7 @@ gates = [
   "secrets (history)",
   "workflows",
   "source approval",
+  "names",
   "assertions",
   "evidence",
   "models",

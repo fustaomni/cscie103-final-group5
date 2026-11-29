@@ -237,6 +237,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=120.0,
     ),
+    # NO MEMBER NAMED (A.25): every tracked file asked of runs.no_names against a denylist held
+    # only as a CI secret and an untracked local file; CI without the denylist fails closed.
+    GateSpec(
+        name="names",
+        command=("uv", "run", "python", "scripts/no_names.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="assertions",
         command=("uv", "run", "python", "scripts/assertion_audit.py"),

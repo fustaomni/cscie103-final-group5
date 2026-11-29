@@ -3133,3 +3133,18 @@ severity = "error"
 code = "ERR_RULESET_REVIEW_REQUIRED"
 title = "A merge needs no approving review"
 severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_DENYLIST_ABSENT"
+title = "CI holds the denylist, or the gate fails closed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_INPUT_MISSING"
+title = "The names observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_MEMBER_NAMED"
+title = "No tracked line names a listed member"
+severity = "error"
