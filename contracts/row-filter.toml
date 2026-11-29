@@ -1,0 +1,12 @@
+# contracts/row-filter.toml
+# SEC-002 (D.17): the county row filter on the published report, and the version of its body.
+# version is the SHA-256 of body. It starts as a placeholder the gate refuses, naming the real
+# digest, which then replaces it; a later body change needs a new version to merge.
+contract = "row-filter/v1"
+function = "county_filter"
+parameter_type = "INT"
+column = "county"
+column_type = "INT"
+tables = ["report_published"]
+body = "sql/county_filter.sql"
+version = "93c6fe4d7de4bfd827c22d6b37bb5dd860bfd78e67549aab85f7c0d10df1f04f"

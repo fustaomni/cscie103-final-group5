@@ -109,6 +109,7 @@ points = [
   { package = "runs.release.promote", kind = "task", name = "release:promote" },
   { package = "runs.release_verify", kind = "task", name = "release:verify" },
   { package = "runs.repo_check", kind = "task", name = "repo:check" },
+  { package = "runs.row_filter", kind = "gate", name = "row filter" },
   { package = "runs.run_detach", kind = "planned", name = "F.104" },
   { package = "runs.run_request", kind = "task", name = "run" },
   { package = "runs.run_watch", kind = "planned", name = "F.104" },

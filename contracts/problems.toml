@@ -3240,6 +3240,26 @@ title = "A declared task is one mise.toml defines"
 severity = "error"
 
 [[problems]]
+code = "ERR_ROW_FILTER_TYPE"
+title = "The row filter parameter has the filtered column's type"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_COLUMN"
+title = "The row filter is applied on county"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_UNFILTERED"
+title = "report_published carries the county row filter"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_VERSION"
+title = "A changed row filter body carries a new contract version"
+severity = "error"
+
+[[problems]]
 code = "ERR_ENFORCEMENT_POINTS_UNDECLARED"
 title = "Every runs package names at least one enforcement point"
 severity = "error"
