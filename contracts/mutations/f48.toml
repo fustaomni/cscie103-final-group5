@@ -1,0 +1,24 @@
+# contracts/mutations/f48.toml
+# A test is never weakened silently, proven where a run starts (F.48, GOV-002 RUN): each part
+# of the deploy gate is broken, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "deploy-refusal-passed"
+file = "scripts/weakening.py"
+before = '    return main(root=root, base=known.get(target, f"no-release-base-for-{target}"))'
+after = '    return 0'
+killers = ["tests/test_gov_002_run.py::test_a_run_breaking_gov_002_is_refused"]
+
+[[mutants]]
+id = "unknown-target-judged-empty"
+file = "scripts/weakening.py"
+before = 'f"no-release-base-for-{target}"'
+after = '"HEAD"'
+killers = ["tests/test_gov_002_run.py::test_a_deploy_to_an_undeclared_target_is_refused"]
+
+[[mutants]]
+id = "deploy-unwired"
+file = "mise.toml"
+before = """  'uv run --no-sync python scripts/weakening.py "${usage_target}"',"""
+after = """  'uv run --no-sync python scripts/weakening_unwired.py "${usage_target}"',"""
+killers = ["tests/test_gov_002_run.py::test_every_deploy_first_judges_its_range"]
