@@ -2830,6 +2830,36 @@ title = "Every task times out at the declared limit and retries once after the d
 severity = "error"
 
 [[problems]]
+code = "ERR_TRIGGER_TIMING_NO_JOB"
+title = "The bundle declares the job the timing names"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_SCHEDULE"
+title = "The job is scheduled at the declared time"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_TIMEZONE"
+title = "The job is scheduled in the declared time zone"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_PAUSE"
+title = "The job states whether its schedule is paused"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_CONCURRENCY"
+title = "The job allows exactly the declared concurrent runs"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_QUEUE"
+title = "The job queues a run that finds it busy"
+severity = "error"
+
+[[problems]]
 code = "ERR_CI_DISPATCH_NO_PR"
 title = "There is a pull request to dispatch on"
 severity = "error"
@@ -3175,6 +3205,26 @@ title = "The enforcement points observation is supplied, never assumed"
 severity = "error"
 
 [[problems]]
+code = "ERR_MATERIAL_JOINS_TYPE"
+title = "A material join is left or inner"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_UNMATCHED"
+title = "Unmatched keys of a material join are retained, quarantined or excluded"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_ROWS"
+title = "A material join's row-count rule follows its type and unmatched policy"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_PRICES_UNMATCHED"
+title = "The prices join tolerates no unmatched key"
+severity = "error"
+
+[[problems]]
 code = "ERR_ENFORCEMENT_POINTS_PACKAGE_ABSENT"
 title = "A declared point belongs to a package some policy declares"
 severity = "error"
@@ -3187,6 +3237,26 @@ severity = "error"
 [[problems]]
 code = "ERR_ENFORCEMENT_POINTS_TASK_ABSENT"
 title = "A declared task is one mise.toml defines"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_TYPE"
+title = "The row filter parameter has the filtered column's type"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_COLUMN"
+title = "The row filter is applied on county"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_UNFILTERED"
+title = "report_published carries the county row filter"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_VERSION"
+title = "A changed row filter body carries a new contract version"
 severity = "error"
 
 [[problems]]
