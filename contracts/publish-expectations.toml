@@ -25,6 +25,7 @@ gates = [
   "environment portability",
   "exemptions",
   "suppressions",
+  "walking skeleton",
   "problems",
   "test weakening",
   "mutation anchors",
