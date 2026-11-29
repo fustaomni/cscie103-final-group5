@@ -306,6 +306,15 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # JOB DAG, ENFORCED (F.107): INT-003's pair asked of the committed DAG and job, so a task
     # wired differently from the declared DAG cannot merge. Offline and quick; CI runs it too.
+    # DR RECONSTRUCTION, ENFORCED (step, F.37): a recovery is named EXACT or FUNCTIONAL by its
+    # checks and rebuilt outside production. CI judges the real declaration; its canaries run in
+    # the test gate.
+    GateSpec(
+        name="dr reconstruction",
+        command=("uv", "run", "python", "scripts/dr_reconstruction.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="job dag",
         command=("uv", "run", "python", "scripts/job_dag.py"),
