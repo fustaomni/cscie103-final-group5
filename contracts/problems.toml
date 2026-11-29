@@ -2800,6 +2800,31 @@ title = "Every table a task reads is written by a task upstream of it"
 severity = "error"
 
 [[problems]]
+code = "ERR_RUN_BUDGET_NO_JOB"
+title = "The bundle declares at least one job"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_JOB_TIMEOUT"
+title = "Every job times out at the declared limit"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_NO_WARNING"
+title = "Every job warns once a run passes the declared duration"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_ALERT_PATH"
+title = "Every job alerts email and Slack on failure and on the duration warning"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_TASK_RETRY"
+title = "Every task times out at the declared limit and retries once after the declared interval"
+severity = "error"
+
+[[problems]]
 code = "ERR_CI_DISPATCH_NO_PR"
 title = "There is a pull request to dispatch on"
 severity = "error"
