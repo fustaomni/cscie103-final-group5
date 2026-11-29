@@ -1,0 +1,66 @@
+{
+  "ids": [
+    "time-identity/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "ChangeDay": {
+        "additionalProperties": false,
+        "description": "One clock-change day and the local hours it is declared to have.",
+        "properties": {
+          "date": {
+            "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}$",
+            "title": "Date",
+            "type": "string"
+          },
+          "hours": {
+            "minimum": 1,
+            "title": "Hours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "hours"
+        ],
+        "title": "ChangeDay",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "The committed declaration of how source hours become UTC hours.",
+    "properties": {
+      "ambiguous": {
+        "minLength": 1,
+        "title": "Ambiguous",
+        "type": "string"
+      },
+      "contract": {
+        "const": "time-identity/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "days": {
+        "items": {
+          "$ref": "#/$defs/ChangeDay"
+        },
+        "minItems": 1,
+        "title": "Days",
+        "type": "array"
+      },
+      "zone": {
+        "minLength": 1,
+        "title": "Zone",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "zone",
+      "ambiguous",
+      "days"
+    ],
+    "title": "TimeIdentity",
+    "type": "object"
+  }
+}

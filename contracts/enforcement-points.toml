@@ -140,6 +140,7 @@ points = [
   { package = "runs.template.setup", kind = "task", name = "template:setup" },
   { package = "runs.template.update", kind = "task", name = "template:update" },
   { package = "runs.test_weakening", kind = "gate", name = "test weakening" },
+  { package = "runs.time_identity", kind = "gate", name = "time identity" },
   { package = "runs.upstream", kind = "task", name = "upstream:checkout" },
   { package = "runs.upstream", kind = "task", name = "upstream:tip" },
   { package = "runs.upstream_copies", kind = "task", name = "upstream:copies" },

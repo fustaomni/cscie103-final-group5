@@ -3155,6 +3155,26 @@ title = "A change merged after the freeze is declared in contracts/freeze-except
 severity = "error"
 
 [[problems]]
+code = "ERR_TIME_IDENTITY_ZONE"
+title = "Source hours convert to UTC with Europe/Tallinn"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_HOURS"
+title = "Each declared change day has the local hours Europe/Tallinn counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_AMBIGUOUS"
+title = "The repeated autumn hour is flagged, never resolved without a proven rule"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_NO_AUTUMN"
+title = "The time identity declares an autumn change day"
+severity = "error"
+
+[[problems]]
 code = "ERR_FREEZE_EXCEPTION_EXPIRED"
 title = "A freeze exception is honoured only until it expires"
 severity = "error"
