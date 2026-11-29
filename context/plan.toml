@@ -4345,6 +4345,16 @@ done_when = [
   { kind = "proof", test = "tests/test_no_names.py::test_an_absent_denylist_fails_closed" },
   { kind = "proof", test = "tests/test_no_names.py::test_every_thread_title_names_roles_only" },
 ]
+[[steps]]
+id = "A.26"
+title = "The data-engineer-ingestion role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine, and a proof refuses a team whose every role is not recorded (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "A"
+depends_on = ["A.23"]
+because = { "A.23" = "the onboarding record and its policy, which so far record only the data-engineer-platform role" }
+branch = "feature/team-nix"
+done_when = [
+  { kind = "proof", test = "tests/test_onboarding.py::test_the_ingestion_role_is_recorded_onboarded" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

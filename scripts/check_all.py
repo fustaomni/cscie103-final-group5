@@ -243,6 +243,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # REGIONAL MATRIX, ENFORCED (D.64): SEC-004's pair asked of the committed matrix, so a
+    # required case left undeclared cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="regional matrix",
+        command=("uv", "run", "python", "scripts/regional_matrix.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # EVIDENCE HOLDS OBSERVATIONS ONLY (D.142). Offline and sub-second, so the hooks run it.
     GateSpec(
         name="evidence",
@@ -250,12 +258,28 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # IDENTITY SMOKE, ENFORCED (D.65): INT-007's pair asked of the committed identities, so an
+    # identity with no probe, or one beyond the matrix, cannot merge. CI runs it too.
+    GateSpec(
+        name="identity smoke",
+        command=("uv", "run", "python", "scripts/identity_smoke.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # THE MODEL RATCHET (D.147): a new direct BaseModel subclass, or a stale entry, fails.
     GateSpec(
         name="models",
         command=("uv", "run", "python", "scripts/model_audit.py"),
         runs_in_hooks=True,
         timeout_seconds=300.0,
+    ),
+    # ENVIRONMENT PORTABILITY, ENFORCED (F.105): INT-006's pair asked of the bundle, so an
+    # undeclared target or a hardcoded host or path cannot merge. CI runs it too.
+    GateSpec(
+        name="environment portability",
+        command=("uv", "run", "python", "scripts/environment_portability.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
     ),
     # EXEMPTIONS LAPSE (D.174, R55.4): an expired one, or one naming a path that is gone, fails.
     GateSpec(
