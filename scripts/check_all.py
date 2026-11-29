@@ -250,6 +250,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # IDENTITY SMOKE, ENFORCED (D.65): INT-007's pair asked of the committed identities, so an
+    # identity with no probe, or one beyond the matrix, cannot merge. CI runs it too.
+    GateSpec(
+        name="identity smoke",
+        command=("uv", "run", "python", "scripts/identity_smoke.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # THE MODEL RATCHET (D.147): a new direct BaseModel subclass, or a stale entry, fails.
     GateSpec(
         name="models",

@@ -18,6 +18,7 @@ gates = [
   "source approval",
   "assertions",
   "evidence",
+  "identity smoke",
   "models",
   "exemptions",
   "suppressions",
