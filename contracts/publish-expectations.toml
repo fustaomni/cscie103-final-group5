@@ -19,6 +19,7 @@ gates = [
   "assertions",
   "evidence",
   "models",
+  "environment portability",
   "exemptions",
   "suppressions",
   "problems",

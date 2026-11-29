@@ -257,6 +257,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # ENVIRONMENT PORTABILITY, ENFORCED (F.105): INT-006's pair asked of the bundle, so an
+    # undeclared target or a hardcoded host or path cannot merge. CI runs it too.
+    GateSpec(
+        name="environment portability",
+        command=("uv", "run", "python", "scripts/environment_portability.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # EXEMPTIONS LAPSE (D.174, R55.4): an expired one, or one naming a path that is gone, fails.
     GateSpec(
         name="exemptions",
