@@ -55,7 +55,7 @@ points = [
   { package = "runs.deps_upgrade", kind = "task", name = "deps:upgrade" },
   { package = "runs.enforcement_points", kind = "gate", name = "test" },
   { package = "runs.env_describe", kind = "task", name = "env:describe" },
-  { package = "runs.environment_portability", kind = "planned", name = "F.105" },
+  { package = "runs.environment_portability", kind = "gate", name = "environment portability" },
   { package = "runs.evidence", kind = "task", name = "audit:evidence" },
   { package = "runs.evidence", kind = "gate", name = "evidence" },
   { package = "runs.exemptions", kind = "task", name = "audit:exemptions" },

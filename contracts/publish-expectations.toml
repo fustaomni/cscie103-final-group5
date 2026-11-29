@@ -21,6 +21,7 @@ gates = [
   "evidence",
   "identity smoke",
   "models",
+  "environment portability",
   "exemptions",
   "suppressions",
   "problems",
