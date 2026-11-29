@@ -1,0 +1,38 @@
+{
+  "ids": [
+    "source-evidence/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the admitted sources and the links each one needs.",
+    "properties": {
+      "contract": {
+        "const": "source-evidence/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "links": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Links",
+        "type": "array"
+      },
+      "sources": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Sources",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "sources",
+      "links"
+    ],
+    "title": "SourceEvidence",
+    "type": "object"
+  }
+}

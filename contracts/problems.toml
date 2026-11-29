@@ -3215,6 +3215,16 @@ title = "A merge needs no approving review"
 severity = "error"
 
 [[problems]]
+code = "ERR_SOURCE_EVIDENCE_NO_ROW"
+title = "Every admitted source has a row in docs/evidence/sources.csv"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_EVIDENCE_LINK"
+title = "Every link of an admitted source's evidence chain is filled"
+severity = "error"
+
+[[problems]]
 code = "ERR_ENFORCEMENT_POINTS_GATE_ABSENT"
 title = "A declared gate is one check_all.py names"
 severity = "error"

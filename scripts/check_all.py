@@ -538,6 +538,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=300.0,
     ),
+    # SOURCE EVIDENCE, ENFORCED (C.18, SRC-010): every admitted source has its whole evidence
+    # chain. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="source evidence",
+        command=("uv", "run", "python", "scripts/source_evidence.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # THE LOCKFILE AGAINST THE KNOWN VULNERABILITIES (D.356). osv-scanner sat in the flake with
     # no gate running it -- the built-and-not-wired shape again. Online, so never in a hook. It
     # judges uv.lock, not Nix, and both toolchains carry the scanner (mise.ood.toml pins it for
