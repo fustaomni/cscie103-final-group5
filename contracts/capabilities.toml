@@ -712,6 +712,12 @@ implementation = "scripts/merge_state.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "readme:render"
+version = "1.0.0"
+implementation = "scripts/readme_render.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "release"
 version = "1.0.0"
 implementation = "scripts/release.py"
