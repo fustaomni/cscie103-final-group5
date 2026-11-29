@@ -304,6 +304,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=120.0,
     ),
+    # RUN BUDGET, ENFORCED (F.29): OPS-002's pair asked of the committed budget and job, so a job
+    # or task whose timeout, retry or alert path differs from the declared budget cannot merge.
+    GateSpec(
+        name="run budget",
+        command=("uv", "run", "python", "scripts/run_budget.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # INLINE SUPPRESSIONS ARE PERMISSIONS (D.219, R55.4): one with no live exemption fails.
     GateSpec(
         name="suppressions",
