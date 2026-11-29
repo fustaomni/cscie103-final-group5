@@ -15,6 +15,7 @@ gates = [
   "contract registry",
   "secrets (history)",
   "workflows",
+  "source approval",
   "assertions",
   "evidence",
   "models",
