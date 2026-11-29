@@ -1,3 +1,4 @@
+# scripts/trigger_timing.py
 """Enforce OPS-001's pair: the committed trigger timing asked of the committed job (F.28).
 
 The declaration names the job, its Quartz schedule, its time zone and its concurrency. The

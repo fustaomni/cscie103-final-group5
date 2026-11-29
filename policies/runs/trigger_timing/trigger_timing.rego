@@ -1,3 +1,5 @@
+# policies/runs/trigger_timing/trigger_timing.rego
+# The daily job runs at its declared time, zone and concurrency (F.28, OPS-001).
 package runs.trigger_timing
 
 import rego.v1
