@@ -2775,6 +2775,31 @@ title = "The gate workflow declares a workflow_dispatch trigger"
 severity = "error"
 
 [[problems]]
+code = "ERR_TEST_WEAKENED_UNDECLARED"
+title = "A weakened test is declared in contracts/test-exceptions.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_EXCEPTION_EXPIRED"
+title = "A test exception is honoured only until it expires"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_WEAKENING_POLICY_NOT_BASE"
+title = "A range is judged with the policy at its base"
+severity = "error"
+
+[[problems]]
+code = "ERR_JOB_DAG_DRIFT"
+title = "Every job task depends exactly as the declared DAG says"
+severity = "error"
+
+[[problems]]
+code = "ERR_JOB_DAG_UNSOURCED_READ"
+title = "Every table a task reads is written by a task upstream of it"
+severity = "error"
+
+[[problems]]
 code = "ERR_CI_DISPATCH_NO_PR"
 title = "There is a pull request to dispatch on"
 severity = "error"
@@ -2892,4 +2917,219 @@ severity = "error"
 [[problems]]
 code = "ERR_TRAILER_UNDECLARED"
 title = "Every trailer key is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_NAMES_INPUT_MISSING"
+title = "The observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_NAME_HARDCODED"
+title = "A catalog or schema name is a bundle substitution, never a literal"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_APPROVAL_UNPROVEN"
+title = "An approval is a merged pull request whose required checks passed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_APPROVAL_STALE"
+title = "An approval counts only for the head that passed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_POLICY_NOT_BASE"
+title = "The gate judges with the base branch policy"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACTS_GATE_CODE_BEFORE_SCHEMA"
+title = "A layer holds code only once its schema is agreed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACTS_GATE_INPUT_MISSING"
+title = "The contracts gate observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_INPUT_MISSING"
+title = "The load-bearing order observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_PREREQUISITE_LATE"
+title = "A prerequisite is scheduled before the step that needs it"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_PREREQUISITE_UNSCHEDULED"
+title = "Every prerequisite is scheduled by some step"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_SCHEDULED_TWICE"
+title = "An obligation is scheduled once"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_OBLIGATION_MISSING"
+title = "Every contract has its PRE, RUN and REL obligation scheduled"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_STEP_GAP"
+title = "The steps are numbered without a gap"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_DRAFT"
+title = "The governing contract is approved"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_LATE"
+title = "The governing contract was approved before the merge-base"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_CHANGED_AFTER_APPROVAL"
+title = "An approval holds only at the bytes it approved"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_FAMILY_UNDECLARED"
+title = "A contract names a declared family"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_REGISTRY_INPUT_MISSING"
+title = "The registry observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_SELF_APPROVED"
+title = "The role that wrote a contract never approves it"
+severity = "error"
+
+[[problems]]
+code = "ERR_SKELETON_CHECK_DROPPED"
+title = "Every governed check is still declared by the skeleton"
+severity = "error"
+
+[[problems]]
+code = "ERR_SKELETON_CHECK_UNGOVERNED"
+title = "Every skeleton check names the contract that governs it"
+severity = "error"
+
+[[problems]]
+code = "ERR_SKELETON_CONTRACT_UNREGISTERED"
+title = "A check names only a contract the registry holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_NOT_APPROVED"
+title = "An ingestion change touches only approved sources"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_SCHEMA_HASH_MISSING"
+title = "A source an ingestion change touches carries its schema hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_UNDECLARED"
+title = "Each of the seven sources is declared in contracts/source-approvals.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_IDENTITY_UNPROBED"
+title = "Every identity declares the probe that proves it"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_UNGRANTED"
+title = "A probe expects only access the authorization matrix grants"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRANT_UNDECLARED"
+title = "A grant is made only to a principal a role declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_REGIONAL_CASE_UNDECLARED"
+title = "Every required regional case is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_REGIONAL_CASE_NO_ROWS"
+title = "Every regional case names the rows its reader must see"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLE_OUTSIDE_ROW"
+title = "A role is granted only the actions its row permits"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_NOT_SATISFIED"
+title = "A role is recorded onboarded only by a satisfied nix:contract run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_RECORD_INCOMPLETE"
+title = "Every onboarding record names its platform and its run"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECOND_RUN_ROW_COUNT"
+title = "A second run over the same inputs keeps every row count"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECOND_RUN_CONTENT"
+title = "A second run over the same inputs keeps every content hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_TARGET_UNDECLARED"
+title = "Every target the bundle deploys to is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_CATALOG_UNDECLARED"
+title = "A resource names its catalog only through the catalog variable"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_HOST_HARDCODED"
+title = "A resource never hardcodes a workspace host"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_PATH_HARDCODED"
+title = "A resource reaches a workspace or volume path only through a variable"
+severity = "error"
+
+[[problems]]
+code = "ERR_FREEZE_ARTIFACT_REBUILT"
+title = "The released artifact is the one built at the freeze"
+severity = "error"
+
+[[problems]]
+code = "ERR_FREEZE_CHANGE_UNDECLARED"
+title = "A change merged after the freeze is declared in contracts/freeze-exceptions.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_FREEZE_EXCEPTION_EXPIRED"
+title = "A freeze exception is honoured only until it expires"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_REVIEW_REQUIRED"
+title = "A merge needs no approving review"
 severity = "error"

@@ -1,0 +1,61 @@
+{
+  "ids": [
+    "source-approvals/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Approval": {
+        "additionalProperties": false,
+        "description": "One source's approval: its profile, its schema hash and whether it is approved.",
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "profile": {
+            "title": "Profile",
+            "type": "string"
+          },
+          "schema_hash": {
+            "title": "Schema Hash",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "profile",
+          "schema_hash",
+          "approved"
+        ],
+        "title": "Approval",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "source-approvals/v1: contracts/source-approvals.toml.",
+    "properties": {
+      "approvals": {
+        "items": {
+          "$ref": "#/$defs/Approval"
+        },
+        "title": "Approvals",
+        "type": "array"
+      },
+      "contract": {
+        "const": "source-approvals/v1",
+        "default": "source-approvals/v1",
+        "title": "Contract",
+        "type": "string"
+      }
+    },
+    "required": [
+      "approvals"
+    ],
+    "title": "Approvals",
+    "type": "object"
+  }
+}

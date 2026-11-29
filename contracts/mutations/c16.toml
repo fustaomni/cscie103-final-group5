@@ -1,0 +1,31 @@
+# contracts/mutations/c16.toml
+# Every Enefit source is approved before ingestion code (C.16): each half of the pair is
+# reverted, one mutant at a time, and each is killed by the proof that sees what it removes.
+
+[[mutants]]
+id = "unapproved-source-ignored"
+file = "policies/runs/source_approval/source_approval.rego"
+before = 'not approved(source)'
+after = 'approved(source)'
+killers = ["tests/test_source_approval.py::test_an_ingestion_change_for_an_unapproved_source_is_refused"]
+
+[[mutants]]
+id = "missing-hash-ignored"
+file = "policies/runs/source_approval/source_approval.rego"
+before = 'approval.schema_hash == ""'
+after = 'approval.schema_hash == "never"'
+killers = ["tests/test_source_approval.py::test_an_ingestion_change_missing_its_schema_hash_is_refused"]
+
+[[mutants]]
+id = "undeclared-source-ignored"
+file = "policies/runs/source_approval/source_approval.rego"
+before = 'not declared(source)'
+after = 'declared(source)'
+killers = ["tests/test_source_approval.py::test_each_of_the_seven_sources_is_judged"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/source_approval.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_source_approval.py::test_an_ingestion_change_for_an_unapproved_source_is_refused"]
