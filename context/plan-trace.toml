@@ -32,6 +32,7 @@ candidates = [
   { source = "REGISTRY", ref = "source approval enforced", text = "C.16's pair is proven by its tests and mutants, but no gate asks it: a change to an unapproved source would merge. Ingestion code waits for an enforced approval, so this gate is on the critical path to Bronze (A.15).", maps_to = ["F.103"] },
   { source = "REGISTRY", ref = "roles not names", text = "The repository names roles, never people: the plan's thread titles still carry members' names. Generic PII scanners skip names, so the denylist lives only in a CI secret and an untracked local file, a gate refuses any tracked file matching it, and a CI run without the denylist fails closed.", maps_to = ["A.25"] },
   { source = "TEAM", ref = "2026-11-29 ingestion role not yet onboarded", text = "A.23 is done, yet contracts/onboarding.toml records only the data-engineer-platform role; the data-engineer-ingestion role A.23 names has no record from its own machine", maps_to = ["A.26"] },
+  { source = "TEAM", ref = "2026-11-29 every collaborator onboarded", text = "A.23 and A.26 record two of the six roles; the team is onboarded only when every role's own machine has passed nix:contract, so each remaining role is its own step", maps_to = ["A.27", "A.28", "A.29", "A.30"] },
 ]
 
 [[sources]]
