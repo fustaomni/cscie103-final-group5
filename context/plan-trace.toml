@@ -34,6 +34,7 @@ candidates = [
   { source = "REGISTRY", ref = "roles not names", text = "The repository names roles, never people: the plan's thread titles still carry members' names. Generic PII scanners skip names, so the denylist lives only in a CI secret and an untracked local file, a gate refuses any tracked file matching it, and a CI run without the denylist fails closed.", maps_to = ["A.25"] },
   { source = "TEAM", ref = "2026-11-29 ingestion role not yet onboarded", text = "A.23 is done, yet contracts/onboarding.toml records only the data-engineer-platform role; the data-engineer-ingestion role A.23 names has no record from its own machine", maps_to = ["A.26"] },
   { source = "TEAM", ref = "2026-11-29 every collaborator onboarded", text = "A.23 and A.26 record two of the six roles; the team is onboarded only when every role's own machine has passed nix:contract, so each remaining role is its own step", maps_to = ["A.27", "A.28", "A.29", "A.30"] },
+  { source = "TEAM", ref = "2026-11-29 every flake system bootstrapped in CI", text = "flake.nix supports aarch64-darwin, aarch64-linux and x86_64-linux, but the bootstrap workflow runs only ubuntu-latest and macos-latest; arm64 standard runners reached private repositories in January 2026 as ubuntu-24.04-arm, so aarch64-linux gets its own runner before any role cites a run for every system", maps_to = ["A.31"] },
 ]
 
 [[sources]]
