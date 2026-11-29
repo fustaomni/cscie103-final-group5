@@ -15,9 +15,10 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import ClassVar, Literal
 
+from command_outcome import announce
 from contract_base import Contract, Reading, from_document
 from gitenv import git
-from spine import Decision, decide, evaluate, reasons
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "test_weakening"
@@ -28,6 +29,8 @@ MUTATIONS = "contracts/mutations"
 FIXTURES = "tests/fixtures"
 TESTS = "tests"
 MARKERS = frozenset({"skip", "skipif", "xfail"})
+BASE = "origin/develop"
+COMMAND = "test-weakening:gate"
 
 Kind = Literal["removed_proof", "new_skip", "removed_mutant", "changed_fixture"]
 
@@ -181,3 +184,36 @@ def judge(
             (policy / Path(path).name).write_text(text, encoding="utf-8")
     found = evaluate(observed, SUBJECT, policy, ENTRYPOINT)
     return decide(found), reasons(found)
+
+
+def _merge_base(root: Path, base: str) -> str | None:
+    """The commit HEAD left base at, where a pull request's three-dot diff starts."""
+    found = git("merge-base", base, "HEAD", cwd=root)
+    return str(found.stdout).strip() if found.returncode == 0 else None
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, RangeWeakening, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "range_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT, base: str = BASE) -> int:
+    """The test weakening gate (F.110): the range judged by its base's policy."""
+    start = _merge_base(root, base)
+    if not start:
+        return _unjudged(f"cannot find where HEAD left {base}")
+    try:
+        observed = observe_range(start, "HEAD", root=root)
+        decision, why = judge(observed, root=root)
+    except (OSError, ValueError) as failure:
+        return _unjudged(f"{EXCEPTIONS} or the range from {base} cannot be validated: {failure}")
+    if decision.action != "proceed":
+        code = refusal_code(decision, "weakening_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = f"{len(observed.found)} weakening(s) since {base}, each declared"
+    return enforce(announce(COMMAND, decision, "range_kept", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
