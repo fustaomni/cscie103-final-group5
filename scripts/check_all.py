@@ -229,6 +229,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # SECURITY MATRIX, ENFORCED (D.63): SEC-001's pair asked of the committed matrix and grants,
+    # so a grant no role declares cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="security matrix",
+        command=("uv", "run", "python", "scripts/authorization_matrix.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # SOURCE APPROVAL, ENFORCED (F.103): C.16's pair asked of every path this branch changes, so
     # ingestion code for an unapproved source cannot merge. Offline and quick; CI runs it too.
     GateSpec(
@@ -243,12 +251,28 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # REGIONAL MATRIX, ENFORCED (D.64): SEC-004's pair asked of the committed matrix, so a
+    # required case left undeclared cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="regional matrix",
+        command=("uv", "run", "python", "scripts/regional_matrix.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # EVIDENCE HOLDS OBSERVATIONS ONLY (D.142). Offline and sub-second, so the hooks run it.
     GateSpec(
         name="evidence",
         command=("uv", "run", "python", "scripts/evidence_audit.py"),
         runs_in_hooks=True,
         timeout_seconds=300.0,
+    ),
+    # IDENTITY SMOKE, ENFORCED (D.65): INT-007's pair asked of the committed identities, so an
+    # identity with no probe, or one beyond the matrix, cannot merge. CI runs it too.
+    GateSpec(
+        name="identity smoke",
+        command=("uv", "run", "python", "scripts/identity_smoke.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
     ),
     # THE MODEL RATCHET (D.147): a new direct BaseModel subclass, or a stale entry, fails.
     GateSpec(
@@ -257,12 +281,28 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # ENVIRONMENT PORTABILITY, ENFORCED (F.105): INT-006's pair asked of the bundle, so an
+    # undeclared target or a hardcoded host or path cannot merge. CI runs it too.
+    GateSpec(
+        name="environment portability",
+        command=("uv", "run", "python", "scripts/environment_portability.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # EXEMPTIONS LAPSE (D.174, R55.4): an expired one, or one naming a path that is gone, fails.
     GateSpec(
         name="exemptions",
         command=("uv", "run", "python", "scripts/exemptions.py"),
         runs_in_hooks=True,
         timeout_seconds=300.0,
+    ),
+    # JOB DAG, ENFORCED (F.107): INT-003's pair asked of the committed DAG and job, so a task
+    # wired differently from the declared DAG cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="job dag",
+        command=("uv", "run", "python", "scripts/job_dag.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
     ),
     # INLINE SUPPRESSIONS ARE PERMISSIONS (D.219, R55.4): one with no live exemption fails.
     GateSpec(
@@ -271,10 +311,26 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # WALKING SKELETON, ENFORCED (F.108): INT-001's pair asked of the committed checks, so a
+    # dropped or ungoverned skeleton check cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="walking skeleton",
+        command=("uv", "run", "python", "scripts/skeleton_gate.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # ONE REGISTRY OF PROBLEM CODES (D.177, R60): unregistered, repurposed or prose fails.
     GateSpec(
         name="problems",
         command=("uv", "run", "python", "scripts/problem_codes.py"),
+        runs_in_hooks=True,
+        timeout_seconds=300.0,
+    ),
+    # TEST WEAKENING, ENFORCED (F.110): GOV-002's pair asked of the range since origin/develop,
+    # judged by the base's policy, so a silently weakened test cannot merge. CI runs it too.
+    GateSpec(
+        name="test weakening",
+        command=("uv", "run", "python", "scripts/weakening.py"),
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
