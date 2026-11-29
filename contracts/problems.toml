@@ -3205,6 +3205,26 @@ title = "The enforcement points observation is supplied, never assumed"
 severity = "error"
 
 [[problems]]
+code = "ERR_MATERIAL_JOINS_TYPE"
+title = "A material join is left or inner"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_UNMATCHED"
+title = "Unmatched keys of a material join are retained, quarantined or excluded"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_ROWS"
+title = "A material join's row-count rule follows its type and unmatched policy"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_PRICES_UNMATCHED"
+title = "The prices join tolerates no unmatched key"
+severity = "error"
+
+[[problems]]
 code = "ERR_ENFORCEMENT_POINTS_PACKAGE_ABSENT"
 title = "A declared point belongs to a package some policy declares"
 severity = "error"
