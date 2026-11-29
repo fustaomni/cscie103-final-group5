@@ -344,6 +344,15 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     # ONE REGISTRY OF PROBLEM CODES (D.177, R60): unregistered, repurposed or prose fails.
+    # BRONZE CONTRACT, ENFORCED (step, B.23): bronze is append-only, PERMISSIVE with a rescue
+    # column, fails on new columns, reads the monitored Volume and refuses rescued data. CI judges
+    # the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="bronze contract",
+        command=("uv", "run", "python", "scripts/bronze_contract.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="problems",
         command=("uv", "run", "python", "scripts/problem_codes.py"),
