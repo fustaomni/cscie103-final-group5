@@ -1,0 +1,6 @@
+# contracts/deck.toml
+# The final deck: a title and 19 slides, presented live (A.11, G.3, G.9).
+contract = "deck/v1"
+slides = 20
+presented = "2026-12-08"
+steps = ["G.3", "G.9"]

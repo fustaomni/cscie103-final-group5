@@ -830,6 +830,12 @@ description = "Derive the requirement matrix, record it, and refuse what fails t
 # and every done step to the change that did it; policies/plan decides.
 run = "uv run --no-sync python scripts/plan_matrix.py"
 
+[tasks."readme:render"]
+description = "Render README.md from the team, timeline and deck contracts"
+# A.11: README.md IS GENERATED, NEVER WRITTEN BY HAND. tests/test_readme.py compares the
+# committed README with a fresh render, so a hand edit or an unrendered contract change fails.
+run = "uv run --no-sync python scripts/readme_render.py --write"
+
 [tasks."repo:state"]
 description = "Observe every worktree and long-lived branch as typed evidence, and record the run"
 # EVIDENCE AS DATA: repository-state/v1, verdicts as booleans, never console prose.
