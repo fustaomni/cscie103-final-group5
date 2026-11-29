@@ -4160,13 +4160,12 @@ done_when = [
 id = "A.24"
 title = "Every load-bearing obligation the approved specifications name is registered as its own plan step in the load-bearing order, each with its owner, its proof and its mutation spec, so no obligation is built before it is planned"
 thread = "A"
-depends_on = ["F.18"]
-because = { "F.18" = "the load-bearing order that schedules each obligation once, after what it needs" }
+depends_on = ["F.18", "F.27"]
+because = { "F.18" = "the load-bearing order that schedules each obligation once, after what it needs", "F.27" = "the coverage gate that refuses an obligation no plan step names" }
 branch = "feature/obligation-steps-resume"
 done_when = [
   { kind = "proof", test = "tests/test_load_bearing_order.py::test_the_declared_order_schedules_every_prerequisite_first" },
-  { kind = "proof", test = "tests/test_obligation_steps.py::test_every_scheduled_obligation_is_a_plan_step" },
-  { kind = "proof", test = "tests/test_obligation_steps.py::test_an_obligation_with_no_plan_step_is_refused" },
+  { kind = "proof", test = "tests/test_obligation_plan.py::test_every_committed_obligation_is_planned" },
 ]
 [[steps]]
 id = "F.27"
