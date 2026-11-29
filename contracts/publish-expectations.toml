@@ -20,6 +20,7 @@ gates = [
   "evidence",
   "models",
   "exemptions",
+  "job dag",
   "suppressions",
   "problems",
   "mutation anchors",

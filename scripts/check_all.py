@@ -264,6 +264,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # JOB DAG, ENFORCED (F.107): INT-003's pair asked of the committed DAG and job, so a task
+    # wired differently from the declared DAG cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="job dag",
+        command=("uv", "run", "python", "scripts/job_dag.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # INLINE SUPPRESSIONS ARE PERMISSIONS (D.219, R55.4): one with no live exemption fails.
     GateSpec(
         name="suppressions",

@@ -67,7 +67,7 @@ points = [
   { package = "runs.headers", kind = "gate", name = "headers" },
   { package = "runs.idempotency", kind = "planned", name = "F.106" },
   { package = "runs.identity_smoke", kind = "planned", name = "D.65" },
-  { package = "runs.job_dag", kind = "planned", name = "F.107" },
+  { package = "runs.job_dag", kind = "gate", name = "job dag" },
   { package = "runs.ledger", kind = "task", name = "runs:verify" },
   { package = "runs.lineage", kind = "planned", name = "F.104" },
   { package = "runs.load_bearing_order", kind = "planned", name = "F.104" },
