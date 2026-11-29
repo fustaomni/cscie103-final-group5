@@ -12,14 +12,16 @@ import tomllib
 from pathlib import Path
 from typing import ClassVar, Literal
 
+from command_outcome import announce
 from contract_base import Contract, from_document
-from spine import Decision, decide, evaluate, reasons
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "regional_matrix"
 POLICY = ROOT / "policies" / "runs" / "regional_matrix"
 ENTRYPOINT = "data.runs.regional_matrix.deny"
 MATRIX = "contracts/regional-matrix.toml"
+COMMAND = "regional-matrix:gate"
 
 
 class Case(Contract):
@@ -50,3 +52,27 @@ def judge(observed: RegionalMatrix) -> tuple[Decision, str]:
     """runs.regional_matrix's decision over the declared cases."""
     found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
     return decide(found), reasons(found)
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, RegionalMatrix, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "matrix_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT) -> int:
+    """The regional matrix gate (D.64): observed, judged by runs.regional_matrix, in one pass."""
+    try:
+        observed = observe(root)
+    except (OSError, ValueError) as failure:
+        return _unjudged(f"{MATRIX} cannot be validated: {failure}")
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "regional_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = f"{len(observed.cases)} case(s), every required case declared with its rows"
+    return enforce(announce(COMMAND, decision, "cases_declared", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -16,8 +16,9 @@ from typing import ClassVar, Literal
 import yaml
 from pydantic import Field
 
+from command_outcome import announce
 from contract_base import Contract, Reading, from_document
-from spine import Decision, decide, evaluate, reasons
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "job_dag"
@@ -25,6 +26,7 @@ POLICY = ROOT / "policies" / "runs" / "job_dag"
 ENTRYPOINT = "data.runs.job_dag.deny"
 DAG = "contracts/job-dag.toml"
 JOB = "resources/daily_job.yml"
+COMMAND = "job-dag:gate"
 
 
 class DagTask(Contract):
@@ -111,3 +113,27 @@ def judge(observed: JobDagCheck) -> tuple[Decision, str]:
     """runs.job_dag's decision over the declared DAG and the job."""
     found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
     return decide(found), reasons(found)
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, JobDagCheck, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "dag_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT) -> int:
+    """The job dag gate (F.107): observed, judged by runs.job_dag, reported in one pass."""
+    try:
+        observed = observe(root)
+    except (OSError, ValueError, yaml.YAMLError) as failure:
+        return _unjudged(f"{DAG} or {JOB} cannot be validated: {failure}")
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "dag_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = f"{len(observed.job)} job task(s), each wired as the declared DAG"
+    return enforce(announce(COMMAND, decision, "dag_matched", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
