@@ -229,6 +229,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # SOURCE APPROVAL, ENFORCED (F.103): C.16's pair asked of every path this branch changes, so
+    # ingestion code for an unapproved source cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="source approval",
+        command=("uv", "run", "python", "scripts/source_approval_gate.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="assertions",
         command=("uv", "run", "python", "scripts/assertion_audit.py"),
