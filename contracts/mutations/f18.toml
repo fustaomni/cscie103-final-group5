@@ -1,0 +1,51 @@
+# contracts/mutations/f18.toml
+# F.18: every obligation is scheduled once, after what it needs, without gaps.
+
+[[mutants]]
+id = "late-prerequisite-admitted"
+file = "policies/runs/load_bearing_order/load_bearing_order.rego"
+before = "\tneeded.scheduled_at >= step.n"
+after = "\tfalse"
+killers = ["tests/test_load_bearing_order.py::test_a_prerequisite_scheduled_after_its_dependent_is_refused"]
+
+[[mutants]]
+id = "unscheduled-prerequisite-admitted"
+file = "policies/runs/load_bearing_order/load_bearing_order.rego"
+before = "\tneeded.scheduled_at == null"
+after = "\tfalse"
+killers = ["tests/test_load_bearing_order.py::test_a_prerequisite_never_scheduled_is_refused"]
+
+[[mutants]]
+id = "double-schedule-admitted"
+file = "policies/runs/load_bearing_order/load_bearing_order.rego"
+before = "\tcount([other | some other in input.load_bearing_order.steps; other.key == step.key]) > 1"
+after = "\tfalse"
+killers = ["tests/test_load_bearing_order.py::test_an_obligation_scheduled_twice_is_refused"]
+
+[[mutants]]
+id = "missing-obligation-admitted"
+file = "policies/runs/load_bearing_order/load_bearing_order.rego"
+before = "\tnot key in {step.key | some step in input.load_bearing_order.steps}"
+after = "\tfalse"
+killers = ["tests/test_load_bearing_order.py::test_a_contract_missing_one_of_its_obligations_is_refused"]
+
+[[mutants]]
+id = "numbering-gap-admitted"
+file = "policies/runs/load_bearing_order/load_bearing_order.rego"
+before = "\tnot expected in {step.n | some step in steps}"
+after = "\tfalse"
+killers = ["tests/test_load_bearing_order.py::test_a_gap_in_the_step_numbers_is_refused"]
+
+[[mutants]]
+id = "unlisted-mark-kept"
+file = "scripts/load_bearing_order.py"
+before = "    return text.removesuffix(\"*\")"
+after = "    return text"
+killers = ["tests/test_load_bearing_order.py::test_a_well_ordered_schedule_passes"]
+
+[[mutants]]
+id = "first-schedule-forgotten"
+file = "scripts/load_bearing_order.py"
+before = "        first.setdefault(_key(step), step.n)"
+after = "        pass"
+killers = ["tests/test_load_bearing_order.py::test_a_well_ordered_schedule_passes"]

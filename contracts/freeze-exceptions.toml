@@ -1,0 +1,5 @@
+# contracts/freeze-exceptions.toml
+# Every change merged after the release freeze on purpose (F.24, GOV-004): the path it changes,
+# the reason, the plan step that approves it and the date the exception lapses. None is declared.
+contract = "freeze-exceptions/v1"
+exceptions = []
