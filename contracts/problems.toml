@@ -3128,3 +3128,8 @@ severity = "error"
 code = "ERR_FREEZE_EXCEPTION_EXPIRED"
 title = "A freeze exception is honoured only until it expires"
 severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_REVIEW_REQUIRED"
+title = "A merge needs no approving review"
+severity = "error"
