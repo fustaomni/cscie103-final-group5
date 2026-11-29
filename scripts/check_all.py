@@ -296,6 +296,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # README, ENFORCED (A.11): README.md is its render from the contracts, so a hand edit, or a
+    # contract changed without re-rendering, cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="readme",
+        command=("uv", "run", "python", "scripts/readme_render.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # JOB DAG, ENFORCED (F.107): INT-003's pair asked of the committed DAG and job, so a task
     # wired differently from the declared DAG cannot merge. Offline and quick; CI runs it too.
     GateSpec(
