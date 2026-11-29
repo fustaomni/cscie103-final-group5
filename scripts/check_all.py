@@ -524,6 +524,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120,
     ),
+    # TIME IDENTITY, ENFORCED (C.17, SRC-009): every declared change day keeps the hours
+    # Europe/Tallinn counts. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="time identity",
+        command=("uv", "run", "python", "scripts/time_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="env-parity",
         command=("uv", "run", "python", "scripts/check_env_parity.py"),
