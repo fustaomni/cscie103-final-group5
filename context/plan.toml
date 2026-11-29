@@ -139,7 +139,7 @@ because = { "A.1" = "the project's own plan and the proofs that judge it" }
 branch = "feature/readme"
 done_when = [
   { kind = "proof", test = "tests/test_readme.py::test_the_readme_is_rendered_from_its_contracts" },
-  { kind = "proof", test = "tests/test_timeline.py::test_every_deliverable_lands_by_december_sixth" },
+  { kind = "proof", test = "tests/test_timeline.py::test_every_deliverable_lands_by_december_eighth" },
 ]
 [[steps]]
 id = "A.12"
@@ -2118,7 +2118,7 @@ depends_on = ["D.14"]
 because = { "D.14" = "the SEC-001 pre-merge obligation the load-bearing order schedules before this one" }
 branch = "feature/sec-001-run"
 done_when = [
-  { kind = "path", path = "contracts/mutations/d31.toml" },
+  { kind = "path", path = "contracts/mutations/sec-001-run.toml" },
   { kind = "proof", test = "tests/test_sec_001_run.py::test_a_run_breaking_sec_001_is_refused" },
 ]
 [[steps]]
@@ -4354,6 +4354,46 @@ because = { "A.23" = "the onboarding record and its policy, which so far record 
 branch = "feature/team-nix"
 done_when = [
   { kind = "proof", test = "tests/test_onboarding.py::test_the_ingestion_role_is_recorded_onboarded" },
+]
+[[steps]]
+id = "A.27"
+title = "The data-architect role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner data-architect, backup bi-analyst)"
+thread = "A"
+depends_on = ["A.23"]
+because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
+branch = "feature/team-nix"
+done_when = [
+  { kind = "proof", test = "tests/test_onboarding.py::test_the_data_architect_role_is_recorded_onboarded" },
+]
+[[steps]]
+id = "A.28"
+title = "The bi-analyst role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner bi-analyst, backup data-architect)"
+thread = "A"
+depends_on = ["A.23"]
+because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
+branch = "feature/team-nix"
+done_when = [
+  { kind = "proof", test = "tests/test_onboarding.py::test_the_bi_analyst_role_is_recorded_onboarded" },
+]
+[[steps]]
+id = "A.29"
+title = "The data-scientist-model role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner data-scientist-model, backup data-scientist-scoring)"
+thread = "A"
+depends_on = ["A.23"]
+because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
+branch = "feature/team-nix"
+done_when = [
+  { kind = "proof", test = "tests/test_onboarding.py::test_the_data_scientist_model_role_is_recorded_onboarded" },
+]
+[[steps]]
+id = "A.30"
+title = "The data-scientist-scoring role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner data-scientist-scoring, backup data-scientist-model)"
+thread = "A"
+depends_on = ["A.23"]
+because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
+branch = "feature/team-nix"
+done_when = [
+  { kind = "proof", test = "tests/test_onboarding.py::test_the_data_scientist_scoring_role_is_recorded_onboarded" },
 ]
 [[decisions]]
 id = "X.1"
