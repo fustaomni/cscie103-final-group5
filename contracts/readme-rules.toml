@@ -1,0 +1,35 @@
+# contracts/readme-rules.toml
+# The collaboration and git-history rules the README states (A.11). Each names only its policy
+# package, its contract and its proof: readme_render reads every rule title from the policy's
+# METADATA and every enforcement point from contracts/enforcement-points.toml.
+contract = "readme-rules/v1"
+
+[[rules]]
+package = "runs.commit_message"
+contract = "commit_message.CommitMessages"
+proof = "tests/test_trailers.py"
+
+[[rules]]
+package = "runs.branch_push"
+contract = "branch_push.PushRequest"
+proof = "tests/test_branch_push.py"
+
+[[rules]]
+package = "runs.pr_merge"
+contract = "pr_merge.PrMergeRequest"
+proof = "tests/test_pr_merge.py"
+
+[[rules]]
+package = "runs.push_lineage"
+contract = "push_lineage.PushUpdates"
+proof = "tests/test_pre_push_lineage.py"
+
+[[rules]]
+package = "runs.ref_lineage"
+contract = "ref_lineage.RefTransaction"
+proof = "tests/test_ref_lineage.py"
+
+[[rules]]
+package = "runs.test_weakening"
+contract = "weakening.RangeWeakening"
+proof = "tests/test_test_weakening_gate.py"
