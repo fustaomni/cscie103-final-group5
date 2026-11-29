@@ -11,6 +11,8 @@ import re
 import tomllib
 from pathlib import Path
 
+from nonvacuous import nonempty
+
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = (
     "data-engineer-platform",
@@ -32,7 +34,6 @@ def test_every_thread_title_names_roles_only() -> None:
     """A.25: every owned thread title names roles, never a member."""
     plan = tomllib.loads((ROOT / "context" / "plan.toml").read_text(encoding="utf-8"))
     owned = [thread for thread in plan["threads"] if "(" in thread["title"]]
-    assert owned, "the plan declares no thread with owners"
-    for thread in owned:
+    for thread in nonempty(owned):
         owners = thread["title"].rsplit("(", 1)[1].rstrip(")")
         assert _strangers(owners) == [], (thread["id"], thread["title"])
