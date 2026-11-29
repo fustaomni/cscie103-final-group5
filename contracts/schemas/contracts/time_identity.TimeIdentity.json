@@ -9,7 +9,7 @@
         "description": "One clock-change day and the local hours it is declared to have.",
         "properties": {
           "date": {
-            "pattern": "^\\\\d{4}-\\\\d{2}-\\\\d{2}$",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "title": "Date",
             "type": "string"
           },
