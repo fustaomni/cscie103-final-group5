@@ -24,6 +24,7 @@ gates = [
   "models",
   "environment portability",
   "exemptions",
+  "readme",
   "job dag",
   "suppressions",
   "walking skeleton",

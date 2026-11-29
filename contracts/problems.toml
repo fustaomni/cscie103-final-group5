@@ -2790,6 +2790,11 @@ title = "A range is judged with the policy at its base"
 severity = "error"
 
 [[problems]]
+code = "ERR_README_DRIFT"
+title = "README.md is exactly its render from the contracts"
+severity = "error"
+
+[[problems]]
 code = "ERR_JOB_DAG_DRIFT"
 title = "Every job task depends exactly as the declared DAG says"
 severity = "error"
