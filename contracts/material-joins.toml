@@ -1,0 +1,5 @@
+# contracts/material-joins.toml
+# SRC-008 (C.19): every material join the run makes, with its type, unmatched policy, row-count
+# rule, tolerated unmatched keys and grain. A join enters the run only once declared here.
+contract = "material-joins/v1"
+joins = []

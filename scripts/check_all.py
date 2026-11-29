@@ -125,6 +125,14 @@ class GateReport(Contract):
 # Databricks auth, or it is slow enough that including it would train people to
 # bypass the hook. Both make a gate that belongs in CI, where a bypass is caught.
 GATES: tuple[GateSpec, ...] = (
+    # MATERIAL JOINS, ENFORCED (C.19, SRC-008): every material join keeps its declared type,
+    # unmatched policy and row rule. CI judges the real declaration; canaries run in the test gate.
+    GateSpec(
+        name="material joins",
+        command=("uv", "run", "python", "scripts/material_joins.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="lint",
         command=("uv", "run", "ruff", "check", "--no-cache", "."),
@@ -317,6 +325,14 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="run budget",
         command=("uv", "run", "python", "scripts/run_budget.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    # TRIGGER TIMING, ENFORCED (F.28): OPS-001's pair asked of the committed timing and job,
+    # so a schedule, zone, pause, concurrency or queue that differs from it cannot merge.
+    GateSpec(
+        name="trigger timing",
+        command=("uv", "run", "python", "scripts/trigger_timing.py"),
         runs_in_hooks=True,
         timeout_seconds=120.0,
     ),
