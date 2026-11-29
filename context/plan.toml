@@ -4180,6 +4180,19 @@ done_when = [
   { kind = "proof", test = "tests/test_obligation_plan.py::test_a_mapped_step_missing_from_the_plan_is_refused" },
   { kind = "proof", test = "tests/test_obligation_plan.py::test_every_committed_obligation_is_planned" },
 ]
+[[steps]]
+id = "F.103"
+title = "Source approval is enforced before merge, not only proven: a source approval gate in scripts/check_all.py, run in CI inside the required quality gate, observes the sources an ingestion change touches and asks runs.source_approval, refusing the merge of a change to a source that is unapproved or missing its schema hash, and failing closed on a malformed approvals file (C.16, SRC-001 to SRC-007) (owner data-architect, backup bi-analyst)"
+thread = "F"
+depends_on = ["C.16"]
+because = { "C.16" = "the source approval pair this gate makes load-bearing" }
+branch = "feature/source-approval-enforced"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f103.toml" },
+  { kind = "proof", test = "tests/test_source_approval_gate.py::test_an_ingestion_change_for_an_unapproved_source_is_refused_by_the_gate" },
+  { kind = "proof", test = "tests/test_source_approval_gate.py::test_the_source_approval_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_source_approval_gate.py::test_a_malformed_approvals_file_fails_closed" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
