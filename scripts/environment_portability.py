@@ -17,8 +17,9 @@ from typing import ClassVar, Literal
 import yaml
 from pydantic import Field
 
+from command_outcome import announce
 from contract_base import Contract, Reading, from_document
-from spine import Decision, decide, evaluate, reasons
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "environment_portability"
@@ -27,6 +28,7 @@ ENTRYPOINT = "data.runs.environment_portability.deny"
 ENVIRONMENTS = "contracts/environments.toml"
 BUNDLE = "databricks.yml"
 RESOURCES = "resources"
+COMMAND = "environment-portability:gate"
 
 
 class Target(Contract):
@@ -114,3 +116,28 @@ def judge(observed: Portability) -> tuple[Decision, str]:
     """runs.environment_portability's decision over the bundle."""
     found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
     return decide(found), reasons(found)
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, Portability, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "environments_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT) -> int:
+    """The environment portability gate (F.105): judged by runs.environment_portability."""
+    try:
+        observed = observe(root)
+    except (OSError, ValueError, yaml.YAMLError) as failure:
+        named = f"{ENVIRONMENTS}, {BUNDLE} or {RESOURCES}/*.yml"
+        return _unjudged(f"{named} cannot be validated: {failure}")
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "portability_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = f"{len(observed.bundle_targets)} target(s), each declared and portable"
+    return enforce(announce(COMMAND, decision, "targets_portable", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
