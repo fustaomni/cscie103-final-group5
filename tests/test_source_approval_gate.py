@@ -2,11 +2,13 @@
 """Source approval is enforced before merge, not only proven (F.103, C.16, SRC-001 to SRC-007).
 
 THE GATE ITSELF IS DRIVEN: each proof calls the gate's entry point on a fixture repository and
-reads its exit code, the number that reaches the quality gate, not only judge()'s decision.
+reads both its exit code, which reaches the quality gate, and the reason it announced, which
+shows the rule that fired. A non-zero exit without the reason would prove only that it ran.
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -42,17 +44,27 @@ def _repo(root: Path, text: str | None) -> Path:
     return root
 
 
+def _gated(root: Path, path: str, capsys: pytest.CaptureFixture[str]) -> tuple[int, str]:
+    code = source_approval_gate.main(root=root, paths=(path,))
+    said = json.loads(capsys.readouterr().out or "{}").get("message", "")
+    return code, str(said)
+
+
 def test_an_ingestion_change_for_an_unapproved_source_is_refused_by_the_gate(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """F.103: the gate exits non-zero for ingestion code of an unapproved source, by name."""
     approved = _repo(tmp_path / "approved", _approvals(train_approved=True))
-    assert source_approval_gate.main(root=approved, paths=(TRAIN,)) == 0, capsys.readouterr()
+    code, said = _gated(approved, TRAIN, capsys)
+    assert code == 0, said
     pending = _repo(tmp_path / "pending", _approvals(train_approved=False))
-    assert source_approval_gate.main(root=pending, paths=(TRAIN,)) == 1
-    assert "train" in capsys.readouterr().err
-    assert source_approval_gate.main(root=pending, paths=(GENERIC,)) == 1, "no name: all"
-    assert source_approval_gate.main(root=pending, paths=("README.md",)) == 0, "not ingestion"
+    code, said = _gated(pending, TRAIN, capsys)
+    assert code != 0, said
+    assert "train" in said, said
+    code, said = _gated(pending, GENERIC, capsys)
+    assert code != 0 and "train" in said, ("a path naming no source touches all seven", said)
+    code, said = _gated(pending, "README.md", capsys)
+    assert code == 0, ("a path outside ingestion touches none", said)
 
 
 def test_the_source_approval_gate_runs_in_ci() -> None:
@@ -75,7 +87,10 @@ def test_the_source_approval_gate_runs_in_ci() -> None:
         pytest.param(WRONG, id="wrong-type"),
     ],
 )
-def test_a_malformed_approvals_file_fails_closed(tmp_path: Path, text: str | None) -> None:
-    """F.103: an approvals file that cannot be validated refuses with 2; it never proceeds."""
-    root = _repo(tmp_path / "repo", text)
-    assert source_approval_gate.main(root=root, paths=(TRAIN,)) == 2
+def test_a_malformed_approvals_file_fails_closed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], text: str | None
+) -> None:
+    """F.103: an approvals file that cannot be validated is refused, naming it; never passed."""
+    code, said = _gated(_repo(tmp_path / "repo", text), TRAIN, capsys)
+    assert code != 0, said
+    assert APPROVALS in said, said

@@ -3,10 +3,10 @@
 # at a time, and each is killed by the proof that drives what it removes.
 
 [[mutants]]
-id = "refusal-exits-zero"
+id = "ingestion-paths-unrecognised"
 file = "scripts/source_approval_gate.py"
-before = '        return 1'
-after = '        return 0'
+before = 'INGESTION = ("src/prosumers_pipeline/bronze/",)'
+after = 'INGESTION = ("nowhere/",)'
 killers = ["tests/test_source_approval_gate.py::test_an_ingestion_change_for_an_unapproved_source_is_refused_by_the_gate"]
 
 [[mutants]]

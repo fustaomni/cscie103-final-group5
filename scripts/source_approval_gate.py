@@ -4,21 +4,23 @@
 OBSERVATION, CONTRACT, POLICY, ENFORCEMENT, PROOF. The observation is the paths this branch
 changes against origin/develop. An ingestion path names the sources it touches, and one that
 names none touches all seven, so an unknown path is never read as harmless. source-approval/v1
-validates the approvals file and runs.source_approval decides. The exit code is the enforcement:
-1 when the policy refuses, 2 when nothing can be judged, and either one fails the quality gate.
+validates the approvals file and runs.source_approval decides; an approvals file that cannot be
+validated, or a diff git cannot list, is refused on the spine too, never passed unjudged.
 """
 
 from __future__ import annotations
 
-import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 import source_approval
 from bounded import Exited, run
-from source_approval import SOURCES
+from command_outcome import announce
+from source_approval import SOURCES, SourceApproval
+from spine import decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
+COMMAND = "source-approval:gate"
 BASE = "origin/develop"
 INGESTION = ("src/prosumers_pipeline/bronze/",)
 
@@ -47,24 +49,35 @@ def touched(paths: Sequence[str]) -> tuple[str, ...]:
     return named
 
 
+def observe(paths: Sequence[str], root: Path) -> SourceApproval:
+    """The committed approvals beside the sources these paths touch, validated at the boundary."""
+    return source_approval.observe(touched(paths), root)
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(source_approval.SUBJECT, SourceApproval, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "approvals_invalid", reasons(rejected), {}))
+
+
 def main(*, root: Path = ROOT, paths: Sequence[str] | None = None) -> int:
-    """Exit 0 to proceed, 1 when runs.source_approval refuses, 2 when it cannot judge."""
+    """source-approval:gate: observed, judged by runs.source_approval, reported in one pass."""
     listed = changed(root) if paths is None else tuple(paths)
     if listed is None:
-        print(f"source approval: cannot list the paths changed against {BASE}", file=sys.stderr)
-        return 2
+        return _unjudged(f"cannot list the paths changed against {BASE}")
     try:
-        observed = source_approval.observe(touched(listed), root)
+        observed = observe(listed, root)
     except (OSError, ValueError) as failure:
-        where = source_approval.APPROVALS
-        print(f"source approval: {where} cannot be judged: {failure}", file=sys.stderr)
-        return 2
-    decision, said = source_approval.judge(observed)
+        return _unjudged(f"{source_approval.APPROVALS} cannot be validated: {failure}")
+    found = evaluate(
+        observed, source_approval.SUBJECT, source_approval.POLICY, source_approval.ENTRYPOINT
+    )
+    decision = decide(found)
     if decision.action != "proceed":
-        print(f"source approval refused: {said}", file=sys.stderr)
-        return 1
-    print(f"source approval: {len(observed.touched)} touched source(s), all approved")
-    return 0
+        code = refusal_code(decision, "source_approval_refused")
+        return enforce(announce(COMMAND, decision, code, reasons(found), {}))
+    message = f"{len(observed.touched)} touched source(s), all approved"
+    return enforce(announce(COMMAND, decision, "sources_approved", message, {}))
 
 
 if __name__ == "__main__":
