@@ -75,6 +75,7 @@ points = [
   { package = "runs.load_bearing_order", kind = "planned", name = "F.104" },
   { package = "runs.machine_mode", kind = "task", name = "machine:mode" },
   { package = "runs.machine_trust", kind = "task", name = "machine:trust" },
+  { package = "runs.material_joins", kind = "gate", name = "material joins" },
   { package = "runs.merge_abort", kind = "task", name = "merge:abort" },
   { package = "runs.models", kind = "task", name = "audit:models" },
   { package = "runs.models", kind = "gate", name = "models" },
