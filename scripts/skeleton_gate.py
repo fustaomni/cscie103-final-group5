@@ -14,8 +14,9 @@ import tomllib
 from pathlib import Path
 from typing import ClassVar, Literal
 
+from command_outcome import announce
 from contract_base import Contract, Reading, from_document
-from spine import Decision, decide, evaluate, reasons
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "skeleton_gate"
@@ -24,6 +25,7 @@ ENTRYPOINT = "data.runs.skeleton_gate.deny"
 GATE = "contracts/skeleton-gate.toml"
 SKELETON = "contracts/skeleton-acceptance.toml"
 ORDER = "contracts/load-bearing-order.toml"
+COMMAND = "walking-skeleton:gate"
 
 
 class Governed(Contract):
@@ -94,3 +96,27 @@ def judge(observed: SkeletonGate) -> tuple[Decision, str]:
     """runs.skeleton_gate's decision over the observed skeleton."""
     found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
     return decide(found), reasons(found)
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, SkeletonGate, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "skeleton_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT) -> int:
+    """The walking skeleton gate (F.108): observed, judged by runs.skeleton_gate, in one pass."""
+    try:
+        observed = observe(root)
+    except (OSError, ValueError) as failure:
+        return _unjudged(f"{GATE}, {SKELETON} or {ORDER} cannot be validated: {failure}")
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "skeleton_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = f"{len(observed.checks)} check(s), each governed by a registered contract"
+    return enforce(announce(COMMAND, decision, "skeleton_governed", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
