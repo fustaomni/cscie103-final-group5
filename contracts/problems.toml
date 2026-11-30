@@ -3115,6 +3115,36 @@ title = "A retry compares checksums and the bronze count"
 severity = "error"
 
 [[problems]]
+code = "ERR_SOURCE_LIFECYCLE_STATES"
+title = "The lifecycle declares its four states in order"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_REFUSAL"
+title = "A source without approval is refused as SOURCE_NOT_APPROVED"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_UNDECLARED"
+title = "Every approval record names a declared source"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_MISSING"
+title = "Every declared source has an approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_DUPLICATE"
+title = "Every declared source has one approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_EVIDENCE"
+title = "An approved source carries its profile and schema hash"
+severity = "error"
+
+[[problems]]
 code = "ERR_RETRY_RECOVERY_STATE_ROW"
 title = "A retry never trusts the state row alone"
 severity = "error"

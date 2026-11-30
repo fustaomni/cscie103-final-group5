@@ -66,6 +66,7 @@ points = [
   { package = "runs.green_verify", kind = "task", name = "test:green" },
   { package = "runs.headers", kind = "task", name = "policy:headers" },
   { package = "runs.headers", kind = "gate", name = "headers" },
+  { package = "runs.source_lifecycle", kind = "gate", name = "source lifecycle" },
   { package = "runs.idempotency", kind = "planned", name = "F.106" },
   { package = "runs.identity_smoke", kind = "gate", name = "identity smoke" },
   { package = "runs.readme", kind = "gate", name = "readme" },
