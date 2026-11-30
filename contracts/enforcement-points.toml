@@ -122,6 +122,7 @@ points = [
   { package = "runs.run_request", kind = "task", name = "run" },
   { package = "runs.run_watch", kind = "planned", name = "F.104" },
   { package = "runs.safeguards", kind = "task", name = "safeguards:prove" },
+  { package = "runs.schema_migration", kind = "gate", name = "schema migration" },
   { package = "runs.schemas", kind = "task", name = "audit:schemas" },
   { package = "runs.schemas", kind = "gate", name = "schemas" },
   { package = "runs.storage_layout", kind = "gate", name = "storage layout" },
