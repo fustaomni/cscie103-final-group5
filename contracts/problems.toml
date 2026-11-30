@@ -2980,6 +2980,36 @@ title = "The bundle declares at least one job"
 severity = "error"
 
 [[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_COMMIT"
+title = "The rebuild uses the same commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_SEED"
+title = "The rebuild uses the same seed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_MAE"
+title = "The test MAE is held within 0.5%"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_PREDICTION"
+title = "Every prediction is held within 1e-6"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_EQUIVALENT"
+title = "A passing rebuild is labelled NUMERICALLY EQUIVALENT"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_NOT_EQUIVALENT"
+title = "A failing rebuild is labelled NOT EQUIVALENT"
+severity = "error"
+
+[[problems]]
 code = "ERR_RETRY_RECOVERY_CLEAN"
 title = "A repaired run ends equal to a clean run"
 severity = "error"

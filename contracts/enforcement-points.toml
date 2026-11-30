@@ -86,6 +86,7 @@ points = [
   { package = "runs.nix_lock", kind = "task", name = "nix:lock-update" },
   { package = "runs.onboarding", kind = "planned", name = "F.104" },
   { package = "runs.dr_reconstruction", kind = "gate", name = "dr reconstruction" },
+  { package = "runs.model_reconstruction", kind = "gate", name = "model reconstruction" },
   { package = "runs.parity", kind = "task", name = "plan:parity" },
   { package = "runs.parity_gate", kind = "task", name = "check:parity" },
   { package = "runs.parity_gate", kind = "gate", name = "parity" },
