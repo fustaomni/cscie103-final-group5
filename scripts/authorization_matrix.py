@@ -16,8 +16,9 @@ from typing import ClassVar, Literal
 import yaml
 from pydantic import Field
 
+from command_outcome import announce
 from contract_base import Contract, Reading, from_document
-from spine import Decision, decide, evaluate, reasons
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "authorization_matrix"
@@ -25,6 +26,7 @@ POLICY = ROOT / "policies" / "runs" / "authorization_matrix"
 ENTRYPOINT = "data.runs.authorization_matrix.deny"
 MATRIX = "contracts/security-matrix.toml"
 GRANTS = "resources/unity_catalog.yml"
+COMMAND = "security-matrix:gate"
 
 
 class Permit(Contract):
@@ -119,3 +121,27 @@ def judge(observed: Authorization) -> tuple[Decision, str]:
     """runs.authorization_matrix's decision over the observed grants."""
     found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
     return decide(found), reasons(found)
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, Authorization, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "matrix_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT) -> int:
+    """The security matrix gate (D.63): judged by runs.authorization_matrix, in one pass."""
+    try:
+        observed = observe(root)
+    except (OSError, ValueError, yaml.YAMLError) as failure:
+        return _unjudged(f"{MATRIX} or {GRANTS} cannot be validated: {failure}")
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "authorization_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = f"{len(observed.grants)} grant(s), each inside its role's declared row"
+    return enforce(announce(COMMAND, decision, "grants_declared", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
