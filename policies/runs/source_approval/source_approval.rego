@@ -7,7 +7,7 @@ import rego.v1
 approved(source) if {
 	some approval in input.source_approval.approvals
 	approval.source == source
-	approval.approved
+	approval.state == "APPROVED"
 }
 
 declared(source) if {

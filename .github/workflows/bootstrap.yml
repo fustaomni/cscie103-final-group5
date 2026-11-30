@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
     runs-on: ${{ matrix.os }}
     # Building the flake toolchain from a cold store is the long part; bounded well under
     # GitHub's six-hour default so a wedged download fails instead of holding a runner.
