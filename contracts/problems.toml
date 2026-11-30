@@ -3010,6 +3010,31 @@ title = "Every job times out at the declared limit"
 severity = "error"
 
 [[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_RPO"
+title = "At most one daily batch of data is lost"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_RTO"
+title = "Recovery finishes within 4 hours"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_STEPS"
+title = "A full recovery rebuilds every step"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_TIMED"
+title = "Every recovery step is timed separately"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_PARTIAL"
+title = "A skipped or reused step is labelled PARTIAL RECOVERY"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_BUDGET_NO_WARNING"
 title = "Every job warns once a run passes the declared duration"
 severity = "error"
