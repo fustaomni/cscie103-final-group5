@@ -357,6 +357,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # RUN COORDINATION, ENFORCED (step, F.34): 1 concurrent run per job plus queueing, heavy runs
+    # by 20:30 ET, DELAYED and QUOTA_BLOCKED reported, priority never preemption (INT-008).
+    GateSpec(
+        name="run coordination",
+        command=("uv", "run", "python", "scripts/run_coordination.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="trigger timing",
         command=("uv", "run", "python", "scripts/trigger_timing.py"),
