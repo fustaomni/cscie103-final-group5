@@ -121,6 +121,7 @@ points = [
   { package = "runs.safeguards", kind = "task", name = "safeguards:prove" },
   { package = "runs.schemas", kind = "task", name = "audit:schemas" },
   { package = "runs.schemas", kind = "gate", name = "schemas" },
+  { package = "runs.incremental_streams", kind = "gate", name = "incremental streams" },
   { package = "runs.storage_layout", kind = "gate", name = "storage layout" },
   { package = "runs.secrets_report", kind = "task", name = "secrets:report" },
   { package = "runs.secrets_set", kind = "task", name = "secrets:set" },

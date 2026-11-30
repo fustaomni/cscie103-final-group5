@@ -2700,6 +2700,36 @@ title = "The launch is supplied, never assumed"
 severity = "error"
 
 [[problems]]
+code = "ERR_INCREMENTAL_STREAMS_TRIGGER"
+title = "Every stream runs with trigger availableNow"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_COUNT"
+title = "All seven Enefit sources stream incrementally"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_CHECKPOINT"
+title = "Each source keeps its own checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_WRITE"
+title = "Every stream writes by MERGE in foreachBatch"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_WATERMARK"
+title = "A stateless MERGE stream carries no event-time watermark"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_PROOFS"
+title = "All five incremental proofs are declared"
+severity = "error"
+
+[[problems]]
 code = "ERR_STORAGE_LAYOUT_CATALOG"
 title = "Tests and CI use the CI catalog, never production"
 severity = "error"
