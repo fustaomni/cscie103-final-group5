@@ -34,7 +34,11 @@ DATA_PATH_FRAGMENTS = ("/exports/", "/data/")
 
 # Configuration captured from a command: structure, no rows, identity redacted at
 # capture. Exempted by exact path so a real dataset under tests/ still reports.
-ALLOWED = {"tests/fixtures/bundle-resolved-fixture-target.json"}
+ALLOWED = {
+    "tests/fixtures/bundle-resolved-fixture-target.json",
+    # SRC-010's evidence register (C.18): one row of links per admitted source, never data rows.
+    "docs/evidence/sources.csv",
+}
 
 
 def tracked_files() -> list[str]:

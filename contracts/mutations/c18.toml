@@ -1,0 +1,38 @@
+# contracts/mutations/c18.toml
+# Source evidence chain is gated before merge (C.18): each half of the gate and each rule of
+# runs.source_evidence is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/source_evidence.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_src_010_pre.py::test_a_change_breaking_src_010_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/source_evidence.py"
+before = '        return _unjudged(f"{CHAIN} or {EVIDENCE} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_src_010_pre.py::test_a_malformed_evidence_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/source_evidence.py"),'
+after = 'command=("uv", "run", "python", "scripts/source_evidence_unwired.py"),'
+killers = ["tests/test_src_010_pre.py::test_the_source_evidence_gate_runs_in_ci"]
+
+[[mutants]]
+id = "row-unchecked"
+file = "policies/runs/source_evidence/source_evidence.rego"
+before = 'not chain.present'
+after = 'chain.present'
+killers = ["tests/test_src_010_pre.py::test_each_src_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "link-unchecked"
+file = "policies/runs/source_evidence/source_evidence.rego"
+before = 'some link in chain.missing'
+after = 'some link in chain.unchecked'
+killers = ["tests/test_src_010_pre.py::test_a_change_breaking_src_010_is_refused_before_merge"]
