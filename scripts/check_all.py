@@ -247,6 +247,14 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # SOURCE APPROVAL, ENFORCED (F.103): C.16's pair asked of every path this branch changes, so
     # ingestion code for an unapproved source cannot merge. Offline and quick; CI runs it too.
+    # EXPECTED COVERAGE, ENFORCED (step, B.34): a frozen, versioned profile built once from the
+    # training period, changed only by a reviewed PR, recomputing the past to 0 rows (COV-001).
+    GateSpec(
+        name="expected coverage",
+        command=("uv", "run", "python", "scripts/expected_coverage.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="source approval",
         command=("uv", "run", "python", "scripts/source_approval_gate.py"),
@@ -334,6 +342,14 @@ GATES: tuple[GateSpec, ...] = (
     # SECURITY RUBRIC, ENFORCED (step, D.22): the rubric claims the verdict its six properties
     # give, over the tested groups and two users. CI judges the real declaration; its canaries
     # run in the test gate.
+    # FIRST PUBLICATION, ENFORCED (step, D.18): report_published is created empty with its filter
+    # bound, checked before any grant, probed at 0 rows, and starts NOT_PROBED (SEC-003).
+    GateSpec(
+        name="first publication",
+        command=("uv", "run", "python", "scripts/first_publication.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="security rubric",
         command=("uv", "run", "python", "scripts/security_rubric.py"),
@@ -699,6 +715,12 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # ROW FILTER, ENFORCED (D.17, SEC-002): the published report keeps its approved county row
     # filter. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="candidate listing",
+        command=("uv", "run", "python", "scripts/candidate_listing.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="row filter",
         command=("uv", "run", "python", "scripts/row_filter.py"),
