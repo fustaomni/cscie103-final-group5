@@ -68,6 +68,7 @@ points = [
   { package = "runs.idempotency", kind = "planned", name = "F.106" },
   { package = "runs.identity_smoke", kind = "gate", name = "identity smoke" },
   { package = "runs.readme", kind = "gate", name = "readme" },
+  { package = "runs.refresh_runs", kind = "gate", name = "refresh runs" },
   { package = "runs.dashboard_publish", kind = "gate", name = "dashboard publish" },
   { package = "runs.job_dag", kind = "gate", name = "job dag" },
   { package = "runs.run_budget", kind = "gate", name = "run budget" },

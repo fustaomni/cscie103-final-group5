@@ -1078,6 +1078,31 @@ title = "A snapshot belongs to a versioned contract"
 severity = "error"
 
 [[problems]]
+code = "ERR_REFRESH_RUNS_COUNT"
+title = "Three unattended scheduled runs prove the daily refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_TRIGGER"
+title = "Each proving run is a PERIODIC trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_POSITION"
+title = "The dashboard task is the daily job's last task"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_FAILURE"
+title = "An upstream failure runs no refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_TILE"
+title = "The tile keeps the last good batch after a failure"
+severity = "error"
+
+[[problems]]
 code = "ERR_DASHBOARD_PUBLISH_PERMISSIONS"
 title = "The dashboard publishes with individual data permissions"
 severity = "error"
