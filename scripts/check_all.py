@@ -250,6 +250,12 @@ GATES: tuple[GateSpec, ...] = (
     # EXPECTED COVERAGE, ENFORCED (step, B.34): a frozen, versioned profile built once from the
     # training period, changed only by a reviewed PR, recomputing the past to 0 rows (COV-001).
     GateSpec(
+        name="numbered materialization",
+        command=("uv", "run", "python", "scripts/numbered_materialization.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="expected coverage",
         command=("uv", "run", "python", "scripts/expected_coverage.py"),
         runs_in_hooks=False,
