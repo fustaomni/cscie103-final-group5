@@ -584,6 +584,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=600.0,
     ),
+    # RECOVERY OBJECTIVES, ENFORCED (step, F.39): RPO one daily batch, RTO 4 hours from an empty
+    # namespace, every step timed, a skipped or reused step labelled PARTIAL RECOVERY (OPS-008).
+    GateSpec(
+        name="recovery objectives",
+        command=("uv", "run", "python", "scripts/recovery_objectives.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # The integration-marked tests, deselected from the hermetic `test` gate.
     GateSpec(
         name="test (integration)",
