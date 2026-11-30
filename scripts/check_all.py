@@ -252,7 +252,7 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="numbered materialization",
         command=("uv", "run", "python", "scripts/numbered_materialization.py"),
-        runs_in_hooks=True,
+        runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
     GateSpec(
