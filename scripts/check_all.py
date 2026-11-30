@@ -364,6 +364,15 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     # INLINE SUPPRESSIONS ARE PERMISSIONS (D.219, R55.4): one with no live exemption fails.
+    # PARSER PARITY, ENFORCED (step, B.22): the Python and Spark parsers agree on every typed row
+    # of the shared fixture under one supported dialect. CI judges the real record; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="parser parity",
+        command=("uv", "run", "python", "scripts/parser_parity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="suppressions",
         command=("uv", "run", "python", "scripts/suppression_audit.py"),
@@ -427,6 +436,14 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # EVERY AUTHORED FILE OPENS WITH ITS OWN PATH (D.351): derived from what git lists, the
     # past on a baseline that only shrinks. Offline and quick, so the hooks run it.
+    # FILTER REPLACEMENT, ENFORCED (step, D.25): replacing the row-filter function keeps its owner,
+    # grants, tables and rows. CI judges the real record; its canaries run in the test gate.
+    GateSpec(
+        name="filter replacement",
+        command=("uv", "run", "python", "scripts/filter_replacement.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="headers",
         command=("uv", "run", "python", "scripts/policy_headers.py"),
