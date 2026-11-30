@@ -8,6 +8,12 @@ heavy_cutoff := "20:30"
 
 required_statuses := ["DELAYED", "QUOTA_BLOCKED"]
 
+missing_statuses contains status if {
+	c := input.run_coordination
+	some status in required_statuses
+	not status in c.statuses
+}
+
 # METADATA
 # title: Jobs stay within the 5 concurrent job tasks Free Edition allows
 # custom:
@@ -65,9 +71,7 @@ deny contains denial if {
 # custom:
 #   code: ERR_RUN_COORDINATION_STATUSES
 deny contains denial if {
-	c := input.run_coordination
-	some status in required_statuses
-	not status in c.statuses
+	count(missing_statuses) > 0
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": "a held or stopped run must report DELAYED or QUOTA_BLOCKED",
