@@ -516,6 +516,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # MODEL RECONSTRUCTION, ENFORCED (step, F.38): a rebuilt model is NUMERICALLY EQUIVALENT
+    # only on the same commit and seed, within 0.5% MAE and 1e-6 per prediction (OPS-007).
+    GateSpec(
+        name="model reconstruction",
+        command=("uv", "run", "python", "scripts/model_reconstruction.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="fixtures",
         command=("uv", "run", "python", "scripts/update_fixtures.py", "--check"),
