@@ -125,6 +125,14 @@ class GateReport(Contract):
 # Databricks auth, or it is slow enough that including it would train people to
 # bypass the hook. Both make a gate that belongs in CI, where a bypass is caught.
 GATES: tuple[GateSpec, ...] = (
+    # MATERIAL JOINS, ENFORCED (C.19, SRC-008): every material join keeps its declared type,
+    # unmatched policy and row rule. CI judges the real declaration; canaries run in the test gate.
+    GateSpec(
+        name="material joins",
+        command=("uv", "run", "python", "scripts/material_joins.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="lint",
         command=("uv", "run", "ruff", "check", "--no-cache", "."),
@@ -229,6 +237,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # SECURITY MATRIX, ENFORCED (D.63): SEC-001's pair asked of the committed matrix and grants,
+    # so a grant no role declares cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="security matrix",
+        command=("uv", "run", "python", "scripts/authorization_matrix.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # SOURCE APPROVAL, ENFORCED (F.103): C.16's pair asked of every path this branch changes, so
     # ingestion code for an unapproved source cannot merge. Offline and quick; CI runs it too.
     GateSpec(
@@ -243,12 +259,28 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # REGIONAL MATRIX, ENFORCED (D.64): SEC-004's pair asked of the committed matrix, so a
+    # required case left undeclared cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="regional matrix",
+        command=("uv", "run", "python", "scripts/regional_matrix.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # EVIDENCE HOLDS OBSERVATIONS ONLY (D.142). Offline and sub-second, so the hooks run it.
     GateSpec(
         name="evidence",
         command=("uv", "run", "python", "scripts/evidence_audit.py"),
         runs_in_hooks=True,
         timeout_seconds=300.0,
+    ),
+    # IDENTITY SMOKE, ENFORCED (D.65): INT-007's pair asked of the committed identities, so an
+    # identity with no probe, or one beyond the matrix, cannot merge. CI runs it too.
+    GateSpec(
+        name="identity smoke",
+        command=("uv", "run", "python", "scripts/identity_smoke.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
     ),
     # THE MODEL RATCHET (D.147): a new direct BaseModel subclass, or a stale entry, fails.
     GateSpec(
@@ -257,12 +289,79 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # ENVIRONMENT PORTABILITY, ENFORCED (F.105): INT-006's pair asked of the bundle, so an
+    # undeclared target or a hardcoded host or path cannot merge. CI runs it too.
+    GateSpec(
+        name="environment portability",
+        command=("uv", "run", "python", "scripts/environment_portability.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # EXEMPTIONS LAPSE (D.174, R55.4): an expired one, or one naming a path that is gone, fails.
     GateSpec(
         name="exemptions",
         command=("uv", "run", "python", "scripts/exemptions.py"),
         runs_in_hooks=True,
         timeout_seconds=300.0,
+    ),
+    # README, ENFORCED (A.11): README.md is its render from the contracts, so a hand edit, or a
+    # contract changed without re-rendering, cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="readme",
+        command=("uv", "run", "python", "scripts/readme_render.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    # JOB DAG, ENFORCED (F.107): INT-003's pair asked of the committed DAG and job, so a task
+    # wired differently from the declared DAG cannot merge. Offline and quick; CI runs it too.
+    # DR RECONSTRUCTION, ENFORCED (step, F.37): a recovery is named EXACT or FUNCTIONAL by its
+    # checks and rebuilt outside production. CI judges the real declaration; its canaries run in
+    # the test gate.
+    GateSpec(
+        name="dr reconstruction",
+        command=("uv", "run", "python", "scripts/dr_reconstruction.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="job dag",
+        command=("uv", "run", "python", "scripts/job_dag.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    # RUN BUDGET, ENFORCED (F.29): OPS-002's pair asked of the committed budget and job, so a job
+    # or task whose timeout, retry or alert path differs from the declared budget cannot merge.
+    # SECURITY RUBRIC, ENFORCED (step, D.22): the rubric claims the verdict its six properties
+    # give, over the tested groups and two users. CI judges the real declaration; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="security rubric",
+        command=("uv", "run", "python", "scripts/security_rubric.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="run budget",
+        command=("uv", "run", "python", "scripts/run_budget.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    # TRIGGER TIMING, ENFORCED (F.28): OPS-001's pair asked of the committed timing and job,
+    # so a schedule, zone, pause, concurrency or queue that differs from it cannot merge.
+    # DASHBOARD PUBLISH, ENFORCED (step, D.27): individual data permissions, a bounded viewer
+    # cache, a job-identity refresh and a freshness tile. CI judges the real declaration; its
+    # canaries run in the test gate.
+    GateSpec(
+        name="dashboard publish",
+        command=("uv", "run", "python", "scripts/dashboard_publish.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="trigger timing",
+        command=("uv", "run", "python", "scripts/trigger_timing.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
     ),
     # INLINE SUPPRESSIONS ARE PERMISSIONS (D.219, R55.4): one with no live exemption fails.
     GateSpec(
@@ -271,15 +370,49 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # WALKING SKELETON, ENFORCED (F.108): INT-001's pair asked of the committed checks, so a
+    # dropped or ungoverned skeleton check cannot merge. Offline and quick; CI runs it too.
+    GateSpec(
+        name="walking skeleton",
+        command=("uv", "run", "python", "scripts/skeleton_gate.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     # ONE REGISTRY OF PROBLEM CODES (D.177, R60): unregistered, repurposed or prose fails.
+    # BRONZE CONTRACT, ENFORCED (step, B.23): bronze is append-only, PERMISSIVE with a rescue
+    # column, fails on new columns, reads the monitored Volume and refuses rescued data. CI judges
+    # the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="bronze contract",
+        command=("uv", "run", "python", "scripts/bronze_contract.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="problems",
         command=("uv", "run", "python", "scripts/problem_codes.py"),
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # TEST WEAKENING, ENFORCED (F.110): GOV-002's pair asked of the range since origin/develop,
+    # judged by the base's policy, so a silently weakened test cannot merge. CI runs it too.
+    GateSpec(
+        name="test weakening",
+        command=("uv", "run", "python", "scripts/weakening.py"),
+        runs_in_hooks=True,
+        timeout_seconds=300.0,
+    ),
     # EVERY VERSIONED CONTRACT'S SCHEMA IS COMMITTED (D.147): a stale one, or a break under
     # the same identifiers, fails. Offline and quick, so the hooks run it.
+    # STORAGE LAYOUT, ENFORCED (step, B.24): staging, monitored and checkpoint paths are exclusive
+    # to the pipeline and tests use the CI catalog. CI judges the real declaration; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="storage layout",
+        command=("uv", "run", "python", "scripts/storage_layout.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="mutation anchors",
         command=("uv", "run", "python", "scripts/mutation_anchors.py"),
@@ -357,6 +490,15 @@ GATES: tuple[GateSpec, ...] = (
     # that fails on a plane is a hook people bypass with --no-verify, and a
     # bypassed hook catches nothing. CI is where these run.
     # Needs the bundle, so it needs the network.
+    # RETRY RECOVERY, ENFORCED (step, F.35): failures are injected before and after every write
+    # and repair to a clean run; retries verify, never trust the state row. CI judges the real
+    # record; its canaries run in the test gate.
+    GateSpec(
+        name="retry recovery",
+        command=("uv", "run", "python", "scripts/retry_recovery.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="fixtures",
         command=("uv", "run", "python", "scripts/update_fixtures.py", "--check"),
@@ -436,11 +578,27 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120,
     ),
+    # TIME IDENTITY, ENFORCED (C.17, SRC-009): every declared change day keeps the hours
+    # Europe/Tallinn counts. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="time identity",
+        command=("uv", "run", "python", "scripts/time_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="env-parity",
         command=("uv", "run", "python", "scripts/check_env_parity.py"),
         runs_in_hooks=False,
         timeout_seconds=300.0,
+    ),
+    # SOURCE EVIDENCE, ENFORCED (C.18, SRC-010): every admitted source has its whole evidence
+    # chain. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="source evidence",
+        command=("uv", "run", "python", "scripts/source_evidence.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
     ),
     # THE LOCKFILE AGAINST THE KNOWN VULNERABILITIES (D.356). osv-scanner sat in the flake with
     # no gate running it -- the built-and-not-wired shape again. Online, so never in a hook. It
@@ -451,6 +609,14 @@ GATES: tuple[GateSpec, ...] = (
         command=("uv", "run", "python", "scripts/check_deps.py"),
         runs_in_hooks=False,
         timeout_seconds=300.0,
+    ),
+    # ROW FILTER, ENFORCED (D.17, SEC-002): the published report keeps its approved county row
+    # filter. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="row filter",
+        command=("uv", "run", "python", "scripts/row_filter.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
     ),
 )
 

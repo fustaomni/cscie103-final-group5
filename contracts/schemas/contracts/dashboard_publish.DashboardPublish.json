@@ -1,0 +1,55 @@
+{
+  "ids": [
+    "dashboard-publish/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed publish declaration of the dashboard.",
+    "properties": {
+      "cache_hours": {
+        "minimum": 0,
+        "title": "Cache Hours",
+        "type": "integer"
+      },
+      "checked_users": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Checked Users",
+        "type": "array"
+      },
+      "contract": {
+        "const": "dashboard-publish/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "data_permissions": {
+        "minLength": 1,
+        "title": "Data Permissions",
+        "type": "string"
+      },
+      "refresh_identity": {
+        "minLength": 1,
+        "title": "Refresh Identity",
+        "type": "string"
+      },
+      "tile_fields": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Tile Fields",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "data_permissions",
+      "cache_hours",
+      "refresh_identity",
+      "tile_fields",
+      "checked_users"
+    ],
+    "title": "DashboardPublish",
+    "type": "object"
+  }
+}
