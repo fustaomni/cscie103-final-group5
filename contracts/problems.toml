@@ -3903,3 +3903,43 @@ severity = "error"
 code = "ERR_ADMISSION_VALIDATION_TIMEOUT"
 title = "Validation runs inside the task's 60 min timeout"
 severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_COMPLETE"
+title = "A day is COMPLETE only when received equals expected"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_CUTOFF"
+title = "A missing slot is LATE before the 2-day cutoff and MISSING after it"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_EXPECTED"
+title = "The expected count comes from the frozen expected-coverage profile"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_FAILED"
+title = "A day is FAILED when a slot is still MISSING after the cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_FIELDS"
+title = "Each completeness row carries its counts, reconciliation time and status"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_GRAIN"
+title = "ops_daily_completeness holds one row per business_date"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_SLOTS"
+title = "Each missing slot is KNOWN_GAP, INACTIVE, LATE or MISSING"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_STATUSES"
+title = "A day is PROVISIONAL, COMPLETE, CORRECTED or FAILED"
+severity = "error"
