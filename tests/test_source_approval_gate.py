@@ -22,18 +22,18 @@ TRAIN = "src/prosumers_pipeline/bronze/train.py"
 GENERIC = "src/prosumers_pipeline/bronze/job.py"
 GATE = ("scripts/source_approval_gate.py",)
 MISSING = '[[approvals]]\nsource = "train"\nprofile = ""\nschema_hash = "x"\n'
-WRONG = '[[approvals]]\nsource = "train"\nprofile = ""\nschema_hash = 7\napproved = true\n'
+WRONG = '[[approvals]]\nsource = "train"\nprofile = ""\nschema_hash = 7\nstate = "APPROVED"\n'
 
 
 def _row(source: str, approved: bool) -> str:
-    flag = "true" if approved else "false"
-    fields = f'source = "{source}"\nprofile = ""\nschema_hash = "{HASH}"\napproved = {flag}\n'
+    state = "APPROVED" if approved else "PROFILED"
+    fields = f'source = "{source}"\nprofile = ""\nschema_hash = "{HASH}"\nstate = "{state}"\n'
     return "[[approvals]]\n" + fields
 
 
 def _approvals(*, train_approved: bool) -> str:
     rows = (_row(source, train_approved or source != "train") for source in SOURCES)
-    return 'contract = "source-approvals/v1"\n\n' + "\n".join(rows)
+    return 'contract = "source-approvals/v2"\n\n' + "\n".join(rows)
 
 
 def _repo(root: Path, text: str | None) -> Path:

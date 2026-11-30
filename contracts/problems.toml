@@ -1063,6 +1063,41 @@ title = "Rows and the dashboard are read by both test users"
 severity = "error"
 
 [[problems]]
+code = "ERR_SCHEMA_MIGRATION_CHANGE"
+title = "A schema change only adds a column"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_NULLABLE"
+title = "An added column is nullable"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CRASH"
+title = "The crash proof kills after ALTER TABLE, before the new reader deploys"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_READER"
+title = "The old reader writes only its declared columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CHECKPOINT"
+title = "The new reader deploys on the same checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_STATE"
+title = "Business state after the crash equals a clean run"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_RERUNS"
+title = "The model signature check and every dashboard saved query rerun"
+severity = "error"
+
+[[problems]]
 code = "ERR_SCHEMAS_BREAKING"
 title = "A change that can break a reader needs a new version"
 severity = "error"
@@ -1105,6 +1140,31 @@ severity = "error"
 [[problems]]
 code = "ERR_SCHEMAS_ORPHANED"
 title = "A snapshot belongs to a versioned contract"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_COUNT"
+title = "Three unattended scheduled runs prove the daily refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_TRIGGER"
+title = "Each proving run is a PERIODIC trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_POSITION"
+title = "The dashboard task is the daily job's last task"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_FAILURE"
+title = "An upstream failure runs no refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_TILE"
+title = "The tile keeps the last good batch after a failure"
 severity = "error"
 
 [[problems]]
@@ -3005,8 +3065,63 @@ title = "Every table a task reads is written by a task upstream of it"
 severity = "error"
 
 [[problems]]
+code = "ERR_FILE_IDENTITY_KEY"
+title = "A file's identity is its source and content SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_STATES"
+title = "A file moves through its four states in order"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_ALIAS"
+title = "An alias of admitted bytes expects no rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_REPLACED"
+title = "Changed bytes at a known path are rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_OVERWRITE"
+title = "A materialized copy is never overwritten"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_BUDGET_NO_JOB"
 title = "The bundle declares at least one job"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_COMMIT"
+title = "The rebuild uses the same commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_SEED"
+title = "The rebuild uses the same seed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_MAE"
+title = "The test MAE is held within 0.5%"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_PREDICTION"
+title = "Every prediction is held within 1e-6"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_EQUIVALENT"
+title = "A passing rebuild is labelled NUMERICALLY EQUIVALENT"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_NOT_EQUIVALENT"
+title = "A failing rebuild is labelled NOT EQUIVALENT"
 severity = "error"
 
 [[problems]]
@@ -3030,8 +3145,68 @@ title = "A retry compares checksums and the bronze count"
 severity = "error"
 
 [[problems]]
+code = "ERR_SOURCE_LIFECYCLE_STATES"
+title = "The lifecycle declares its four states in order"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_REFUSAL"
+title = "A source without approval is refused as SOURCE_NOT_APPROVED"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_UNDECLARED"
+title = "Every approval record names a declared source"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_MISSING"
+title = "Every declared source has an approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_DUPLICATE"
+title = "Every declared source has one approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_EVIDENCE"
+title = "An approved source carries its profile and schema hash"
+severity = "error"
+
+[[problems]]
 code = "ERR_RETRY_RECOVERY_STATE_ROW"
 title = "A retry never trusts the state row alone"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_JOB"
+title = "The deadline names a job the bundle declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_ZONE"
+title = "The job is scheduled in the declared zone"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_START"
+title = "The job starts at one fixed minute of the day"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_TIMEOUT"
+title = "The job states a timeout"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_OVERRUN"
+title = "A run that times out still ends by the deadline"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_STATUSES"
+title = "The deadline declares every run status"
 severity = "error"
 
 [[problems]]
@@ -3052,6 +3227,36 @@ severity = "error"
 [[problems]]
 code = "ERR_RUN_BUDGET_TASK_RETRY"
 title = "Every task times out at the declared limit and retries once after the declared interval"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_TASKS"
+title = "Jobs stay within the 5 concurrent job tasks Free Edition allows"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_CONCURRENCY"
+title = "Every job runs with at most 1 concurrent run"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_QUEUE"
+title = "A run beyond the limit queues"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_SLOT"
+title = "A heavy run ends by 20:30 ET, before the daily job"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_STATUSES"
+title = "A held or stopped run reports DELAYED or QUOTA_BLOCKED"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_PRIORITY"
+title = "Priority is an operating policy, never preemption"
 severity = "error"
 
 [[problems]]
@@ -3517,4 +3722,44 @@ severity = "error"
 [[problems]]
 code = "ERR_ENFORCEMENT_POINTS_UNDECLARED"
 title = "Every runs package names at least one enforcement point"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_BUSINESS"
+title = "A business-rule break stays validated and is quarantined at the silver write"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_CHECKS"
+title = "Validation checks the header, the column count and every value cast"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_DURATION"
+title = "The validation duration is logged per file"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_FAILURE"
+title = "Any failure rejects the file with per-column counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_NUMBERING"
+title = "Each physical record is numbered 1..n"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_ORDER"
+title = "The file is read sequentially in byte order"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_READS"
+title = "admit_files reads the whole file once"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_TIMEOUT"
+title = "Validation runs inside the task's 60 min timeout"
 severity = "error"
