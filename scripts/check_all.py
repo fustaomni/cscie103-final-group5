@@ -404,6 +404,15 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # EVERY VERSIONED CONTRACT'S SCHEMA IS COMMITTED (D.147): a stale one, or a break under
     # the same identifiers, fails. Offline and quick, so the hooks run it.
+    # STORAGE LAYOUT, ENFORCED (step, B.24): staging, monitored and checkpoint paths are exclusive
+    # to the pipeline and tests use the CI catalog. CI judges the real declaration; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="storage layout",
+        command=("uv", "run", "python", "scripts/storage_layout.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="mutation anchors",
         command=("uv", "run", "python", "scripts/mutation_anchors.py"),
