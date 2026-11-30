@@ -3598,3 +3598,43 @@ severity = "error"
 code = "ERR_ENFORCEMENT_POINTS_UNDECLARED"
 title = "Every runs package names at least one enforcement point"
 severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_BINDING"
+title = "Each decision stays bound to its contract revision"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_CANDIDATES"
+title = "Selected candidates equal admitted plus rejected plus aliases"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_INCOMPLETE"
+title = "An incomplete admission is never published"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_LATE"
+title = "A late file is logged post-cutoff and selected by the next run"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_LISTINGS"
+title = "admit_files lists landing/incoming once per run"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_MIGRATION"
+title = "A migration adds a revalidation row and never edits a decision"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_PENDING"
+title = "A pending-recovery payload is reconciled separately"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_TIME"
+title = "The listing is taken at the start of the run"
+severity = "error"
