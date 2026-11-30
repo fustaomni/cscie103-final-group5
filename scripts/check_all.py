@@ -314,6 +314,15 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # JOB DAG, ENFORCED (F.107): INT-003's pair asked of the committed DAG and job, so a task
     # wired differently from the declared DAG cannot merge. Offline and quick; CI runs it too.
+    # DR RECONSTRUCTION, ENFORCED (step, F.37): a recovery is named EXACT or FUNCTIONAL by its
+    # checks and rebuilt outside production. CI judges the real declaration; its canaries run in
+    # the test gate.
+    GateSpec(
+        name="dr reconstruction",
+        command=("uv", "run", "python", "scripts/dr_reconstruction.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="job dag",
         command=("uv", "run", "python", "scripts/job_dag.py"),
@@ -322,6 +331,15 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # RUN BUDGET, ENFORCED (F.29): OPS-002's pair asked of the committed budget and job, so a job
     # or task whose timeout, retry or alert path differs from the declared budget cannot merge.
+    # SECURITY RUBRIC, ENFORCED (step, D.22): the rubric claims the verdict its six properties
+    # give, over the tested groups and two users. CI judges the real declaration; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="security rubric",
+        command=("uv", "run", "python", "scripts/security_rubric.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="run budget",
         command=("uv", "run", "python", "scripts/run_budget.py"),
@@ -330,6 +348,15 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # TRIGGER TIMING, ENFORCED (F.28): OPS-001's pair asked of the committed timing and job,
     # so a schedule, zone, pause, concurrency or queue that differs from it cannot merge.
+    # DASHBOARD PUBLISH, ENFORCED (step, D.27): individual data permissions, a bounded viewer
+    # cache, a job-identity refresh and a freshness tile. CI judges the real declaration; its
+    # canaries run in the test gate.
+    GateSpec(
+        name="dashboard publish",
+        command=("uv", "run", "python", "scripts/dashboard_publish.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="trigger timing",
         command=("uv", "run", "python", "scripts/trigger_timing.py"),
@@ -532,11 +559,27 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120,
     ),
+    # TIME IDENTITY, ENFORCED (C.17, SRC-009): every declared change day keeps the hours
+    # Europe/Tallinn counts. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="time identity",
+        command=("uv", "run", "python", "scripts/time_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="env-parity",
         command=("uv", "run", "python", "scripts/check_env_parity.py"),
         runs_in_hooks=False,
         timeout_seconds=300.0,
+    ),
+    # SOURCE EVIDENCE, ENFORCED (C.18, SRC-010): every admitted source has its whole evidence
+    # chain. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="source evidence",
+        command=("uv", "run", "python", "scripts/source_evidence.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
     ),
     # THE LOCKFILE AGAINST THE KNOWN VULNERABILITIES (D.356). osv-scanner sat in the flake with
     # no gate running it -- the built-and-not-wired shape again. Online, so never in a hook. It
@@ -547,6 +590,14 @@ GATES: tuple[GateSpec, ...] = (
         command=("uv", "run", "python", "scripts/check_deps.py"),
         runs_in_hooks=False,
         timeout_seconds=300.0,
+    ),
+    # ROW FILTER, ENFORCED (D.17, SEC-002): the published report keeps its approved county row
+    # filter. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="row filter",
+        command=("uv", "run", "python", "scripts/row_filter.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
     ),
 )
 
