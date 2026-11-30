@@ -116,6 +116,7 @@ points = [
   { package = "runs.red_verify", kind = "task", name = "test:red" },
   { package = "runs.ref_lineage", kind = "task", name = "hook:ref-lineage" },
   { package = "runs.regional_matrix", kind = "gate", name = "regional matrix" },
+  { package = "runs.first_publication", kind = "gate", name = "first publication" },
   { package = "runs.security_rubric", kind = "gate", name = "security rubric" },
   { package = "runs.release.promote", kind = "task", name = "release:promote" },
   { package = "runs.release_verify", kind = "task", name = "release:verify" },
