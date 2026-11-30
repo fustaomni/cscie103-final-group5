@@ -314,6 +314,15 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # JOB DAG, ENFORCED (F.107): INT-003's pair asked of the committed DAG and job, so a task
     # wired differently from the declared DAG cannot merge. Offline and quick; CI runs it too.
+    # DR RECONSTRUCTION, ENFORCED (step, F.37): a recovery is named EXACT or FUNCTIONAL by its
+    # checks and rebuilt outside production. CI judges the real declaration; its canaries run in
+    # the test gate.
+    GateSpec(
+        name="dr reconstruction",
+        command=("uv", "run", "python", "scripts/dr_reconstruction.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="job dag",
         command=("uv", "run", "python", "scripts/job_dag.py"),
@@ -355,6 +364,15 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     # INLINE SUPPRESSIONS ARE PERMISSIONS (D.219, R55.4): one with no live exemption fails.
+    # PARSER PARITY, ENFORCED (step, B.22): the Python and Spark parsers agree on every typed row
+    # of the shared fixture under one supported dialect. CI judges the real record; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="parser parity",
+        command=("uv", "run", "python", "scripts/parser_parity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="suppressions",
         command=("uv", "run", "python", "scripts/suppression_audit.py"),
@@ -370,6 +388,15 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     # ONE REGISTRY OF PROBLEM CODES (D.177, R60): unregistered, repurposed or prose fails.
+    # BRONZE CONTRACT, ENFORCED (step, B.23): bronze is append-only, PERMISSIVE with a rescue
+    # column, fails on new columns, reads the monitored Volume and refuses rescued data. CI judges
+    # the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="bronze contract",
+        command=("uv", "run", "python", "scripts/bronze_contract.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="problems",
         command=("uv", "run", "python", "scripts/problem_codes.py"),
@@ -386,6 +413,15 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # EVERY VERSIONED CONTRACT'S SCHEMA IS COMMITTED (D.147): a stale one, or a break under
     # the same identifiers, fails. Offline and quick, so the hooks run it.
+    # STORAGE LAYOUT, ENFORCED (step, B.24): staging, monitored and checkpoint paths are exclusive
+    # to the pipeline and tests use the CI catalog. CI judges the real declaration; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="storage layout",
+        command=("uv", "run", "python", "scripts/storage_layout.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="mutation anchors",
         command=("uv", "run", "python", "scripts/mutation_anchors.py"),
@@ -400,6 +436,14 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # EVERY AUTHORED FILE OPENS WITH ITS OWN PATH (D.351): derived from what git lists, the
     # past on a baseline that only shrinks. Offline and quick, so the hooks run it.
+    # FILTER REPLACEMENT, ENFORCED (step, D.25): replacing the row-filter function keeps its owner,
+    # grants, tables and rows. CI judges the real record; its canaries run in the test gate.
+    GateSpec(
+        name="filter replacement",
+        command=("uv", "run", "python", "scripts/filter_replacement.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="headers",
         command=("uv", "run", "python", "scripts/policy_headers.py"),
@@ -463,6 +507,15 @@ GATES: tuple[GateSpec, ...] = (
     # that fails on a plane is a hook people bypass with --no-verify, and a
     # bypassed hook catches nothing. CI is where these run.
     # Needs the bundle, so it needs the network.
+    # RETRY RECOVERY, ENFORCED (step, F.35): failures are injected before and after every write
+    # and repair to a clean run; retries verify, never trust the state row. CI judges the real
+    # record; its canaries run in the test gate.
+    GateSpec(
+        name="retry recovery",
+        command=("uv", "run", "python", "scripts/retry_recovery.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="fixtures",
         command=("uv", "run", "python", "scripts/update_fixtures.py", "--check"),
