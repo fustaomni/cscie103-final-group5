@@ -35,7 +35,7 @@ DECLARED = (
     "sources = " + json.dumps(list(SOURCES)) + "\n"
     'refusal = "SOURCE_NOT_APPROVED"\n'
 )
-COMMITTED = 'contract = "source-approvals/v1"\n' + "".join(
+COMMITTED = 'contract = "source-approvals/v2"\n' + "".join(
     f'\n[[approvals]]\nsource = "{source}"\n{UNEVIDENCED}\n' for source in SOURCES
 )
 MISSING = DECLARED.replace('refusal = "SOURCE_NOT_APPROVED"\n', "")
