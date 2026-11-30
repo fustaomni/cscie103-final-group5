@@ -100,6 +100,7 @@ points = [
   { package = "runs.pre_push_gate", kind = "task", name = "hook:gate" },
   { package = "runs.problems", kind = "task", name = "audit:problems" },
   { package = "runs.problems", kind = "gate", name = "problems" },
+  { package = "runs.bronze_contract", kind = "gate", name = "bronze contract" },
   { package = "runs.provenance_adapt", kind = "task", name = "provenance:adapt" },
   { package = "runs.publish", kind = "planned", name = "F.104" },
   { package = "runs.pull", kind = "task", name = "pull" },

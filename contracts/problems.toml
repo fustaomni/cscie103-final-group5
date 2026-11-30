@@ -1083,6 +1083,36 @@ title = "A changed schema is committed deliberately"
 severity = "error"
 
 [[problems]]
+code = "ERR_BRONZE_CONTRACT_RESCUED"
+title = "A batch with rescued data is refused, never appended"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_MUTABLE"
+title = "Bronze is append-only"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_MODE"
+title = "Bronze reads in PERMISSIVE mode"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_RESCUE"
+title = "Bronze rescues into _rescued_data"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_EVOLUTION"
+title = "Auto Loader fails on new columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_SOURCE"
+title = "Auto Loader reads the monitored Volume"
+severity = "error"
+
+[[problems]]
 code = "ERR_SCHEMAS_UNSNAPSHOTTED"
 title = "Every versioned contract has a committed schema"
 severity = "error"
