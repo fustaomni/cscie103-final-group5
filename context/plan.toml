@@ -4347,7 +4347,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.26"
-title = "The data-engineer-ingestion role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine, and a proof refuses a team whose every role is not recorded (owner data-engineer-ingestion, backup data-engineer-platform)"
+title = "The data-engineer-ingestion role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member, and a proof refuses a team whose every role is not recorded (owner data-engineer-ingestion, backup data-engineer-platform)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy, which so far record only the data-engineer-platform role" }
@@ -4357,7 +4357,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.27"
-title = "The data-architect role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner data-architect, backup bi-analyst)"
+title = "The data-architect role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member (owner data-architect, backup bi-analyst)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
@@ -4367,7 +4367,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.28"
-title = "The bi-analyst role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner bi-analyst, backup data-architect)"
+title = "The bi-analyst role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member (owner bi-analyst, backup data-architect)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
@@ -4377,7 +4377,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.29"
-title = "The data-scientist-model role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner data-scientist-model, backup data-scientist-scoring)"
+title = "The data-scientist-model role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member (owner data-scientist-model, backup data-scientist-scoring)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
@@ -4387,13 +4387,37 @@ done_when = [
 ]
 [[steps]]
 id = "A.30"
-title = "The data-scientist-scoring role is recorded onboarded: contracts/onboarding.toml holds that role's record with the platform its own machine's nix:contract run reported, a satisfied outcome and that run's id, written only from the run on that machine (owner data-scientist-scoring, backup data-scientist-model)"
+title = "The data-scientist-scoring role is recorded onboarded: contracts/onboarding.toml holds that role's record citing, for every system flake.nix supports, the CI bootstrap run that proved nix:contract satisfied on a runner of that system, its run id read from GitHub and never supplied by a member (owner data-scientist-scoring, backup data-scientist-model)"
 thread = "A"
 depends_on = ["A.23"]
 because = { "A.23" = "the onboarding record and its policy every role's machine is recorded under" }
 branch = "feature/team-nix"
 done_when = [
   { kind = "proof", test = "tests/test_onboarding.py::test_the_data_scientist_scoring_role_is_recorded_onboarded" },
+]
+
+[[steps]]
+id = "A.31"
+title = "Every system flake.nix supports has its own CI bootstrap runner: .github/workflows/bootstrap.yml runs script/bootstrap.sh on ubuntu-latest, ubuntu-24.04-arm and macos-latest, one runner per supported system, and a proof refuses a supported system with no runner in the matrix (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "A"
+depends_on = ["A.23"]
+because = { "A.23" = "the onboarding record whose per-system runs this matrix produces" }
+branch = "feature/team-nix"
+done_when = [
+  { kind = "proof", test = "tests/test_bootstrap_matrix.py::test_every_flake_system_has_a_bootstrap_runner" },
+]
+[[steps]]
+id = "F.111"
+title = "pr dispatches the gate on a pull request's head when no run registers after a grace period, so no pull request waits out the ceiling for a check that never starts: the platform's D.704, ported (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.4"]
+because = { "F.4" = "the CI on every pull request whose required quality gate a dispatched run reports" }
+branch = "feature/pr-head-dispatch-port"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f111.toml" },
+  { kind = "proof", test = "tests/test_pr_head_dispatch.py::test_a_head_with_no_run_is_dispatched_once" },
+  { kind = "proof", test = "tests/test_pr_head_dispatch.py::test_a_head_with_a_run_is_not_dispatched" },
+  { kind = "proof", test = "tests/test_pr_head_dispatch.py::test_the_dispatch_names_the_head_commit" },
 ]
 [[decisions]]
 id = "X.1"

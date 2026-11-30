@@ -1,0 +1,62 @@
+{
+  "ids": [
+    "first-publication/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how report_published is first published, securely.",
+    "properties": {
+      "binding_checks": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Binding Checks",
+        "type": "array"
+      },
+      "binding_failure": {
+        "minLength": 1,
+        "title": "Binding Failure",
+        "type": "string"
+      },
+      "contract": {
+        "const": "first-publication/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "initial_state": {
+        "minLength": 1,
+        "title": "Initial State",
+        "type": "string"
+      },
+      "probe_rows_after_grant": {
+        "title": "Probe Rows After Grant",
+        "type": "integer"
+      },
+      "security_states": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Security States",
+        "type": "array"
+      },
+      "table_created": {
+        "minLength": 1,
+        "title": "Table Created",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "table_created",
+      "binding_checks",
+      "binding_failure",
+      "probe_rows_after_grant",
+      "initial_state",
+      "security_states"
+    ],
+    "title": "FirstPublication",
+    "type": "object"
+  }
+}
