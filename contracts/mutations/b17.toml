@@ -1,0 +1,59 @@
+# contracts/mutations/b17.toml
+# File identity is gated before merge (B.17): each half of the gate and each rule of
+# runs.file_identity is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/file_identity.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ing_001_pre.py::test_a_change_breaking_ing_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/file_identity.py"
+before = '        return _unjudged(f"{IDENTITY} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ing_001_pre.py::test_a_malformed_identity_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/file_identity.py"),'
+after = 'command=("uv", "run", "python", "scripts/file_identity_unwired.py"),'
+killers = ["tests/test_ing_001_pre.py::test_the_file_identity_gate_runs_in_ci"]
+
+[[mutants]]
+id = "key-unchecked"
+file = "policies/runs/file_identity/file_identity.rego"
+before = 'i.identity != required_identity'
+after = 'i.identity == "never"'
+killers = ["tests/test_ing_001_pre.py::test_each_ing_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "states-unchecked"
+file = "policies/runs/file_identity/file_identity.rego"
+before = 'i.states != required_states'
+after = 'i.states == "never"'
+killers = ["tests/test_ing_001_pre.py::test_each_ing_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "alias-unchecked"
+file = "policies/runs/file_identity/file_identity.rego"
+before = 'i.alias_expected_rows != 0'
+after = 'i.alias_expected_rows == -1'
+killers = ["tests/test_ing_001_pre.py::test_each_ing_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "replaced-unchecked"
+file = "policies/runs/file_identity/file_identity.rego"
+before = 'i.replaced != "REJECTED"'
+after = 'i.replaced == "never"'
+killers = ["tests/test_ing_001_pre.py::test_each_ing_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "overwrite-unchecked"
+file = "policies/runs/file_identity/file_identity.rego"
+before = "\ti.allow_overwrites\n"
+after = "\ti.allow_overwrites == \"never\"\n"
+killers = ["tests/test_ing_001_pre.py::test_a_change_breaking_ing_001_is_refused_before_merge"]

@@ -2975,6 +2975,31 @@ title = "Every table a task reads is written by a task upstream of it"
 severity = "error"
 
 [[problems]]
+code = "ERR_FILE_IDENTITY_KEY"
+title = "A file's identity is its source and content SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_STATES"
+title = "A file moves through its four states in order"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_ALIAS"
+title = "An alias of admitted bytes expects no rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_REPLACED"
+title = "Changed bytes at a known path are rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_OVERWRITE"
+title = "A materialized copy is never overwritten"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_BUDGET_NO_JOB"
 title = "The bundle declares at least one job"
 severity = "error"
