@@ -7,6 +7,8 @@ runs.source_approval decides, so each proof changes one fact and reads the refus
 
 from __future__ import annotations
 
+from typing import Literal
+
 import source_approval
 from source_approval import SOURCES, Approval, SourceApproval
 
@@ -14,7 +16,8 @@ HASH = "0" * 64
 
 
 def _approval(source: str, *, approved: bool = True, schema_hash: str = HASH) -> Approval:
-    return Approval(source=source, profile="", schema_hash=schema_hash, approved=approved)
+    state: Literal["APPROVED", "PROFILED"] = "APPROVED" if approved else "PROFILED"
+    return Approval(source=source, profile="", schema_hash=schema_hash, state=state)
 
 
 ALL = tuple(_approval(source) for source in SOURCES)

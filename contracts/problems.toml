@@ -3115,6 +3115,36 @@ title = "A retry compares checksums and the bronze count"
 severity = "error"
 
 [[problems]]
+code = "ERR_SOURCE_LIFECYCLE_STATES"
+title = "The lifecycle declares its four states in order"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_REFUSAL"
+title = "A source without approval is refused as SOURCE_NOT_APPROVED"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_UNDECLARED"
+title = "Every approval record names a declared source"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_MISSING"
+title = "Every declared source has an approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_DUPLICATE"
+title = "Every declared source has one approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_EVIDENCE"
+title = "An approved source carries its profile and schema hash"
+severity = "error"
+
+[[problems]]
 code = "ERR_RETRY_RECOVERY_STATE_ROW"
 title = "A retry never trusts the state row alone"
 severity = "error"
@@ -3155,6 +3185,31 @@ title = "Every job times out at the declared limit"
 severity = "error"
 
 [[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_RPO"
+title = "At most one daily batch of data is lost"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_RTO"
+title = "Recovery finishes within 4 hours"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_STEPS"
+title = "A full recovery rebuilds every step"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_TIMED"
+title = "Every recovery step is timed separately"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_PARTIAL"
+title = "A skipped or reused step is labelled PARTIAL RECOVERY"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_BUDGET_NO_WARNING"
 title = "Every job warns once a run passes the declared duration"
 severity = "error"
@@ -3167,6 +3222,36 @@ severity = "error"
 [[problems]]
 code = "ERR_RUN_BUDGET_TASK_RETRY"
 title = "Every task times out at the declared limit and retries once after the declared interval"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_TASKS"
+title = "Jobs stay within the 5 concurrent job tasks Free Edition allows"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_CONCURRENCY"
+title = "Every job runs with at most 1 concurrent run"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_QUEUE"
+title = "A run beyond the limit queues"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_SLOT"
+title = "A heavy run ends by 20:30 ET, before the daily job"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_STATUSES"
+title = "A held or stopped run reports DELAYED or QUOTA_BLOCKED"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_PRIORITY"
+title = "Priority is an operating policy, never preemption"
 severity = "error"
 
 [[problems]]
@@ -3667,4 +3752,44 @@ severity = "error"
 [[problems]]
 code = "ERR_ROLLBACK_DISTINCTION_SCOPE"
 title = "A model rollback affects future scoring only"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_BUSINESS"
+title = "A business-rule break stays validated and is quarantined at the silver write"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_CHECKS"
+title = "Validation checks the header, the column count and every value cast"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_DURATION"
+title = "The validation duration is logged per file"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_FAILURE"
+title = "Any failure rejects the file with per-column counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_NUMBERING"
+title = "Each physical record is numbered 1..n"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_ORDER"
+title = "The file is read sequentially in byte order"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_READS"
+title = "admit_files reads the whole file once"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_TIMEOUT"
+title = "Validation runs inside the task's 60 min timeout"
 severity = "error"

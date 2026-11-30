@@ -365,6 +365,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # RUN COORDINATION, ENFORCED (step, F.34): 1 concurrent run per job plus queueing, heavy runs
+    # by 20:30 ET, DELAYED and QUOTA_BLOCKED reported, priority never preemption (INT-008).
+    GateSpec(
+        name="run coordination",
+        command=("uv", "run", "python", "scripts/run_coordination.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="trigger timing",
         command=("uv", "run", "python", "scripts/trigger_timing.py"),
@@ -513,6 +521,12 @@ GATES: tuple[GateSpec, ...] = (
     # FILE IDENTITY, ENFORCED (step, B.17): a payload is content-addressed, an alias adds no
     # rows, changed bytes at a known path are rejected, and nothing is overwritten (ING-001).
     GateSpec(
+        name="admission validation",
+        command=("uv", "run", "python", "scripts/admission_validation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="file identity",
         command=("uv", "run", "python", "scripts/file_identity.py"),
         runs_in_hooks=False,
@@ -524,6 +538,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=600.0,
         concurrent=True,
+    ),
+    # SOURCE LIFECYCLE, ENFORCED (step, B.16): every Enefit source holds one approval record,
+    # and APPROVED carries its committed profile and approved schema hash (ING-010).
+    GateSpec(
+        name="source lifecycle",
+        command=("uv", "run", "python", "scripts/source_lifecycle.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
     ),
     # NETWORK + DATABRICKS AUTH. Excluded from hooks deliberately: a pre-commit
     # that needs a live workspace blocks legitimate offline work, and a local
@@ -561,6 +583,14 @@ GATES: tuple[GateSpec, ...] = (
         command=("uv", "run", "python", "scripts/update_fixtures.py", "--check"),
         runs_in_hooks=False,
         timeout_seconds=600.0,
+    ),
+    # RECOVERY OBJECTIVES, ENFORCED (step, F.39): RPO one daily batch, RTO 4 hours from an empty
+    # namespace, every step timed, a skipped or reused step labelled PARTIAL RECOVERY (OPS-008).
+    GateSpec(
+        name="recovery objectives",
+        command=("uv", "run", "python", "scripts/recovery_objectives.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
     ),
     # The integration-marked tests, deselected from the hermetic `test` gate.
     GateSpec(
