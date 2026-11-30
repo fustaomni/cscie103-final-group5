@@ -428,6 +428,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # SCHEMA MIGRATION, ENFORCED (step, B.32): a schema change only adds a nullable column and
+    # survives a crash between ALTER TABLE and the new reader's deploy (SLV-007).
+    GateSpec(
+        name="schema migration",
+        command=("uv", "run", "python", "scripts/schema_migration.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="schemas",
         command=("uv", "run", "python", "scripts/schema_audit.py"),

@@ -1033,6 +1033,41 @@ title = "Rows and the dashboard are read by both test users"
 severity = "error"
 
 [[problems]]
+code = "ERR_SCHEMA_MIGRATION_CHANGE"
+title = "A schema change only adds a column"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_NULLABLE"
+title = "An added column is nullable"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CRASH"
+title = "The crash proof kills after ALTER TABLE, before the new reader deploys"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_READER"
+title = "The old reader writes only its declared columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CHECKPOINT"
+title = "The new reader deploys on the same checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_STATE"
+title = "Business state after the crash equals a clean run"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_RERUNS"
+title = "The model signature check and every dashboard saved query rerun"
+severity = "error"
+
+[[problems]]
 code = "ERR_SCHEMAS_BREAKING"
 title = "A change that can break a reader needs a new version"
 severity = "error"
