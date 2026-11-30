@@ -3170,6 +3170,36 @@ title = "Every task times out at the declared limit and retries once after the d
 severity = "error"
 
 [[problems]]
+code = "ERR_RUN_COORDINATION_TASKS"
+title = "Jobs stay within the 5 concurrent job tasks Free Edition allows"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_CONCURRENCY"
+title = "Every job runs with at most 1 concurrent run"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_QUEUE"
+title = "A run beyond the limit queues"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_SLOT"
+title = "A heavy run ends by 20:30 ET, before the daily job"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_STATUSES"
+title = "A held or stopped run reports DELAYED or QUOTA_BLOCKED"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_PRIORITY"
+title = "Priority is an operating policy, never preemption"
+severity = "error"
+
+[[problems]]
 code = "ERR_TRIGGER_TIMING_NO_JOB"
 title = "The bundle declares the job the timing names"
 severity = "error"

@@ -73,6 +73,7 @@ points = [
   { package = "runs.dashboard_publish", kind = "gate", name = "dashboard publish" },
   { package = "runs.job_dag", kind = "gate", name = "job dag" },
   { package = "runs.run_budget", kind = "gate", name = "run budget" },
+  { package = "runs.run_coordination", kind = "gate", name = "run coordination" },
   { package = "runs.trigger_timing", kind = "gate", name = "trigger timing" },
   { package = "runs.ledger", kind = "task", name = "runs:verify" },
   { package = "runs.lineage", kind = "planned", name = "F.104" },
