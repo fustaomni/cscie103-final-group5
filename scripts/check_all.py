@@ -716,6 +716,12 @@ GATES: tuple[GateSpec, ...] = (
     # ROW FILTER, ENFORCED (D.17, SEC-002): the published report keeps its approved county row
     # filter. CI judges the real declaration; its canaries run in the test gate.
     GateSpec(
+        name="candidate listing",
+        command=("uv", "run", "python", "scripts/candidate_listing.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="row filter",
         command=("uv", "run", "python", "scripts/row_filter.py"),
         runs_in_hooks=False,
