@@ -1,0 +1,66 @@
+{
+  "ids": [
+    "row-filter/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the county row filter and the version of its body.",
+    "properties": {
+      "body": {
+        "minLength": 1,
+        "title": "Body",
+        "type": "string"
+      },
+      "column": {
+        "minLength": 1,
+        "title": "Column",
+        "type": "string"
+      },
+      "column_type": {
+        "minLength": 1,
+        "title": "Column Type",
+        "type": "string"
+      },
+      "contract": {
+        "const": "row-filter/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "function": {
+        "minLength": 1,
+        "title": "Function",
+        "type": "string"
+      },
+      "parameter_type": {
+        "minLength": 1,
+        "title": "Parameter Type",
+        "type": "string"
+      },
+      "tables": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Tables",
+        "type": "array"
+      },
+      "version": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "function",
+      "parameter_type",
+      "column",
+      "column_type",
+      "tables",
+      "body",
+      "version"
+    ],
+    "title": "RowFilter",
+    "type": "object"
+  }
+}

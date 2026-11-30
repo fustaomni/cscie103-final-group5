@@ -983,6 +983,26 @@ title = "A body that cannot be tokenised was not checked"
 severity = "error"
 
 [[problems]]
+code = "ERR_DR_RECONSTRUCTION_NAMING"
+title = "A reconstruction is named EXACT or FUNCTIONAL"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_OVERCLAIMED"
+title = "An EXACT reconstruction passed every check"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_UNDERCLAIMED"
+title = "A reconstruction passing every check is called EXACT"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_NAMESPACE"
+title = "A reconstruction is rebuilt outside the production namespace"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_DUPLICATE_EXECUTION"
 title = "A mutating task never runs twice at once in one worktree"
 severity = "error"
@@ -998,6 +1018,21 @@ title = "Only a declared task is started"
 severity = "error"
 
 [[problems]]
+code = "ERR_SECURITY_RUBRIC_CLAIM"
+title = "The rubric claims the verdict its properties give"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_RUBRIC_GRANTEES"
+title = "The grantees are the groups whose membership was tested"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_RUBRIC_USERS"
+title = "Rows and the dashboard are read by both test users"
+severity = "error"
+
+[[problems]]
 code = "ERR_SCHEMAS_BREAKING"
 title = "A change that can break a reader needs a new version"
 severity = "error"
@@ -1005,6 +1040,31 @@ severity = "error"
 [[problems]]
 code = "ERR_SCHEMAS_INPUT_MISSING"
 title = "The schema inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_DIFFERS"
+title = "The two parsers differ on no row"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_OPTION"
+title = "Every dialect option is a supported one"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_UNTYPED"
+title = "The parsers are compared as typed records"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_KEY"
+title = "The parsers are compared by source_row_number"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_CASE"
+title = "The shared fixture covers every declared case"
 severity = "error"
 
 [[problems]]
@@ -1018,8 +1078,63 @@ title = "A snapshot belongs to a versioned contract"
 severity = "error"
 
 [[problems]]
+code = "ERR_DASHBOARD_PUBLISH_PERMISSIONS"
+title = "The dashboard publishes with individual data permissions"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_CACHE"
+title = "A viewer's cache is at most 24 hours old"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_REFRESH"
+title = "The refresh runs as the job identity"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_TILE"
+title = "The freshness tile shows query_executed_at"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_USERS"
+title = "Freshness and security are checked under both test users"
+severity = "error"
+
+[[problems]]
 code = "ERR_SCHEMAS_STALE"
 title = "A changed schema is committed deliberately"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_RESCUED"
+title = "A batch with rescued data is refused, never appended"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_MUTABLE"
+title = "Bronze is append-only"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_MODE"
+title = "Bronze reads in PERMISSIVE mode"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_RESCUE"
+title = "Bronze rescues into _rescued_data"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_EVOLUTION"
+title = "Auto Loader fails on new columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_SOURCE"
+title = "Auto Loader reads the monitored Volume"
 severity = "error"
 
 [[problems]]
@@ -2585,6 +2700,36 @@ title = "The launch is supplied, never assumed"
 severity = "error"
 
 [[problems]]
+code = "ERR_STORAGE_LAYOUT_CATALOG"
+title = "Tests and CI use the CI catalog, never production"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_WATCHED"
+title = "The arrival trigger watches landing/incoming"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_REJECTED"
+title = "Rejected files leave incoming to rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_VOLUMES"
+title = "Staging, monitored and checkpoints are separate Volumes"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_HOLDER"
+title = "Only the pipeline principal holds the Volumes"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_REFERENCE"
+title = "Only the daily job references the production monitored path"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_DETACH_UNDECLARED"
 title = "Only a declared task is started"
 severity = "error"
@@ -2592,6 +2737,31 @@ severity = "error"
 [[problems]]
 code = "ERR_RUN_DETACH_UNSTARTED"
 title = "A declared task is started"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_ROWS"
+title = "No test user sees more rows after the replacement"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_OWNER"
+title = "The replaced function keeps its owner"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_GRANTS"
+title = "The replaced function's grants are re-applied"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_TABLES"
+title = "The row filter stays on all three tables"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_RERUN"
+title = "Tests a, b, c, k and l are rerun after the replacement"
 severity = "error"
 
 [[problems]]
@@ -2790,6 +2960,11 @@ title = "A range is judged with the policy at its base"
 severity = "error"
 
 [[problems]]
+code = "ERR_README_DRIFT"
+title = "README.md is exactly its render from the contracts"
+severity = "error"
+
+[[problems]]
 code = "ERR_JOB_DAG_DRIFT"
 title = "Every job task depends exactly as the declared DAG says"
 severity = "error"
@@ -2797,6 +2972,86 @@ severity = "error"
 [[problems]]
 code = "ERR_JOB_DAG_UNSOURCED_READ"
 title = "Every table a task reads is written by a task upstream of it"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_NO_JOB"
+title = "The bundle declares at least one job"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_CLEAN"
+title = "A repaired run ends equal to a clean run"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_COVERAGE"
+title = "A failure is injected before and after every write"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_EARLY"
+title = "No batch shows COMPLETE before its writes finish"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_COMPARES"
+title = "A retry compares checksums and the bronze count"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_STATE_ROW"
+title = "A retry never trusts the state row alone"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_JOB_TIMEOUT"
+title = "Every job times out at the declared limit"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_NO_WARNING"
+title = "Every job warns once a run passes the declared duration"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_ALERT_PATH"
+title = "Every job alerts email and Slack on failure and on the duration warning"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_TASK_RETRY"
+title = "Every task times out at the declared limit and retries once after the declared interval"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_NO_JOB"
+title = "The bundle declares the job the timing names"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_SCHEDULE"
+title = "The job is scheduled at the declared time"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_TIMEZONE"
+title = "The job is scheduled in the declared time zone"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_PAUSE"
+title = "The job states whether its schedule is paused"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_CONCURRENCY"
+title = "The job allows exactly the declared concurrent runs"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_QUEUE"
+title = "The job queues a run that finds it busy"
 severity = "error"
 
 [[problems]]
@@ -3125,6 +3380,26 @@ title = "A change merged after the freeze is declared in contracts/freeze-except
 severity = "error"
 
 [[problems]]
+code = "ERR_TIME_IDENTITY_ZONE"
+title = "Source hours convert to UTC with Europe/Tallinn"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_HOURS"
+title = "Each declared change day has the local hours Europe/Tallinn counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_AMBIGUOUS"
+title = "The repeated autumn hour is flagged, never resolved without a proven rule"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_NO_AUTUMN"
+title = "The time identity declares an autumn change day"
+severity = "error"
+
+[[problems]]
 code = "ERR_FREEZE_EXCEPTION_EXPIRED"
 title = "A freeze exception is honoured only until it expires"
 severity = "error"
@@ -3135,6 +3410,16 @@ title = "A merge needs no approving review"
 severity = "error"
 
 [[problems]]
+code = "ERR_SOURCE_EVIDENCE_NO_ROW"
+title = "Every admitted source has a row in docs/evidence/sources.csv"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_EVIDENCE_LINK"
+title = "Every link of an admitted source's evidence chain is filled"
+severity = "error"
+
+[[problems]]
 code = "ERR_ENFORCEMENT_POINTS_GATE_ABSENT"
 title = "A declared gate is one check_all.py names"
 severity = "error"
@@ -3142,6 +3427,26 @@ severity = "error"
 [[problems]]
 code = "ERR_ENFORCEMENT_POINTS_INPUT_MISSING"
 title = "The enforcement points observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_TYPE"
+title = "A material join is left or inner"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_UNMATCHED"
+title = "Unmatched keys of a material join are retained, quarantined or excluded"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_ROWS"
+title = "A material join's row-count rule follows its type and unmatched policy"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_PRICES_UNMATCHED"
+title = "The prices join tolerates no unmatched key"
 severity = "error"
 
 [[problems]]
@@ -3157,6 +3462,26 @@ severity = "error"
 [[problems]]
 code = "ERR_ENFORCEMENT_POINTS_TASK_ABSENT"
 title = "A declared task is one mise.toml defines"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_TYPE"
+title = "The row filter parameter has the filtered column's type"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_COLUMN"
+title = "The row filter is applied on county"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_UNFILTERED"
+title = "report_published carries the county row filter"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_VERSION"
+title = "A changed row filter body carries a new contract version"
 severity = "error"
 
 [[problems]]
