@@ -329,6 +329,15 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     # INLINE SUPPRESSIONS ARE PERMISSIONS (D.219, R55.4): one with no live exemption fails.
+    # PARSER PARITY, ENFORCED (step, B.22): the Python and Spark parsers agree on every typed row
+    # of the shared fixture under one supported dialect. CI judges the real record; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="parser parity",
+        command=("uv", "run", "python", "scripts/parser_parity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="suppressions",
         command=("uv", "run", "python", "scripts/suppression_audit.py"),
