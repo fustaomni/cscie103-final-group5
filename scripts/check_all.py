@@ -490,6 +490,14 @@ GATES: tuple[GateSpec, ...] = (
     # that fails on a plane is a hook people bypass with --no-verify, and a
     # bypassed hook catches nothing. CI is where these run.
     # Needs the bundle, so it needs the network.
+    # DAILY DEADLINE, ENFORCED (step, F.33): the daily job's timeout ends by its 11 PM ET
+    # publication deadline, and every run status the deadline names is declared (OPS-003).
+    GateSpec(
+        name="daily deadline",
+        command=("uv", "run", "python", "scripts/daily_deadline.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # RETRY RECOVERY, ENFORCED (step, F.35): failures are injected before and after every write
     # and repair to a clean run; retries verify, never trust the state row. CI judges the real
     # record; its canaries run in the test gate.

@@ -2955,6 +2955,36 @@ title = "A retry never trusts the state row alone"
 severity = "error"
 
 [[problems]]
+code = "ERR_DAILY_DEADLINE_JOB"
+title = "The deadline names a job the bundle declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_ZONE"
+title = "The job is scheduled in the declared zone"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_START"
+title = "The job starts at one fixed minute of the day"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_TIMEOUT"
+title = "The job states a timeout"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_OVERRUN"
+title = "A run that times out still ends by the deadline"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_STATUSES"
+title = "The deadline declares every run status"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_BUDGET_JOB_TIMEOUT"
 title = "Every job times out at the declared limit"
 severity = "error"
