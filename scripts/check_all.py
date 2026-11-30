@@ -334,6 +334,14 @@ GATES: tuple[GateSpec, ...] = (
     # SECURITY RUBRIC, ENFORCED (step, D.22): the rubric claims the verdict its six properties
     # give, over the tested groups and two users. CI judges the real declaration; its canaries
     # run in the test gate.
+    # FIRST PUBLICATION, ENFORCED (step, D.18): report_published is created empty with its filter
+    # bound, checked before any grant, probed at 0 rows, and starts NOT_PROBED (SEC-003).
+    GateSpec(
+        name="first publication",
+        command=("uv", "run", "python", "scripts/first_publication.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="security rubric",
         command=("uv", "run", "python", "scripts/security_rubric.py"),

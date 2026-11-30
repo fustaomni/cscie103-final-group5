@@ -1,0 +1,13 @@
+# contracts/first-publication.toml
+# SEC-003 (D.18): the first publication is bootstrapped securely. report_published is created EMPTY
+# with its row filter bound in the same DDL; the bootstrap checks information_schema.row_filters,
+# the UDF signature and the effective grants, and a missing or wrong binding fails it before any
+# grant; then both probe principals read 0 rows. A new snapshot's security state starts NOT_PROBED,
+# never inferred from publication, and a probed batch ends in one of four states (timeline, p. 17).
+contract = "first-publication/v1"
+table_created = "EMPTY_WITH_FILTER"
+binding_checks = ["row_filters", "udf_signature", "grants"]
+binding_failure = "FAIL_BEFORE_GRANT"
+probe_rows_after_grant = 0
+initial_state = "NOT_PROBED"
+security_states = ["AUTO_VERIFIED", "MANUAL_VERIFIED", "SECURITY_INCOMPLETE", "SECURITY_HOLD"]

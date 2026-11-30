@@ -1018,6 +1018,36 @@ title = "Only a declared task is started"
 severity = "error"
 
 [[problems]]
+code = "ERR_FIRST_PUBLICATION_CREATE"
+title = "report_published is created empty with its row filter in the same DDL"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_CHECKS"
+title = "The bootstrap checks row_filters, the UDF signature and the grants"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_BINDING"
+title = "A missing or wrong binding fails the bootstrap before any grant"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_PROBE"
+title = "Both probe principals read 0 rows right after the grant"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_INITIAL"
+title = "A new snapshot starts NOT_PROBED, never inferred from publication"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_STATES"
+title = "A probed batch ends in one of the four security states"
+severity = "error"
+
+[[problems]]
 code = "ERR_SECURITY_RUBRIC_CLAIM"
 title = "The rubric claims the verdict its properties give"
 severity = "error"
