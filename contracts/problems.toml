@@ -2930,6 +2930,31 @@ title = "The bundle declares at least one job"
 severity = "error"
 
 [[problems]]
+code = "ERR_RETRY_RECOVERY_CLEAN"
+title = "A repaired run ends equal to a clean run"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_COVERAGE"
+title = "A failure is injected before and after every write"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_EARLY"
+title = "No batch shows COMPLETE before its writes finish"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_COMPARES"
+title = "A retry compares checksums and the bronze count"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_STATE_ROW"
+title = "A retry never trusts the state row alone"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_BUDGET_JOB_TIMEOUT"
 title = "Every job times out at the declared limit"
 severity = "error"
