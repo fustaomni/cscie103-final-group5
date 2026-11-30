@@ -97,6 +97,7 @@ points = [
   { package = "runs.plan_report", kind = "task", name = "plan:report" },
   { package = "runs.plan_resolve", kind = "task", name = "plan:resolve" },
   { package = "runs.policy_admission", kind = "task", name = "policies:admit" },
+  { package = "runs.rollback_distinction", kind = "gate", name = "rollback distinction" },
   { package = "runs.policy_fix", kind = "task", name = "policy:fix" },
   { package = "runs.pr_checks", kind = "task", name = "pr:checks" },
   { package = "runs.pr_merge", kind = "task", name = "pr:merge" },

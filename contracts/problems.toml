@@ -3633,3 +3633,38 @@ severity = "error"
 code = "ERR_ENFORCEMENT_POINTS_UNDECLARED"
 title = "Every runs package names at least one enforcement point"
 severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_CODE"
+title = "A code rollback redeploys the previous release tag"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_COMPAT"
+title = "The previous release tag is tested against the current schema"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_DATA"
+title = "A data rollback restores silver, then the gold MERGE recomputes gold"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_KINDS"
+title = "Code, data and model rollbacks are kept apart"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_MODEL"
+title = "A model rollback moves the Champion alias to the previous version"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_RETENTION"
+title = "Silver keeps 30 days of history to restore from"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_SCOPE"
+title = "A model rollback affects future scoring only"
+severity = "error"
