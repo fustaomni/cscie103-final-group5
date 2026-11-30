@@ -302,7 +302,7 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="daily completeness",
         command=("uv", "run", "python", "scripts/daily_completeness.py"),
-        runs_in_hooks=True,
+        runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
     GateSpec(
