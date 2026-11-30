@@ -89,6 +89,7 @@ points = [
   { package = "runs.parity", kind = "task", name = "plan:parity" },
   { package = "runs.parity_gate", kind = "task", name = "check:parity" },
   { package = "runs.parity_gate", kind = "gate", name = "parity" },
+  { package = "runs.parser_parity", kind = "gate", name = "parser parity" },
   { package = "runs.plan_read", kind = "task", name = "plan:read" },
   { package = "runs.plan_report", kind = "task", name = "plan:report" },
   { package = "runs.plan_resolve", kind = "task", name = "plan:resolve" },
