@@ -501,6 +501,14 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=600.0,
         concurrent=True,
     ),
+    # SOURCE LIFECYCLE, ENFORCED (step, B.16): every Enefit source holds one approval record,
+    # and APPROVED carries its committed profile and approved schema hash (ING-010).
+    GateSpec(
+        name="source lifecycle",
+        command=("uv", "run", "python", "scripts/source_lifecycle.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # NETWORK + DATABRICKS AUTH. Excluded from hooks deliberately: a pre-commit
     # that needs a live workspace blocks legitimate offline work, and a local
     # commit cannot invalidate server-side state anyway. More importantly, a hook
