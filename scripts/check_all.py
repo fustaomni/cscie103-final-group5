@@ -365,6 +365,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # RUN COORDINATION, ENFORCED (step, F.34): 1 concurrent run per job plus queueing, heavy runs
+    # by 20:30 ET, DELAYED and QUOTA_BLOCKED reported, priority never preemption (INT-008).
+    GateSpec(
+        name="run coordination",
+        command=("uv", "run", "python", "scripts/run_coordination.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="trigger timing",
         command=("uv", "run", "python", "scripts/trigger_timing.py"),
@@ -436,6 +444,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # SCHEMA MIGRATION, ENFORCED (step, B.32): a schema change only adds a nullable column and
+    # survives a crash between ALTER TABLE and the new reader's deploy (SLV-007).
+    GateSpec(
+        name="schema migration",
+        command=("uv", "run", "python", "scripts/schema_migration.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="schemas",
         command=("uv", "run", "python", "scripts/schema_audit.py"),
@@ -505,6 +521,12 @@ GATES: tuple[GateSpec, ...] = (
     # FILE IDENTITY, ENFORCED (step, B.17): a payload is content-addressed, an alias adds no
     # rows, changed bytes at a known path are rejected, and nothing is overwritten (ING-001).
     GateSpec(
+        name="admission validation",
+        command=("uv", "run", "python", "scripts/admission_validation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="file identity",
         command=("uv", "run", "python", "scripts/file_identity.py"),
         runs_in_hooks=False,
@@ -516,6 +538,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=600.0,
         concurrent=True,
+    ),
+    # SOURCE LIFECYCLE, ENFORCED (step, B.16): every Enefit source holds one approval record,
+    # and APPROVED carries its committed profile and approved schema hash (ING-010).
+    GateSpec(
+        name="source lifecycle",
+        command=("uv", "run", "python", "scripts/source_lifecycle.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
     ),
     # NETWORK + DATABRICKS AUTH. Excluded from hooks deliberately: a pre-commit
     # that needs a live workspace blocks legitimate offline work, and a local
