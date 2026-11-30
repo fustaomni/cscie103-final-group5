@@ -494,6 +494,14 @@ GATES: tuple[GateSpec, ...] = (
     # the Databricks checks in CI. Renaming the flag would be honest and is
     # deferred deliberately -- it appears in three files and this is not the
     # branch for it.
+    # FILE IDENTITY, ENFORCED (step, B.17): a payload is content-addressed, an alias adds no
+    # rows, changed bytes at a known path are rejected, and nothing is overwritten (ING-001).
+    GateSpec(
+        name="file identity",
+        command=("uv", "run", "python", "scripts/file_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="pii",
         command=("uv", "run", "python", "scripts/check_pii.py"),
