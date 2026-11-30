@@ -1,0 +1,11 @@
+# contracts/admission-validation.toml
+# How admit_files validates a file before it is admitted (B.18, ING-002; timeline page 18, A.1).
+contract = "admission-validation/v1"
+read_passes = 1
+read_order = "SEQUENTIAL_BYTE_ORDER"
+checks = ["HEADER", "COLUMN_COUNT", "VALUE_CAST"]
+record_numbering = "PHYSICAL_1_TO_N"
+on_failure = "REJECTED_WITH_COLUMN_COUNTS"
+business_rule_breaks = "VALIDATED_QUARANTINED_AT_SILVER"
+timeout_minutes = 60
+duration_logged = true

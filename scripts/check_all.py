@@ -505,6 +505,12 @@ GATES: tuple[GateSpec, ...] = (
     # FILE IDENTITY, ENFORCED (step, B.17): a payload is content-addressed, an alias adds no
     # rows, changed bytes at a known path are rejected, and nothing is overwritten (ING-001).
     GateSpec(
+        name="admission validation",
+        command=("uv", "run", "python", "scripts/admission_validation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="file identity",
         command=("uv", "run", "python", "scripts/file_identity.py"),
         runs_in_hooks=False,

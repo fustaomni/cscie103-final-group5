@@ -3598,3 +3598,43 @@ severity = "error"
 code = "ERR_ENFORCEMENT_POINTS_UNDECLARED"
 title = "Every runs package names at least one enforcement point"
 severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_BUSINESS"
+title = "A business-rule break stays validated and is quarantined at the silver write"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_CHECKS"
+title = "Validation checks the header, the column count and every value cast"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_DURATION"
+title = "The validation duration is logged per file"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_FAILURE"
+title = "Any failure rejects the file with per-column counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_NUMBERING"
+title = "Each physical record is numbered 1..n"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_ORDER"
+title = "The file is read sequentially in byte order"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_READS"
+title = "admit_files reads the whole file once"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_TIMEOUT"
+title = "Validation runs inside the task's 60 min timeout"
+severity = "error"
