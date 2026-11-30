@@ -137,6 +137,7 @@ points = [
   { package = "runs.status_paths", kind = "task", name = "status:paths" },
   { package = "runs.suppressions", kind = "task", name = "audit:suppressions" },
   { package = "runs.suppressions", kind = "gate", name = "suppressions" },
+  { package = "runs.filter_replacement", kind = "gate", name = "filter replacement" },
   { package = "runs.tags_list", kind = "task", name = "tags:list" },
   { package = "runs.tags_remove", kind = "task", name = "tags:remove" },
   { package = "runs.template.adopt", kind = "task", name = "template:adopt" },

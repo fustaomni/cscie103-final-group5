@@ -2715,6 +2715,31 @@ title = "A declared task is started"
 severity = "error"
 
 [[problems]]
+code = "ERR_FILTER_REPLACEMENT_ROWS"
+title = "No test user sees more rows after the replacement"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_OWNER"
+title = "The replaced function keeps its owner"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_GRANTS"
+title = "The replaced function's grants are re-applied"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_TABLES"
+title = "The row filter stays on all three tables"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_RERUN"
+title = "Tests a, b, c, k and l are rerun after the replacement"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_WATCH_INPUT_MISSING"
 title = "The state is supplied, never assumed"
 severity = "error"

@@ -427,6 +427,14 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # EVERY AUTHORED FILE OPENS WITH ITS OWN PATH (D.351): derived from what git lists, the
     # past on a baseline that only shrinks. Offline and quick, so the hooks run it.
+    # FILTER REPLACEMENT, ENFORCED (step, D.25): replacing the row-filter function keeps its owner,
+    # grants, tables and rows. CI judges the real record; its canaries run in the test gate.
+    GateSpec(
+        name="filter replacement",
+        command=("uv", "run", "python", "scripts/filter_replacement.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="headers",
         command=("uv", "run", "python", "scripts/policy_headers.py"),
