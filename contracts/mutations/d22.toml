@@ -1,0 +1,52 @@
+# contracts/mutations/d22.toml
+# The security rubric is gated before merge (D.22): each half of the gate and each rule of
+# runs.security_rubric is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/security_rubric.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_sec_007_pre.py::test_a_change_breaking_sec_007_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/security_rubric.py"
+before = '        return _unjudged(f"{RUBRIC} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_sec_007_pre.py::test_a_malformed_security_rubric_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/security_rubric.py"),'
+after = 'command=("uv", "run", "python", "scripts/security_rubric_unwired.py"),'
+killers = ["tests/test_sec_007_pre.py::test_the_security_rubric_gate_runs_in_ci"]
+
+[[mutants]]
+id = "claim-unchecked"
+file = "policies/runs/security_rubric/security_rubric.rego"
+before = 'r.claimed != verdict'
+after = 'r.claimed == "NEVER"'
+killers = ["tests/test_sec_007_pre.py::test_each_sec_007_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "fail-unverdicted"
+file = "policies/runs/security_rubric/security_rubric.rego"
+before = 'verdict := "FAIL" if false_property'
+after = 'verdict := "FAIL" if false'
+killers = ["tests/test_sec_007_pre.py::test_a_change_breaking_sec_007_is_refused_before_merge"]
+
+[[mutants]]
+id = "grantees-unchecked"
+file = "policies/runs/security_rubric/security_rubric.rego"
+before = 'granted != tested'
+after = 'granted == tested'
+killers = ["tests/test_sec_007_pre.py::test_each_sec_007_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "users-unchecked"
+file = "policies/runs/security_rubric/security_rubric.rego"
+before = 'readers < 2'
+after = 'readers < 1'
+killers = ["tests/test_sec_007_pre.py::test_each_sec_007_rule_refuses_its_own_breach"]

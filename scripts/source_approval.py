@@ -3,7 +3,7 @@
 
 OBSERVATION, CONTRACT, POLICY, ENFORCEMENT, PROOF. The observation is each source's approval
 from contracts/source-approvals.toml and the sources an ingestion change touches.
-source-approval/v1 validates the shape; runs.source_approval decides.
+source-approval/v2 validates the shape; runs.source_approval decides.
 """
 
 from __future__ import annotations
@@ -32,27 +32,27 @@ SOURCES = (
 
 
 class Approval(Contract):
-    """One source's approval: its profile, its schema hash and whether it is approved."""
+    """One source's approval: its profile, its schema hash and its lifecycle state (ING-010)."""
 
     source: str
     profile: str
     schema_hash: str
-    approved: bool
+    state: Literal["UNPROFILED", "PROFILED", "APPROVED", "REVOKED"]
 
 
 class Approvals(Contract):
-    """source-approvals/v1: contracts/source-approvals.toml."""
+    """source-approvals/v2: contracts/source-approvals.toml."""
 
-    CONTRACT_ID: ClassVar[str] = "source-approvals/v1"
-    contract: Literal["source-approvals/v1"] = "source-approvals/v1"
+    CONTRACT_ID: ClassVar[str] = "source-approvals/v2"
+    contract: Literal["source-approvals/v2"] = "source-approvals/v2"
     approvals: tuple[Approval, ...]
 
 
 class SourceApproval(Contract):
-    """source-approval/v1: the seven sources, their approvals and what a change touches."""
+    """source-approval/v2: the seven sources, their approvals and what a change touches."""
 
-    CONTRACT_ID: ClassVar[str] = "source-approval/v1"
-    contract: Literal["source-approval/v1"] = "source-approval/v1"
+    CONTRACT_ID: ClassVar[str] = "source-approval/v2"
+    contract: Literal["source-approval/v2"] = "source-approval/v2"
     expected: tuple[str, ...]
     approvals: tuple[Approval, ...]
     touched: tuple[str, ...]

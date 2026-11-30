@@ -1,0 +1,12 @@
+# contracts/storage-layout.toml
+# ING-007 (B.24): the arrival trigger watches landing/incoming; admitted files go to archive and
+# rejected ones to rejected; staging, monitored and checkpoints are separate Volumes held only by
+# the pipeline principal; only the daily job references production; tests use the CI catalog.
+contract = "storage-layout/v1"
+watched = "landing/incoming"
+admitted_to = "archive"
+rejected_to = "rejected"
+volumes = ["staging", "monitored", "checkpoints"]
+holders = ["sp_daily_pipeline"]
+production_references = ["daily_job"]
+test_catalog = "prosumers_ci"

@@ -1,0 +1,68 @@
+{
+  "ids": [
+    "retry-recovery/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed fault-injection and retry record.",
+    "properties": {
+      "complete_before_writes": {
+        "title": "Complete Before Writes",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "retry-recovery/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "ends_equal_clean_run": {
+        "title": "Ends Equal Clean Run",
+        "type": "boolean"
+      },
+      "injected_after": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Injected After",
+        "type": "array"
+      },
+      "injected_before": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Injected Before",
+        "type": "array"
+      },
+      "retry_compares": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Retry Compares",
+        "type": "array"
+      },
+      "retry_trusts_state_row": {
+        "title": "Retry Trusts State Row",
+        "type": "boolean"
+      },
+      "writes": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Writes",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "writes",
+      "injected_before",
+      "injected_after",
+      "ends_equal_clean_run",
+      "complete_before_writes",
+      "retry_compares",
+      "retry_trusts_state_row"
+    ],
+    "title": "RetryRecovery",
+    "type": "object"
+  }
+}

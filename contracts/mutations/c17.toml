@@ -1,0 +1,52 @@
+# contracts/mutations/c17.toml
+# Estonian UTC and DST identity is gated before merge (C.17): each half of the gate and each
+# rule of runs.time_identity is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/time_identity.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_src_009_pre.py::test_a_change_breaking_src_009_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/time_identity.py"
+before = '        return _unjudged(f"{IDENTITY} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_src_009_pre.py::test_a_malformed_time_identity_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/time_identity.py"),'
+after = 'command=("uv", "run", "python", "scripts/time_identity_unwired.py"),'
+killers = ["tests/test_src_009_pre.py::test_the_time_identity_gate_runs_in_ci"]
+
+[[mutants]]
+id = "zone-unchecked"
+file = "policies/runs/time_identity/time_identity.rego"
+before = 'zone != "Europe/Tallinn"'
+after = 'zone == "Europe/Tallinn"'
+killers = ["tests/test_src_009_pre.py::test_each_src_009_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "hours-unchecked"
+file = "policies/runs/time_identity/time_identity.rego"
+before = 'day.declared != day.counted'
+after = 'day.declared == day.counted'
+killers = ["tests/test_src_009_pre.py::test_a_change_breaking_src_009_is_refused_before_merge"]
+
+[[mutants]]
+id = "ambiguous-unchecked"
+file = "policies/runs/time_identity/time_identity.rego"
+before = 'input.time_identity.ambiguous != "flag"'
+after = 'input.time_identity.ambiguous == "flag"'
+killers = ["tests/test_src_009_pre.py::test_each_src_009_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "autumn-unchecked"
+file = "policies/runs/time_identity/time_identity.rego"
+before = 'not any_autumn'
+after = 'any_autumn'
+killers = ["tests/test_src_009_pre.py::test_each_src_009_rule_refuses_its_own_breach"]
