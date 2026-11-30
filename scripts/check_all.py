@@ -351,6 +351,14 @@ GATES: tuple[GateSpec, ...] = (
     # DASHBOARD PUBLISH, ENFORCED (step, D.27): individual data permissions, a bounded viewer
     # cache, a job-identity refresh and a freshness tile. CI judges the real declaration; its
     # canaries run in the test gate.
+    # REFRESH RUNS, ENFORCED (step, D.28): three unattended PERIODIC runs prove the daily refresh,
+    # the dashboard task runs last, and a failure keeps the last good batch (BI-004).
+    GateSpec(
+        name="refresh runs",
+        command=("uv", "run", "python", "scripts/refresh_runs.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="dashboard publish",
         command=("uv", "run", "python", "scripts/dashboard_publish.py"),
