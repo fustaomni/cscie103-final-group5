@@ -7,40 +7,40 @@ contract = "source-approvals/v1"
 source = "train"
 profile = ""
 schema_hash = ""
-approved = false
+state = "UNPROFILED"
 
 [[approvals]]
 source = "client"
 profile = ""
 schema_hash = ""
-approved = false
+state = "UNPROFILED"
 
 [[approvals]]
 source = "electricity_prices"
 profile = ""
 schema_hash = ""
-approved = false
+state = "UNPROFILED"
 
 [[approvals]]
 source = "gas_prices"
 profile = ""
 schema_hash = ""
-approved = false
+state = "UNPROFILED"
 
 [[approvals]]
 source = "forecast_weather"
 profile = ""
 schema_hash = ""
-approved = false
+state = "UNPROFILED"
 
 [[approvals]]
 source = "historical_weather"
 profile = ""
 schema_hash = ""
-approved = false
+state = "UNPROFILED"
 
 [[approvals]]
 source = "weather_station_to_county_mapping"
 profile = ""
 schema_hash = ""
-approved = false
+state = "UNPROFILED"

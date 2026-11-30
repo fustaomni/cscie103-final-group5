@@ -88,7 +88,7 @@ deny contains denial if {
 deny contains denial if {
 	l := input.source_lifecycle
 	some a in l.approvals
-	a.approved
+	a.state == "APPROVED"
 	not evidenced(a)
 	denial := {
 		"code": rego.metadata.rule().custom.code,

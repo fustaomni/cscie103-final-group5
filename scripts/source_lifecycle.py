@@ -43,7 +43,7 @@ class ApprovalSeen(Contract):
     source: str
     profile: str
     schema_hash: str
-    approved: bool
+    state: Literal["UNPROFILED", "PROFILED", "APPROVED", "REVOKED"]
 
 
 class SourceLifecycleCheck(Contract):
@@ -59,7 +59,7 @@ class _Approval(Reading):
     source: str
     profile: str
     schema_hash: str
-    approved: bool
+    state: Literal["UNPROFILED", "PROFILED", "APPROVED", "REVOKED"]
 
 
 class _Approvals(Reading):
@@ -83,7 +83,7 @@ def observe(root: Path = ROOT) -> SourceLifecycleCheck:
                 source=found.source,
                 profile=found.profile,
                 schema_hash=found.schema_hash,
-                approved=found.approved,
+                state=found.state,
             )
             for found in committed.approvals
         ],

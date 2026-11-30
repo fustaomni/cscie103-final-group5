@@ -28,7 +28,7 @@ SOURCES = (
     "weather_station_to_county_mapping",
 )
 HASH = "a" * 64
-UNEVIDENCED = 'profile = ""\nschema_hash = ""\napproved = false'
+UNEVIDENCED = 'profile = ""\nschema_hash = ""\nstate = "UNPROFILED"'
 DECLARED = (
     'contract = "source-lifecycle/v1"\n'
     'states = ["UNPROFILED", "PROFILED", "APPROVED", "REVOKED"]\n'
@@ -73,13 +73,13 @@ BREACHES = [
     ),
     pytest.param(
         UNEVIDENCED,
-        'profile = "docs/evidence/sources.csv"\nschema_hash = "abc"\napproved = true',
+        'profile = "docs/evidence/sources.csv"\nschema_hash = "abc"\nstate = "APPROVED"',
         "train is approved without its profile and schema hash",
         id="no-hash",
     ),
     pytest.param(
         UNEVIDENCED,
-        f'profile = ""\nschema_hash = "{HASH}"\napproved = true',
+        f'profile = ""\nschema_hash = "{HASH}"\nstate = "APPROVED"',
         "train is approved without its profile and schema hash",
         id="no-profile",
     ),
@@ -109,12 +109,13 @@ def test_a_change_breaking_ing_010_is_refused_before_merge(
     train = 'source = "train"\n'
     evidenced = COMMITTED.replace(
         train + UNEVIDENCED,
-        train + f'profile = "docs/evidence/sources.csv"\nschema_hash = "{HASH}"\napproved = true',
+        train
+        + f'profile = "docs/evidence/sources.csv"\nschema_hash = "{HASH}"\nstate = "APPROVED"',
     )
     code, said = _gated(_repo(tmp_path / "evidenced", DECLARED, evidenced), capsys)
     assert code == 0, said
     broken = COMMITTED.replace(
-        train + UNEVIDENCED, train + 'profile = ""\nschema_hash = ""\napproved = true'
+        train + UNEVIDENCED, train + 'profile = ""\nschema_hash = ""\nstate = "APPROVED"'
     )
     code, said = _gated(_repo(tmp_path / "broken", DECLARED, broken), capsys)
     assert code != 0, said
