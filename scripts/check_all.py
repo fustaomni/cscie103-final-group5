@@ -300,6 +300,12 @@ GATES: tuple[GateSpec, ...] = (
     # ENVIRONMENT PORTABILITY, ENFORCED (F.105): INT-006's pair asked of the bundle, so an
     # undeclared target or a hardcoded host or path cannot merge. CI runs it too.
     GateSpec(
+        name="daily completeness",
+        command=("uv", "run", "python", "scripts/daily_completeness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="environment portability",
         command=("uv", "run", "python", "scripts/environment_portability.py"),
         runs_in_hooks=True,
@@ -715,6 +721,12 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # ROW FILTER, ENFORCED (D.17, SEC-002): the published report keeps its approved county row
     # filter. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="rollback distinction",
+        command=("uv", "run", "python", "scripts/rollback_distinction.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="candidate listing",
         command=("uv", "run", "python", "scripts/candidate_listing.py"),
