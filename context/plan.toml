@@ -4395,6 +4395,17 @@ branch = "feature/team-nix"
 done_when = [
   { kind = "proof", test = "tests/test_onboarding.py::test_the_data_scientist_scoring_role_is_recorded_onboarded" },
 ]
+
+[[steps]]
+id = "A.31"
+title = "Every system flake.nix supports has its own CI bootstrap runner: .github/workflows/bootstrap.yml runs script/bootstrap.sh on ubuntu-latest, ubuntu-24.04-arm and macos-latest, one runner per supported system, and a proof refuses a supported system with no runner in the matrix (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "A"
+depends_on = ["A.23"]
+because = { "A.23" = "the onboarding record whose per-system runs this matrix produces" }
+branch = "feature/team-nix"
+done_when = [
+  { kind = "proof", test = "tests/test_bootstrap_matrix.py::test_every_flake_system_has_a_bootstrap_runner" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
