@@ -351,9 +351,25 @@ GATES: tuple[GateSpec, ...] = (
     # DASHBOARD PUBLISH, ENFORCED (step, D.27): individual data permissions, a bounded viewer
     # cache, a job-identity refresh and a freshness tile. CI judges the real declaration; its
     # canaries run in the test gate.
+    # REFRESH RUNS, ENFORCED (step, D.28): three unattended PERIODIC runs prove the daily refresh,
+    # the dashboard task runs last, and a failure keeps the last good batch (BI-004).
+    GateSpec(
+        name="refresh runs",
+        command=("uv", "run", "python", "scripts/refresh_runs.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="dashboard publish",
         command=("uv", "run", "python", "scripts/dashboard_publish.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # RUN COORDINATION, ENFORCED (step, F.34): 1 concurrent run per job plus queueing, heavy runs
+    # by 20:30 ET, DELAYED and QUOTA_BLOCKED reported, priority never preemption (INT-008).
+    GateSpec(
+        name="run coordination",
+        command=("uv", "run", "python", "scripts/run_coordination.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -364,6 +380,15 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     # INLINE SUPPRESSIONS ARE PERMISSIONS (D.219, R55.4): one with no live exemption fails.
+    # PARSER PARITY, ENFORCED (step, B.22): the Python and Spark parsers agree on every typed row
+    # of the shared fixture under one supported dialect. CI judges the real record; its canaries
+    # run in the test gate.
+    GateSpec(
+        name="parser parity",
+        command=("uv", "run", "python", "scripts/parser_parity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="suppressions",
         command=("uv", "run", "python", "scripts/suppression_audit.py"),
@@ -419,6 +444,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
+    # SCHEMA MIGRATION, ENFORCED (step, B.32): a schema change only adds a nullable column and
+    # survives a crash between ALTER TABLE and the new reader's deploy (SLV-007).
+    GateSpec(
+        name="schema migration",
+        command=("uv", "run", "python", "scripts/schema_migration.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="schemas",
         command=("uv", "run", "python", "scripts/schema_audit.py"),
@@ -427,6 +460,14 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # EVERY AUTHORED FILE OPENS WITH ITS OWN PATH (D.351): derived from what git lists, the
     # past on a baseline that only shrinks. Offline and quick, so the hooks run it.
+    # FILTER REPLACEMENT, ENFORCED (step, D.25): replacing the row-filter function keeps its owner,
+    # grants, tables and rows. CI judges the real record; its canaries run in the test gate.
+    GateSpec(
+        name="filter replacement",
+        command=("uv", "run", "python", "scripts/filter_replacement.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="headers",
         command=("uv", "run", "python", "scripts/policy_headers.py"),
@@ -477,6 +518,20 @@ GATES: tuple[GateSpec, ...] = (
     # the Databricks checks in CI. Renaming the flag would be honest and is
     # deferred deliberately -- it appears in three files and this is not the
     # branch for it.
+    # FILE IDENTITY, ENFORCED (step, B.17): a payload is content-addressed, an alias adds no
+    # rows, changed bytes at a known path are rejected, and nothing is overwritten (ING-001).
+    GateSpec(
+        name="admission validation",
+        command=("uv", "run", "python", "scripts/admission_validation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="file identity",
+        command=("uv", "run", "python", "scripts/file_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="pii",
         command=("uv", "run", "python", "scripts/check_pii.py"),
@@ -484,18 +539,42 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=600.0,
         concurrent=True,
     ),
+    # SOURCE LIFECYCLE, ENFORCED (step, B.16): every Enefit source holds one approval record,
+    # and APPROVED carries its committed profile and approved schema hash (ING-010).
+    GateSpec(
+        name="source lifecycle",
+        command=("uv", "run", "python", "scripts/source_lifecycle.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # NETWORK + DATABRICKS AUTH. Excluded from hooks deliberately: a pre-commit
     # that needs a live workspace blocks legitimate offline work, and a local
     # commit cannot invalidate server-side state anyway. More importantly, a hook
     # that fails on a plane is a hook people bypass with --no-verify, and a
     # bypassed hook catches nothing. CI is where these run.
     # Needs the bundle, so it needs the network.
+    # DAILY DEADLINE, ENFORCED (step, F.33): the daily job's timeout ends by its 11 PM ET
+    # publication deadline, and every run status the deadline names is declared (OPS-003).
+    GateSpec(
+        name="daily deadline",
+        command=("uv", "run", "python", "scripts/daily_deadline.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # RETRY RECOVERY, ENFORCED (step, F.35): failures are injected before and after every write
     # and repair to a clean run; retries verify, never trust the state row. CI judges the real
     # record; its canaries run in the test gate.
     GateSpec(
         name="retry recovery",
         command=("uv", "run", "python", "scripts/retry_recovery.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # MODEL RECONSTRUCTION, ENFORCED (step, F.38): a rebuilt model is NUMERICALLY EQUIVALENT
+    # only on the same commit and seed, within 0.5% MAE and 1e-6 per prediction (OPS-007).
+    GateSpec(
+        name="model reconstruction",
+        command=("uv", "run", "python", "scripts/model_reconstruction.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
