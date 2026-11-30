@@ -1,0 +1,11 @@
+# contracts/file-identity.toml
+# ING-001 (B.17): a payload is CONTENT-ADDRESSED, its identity its source and content SHA-256. A
+# second path with identical bytes is an ALIAS expecting 0 rows and is never copied again; changed
+# bytes at a known path are REPLACED, which is REJECTED. A file moves VALIDATED > ADMITTED >
+# MATERIALIZED > INGESTED, and a materialized copy is never overwritten (timeline, page 18 A).
+contract = "file-identity/v1"
+identity = ["source", "content_sha256"]
+states = ["VALIDATED", "ADMITTED", "MATERIALIZED", "INGESTED"]
+alias_expected_rows = 0
+replaced = "REJECTED"
+allow_overwrites = false

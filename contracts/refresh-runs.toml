@@ -1,0 +1,11 @@
+# contracts/refresh-runs.toml
+# BI-004 (D.28): the dashboard refreshes daily with no one present. Three unattended scheduled runs
+# (Nov 30 to Dec 2) prove it, each a PERIODIC trigger, never a manual ONE_TIME run; the dashboard
+# task is the daily job's LAST task, so when an upstream task fails no refresh runs and the tile
+# keeps the last good batch (timeline, page 12).
+contract = "refresh-runs/v1"
+unattended_runs = 3
+trigger = "PERIODIC"
+dashboard_task = "LAST"
+upstream_failure = "NO_REFRESH"
+tile_on_failure = "LAST_GOOD_BATCH"
