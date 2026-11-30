@@ -983,6 +983,26 @@ title = "A body that cannot be tokenised was not checked"
 severity = "error"
 
 [[problems]]
+code = "ERR_DR_RECONSTRUCTION_NAMING"
+title = "A reconstruction is named EXACT or FUNCTIONAL"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_OVERCLAIMED"
+title = "An EXACT reconstruction passed every check"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_UNDERCLAIMED"
+title = "A reconstruction passing every check is called EXACT"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_NAMESPACE"
+title = "A reconstruction is rebuilt outside the production namespace"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_DUPLICATE_EXECUTION"
 title = "A mutating task never runs twice at once in one worktree"
 severity = "error"
@@ -995,6 +1015,21 @@ severity = "error"
 [[problems]]
 code = "ERR_RUN_TASK_UNDECLARED"
 title = "Only a declared task is started"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_RUBRIC_CLAIM"
+title = "The rubric claims the verdict its properties give"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_RUBRIC_GRANTEES"
+title = "The grantees are the groups whose membership was tested"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_RUBRIC_USERS"
+title = "Rows and the dashboard are read by both test users"
 severity = "error"
 
 [[problems]]
@@ -1040,6 +1075,31 @@ severity = "error"
 [[problems]]
 code = "ERR_SCHEMAS_ORPHANED"
 title = "A snapshot belongs to a versioned contract"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_PERMISSIONS"
+title = "The dashboard publishes with individual data permissions"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_CACHE"
+title = "A viewer's cache is at most 24 hours old"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_REFRESH"
+title = "The refresh runs as the job identity"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_TILE"
+title = "The freshness tile shows query_executed_at"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_USERS"
+title = "Freshness and security are checked under both test users"
 severity = "error"
 
 [[problems]]
@@ -3210,6 +3270,26 @@ title = "A change merged after the freeze is declared in contracts/freeze-except
 severity = "error"
 
 [[problems]]
+code = "ERR_TIME_IDENTITY_ZONE"
+title = "Source hours convert to UTC with Europe/Tallinn"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_HOURS"
+title = "Each declared change day has the local hours Europe/Tallinn counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_AMBIGUOUS"
+title = "The repeated autumn hour is flagged, never resolved without a proven rule"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_NO_AUTUMN"
+title = "The time identity declares an autumn change day"
+severity = "error"
+
+[[problems]]
 code = "ERR_FREEZE_EXCEPTION_EXPIRED"
 title = "A freeze exception is honoured only until it expires"
 severity = "error"
@@ -3220,6 +3300,16 @@ title = "A merge needs no approving review"
 severity = "error"
 
 [[problems]]
+code = "ERR_SOURCE_EVIDENCE_NO_ROW"
+title = "Every admitted source has a row in docs/evidence/sources.csv"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_EVIDENCE_LINK"
+title = "Every link of an admitted source's evidence chain is filled"
+severity = "error"
+
+[[problems]]
 code = "ERR_ENFORCEMENT_POINTS_GATE_ABSENT"
 title = "A declared gate is one check_all.py names"
 severity = "error"
@@ -3227,6 +3317,26 @@ severity = "error"
 [[problems]]
 code = "ERR_ENFORCEMENT_POINTS_INPUT_MISSING"
 title = "The enforcement points observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_TYPE"
+title = "A material join is left or inner"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_UNMATCHED"
+title = "Unmatched keys of a material join are retained, quarantined or excluded"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_ROWS"
+title = "A material join's row-count rule follows its type and unmatched policy"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_PRICES_UNMATCHED"
+title = "The prices join tolerates no unmatched key"
 severity = "error"
 
 [[problems]]
@@ -3242,6 +3352,26 @@ severity = "error"
 [[problems]]
 code = "ERR_ENFORCEMENT_POINTS_TASK_ABSENT"
 title = "A declared task is one mise.toml defines"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_TYPE"
+title = "The row filter parameter has the filtered column's type"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_COLUMN"
+title = "The row filter is applied on county"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_UNFILTERED"
+title = "report_published carries the county row filter"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_VERSION"
+title = "A changed row filter body carries a new contract version"
 severity = "error"
 
 [[problems]]
