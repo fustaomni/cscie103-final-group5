@@ -300,6 +300,12 @@ GATES: tuple[GateSpec, ...] = (
     # ENVIRONMENT PORTABILITY, ENFORCED (F.105): INT-006's pair asked of the bundle, so an
     # undeclared target or a hardcoded host or path cannot merge. CI runs it too.
     GateSpec(
+        name="daily completeness",
+        command=("uv", "run", "python", "scripts/daily_completeness.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="environment portability",
         command=("uv", "run", "python", "scripts/environment_portability.py"),
         runs_in_hooks=True,
