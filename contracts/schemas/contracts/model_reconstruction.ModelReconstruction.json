@@ -1,0 +1,55 @@
+{
+  "ids": [
+    "model-reconstruction/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed rule a rebuilt model is judged by.",
+    "properties": {
+      "contract": {
+        "const": "model-reconstruction/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "equivalent_label": {
+        "minLength": 1,
+        "title": "Equivalent Label",
+        "type": "string"
+      },
+      "failing_label": {
+        "minLength": 1,
+        "title": "Failing Label",
+        "type": "string"
+      },
+      "mae_relative_tolerance": {
+        "exclusiveMinimum": 0,
+        "title": "Mae Relative Tolerance",
+        "type": "number"
+      },
+      "prediction_tolerance": {
+        "exclusiveMinimum": 0,
+        "title": "Prediction Tolerance",
+        "type": "number"
+      },
+      "same_commit": {
+        "title": "Same Commit",
+        "type": "boolean"
+      },
+      "same_seed": {
+        "title": "Same Seed",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contract",
+      "same_commit",
+      "same_seed",
+      "mae_relative_tolerance",
+      "prediction_tolerance",
+      "equivalent_label",
+      "failing_label"
+    ],
+    "title": "ModelReconstruction",
+    "type": "object"
+  }
+}
