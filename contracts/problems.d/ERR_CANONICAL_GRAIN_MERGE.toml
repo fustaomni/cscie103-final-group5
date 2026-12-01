@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CANONICAL_GRAIN_MERGE.toml
+code = "ERR_CANONICAL_GRAIN_MERGE"
+title = "The fact is the only gold MERGE target"
+severity = "error"
