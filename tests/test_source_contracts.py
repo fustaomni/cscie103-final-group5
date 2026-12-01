@@ -17,9 +17,9 @@ COLUMN_TYPES = {
     "county": "INT",
     "is_business": "INT",
     "product_type": "INT",
+    "target": "DOUBLE",
     "is_consumption": "INT",
     "datetime": "TIMESTAMP_NTZ",
-    "target": "DOUBLE",
     "data_block_id": "INT",
     "row_id": "BIGINT",
     "prediction_unit_id": "INT",
@@ -60,6 +60,7 @@ class _TrainContract(Contract):
     source: Literal["train.csv"]
     profile: str
     grain: tuple[str, ...]
+    column_order: tuple[str, ...]
     columns: dict[str, _Column]
     time: _Time
     target_nulls: _TargetNulls
@@ -76,6 +77,8 @@ def test_the_train_contract_declares_keys_time_and_schema() -> None:
     profile = tomllib.loads((ROOT / TRAIN_PROFILE).read_text(encoding="utf-8"))
 
     assert contract.grain == tuple(profile["grain"]["key"]), contract.grain
+    assert contract.column_order == tuple(profile["header"]), contract.column_order
+    assert tuple(contract.columns) == contract.column_order, tuple(contract.columns)
     assert {name: column.type for name, column in contract.columns.items()} == COLUMN_TYPES
     assert {name for name, column in contract.columns.items() if column.nullable} == {"target"}
     for flag in ("is_business", "is_consumption"):

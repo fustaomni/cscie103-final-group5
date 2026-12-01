@@ -5,6 +5,17 @@ contract = "source-contract/v1"
 source = "train.csv"
 profile = "docs/evidence/profiles/train.toml"
 grain = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+column_order = [
+  "county",
+  "is_business",
+  "product_type",
+  "target",
+  "is_consumption",
+  "datetime",
+  "data_block_id",
+  "row_id",
+  "prediction_unit_id",
+]
 
 [columns.county]
 type = "INT"
@@ -19,6 +30,12 @@ allowed_values = [0, 1]
 type = "INT"
 nullable = false
 
+# The target is the hourly energy observation. We infer kWh from the
+# installed capacity in kW and the one-hour reporting interval.
+[columns.target]
+type = "DOUBLE"
+nullable = true
+
 [columns.is_consumption]
 type = "INT"
 nullable = false
@@ -27,12 +44,6 @@ allowed_values = [0, 1]
 [columns.datetime]
 type = "TIMESTAMP_NTZ"
 nullable = false
-
-# The target is the hourly energy observation. We infer kWh from the
-# installed capacity in kW and the one-hour reporting interval.
-[columns.target]
-type = "DOUBLE"
-nullable = true
 
 # Preserve the availability block, source row ID, and prediction unit ID.
 [columns.data_block_id]
