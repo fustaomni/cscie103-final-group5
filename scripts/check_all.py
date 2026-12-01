@@ -252,6 +252,12 @@ GATES: tuple[GateSpec, ...] = (
     # SNAPSHOT MANIFEST, ENFORCED (F.30, INT-004): one manifest per batch, read by version; a
     # stale snapshot is never published. Offline and quick; CI runs it too.
     GateSpec(
+        name="course submission",
+        command=("uv", "run", "python", "scripts/course_submission.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="snapshot manifest",
         command=("uv", "run", "python", "scripts/snapshot_manifest.py"),
         runs_in_hooks=False,
