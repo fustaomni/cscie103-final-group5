@@ -3990,6 +3990,51 @@ title = "Payloads pending recovery are reconciled apart"
 severity = "error"
 
 [[problems]]
+code = "ERR_STREAM_OFFSETS_CHECKPOINT"
+title = "Each source has its own checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_OPTIMIZE"
+title = "An empty batch after OPTIMIZE is tolerated"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_RECORDED"
+title = "Offsets are recorded and explained against DESCRIBE HISTORY"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_SOURCE"
+title = "The streaming source is append-only"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_STATE"
+title = "The stream keeps no state between batches"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_TRIGGER"
+title = "Each stream runs with trigger availableNow"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_VERSION"
+title = "A stream is never forced to one table version"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_WATERMARK"
+title = "A stateless stream declares no event-time watermark"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_WRITE"
+title = "Silver applies each batch with MERGE in foreachBatch"
+severity = "error"
+
+[[problems]]
 code = "ERR_SNAPSHOT_MANIFEST_FOREIGN"
 title = "A snapshot from another batch is rejected"
 severity = "error"
