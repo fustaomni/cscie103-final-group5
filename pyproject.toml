@@ -96,6 +96,7 @@ dev = [
   "types-defusedxml>=0.7.0.20260504",
   "nbconvert>=7.17.1",
   "ipython>=9",
+  "pyspark>=4.1,<4.2",
 ]
 
 [tool.ruff]
