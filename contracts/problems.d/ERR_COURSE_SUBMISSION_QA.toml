@@ -1,0 +1,3 @@
+code = "ERR_COURSE_SUBMISSION_QA"
+title = "Q&A takes 5 minutes"
+severity = "error"

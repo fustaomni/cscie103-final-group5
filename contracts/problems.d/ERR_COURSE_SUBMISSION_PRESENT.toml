@@ -1,0 +1,3 @@
+code = "ERR_COURSE_SUBMISSION_PRESENT"
+title = "The presentation takes 15 minutes"
+severity = "error"

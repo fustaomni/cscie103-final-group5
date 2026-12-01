@@ -1,0 +1,3 @@
+code = "ERR_COURSE_SUBMISSION_CANVAS"
+title = "The Canvas submission completes before its deadline"
+severity = "error"

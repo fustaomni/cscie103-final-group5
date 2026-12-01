@@ -113,6 +113,7 @@ points = [
   { package = "runs.problems", kind = "gate", name = "problems" },
   { package = "runs.bronze_contract", kind = "gate", name = "bronze contract" },
   { package = "runs.admission_completeness", kind = "gate", name = "admission completeness" },
+  { package = "runs.course_submission", kind = "gate", name = "course submission" },
   { package = "runs.snapshot_manifest", kind = "gate", name = "snapshot manifest" },
   { package = "runs.stream_offsets", kind = "gate", name = "stream offsets" },
   { package = "runs.current_state_conservation", kind = "gate", name = "current state conservation" },

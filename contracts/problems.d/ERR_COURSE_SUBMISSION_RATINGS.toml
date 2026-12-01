@@ -1,0 +1,3 @@
+code = "ERR_COURSE_SUBMISSION_RATINGS"
+title = "Each member emails their own ratings"
+severity = "error"

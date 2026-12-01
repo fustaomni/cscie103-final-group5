@@ -1,0 +1,3 @@
+code = "ERR_COURSE_SUBMISSION_FORM"
+title = "The group information form is filed from the meeting log"
+severity = "error"
