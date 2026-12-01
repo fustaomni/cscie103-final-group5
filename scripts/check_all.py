@@ -263,6 +263,43 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # THE PLATFORM'S GATES, PORTED (F.104): each declared held in contracts/enforcement-points.toml.
+    GateSpec(
+        name="git spawns",
+        command=("uv", "run", "python", "scripts/git_spawn_audit.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="lineage audit",
+        command=("uv", "run", "python", "scripts/lineage_audit.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="contracts gate",
+        command=("uv", "run", "python", "scripts/contracts_gate.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="bundle names",
+        command=("uv", "run", "python", "scripts/bundle_names.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="load-bearing order",
+        command=("uv", "run", "python", "scripts/load_bearing_order.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="onboarding",
+        command=("uv", "run", "python", "scripts/onboarding.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # RECORD IDENTITY, ENFORCED (B.21, ING-004): one id per record from bronze on, rescued data
     # stops its batch, a violation is one keyed row. Offline and quick; CI runs it too.
     GateSpec(
