@@ -263,6 +263,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # QUALITY ROUTING, ENFORCED (B.25, SLV-001): one disposition per rule, a backstop that fails
+    # the job on an escaped row. Offline and quick; CI runs it too.
+    GateSpec(
+        name="quality routing",
+        command=("uv", "run", "python", "scripts/quality_routing.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="expected coverage",
         command=("uv", "run", "python", "scripts/expected_coverage.py"),
