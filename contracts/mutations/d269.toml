@@ -4,7 +4,7 @@
 [[mutants]]
 id = "base-read-at-the-tip"
 file = "scripts/problem_codes.py"
-before = '    shown = git("show", f"{fork.stdout.strip()}:{REGISTRY}", cwd=root)'
+before = '    shown = git("show", f"{commit}:{REGISTRY}", cwd=root)'
 after = '    shown = git("show", f"{BASE_REF}:{REGISTRY}", cwd=root)'
 killers = [
   "tests/test_problem_codes.py::test_a_branch_behind_its_base_is_not_refused_for_codes_the_base_added",
