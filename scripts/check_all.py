@@ -257,6 +257,12 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    GateSpec(
+        name="availability cutoffs",
+        command=("uv", "run", "python", "scripts/availability_cutoffs.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # ADMISSION COMPLETENESS, ENFORCED (B.33, ING-008): one frozen listing per run; an
     # admission-incomplete batch is never published. Offline and quick; CI runs it too.
     GateSpec(

@@ -3950,6 +3950,51 @@ title = "Validation runs inside the task's 60 min timeout"
 severity = "error"
 
 [[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_ADMISSION"
+title = "Admission is per source, never one global cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_ARRIVAL"
+title = "File arrival time never sets a cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_CORRECTIONS"
+title = "Corrections to old dates still land in gold"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_DECLARED"
+title = "Each batch manifest declares feature_cutoff_block and reporting_cutoff_block"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_ELIGIBILITY"
+title = "Eligibility comes from the manifest's per-source silver version and feature cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_FEATURES"
+title = "Features are rebuilt as of append-only bronze up to feature_cutoff_block"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_GOLD"
+title = "Gold merges from silver VERSION AS OF the manifest, never a stream"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_REPORTING"
+title = "Gold is filtered by reporting_cutoff_block"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_RULE"
+title = "Each source's own availability rule sets its feature cutoff"
+severity = "error"
+
+[[problems]]
 code = "ERR_ADMISSION_COMPLETENESS_CANDIDATES"
 title = "The candidates are exactly the admitted, rejected and aliases"
 severity = "error"
