@@ -132,6 +132,7 @@ points = [
   { package = "runs.schema_migration", kind = "gate", name = "schema migration" },
   { package = "runs.schemas", kind = "task", name = "audit:schemas" },
   { package = "runs.schemas", kind = "gate", name = "schemas" },
+  { package = "runs.incremental_streams", kind = "gate", name = "incremental streams" },
   { package = "runs.storage_layout", kind = "gate", name = "storage layout" },
   { package = "runs.recovery_objectives", kind = "gate", name = "recovery objectives" },
   { package = "runs.secrets_report", kind = "task", name = "secrets:report" },

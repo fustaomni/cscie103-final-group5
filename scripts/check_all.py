@@ -484,6 +484,14 @@ GATES: tuple[GateSpec, ...] = (
     # STORAGE LAYOUT, ENFORCED (step, B.24): staging, monitored and checkpoint paths are exclusive
     # to the pipeline and tests use the CI catalog. CI judges the real declaration; its canaries
     # run in the test gate.
+    # INCREMENTAL STREAMS, ENFORCED (step, B.28): seven availableNow streams, one checkpoint each,
+    # writing by MERGE in foreachBatch, proven five ways (SLV-004).
+    GateSpec(
+        name="incremental streams",
+        command=("uv", "run", "python", "scripts/incremental_streams.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="storage layout",
         command=("uv", "run", "python", "scripts/storage_layout.py"),
