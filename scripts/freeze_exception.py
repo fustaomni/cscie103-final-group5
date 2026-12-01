@@ -17,7 +17,7 @@ from typing import Annotated, ClassVar, Literal
 from pydantic import Field
 
 from command_outcome import CommandOutcome, announce
-from contract_base import Contract, from_document
+from contract_base import Contract, Reading, from_document
 from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -94,20 +94,25 @@ CANDIDATE = "contracts/release-candidate.toml"
 COMMAND = "freeze-exception:gate"
 
 
+class _Candidate(Reading):
+    """contracts/release-candidate.toml, parsed straight into a model, never indexed raw."""
+
+    changed: list[str]
+    frozen_digest: Digest
+    release_digest: Digest
+
+
 def candidate(root: Path = ROOT, today: date | None = None) -> FrozenRelease | None:
     """The release candidate beside the committed exceptions, or None before any freeze."""
     committed_exceptions(root)
     path = root / CANDIDATE
     if not path.exists():
         return None
-    document = tomllib.loads(path.read_text(encoding="utf-8"))
-    changed = document["changed"]
-    if not isinstance(changed, list):
-        raise ValueError(f"{CANDIDATE}: changed must be a list of paths")
+    read = from_document(_Candidate, tomllib.loads(path.read_text(encoding="utf-8")))
     return observe(
-        tuple(changed),
-        document["frozen_digest"],
-        document["release_digest"],
+        tuple(read.changed),
+        read.frozen_digest,
+        read.release_digest,
         root=root,
         today=today,
     )
