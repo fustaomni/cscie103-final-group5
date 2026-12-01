@@ -1,17 +1,13 @@
 {
   "ids": [
-    "source-approvals/v1"
+    "source-approvals/v2"
   ],
   "json_schema": {
     "$defs": {
       "Approval": {
         "additionalProperties": false,
-        "description": "One source's approval: its profile, its schema hash and whether it is approved.",
+        "description": "One source's approval: its profile, its schema hash and its lifecycle state (ING-010).",
         "properties": {
-          "approved": {
-            "title": "Approved",
-            "type": "boolean"
-          },
           "profile": {
             "title": "Profile",
             "type": "string"
@@ -23,20 +19,30 @@
           "source": {
             "title": "Source",
             "type": "string"
+          },
+          "state": {
+            "enum": [
+              "UNPROFILED",
+              "PROFILED",
+              "APPROVED",
+              "REVOKED"
+            ],
+            "title": "State",
+            "type": "string"
           }
         },
         "required": [
           "source",
           "profile",
           "schema_hash",
-          "approved"
+          "state"
         ],
         "title": "Approval",
         "type": "object"
       }
     },
     "additionalProperties": false,
-    "description": "source-approvals/v1: contracts/source-approvals.toml.",
+    "description": "source-approvals/v2: contracts/source-approvals.toml.",
     "properties": {
       "approvals": {
         "items": {
@@ -46,8 +52,8 @@
         "type": "array"
       },
       "contract": {
-        "const": "source-approvals/v1",
-        "default": "source-approvals/v1",
+        "const": "source-approvals/v2",
+        "default": "source-approvals/v2",
         "title": "Contract",
         "type": "string"
       }
