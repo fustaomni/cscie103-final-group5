@@ -53,6 +53,8 @@ candidates = [
   { source = "TEMPLATE", ref = "the platform's D.651, for worktrees that fetch at the same time", text = "many terminals fetch and add worktrees against one repository at once; the platform's D.651 sets core.filesRefLockTimeout and core.packedRefsTimeout so they wait instead of failing", maps_to = ["F.113"] },
   { source = "TEAM", ref = "README follows the otsafety-gnn design", text = "the README carries no hand-written prose: it is generated from the code, its drift is refused, and hand-written Markdown is refused in the hook and in CI", maps_to = ["F.114"] },
   { source = "TEAM", ref = "F.20 check refused: runs.definition_of_done declares no enforcement point", text = "The enforcement points audit refused F.20's merge because runs.definition_of_done names no point; like the pairs F.105 to F.110, it is planned so the registry names the step that will hold its gate", maps_to = ["F.116"] },
+  { source = "MEMBER", ref = "2026-12-01 README generated from the code, drift refused", text = "The README is generated from the real code with no hand-written prose, and a check refuses a hand-written or drifted README in the hook and in CI", maps_to = ["F.114"] },
+  { source = "MEMBER", ref = "2026-12-01 README shows the live plan status", text = "A collaborator opening the repository on GitHub sees a README derived from the codebase that states the project and its live plan status: steps done of the total, each thread with each step's state, what is in progress and ready, and the decisions", maps_to = ["F.117"] },
 ]
 
 [[sources]]
@@ -75,3 +77,7 @@ locator = "Team documents: group5_deduplicated_contract_registry_with_implementa
 id = "DESIGN"
 title = "group5 timeline (21 pages, 2026-11-20) and load-bearing order (12 pages)"
 locator = "held outside the repository; each rule is recorded here so the PDFs are never read again"
+[[sources]]
+id = "MEMBER"
+title = "a requirement a group member states directly to the platform role"
+locator = "the member's request, dated in each trace entry's ref"
