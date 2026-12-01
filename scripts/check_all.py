@@ -407,6 +407,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=120.0,
     ),
+    # GOLD SURVIVES RE-RUNS AND REPLAYS (B.40, GLD-005): runs.gold_robustness over its declaration.
+    GateSpec(
+        name="gold robustness",
+        command=("uv", "run", "python", "scripts/gold_robustness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="assertions",
         command=("uv", "run", "python", "scripts/assertion_audit.py"),
