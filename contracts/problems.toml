@@ -3990,6 +3990,46 @@ title = "Payloads pending recovery are reconciled apart"
 severity = "error"
 
 [[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_FOREIGN"
+title = "A snapshot from another batch is rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_MISMATCH"
+title = "A version that does not match the manifest is rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_ORDER"
+title = "The manifest is written after ingest_silver and before its readers"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_READERS"
+title = "Dispositions, gold_merge and features read through the manifest"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_READ_MODE"
+title = "Every reader pins its table with VERSION AS OF"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_RECORDS"
+title = "The manifest records the bronze, silver and quarantine versions"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_SCOPE"
+title = "The verifier checks exactly one manifest per batch"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_STALE"
+title = "A stale snapshot is never published"
+severity = "error"
+
+[[problems]]
 code = "ERR_NUMBERED_MATERIALIZATION_CHECKS"
 title = "The staged copy is checked by row count and SHA-256"
 severity = "error"
@@ -4087,6 +4127,46 @@ severity = "error"
 [[problems]]
 code = "ERR_RECORD_IDENTITY_WRITTEN"
 title = "The record id is written once, into bronze"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_BYPASS"
+title = "A file that bypasses admission fails the run, bronze unchanged"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_IDEMPOTENCY"
+title = "The keys make the write idempotent, never a txnAppId"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_KEY"
+title = "One violation row per source_record_id and rule_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_ORDER"
+title = "The quarantine MERGE runs before the silver MERGE"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_PARTITIONS"
+title = "Violation ids are the same for any shuffle partition count"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_REPLAY"
+title = "A replay changes nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_SILVER_KEY"
+title = "Silver merges on the business key"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_WRITE"
+title = "The quarantine MERGE inserts only keys not yet matched"
 severity = "error"
 
 [[problems]]
