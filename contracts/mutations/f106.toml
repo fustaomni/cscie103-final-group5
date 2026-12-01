@@ -1,0 +1,24 @@
+# contracts/mutations/f106.toml
+# Two-run idempotency is enforced before merge (F.106): each half of the gate is reverted, one
+# mutant at a time, and each is killed. runs.idempotency's own rules are mutated by F.25's file.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/idempotency.py"
+before = '            return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '            return 0'
+killers = ["tests/test_idempotency_gate.py::test_a_change_breaking_int_002_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/idempotency.py"
+before = '        return _unjudged(f"{RECORDS} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_idempotency_gate.py::test_a_malformed_run_record_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/idempotency.py"),'
+after = 'command=("uv", "run", "python", "scripts/idempotency_unwired.py"),'
+killers = ["tests/test_idempotency_gate.py::test_the_idempotency_gate_runs_in_ci"]

@@ -1,0 +1,6 @@
+# contracts/run-records.toml
+# INT-002 (F.106): each pair is one pipeline's two consecutive runs over the same inputs, the row
+# count and content hash of every business table each left. runs.idempotency refuses a second run
+# that changed either. Pairs are added from real job runs only; none exist yet.
+contract = "run-records/v1"
+pairs = []
