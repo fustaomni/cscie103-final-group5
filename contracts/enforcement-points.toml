@@ -129,7 +129,7 @@ points = [
   { package = "runs.current_state_conservation", kind = "gate", name = "current state conservation" },
   { package = "runs.batch_outcomes", kind = "gate", name = "batch outcomes" },
   { package = "runs.provenance_adapt", kind = "task", name = "provenance:adapt" },
-  { package = "runs.publish", kind = "planned", name = "F.104" },
+  { package = "runs.publish", kind = "task", name = "pr" },
   { package = "runs.pull", kind = "task", name = "pull" },
   { package = "runs.push_lineage", kind = "task", name = "hook:fast-forward" },
   { package = "runs.rebase_abandon", kind = "task", name = "rebase:abandon" },
