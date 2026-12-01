@@ -34,14 +34,14 @@ resources:
       # `mise run bootstrap:identity`. See var.reader_principal for why it cannot
       # be `users`, `account users`, or an individual.
       #
-      # USE_SCHEMA alone does not grant SELECT on the tables inside; the pair is
-      # the minimum for a reader, and UC inheritance carries it to current and
-      # future objects in the schema.
+      # USE_SCHEMA ONLY (C2). It lets a reader reach the schema and grants no data. SELECT is
+      # granted per table, on report_published and gold_energy_price_hourly only, by the job's
+      # secure_gold task (C3), after it has bound the row filter. A schema-level SELECT here
+      # would let every reader query every table, and the per-table grants would mean nothing.
       grants:
         - principal: ${var.reader_principal}
           privileges:
             - USE_SCHEMA
-            - SELECT
       # BEST-EFFORT GUARD, NOT A GUARANTEE. databricks/cli#4872 reports that
       # lifecycle is omitted during deploy and destroy, and that the resource is
       # wiped without the documented error. It is declared because it is correct
@@ -63,10 +63,7 @@ resources:
       # which matters because external_locations cannot be adopted by bundles
       # either (databricks/cli#4842).
       volume_type: MANAGED
-      grants:
-        - principal: ${var.reader_principal}
-          privileges:
-            - READ_VOLUME
+      # NO READER GRANT (C2): a reader has no access to the files of this volume.
       # Same caveat as the schema above. Losing this volume means re-downloading
       # the source data from Google Drive: the repo holds loader code, not
       # parquet, by design.
@@ -80,14 +77,10 @@ resources:
       schema_name: ${resources.schemas.prosumers.name}
       name: audit
       volume_type: MANAGED
-      # READ-ONLY FOR READERS, WRITE BY OWNERSHIP. An audit archive that its
-      # consumers can modify is not an audit archive. Omitting grants entirely --
-      # which this resource did until a fixture test caught it -- leaves access
-      # to whatever ownership implies, which is not a stated posture.
-      grants:
-        - principal: ${var.reader_principal}
-          privileges:
-            - READ_VOLUME
+      # NO READER GRANT (C2), WRITE BY OWNERSHIP. A reader has no access to the files of
+      # this volume: the readers' READ_VOLUME was removed with their schema-level SELECT.
+      # The stated posture is that only the identity that deploys and runs the job
+      # reads and writes the archive.
       lifecycle:
         prevent_destroy: true
       comment: >-
@@ -102,3 +95,19 @@ resources:
         durable and versioned, but not immutable and not customer-controlled.
         Upgrading means an external location plus a storage credential, at which
         point only the volume declaration changes.
+    prosumers_checkpoints:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.prosumers.name}
+      name: checkpoints
+      volume_type: MANAGED
+      # NO GRANT IS DECLARED. The identity that deploys the bundle creates the volume and so
+      # reads and writes it; in production that identity also runs the job. A person who
+      # could write a checkpoint could make a stream skip a file or load one twice (PDF pp.7,
+      # 9 and 19). A grant on the catalog is inherited here too, so "only the job" holds once
+      # the team group's catalog privileges are reduced (C4).
+      lifecycle:
+        prevent_destroy: true
+      comment: >-
+        The checkpoints of the bronze and silver streams, one folder per stream. Written by the
+        daily job only, never by hand: a stream's checkpoint records which files and which
+        bronze rows it has already processed.
