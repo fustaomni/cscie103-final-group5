@@ -26,6 +26,8 @@ gates = [
   "exemptions",
   "readme",
   "job dag",
+  "run budget",
+  "trigger timing",
   "suppressions",
   "walking skeleton",
   "problems",

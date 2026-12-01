@@ -841,6 +841,18 @@ description = "Observe every worktree and long-lived branch as typed evidence, a
 # EVIDENCE AS DATA: repository-state/v1, verdicts as booleans, never console prose.
 run = "uv run --no-sync python scripts/repo_report.py"
 
+[tasks."run:detach"]
+description = "Start a declared task in its own session, judged by runs.run_detach, and report its id"
+# F.104 (the platform's D.428, D.701): the launch is judged before it starts and recorded.
+raw_args = true
+run = "uv run --no-sync python scripts/run_detach.py"
+
+[tasks."run:watch"]
+description = "Read a detached run back by its id, judged by runs.run_watch: running, or its exit code"
+# F.104 (the platform's D.428, D.701): an id run:detach never reported is refused.
+raw_args = true
+run = "uv run --no-sync python scripts/run_watch.py"
+
 [tasks."runs:verify"]
 description = "Verify the run ledger's hash chain is intact, and record the run"
 # A BROKEN CHAIN IS REFUSED AND NOT APPENDED TO, so the break stays visible.
@@ -950,7 +962,12 @@ usage = '''
 arg "[target]" default="dev" help="Bundle target: dev, or prod from main"
 '''
 # D.91: runs.bundle_task judges first -- a declared target, every required variable valued.
-run = 'uv run --no-sync python scripts/bundle.py deploy "${usage_target}"'
+# F.48: before that, every weakening the deploy carries since its target's release base is
+# judged by runs.test_weakening; each step stops the task on failure, so nothing deploys.
+run = [
+  'uv run --no-sync python scripts/weakening.py "${usage_target}"',
+  'uv run --no-sync python scripts/bundle.py deploy "${usage_target}"',
+]
 
 [tasks."bundle:run"]
 description = "Run a deployed job and wait for it, failing when the job fails"
@@ -961,7 +978,12 @@ arg "<job>" help="Job key in the bundle, e.g. assignment_02_etl"
 arg "[target]" default="dev" help="Bundle target"
 '''
 # D.91: judged by runs.bundle_task before the job starts, as bundle:deploy is.
-run = 'uv run --no-sync python scripts/bundle.py run "${usage_job?}" "${usage_target}"'
+# D.31: only once the job succeeded, the live grants are judged by runs.authorization_matrix;
+# each step stops the task on failure, so a run whose grants drifted fails here.
+run = [
+  'uv run --no-sync python scripts/bundle.py run "${usage_job?}" "${usage_target}"',
+  'uv run --no-sync python scripts/security_matrix_run.py "${usage_target}"',
+]
 
 [tasks.run]
 description = "Run any task, stream its output to the console, and record the run in the ledger"
