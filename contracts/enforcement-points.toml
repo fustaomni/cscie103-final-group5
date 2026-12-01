@@ -70,7 +70,7 @@ points = [
   { package = "runs.headers", kind = "task", name = "policy:headers" },
   { package = "runs.headers", kind = "gate", name = "headers" },
   { package = "runs.source_lifecycle", kind = "gate", name = "source lifecycle" },
-  { package = "runs.idempotency", kind = "planned", name = "F.106" },
+  { package = "runs.idempotency", kind = "gate", name = "idempotency" },
   { package = "runs.identity_smoke", kind = "gate", name = "identity smoke" },
   { package = "runs.readme", kind = "gate", name = "readme" },
   { package = "runs.refresh_runs", kind = "gate", name = "refresh runs" },
