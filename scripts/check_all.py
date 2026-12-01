@@ -560,6 +560,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="stream offsets",
+        command=("uv", "run", "python", "scripts/stream_offsets.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="storage layout",
         command=("uv", "run", "python", "scripts/storage_layout.py"),
         runs_in_hooks=False,
