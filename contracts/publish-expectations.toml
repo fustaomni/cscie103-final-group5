@@ -17,6 +17,7 @@ gates = [
   "workflows",
   "security matrix",
   "source approval",
+  "names",
   "assertions",
   "regional matrix",
   "evidence",

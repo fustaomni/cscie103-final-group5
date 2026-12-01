@@ -70,6 +70,28 @@ def test_a_hand_edited_readme_is_refused_by_the_gate(
     assert "README.md differs from its render" in capsys.readouterr().out
 
 
+def test_a_hand_written_markdown_file_is_refused(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.114: a tracked Markdown file other than README.md is refused by the gate itself."""
+    monkeypatch.setattr(readme_render, "_hand_written", lambda _root: ("docs/notes.md",))
+    assert readme_render.main([]) != 0
+    assert "docs/notes.md is hand-written Markdown" in capsys.readouterr().out
+
+
+def test_the_readme_is_exactly_its_render() -> None:
+    """F.114: the committed README is byte for byte its render, and nothing else is Markdown."""
+    observed = readme_render.observe(ROOT)
+    assert observed.committed == observed.rendered, observed
+    assert observed.hand_written == (), observed.hand_written
+
+
+def test_a_nul_terminated_listing_is_split_on_nul() -> None:
+    """F.114: git ls-files -z ends every path with NUL, so the listing splits on NUL alone."""
+    listing = "README.md\0docs/notes.md\0"
+    assert readme_render.split_listing(listing) == ("README.md", "docs/notes.md")
+
+
 def test_the_readme_gate_runs_in_ci() -> None:
     """A.11: wired, not just written: one gate, selected by CI in either toolchain."""
     gates = [spec for spec in GATES if spec.command[-1:] == ("scripts/readme_render.py",)]
