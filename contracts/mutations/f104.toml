@@ -1,0 +1,60 @@
+# contracts/mutations/f104.toml
+# The platform's gate and task wiring reaches the group (F.104): each gate and task declared held in
+# contracts/enforcement-points.toml is unwired, one mutant at a time, and the registry proof
+# refuses a declared point the repository no longer holds.
+
+[[mutants]]
+id = "git-spawns-unwired"
+file = "scripts/check_all.py"
+before = 'name="git spawns",'
+after = 'name="git spawns unwired",'
+killers = ["tests/test_project_enforcement_points.py::test_every_committed_package_declares_a_point_it_holds"]
+
+[[mutants]]
+id = "lineage-unwired"
+file = "scripts/check_all.py"
+before = 'name="lineage audit",'
+after = 'name="lineage audit unwired",'
+killers = ["tests/test_project_enforcement_points.py::test_every_committed_package_declares_a_point_it_holds"]
+
+[[mutants]]
+id = "contracts-gate-unwired"
+file = "scripts/check_all.py"
+before = 'name="contracts gate",'
+after = 'name="contracts gate unwired",'
+killers = ["tests/test_project_enforcement_points.py::test_every_committed_package_declares_a_point_it_holds"]
+
+[[mutants]]
+id = "bundle-names-unwired"
+file = "scripts/check_all.py"
+before = 'name="bundle names",'
+after = 'name="bundle names unwired",'
+killers = ["tests/test_project_enforcement_points.py::test_every_committed_package_declares_a_point_it_holds"]
+
+[[mutants]]
+id = "load-bearing-order-unwired"
+file = "scripts/check_all.py"
+before = 'name="load-bearing order",'
+after = 'name="load-bearing order unwired",'
+killers = ["tests/test_project_enforcement_points.py::test_every_committed_package_declares_a_point_it_holds"]
+
+[[mutants]]
+id = "onboarding-unwired"
+file = "scripts/check_all.py"
+before = 'name="onboarding",'
+after = 'name="onboarding unwired",'
+killers = ["tests/test_project_enforcement_points.py::test_every_committed_package_declares_a_point_it_holds"]
+
+[[mutants]]
+id = "run-detach-unwired"
+file = "mise.toml"
+before = '[tasks."run:detach"]'
+after = '[tasks."run:detach-unwired"]'
+killers = ["tests/test_project_enforcement_points.py::test_every_committed_package_declares_a_point_it_holds"]
+
+[[mutants]]
+id = "run-watch-unwired"
+file = "mise.toml"
+before = '[tasks."run:watch"]'
+after = '[tasks."run:watch-unwired"]'
+killers = ["tests/test_project_enforcement_points.py::test_every_committed_package_declares_a_point_it_holds"]
