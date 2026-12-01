@@ -1348,6 +1348,8 @@ description = "Store a repository secret the project declares, its value read fr
 # D.526: the name must be one contracts/secrets.toml declares, judged by policies/runs/secrets_set;
 # the value arrives on stdin, never as an argument, and nothing printed carries it.
 raw_args = true
+# F.115: mise reads no stdin for a task unless raw is set, so the value never arrived.
+raw = true
 run = "uv run --no-sync python scripts/secrets_set.py"
 
 # --- Repository configuration -------------------------------------------------
