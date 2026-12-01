@@ -147,6 +147,7 @@ points = [
   { package = "runs.expected_coverage", kind = "gate", name = "expected coverage" },
   { package = "runs.numbered_materialization", kind = "gate", name = "numbered materialization" },
   { package = "runs.record_identity", kind = "gate", name = "record identity" },
+  { package = "runs.quality_routing", kind = "gate", name = "quality routing" },
   { package = "runs.source_approval", kind = "gate", name = "source approval" },
   { package = "runs.source_evidence", kind = "gate", name = "source evidence" },
   { package = "runs.source_outline", kind = "task", name = "source:outline" },

@@ -4045,6 +4045,41 @@ title = "The record id is written once, into bronze"
 severity = "error"
 
 [[problems]]
+code = "ERR_QUALITY_ROUTING_DISPOSITIONS"
+title = "Each quality rule has one primary disposition at one enforcement point"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_ESCAPED"
+title = "A row escaping routing fails the job"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_GOLD"
+title = "Row-filtered gold is guarded by NOT NULL and an assertion task"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_QUARANTINE"
+title = "A row breaking a rule is quarantined at the silver write"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_RECORDED"
+title = "Each run records its routing outcome"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_REJECT"
+title = "A bad file is rejected at admit_files, before bronze"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_SILVER"
+title = "Silver carries NOT NULL and CHECK as the routing backstop"
+severity = "error"
+
+[[problems]]
 code = "ERR_DAILY_COMPLETENESS_COMPLETE"
 title = "A day is COMPLETE only when received equals expected"
 severity = "error"
