@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CANONICAL_GRAIN_UNIT.toml
+code = "ERR_CANONICAL_GRAIN_UNIT"
+title = "The grain is one row per hour"
+severity = "error"
