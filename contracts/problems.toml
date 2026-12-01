@@ -3835,6 +3835,26 @@ title = "Every runs package names at least one enforcement point"
 severity = "error"
 
 [[problems]]
+code = "ERR_README_HAND_WRITTEN_MARKDOWN"
+title = "README.md is the only Markdown, and only its render"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_DENYLIST_ABSENT"
+title = "CI holds the denylist, or the gate fails closed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_INPUT_MISSING"
+title = "The names observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_MEMBER_NAMED"
+title = "No tracked line names a listed member"
+severity = "error"
+
+[[problems]]
 code = "ERR_ROLLBACK_DISTINCTION_CODE"
 title = "A code rollback redeploys the previous release tag"
 severity = "error"
@@ -3950,6 +3970,51 @@ title = "Validation runs inside the task's 60 min timeout"
 severity = "error"
 
 [[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_ADMISSION"
+title = "Admission is per source, never one global cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_ARRIVAL"
+title = "File arrival time never sets a cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_CORRECTIONS"
+title = "Corrections to old dates still land in gold"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_DECLARED"
+title = "Each batch manifest declares feature_cutoff_block and reporting_cutoff_block"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_ELIGIBILITY"
+title = "Eligibility comes from the manifest's per-source silver version and feature cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_FEATURES"
+title = "Features are rebuilt as of append-only bronze up to feature_cutoff_block"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_GOLD"
+title = "Gold merges from silver VERSION AS OF the manifest, never a stream"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_REPORTING"
+title = "Gold is filtered by reporting_cutoff_block"
+severity = "error"
+
+[[problems]]
+code = "ERR_AVAILABILITY_CUTOFFS_RULE"
+title = "Each source's own availability rule sets its feature cutoff"
+severity = "error"
+
+[[problems]]
 code = "ERR_ADMISSION_COMPLETENESS_CANDIDATES"
 title = "The candidates are exactly the admitted, rejected and aliases"
 severity = "error"
@@ -3987,6 +4052,81 @@ severity = "error"
 [[problems]]
 code = "ERR_ADMISSION_COMPLETENESS_PENDING"
 title = "Payloads pending recovery are reconciled apart"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_CHECKPOINT"
+title = "Each source has its own checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_OPTIMIZE"
+title = "An empty batch after OPTIMIZE is tolerated"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_RECORDED"
+title = "Offsets are recorded and explained against DESCRIBE HISTORY"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_SOURCE"
+title = "The streaming source is append-only"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_STATE"
+title = "The stream keeps no state between batches"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_TRIGGER"
+title = "Each stream runs with trigger availableNow"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_VERSION"
+title = "A stream is never forced to one table version"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_WATERMARK"
+title = "A stateless stream declares no event-time watermark"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_WRITE"
+title = "Silver applies each batch with MERGE in foreachBatch"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_AGGREGATES"
+title = "Aggregates reconcile through contributing ids, never raw row counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_IDENTITIES"
+title = "Distinct ids equal the sum over dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_ONE_EACH"
+title = "Every source_record_id holds exactly one disposition, never zero or two"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_PER_PAYLOAD"
+title = "Conservation is checked for every payload"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_QUARANTINED"
+title = "Quarantined records are counted as a disposition, never dropped"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_TOLERANCE"
+title = "Conservation allows zero tolerance"
 severity = "error"
 
 [[problems]]
@@ -4077,6 +4217,81 @@ severity = "error"
 [[problems]]
 code = "ERR_NUMBERED_MATERIALIZATION_UNLISTED"
 title = "A mismatched copy never listed is deleted and rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_AGGREGATES"
+title = "Aggregates reconcile through contributing ids, never raw row counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_BRONZE"
+title = "Bronze keeps every physical record and dedups only in silver"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_CONSERVATION"
+title = "Distinct ids equal the sum over dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_CURRENT"
+title = "Each bronze source_record_id has one current disposition"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_DUPLICATE"
+title = "The accepted duplicate is the smallest source, content SHA-256 and row number"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_PRECEDENCE"
+title = "Dispositions follow QUARANTINED > CONFLICTED > DUPLICATE > SUPERSEDED > ACCEPTED_CURRENT"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SCOPE"
+title = "Duplicate and conflict detection compares only rule-passing records"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SET"
+title = "Each record takes one of the six declared dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SUPERSEDED"
+title = "The same key with a lower data_block_id is SUPERSEDED"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_APPLY"
+title = "Silver applies the winner with a MERGE only when the incoming block is newer"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_AS_OF"
+title = "An as-of read returns the winner among blocks at or before its cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_BLOCK"
+title = "The winner is the row with the highest data_block_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_CORRECTION"
+title = "A correction replaces the value it corrects, never adds to it"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_LATE"
+title = "A late or replayed row never overwrites a newer winner"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_SAME_BLOCK"
+title = "Rows of one key in one block that disagree are all conflicted, none picked"
 severity = "error"
 
 [[problems]]

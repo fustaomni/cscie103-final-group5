@@ -54,6 +54,8 @@ venv/
 .databricks/
 *.env
 .env.*
+# THE NAMES DENYLIST (A.25): held only here and as the TEAM_NAMES_DENYLIST secret, never committed.
+.names-denylist
 
 # ---- Terminal artifacts
 #

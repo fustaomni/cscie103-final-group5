@@ -4420,6 +4420,18 @@ done_when = [
   { kind = "proof", test = "tests/test_pr_head_dispatch.py::test_the_dispatch_names_the_head_commit" },
 ]
 [[steps]]
+id = "F.115"
+title = "secrets:set refuses an empty or unreadable value before anything is stored, and run hands the terminal's stdin to it, so a repository secret is never silently set to nothing (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = []
+because = {  }
+branch = "feature/roles-not-names"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f115.toml" },
+  { kind = "proof", test = "tests/test_secrets_set.py::test_an_empty_value_is_refused_and_nothing_is_stored" },
+  { kind = "proof", test = "tests/test_secrets_set.py::test_the_value_reaches_the_task_through_run" },
+]
+[[steps]]
 id = "F.112"
 title = "The problem registry is one fragment per code in contracts/problems.d/, read as a directory, so concurrent branches that register codes never edit the same file: the platform's D.605, ported (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
