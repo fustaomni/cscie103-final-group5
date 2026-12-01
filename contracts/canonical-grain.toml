@@ -1,0 +1,16 @@
+# contracts/canonical-grain.toml
+# GLD-001 (B.36): the canonical fact is fact_energy_hourly at one row per county, is_business,
+# product_type, is_consumption and hour; it keys to dim_county, dim_product and dim_date. Its
+# PK and FK are informational in Unity Catalog, so they are proven by query: zero duplicate
+# grain keys and zero orphan foreign keys. Energy is summed over eligible segments and hours,
+# and the fact is the only gold MERGE target (timeline, page 10).
+contract = "canonical-grain/v1"
+fact_table = "fact_energy_hourly"
+grain = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+grain_unit = "HOUR"
+foreign_keys = ["dim_county", "dim_product", "dim_date"]
+key_constraints = "INFORMATIONAL_PROVEN_BY_QUERY"
+duplicate_keys = "ZERO"
+orphan_keys = "ZERO"
+energy = "SUMMED_OVER_ELIGIBLE_SEGMENTS_AND_HOURS"
+merge_target = "ONLY_GOLD_MERGE_TARGET"
