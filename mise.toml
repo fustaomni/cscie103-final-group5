@@ -964,8 +964,11 @@ arg "[target]" default="dev" help="Bundle target: dev, or prod from main"
 # D.91: runs.bundle_task judges first -- a declared target, every required variable valued.
 # F.48: before that, every weakening the deploy carries since its target's release base is
 # judged by runs.test_weakening; each step stops the task on failure, so nothing deploys.
+# F.63: then runs.freeze_exception judges the release candidate, so a frozen release changes
+# only by a declared, unexpired exception whose artifact digests match.
 run = [
   'uv run --no-sync python scripts/weakening.py "${usage_target}"',
+  'uv run --no-sync python scripts/freeze_exception.py',
   'uv run --no-sync python scripts/bundle.py deploy "${usage_target}"',
 ]
 
