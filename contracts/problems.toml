@@ -1,0 +1,4165 @@
+# contracts/problems.toml
+# ONE REGISTRY OF STABLE PROBLEM CODES (D.177, R60). Every code a policy rule declares is
+# registered here with its rule's title; an entry is never rewritten or removed, only retired,
+# so a code keeps one meaning for good. problems:register appends what is new; audit:problems
+# checks both directions and the registry on origin/develop.
+contract = "problems/v1"
+
+[[problems]]
+code = "ERR_ANY_EXPLICIT"
+title = "No explicit Any"
+severity = "error"
+
+[[problems]]
+code = "ERR_ANY_IMPLICIT"
+title = "No implicit Any"
+severity = "error"
+
+[[problems]]
+code = "ERR_ANY_UNOBSERVED"
+title = "The inventory must exist"
+severity = "error"
+
+[[problems]]
+code = "ERR_ASSERTION_INPUT_MISSING"
+title = "The assertion inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ASSERTION_NOTHING_SCANNED"
+title = "The audit examined something"
+severity = "error"
+
+[[problems]]
+code = "ERR_ASSERTION_VACUOUS"
+title = "Every claim ranges over a subject proven to exist"
+severity = "error"
+
+[[problems]]
+code = "ERR_AUTH_ACCOUNT_ID_MISSING"
+title = "An account profile names its account"
+severity = "error"
+
+[[problems]]
+code = "ERR_AUTH_HOST_INSECURE"
+title = "Every declared host is https"
+severity = "error"
+
+[[problems]]
+code = "ERR_AUTH_INPUT_MISSING"
+title = "The login plan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_AUTH_STALE_DESIRED"
+title = "A declared profile is never removed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCH_AHEAD"
+title = "No long-lived branch is ahead"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCH_BEHIND"
+title = "No long-lived branch is behind"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCH_DIVERGED"
+title = "No long-lived branch has diverged"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCH_UNOBSERVED"
+title = "The checkout's branches must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_CATALOG_DECLARED"
+title = "Catalogs are a prerequisite, not a bundle resource"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_DIRECT_USER_GRANT"
+title = "Grants go to groups, not individuals"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_NO_PREVENT_DESTROY"
+title = "Managed objects declare prevent_destroy"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_WORKSPACE_HOST"
+title = "workspace.host must not be pinned"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_WORKSPACE_LOCAL_GRANT"
+title = "Workspace-local groups cannot hold UC privileges"
+severity = "error"
+
+[[problems]]
+code = "ERR_CAPABILITY_INPUT_MISSING"
+title = "The capability inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CAPABILITY_OFF_SPINE"
+title = "Every task runs on the governance spine; ownership plans a conversion, never admits one"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_RERUN_ACTIONS_NOT_STEADY"
+title = "Actions read operational on every one of the required consecutive readings"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_RERUN_INPUT_MISSING"
+title = "The re-run request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_RERUN_NOT_FINISHED"
+title = "The run has finished"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_RERUN_NOT_THE_BRANCH_HEAD"
+title = "The run is this branch's head"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_RERUN_NO_RUN"
+title = "There is a run to re-run"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_RERUN_SUCCEEDED"
+title = "The run did not already succeed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTINUE_INPUT_MISSING"
+title = "The continue plan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTINUE_MARKERS"
+title = "No conflict marker remains"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTINUE_NO_REBASE"
+retired = true
+title = "A rebase is in progress"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_EXISTING_CHANGED"
+title = "No locked package changes version"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_LOCK_STALE"
+title = "The lock matches pyproject.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_NOT_ADDED"
+title = "The package landed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_REMOVED"
+title = "No locked package is removed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DISCARD_AUTHORED"
+title = "The destination holds only its generated commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_DISCARD_DIRTY"
+title = "The destination is clean"
+severity = "error"
+
+[[problems]]
+code = "ERR_DISCARD_INPUT_MISSING"
+title = "The template:discard request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_DISCARD_NOT_GENERATED"
+title = "The destination was generated"
+severity = "error"
+
+[[problems]]
+code = "ERR_DISCARD_PROTECTED"
+title = "The destination is not this repository, home or a root"
+severity = "error"
+
+[[problems]]
+code = "ERR_DISCARD_PUBLISHED"
+title = "The destination is not published"
+severity = "error"
+
+[[problems]]
+code = "ERR_DISCARD_SYMLINK"
+title = "The destination is not a symlink"
+severity = "error"
+
+[[problems]]
+code = "ERR_DISCARD_UNSAFE"
+title = "The removal resists symlink attacks"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_STALE"
+title = "A changed lock was installed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_UNOBSERVED"
+title = "The environment was observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_CONCLUSION"
+title = "Evidence holds observations, never a conclusion"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_INPUT_MISSING"
+title = "The evidence inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_NONE_FOUND"
+title = "An audit that found no evidence contract proves nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_UNRESOLVED"
+title = "Every evaluate() argument resolves to its evidence contract"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEMPTION_EXPIRED"
+title = "An exemption has not expired"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEMPTION_INPUT_MISSING"
+title = "The exemption inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEMPTION_PATH_MISSING"
+title = "An exemption names a path that exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_COPY_MISMATCH"
+title = "The copy matches its source exactly"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_DESTINATION_EXISTS"
+title = "An existing file is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_SOURCE_MISSING"
+title = "The assignment has exactly one export"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_UNRELEASED"
+title = "Only a released assignment is copied out"
+severity = "error"
+
+[[problems]]
+code = "ERR_FEDERATION_AUDIENCE"
+title = "The audience is exactly this account"
+severity = "error"
+
+[[problems]]
+code = "ERR_FEDERATION_INPUT_MISSING"
+title = "The federation plan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_FEDERATION_ISSUER"
+title = "The issuer is GitHub Actions"
+severity = "error"
+
+[[problems]]
+code = "ERR_FEDERATION_PRINCIPAL_FOREIGN"
+title = "The principal is the declared CI principal"
+severity = "error"
+
+[[problems]]
+code = "ERR_FEDERATION_PRINCIPAL_MISSING"
+title = "The CI principal exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_FEDERATION_SUBJECT"
+title = "The subject is exactly this repository's environment"
+severity = "error"
+
+[[problems]]
+code = "ERR_GIT_SPAWNS_INPUT_MISSING"
+title = "The git spawns must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_GIT_SPAWNS_NOTHING_SCANNED"
+title = "Something must have been scanned"
+severity = "error"
+
+[[problems]]
+code = "ERR_GIT_SPAWN_HELPER"
+title = "A generic runner is never handed git"
+severity = "error"
+
+[[problems]]
+code = "ERR_GIT_SPAWN_UNSCRUBBED"
+title = "A subprocess running git uses gitenv's scrubbed environment"
+severity = "error"
+
+[[problems]]
+code = "ERR_HOOKS_AUTO_INSTALL_DISABLED"
+title = "Hooks install themselves"
+severity = "error"
+
+[[problems]]
+code = "ERR_HOOKS_TRAILERS_UNHOOKED"
+title = "The trailer hook stays configured"
+severity = "error"
+
+[[problems]]
+code = "ERR_HOOKS_UNOBSERVED"
+title = "The hooks configuration must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_IDENTITY_HAS_REMOTE"
+title = "The project is not yet published"
+severity = "error"
+
+[[problems]]
+code = "ERR_IDENTITY_INPUT_MISSING"
+title = "The identity inventory is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_IDENTITY_LITERAL"
+title = "Identity lives only in declared slots"
+severity = "error"
+
+[[problems]]
+code = "ERR_IDENTITY_NOT_FRESH"
+title = "The project is fresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_IDENTITY_NOT_GENERATED"
+title = "The destination was generated"
+severity = "error"
+
+[[problems]]
+code = "ERR_IDENTITY_REQUEST_MISSING"
+title = "The template:identity request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_INIT_ALREADY_REPOSITORY"
+title = "The destination is not yet a repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_INIT_INPUT_MISSING"
+title = "The template:init request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_INIT_INSIDE_SOURCE"
+title = "The destination is outside the source"
+severity = "error"
+
+[[problems]]
+code = "ERR_INIT_NOT_GENERATED"
+title = "The destination was generated"
+severity = "error"
+
+[[problems]]
+code = "ERR_LAYERS_ENTRY_NOT_ON_SPINE"
+title = "An entry point evaluates, decides and enforces through the spine"
+severity = "error"
+
+[[problems]]
+code = "ERR_LAYERS_EXIT_NOT_FROM_DECISION"
+title = "An entry point exits only from its __main__ guard"
+severity = "error"
+
+[[problems]]
+code = "ERR_LAYERS_INPUT_MISSING"
+title = "The audit's evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_LAYERS_LIBRARY_EXITS"
+title = "A library never exits the process"
+severity = "error"
+
+[[problems]]
+code = "ERR_LAYERS_OWNER_ALREADY_DONE"
+title = "A committed step cannot still own a failing module"
+severity = "error"
+
+[[problems]]
+code = "ERR_LEDGER_CHAIN_BROKEN"
+title = "The hash chain holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_LEDGER_INPUT_MISSING"
+title = "The ledger report is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_LEDGER_SIGNATURE_INVALID"
+title = "Every seal verifies against a published key"
+severity = "error"
+
+[[problems]]
+code = "ERR_LEDGER_UNSIGNED_AFTER_SIGNING"
+title = "Sealing never stops once it has begun"
+severity = "error"
+
+[[problems]]
+code = "ERR_LEDGER_WAIVER_UNMATCHED"
+title = "A waiver names exactly the record it accounts for"
+severity = "error"
+
+[[problems]]
+code = "ERR_LEDGER_ANCHOR_BROKEN"
+title = "The anchored record is still in the ledger, unchanged"
+severity = "error"
+
+[[problems]]
+code = "ERR_MACHINE_TRUST_INPUT_MISSING"
+title = "The trust decision is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MACHINE_TRUST_UNGATED"
+title = "Only a config its gate allows is trusted"
+severity = "error"
+
+[[problems]]
+code = "ERR_MACHINE_TRUST_FAILED"
+title = "An allowed config is trusted by mise"
+severity = "error"
+
+[[problems]]
+code = "ERR_CAPABILITIES_INPUT_MISSING"
+title = "The register observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CAPABILITIES_UNREGISTERED"
+title = "A listing reads a register that exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_CAPABILITIES_DISAGREE"
+title = "The register agrees with mise.toml and with each task's code"
+severity = "error"
+
+[[problems]]
+code = "ERR_CLAIMS_INPUT_MISSING"
+title = "The claims audit is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CLAIMS_UNEVIDENCED"
+title = "Every credit has its evidence"
+severity = "error"
+
+[[problems]]
+code = "ERR_POLICIES_INPUT_MISSING"
+title = "The admission observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_POLICIES_UNMANIFESTED"
+title = "The repository's policies are admitted by a manifest that exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_POLICIES_NOT_ADMITTED"
+title = "Every declared domain is admitted"
+severity = "error"
+
+[[problems]]
+code = "ERR_SAFEGUARDS_INPUT_MISSING"
+title = "The trial report is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SAFEGUARDS_EMPTY"
+title = "At least one safeguard is listed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SAFEGUARD_UNPROVEN"
+title = "Every listed safeguard is killed by its proof"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATRIX_COMMIT_UNTRACED"
+title = "Every change traces to a step"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATRIX_DONE_UNTRACED"
+title = "Every done step traces to its work"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATRIX_UNOBSERVED"
+title = "The matrix must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_AUTO_MERGE"
+title = "Auto-merge is broken for this purpose"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_BEHIND"
+retired = true
+title = "A pull request behind its base cannot merge"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_CHECK_FAILED"
+title = "A failed check refuses the merge, by name"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_CONFLICTING"
+title = "A conflicting pull request cannot merge"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_DIRECT_ENDPOINT"
+title = "The merge endpoint verifies nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_DRAFT"
+title = "A draft pull request cannot merge"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_EXPECTATIONS_MISSING"
+title = "A pull request is judged against its declared expected checks"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_UNSTABLE"
+title = "An unstable pull request does not merge"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODELS_INPUT_MISSING"
+title = "The model inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODELS_NOTHING_SCANNED"
+title = "An audit that scanned no file proves nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODELS_STALE"
+title = "The baseline lists only what is still true, so it can only shrink"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODELS_UNBASELINED"
+title = "A new model derives from Contract or Reading, never BaseModel"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_ANCHOR_NOT_ONCE"
+title = "Every mutant's anchor is found exactly once"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_BASELINE_FAILED"
+title = "Every killer passes before any mutant is applied"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_INPUT_MISSING"
+title = "The mutation evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_KILLER_UNJUDGED"
+title = "Every killer's result could be judged"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_SURVIVED_ITS_KILLER"
+title = "Every named killer kills its mutant"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_TREE_TOUCHED"
+title = "The tree under test is never mutated in place"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_TREE_UNLISTED"
+title = "The tree under test could be listed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MYPY_FILES_UNDECLARED"
+title = "The files mypy checks are declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_MYPY_PATHS"
+title = "No caller names its own paths"
+severity = "error"
+
+[[problems]]
+code = "ERR_MYPY_UNOBSERVED"
+title = "Type checking must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_ABSENT"
+title = "Nix must be installed when this project needs it"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_BUILD_USER_LOGIN_SHELL"
+title = "Build users must not be loggable"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_CANNOT_EVALUATE"
+title = "Nix must evaluate expressions"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_CANNOT_EVALUATE_FLAKE"
+title = "Nix must evaluate flakes"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_LOCK_INPUT_MISSING"
+title = "The lock update request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_LOCK_OWNER"
+title = "The refreshed input is owned by the NixOS organisation"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_LOCK_REF"
+title = "The refreshed input follows nixpkgs-unstable, as flake.nix declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_LOCK_STALE"
+title = "The refreshed input is younger than the CI flake checker allows"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_NO_RECEIPT"
+title = "The installation must be uninstallable"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_OBSERVATION_INCOMPLETE"
+title = "The observation must carry every field the rules read"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_PROJECT_FLAKE_BROKEN"
+title = "This repository's own flake must evaluate"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_STORE_NOT_MOUNTED"
+title = "The Nix store must be mounted"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_STORE_PATH_CORRUPTED"
+title = "Store contents must match their recorded hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_STORE_WRITABLE"
+title = "The store must not be writable by this user"
+severity = "error"
+
+[[problems]]
+code = "ERR_NIX_VERSION_BELOW_FLOOR"
+title = "Nix must meet the version floor"
+severity = "error"
+
+[[problems]]
+code = "ERR_OUTLINE_INPUT_MISSING"
+title = "The outline evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_OUTLINE_NOT_FOUND"
+title = "The file exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_OUTLINE_NOT_PYTHON"
+title = "The file is Python"
+severity = "error"
+
+[[problems]]
+code = "ERR_OUTLINE_OUTSIDE_REPOSITORY"
+title = "The file lies inside the repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_OUTLINE_TOO_LARGE"
+title = "The outline stays within its bound"
+severity = "error"
+
+[[problems]]
+code = "ERR_OUTLINE_UNPARSEABLE"
+title = "The file parses"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSE_RAW"
+title = "No raw parse"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSE_UNOBSERVED"
+title = "The parses must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_DONE_BEFORE_DEPENDENCY"
+title = "Nothing is done before what it depends on"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_UNOBSERVED"
+title = "Facts must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBLEMS_BASE_UNREAD"
+title = "The registry on the base was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBLEMS_DECLARATIONS_UNREAD"
+title = "The rules' declared codes were read"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBLEMS_DUPLICATE"
+title = "Each code is registered once"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBLEMS_INPUT_MISSING"
+title = "The problems inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBLEMS_PROSE_DISPATCH"
+title = "No branch decides on prose"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBLEMS_REPURPOSED"
+title = "A registered code is never repurposed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBLEMS_UNDECLARED"
+title = "Every live registered code is still declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBLEMS_UNREGISTERED"
+title = "Every declared problem code is registered"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_CHECKS_INPUT_MISSING"
+title = "The checks request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_CHECKS_NOTHING_MISSING"
+title = "A declared check has no run on the head"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_CHECKS_NO_AWAITING_SUITE"
+title = "An app suite on the head awaits a run"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_CHECKS_NO_PR"
+title = "There is a pull request"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_CHECKS_OWNER_UNDECLARED"
+title = "Every missing check names the app that owns it"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_DIRTY"
+title = "The destination is clean"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_HAS_REMOTE"
+title = "The destination is not yet published"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_HOOKS_INSTALLED"
+title = "The destination's hooks are not yet installed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_INPUT_MISSING"
+title = "The template:publish request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_NOT_GENERATED"
+title = "The destination was generated"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_REMOTE_POPULATED"
+title = "The GitHub repository holds nothing yet"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_REMOTE_UNKNOWN"
+title = "The GitHub repository's state was observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_TAG_MISMATCH"
+title = "A tag names its assignment and a version"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESTORE_NO_PATHS"
+title = "At least one path is named"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESTORE_UNTRACKED"
+title = "Only paths HEAD knows are restored"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUFF_CACHED"
+title = "Every ruff check runs cache-free"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUFF_UNOBSERVED"
+title = "Linting must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_BYPASS_PRESENT"
+title = "Nothing bypasses the ruleset"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_BYPASS_UNOBSERVED"
+title = "The bypass list must be observable"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_CHECK_NOT_REQUIRED"
+title = "The quality gate is required"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_CHECK_UNPINNED"
+title = "The quality gate is pinned to its app"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_INPUT_MISSING"
+title = "The ruleset state must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_MERGE_METHODS"
+title = "Merges keep their topology"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_QUEUE_REWRITES"
+title = "The merge queue keeps every commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_UNDECLARED_RULE"
+title = "Every live rule is declared in the contract"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_MISSING"
+title = "The protection ruleset must exist"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_NOT_ACTIVE"
+title = "The ruleset must be enforced"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_NOT_STRICT"
+title = "Required checks must pass against the current base"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_PRODUCER_MISMATCH"
+title = "The pinned app is the one that produces the gate"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_REF_UNPROTECTED"
+title = "Both long-lived branches are covered"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_RULE_MISSING"
+title = "Every protecting rule is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUNTIME_BARE_INTERPRETER"
+title = "Interpreters are not resolved through PATH"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUNTIME_MISE_EXEC_INTERPRETER"
+title = "mise exec does not make an interpreter controlled"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUNTIME_UNPARSEABLE_BODY"
+title = "A body that cannot be tokenised was not checked"
+severity = "error"
+
+[[problems]]
+code = "ERR_DONE_BACKUP_IS_OWNER"
+title = "A done step's backup is a second role"
+severity = "error"
+
+[[problems]]
+code = "ERR_DONE_EVIDENCE_MISSING"
+title = "Every done_when entry of a done step has evidence on the ref"
+severity = "error"
+
+[[problems]]
+code = "ERR_DONE_ROLE_UNDECLARED"
+title = "A done step's owner and backup are declared roles"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_NAMING"
+title = "A reconstruction is named EXACT or FUNCTIONAL"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_OVERCLAIMED"
+title = "An EXACT reconstruction passed every check"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_UNDERCLAIMED"
+title = "A reconstruction passing every check is called EXACT"
+severity = "error"
+
+[[problems]]
+code = "ERR_DR_RECONSTRUCTION_NAMESPACE"
+title = "A reconstruction is rebuilt outside the production namespace"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_DUPLICATE_EXECUTION"
+title = "A mutating task never runs twice at once in one worktree"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_INPUT_MISSING"
+title = "The run request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_TASK_UNDECLARED"
+title = "Only a declared task is started"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_CREATE"
+title = "report_published is created empty with its row filter in the same DDL"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_CHECKS"
+title = "The bootstrap checks row_filters, the UDF signature and the grants"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_BINDING"
+title = "A missing or wrong binding fails the bootstrap before any grant"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_PROBE"
+title = "Both probe principals read 0 rows right after the grant"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_INITIAL"
+title = "A new snapshot starts NOT_PROBED, never inferred from publication"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_STATES"
+title = "A probed batch ends in one of the four security states"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_RUBRIC_CLAIM"
+title = "The rubric claims the verdict its properties give"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_RUBRIC_GRANTEES"
+title = "The grantees are the groups whose membership was tested"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_RUBRIC_USERS"
+title = "Rows and the dashboard are read by both test users"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CHANGE"
+title = "A schema change only adds a column"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_NULLABLE"
+title = "An added column is nullable"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CRASH"
+title = "The crash proof kills after ALTER TABLE, before the new reader deploys"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_READER"
+title = "The old reader writes only its declared columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CHECKPOINT"
+title = "The new reader deploys on the same checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_STATE"
+title = "Business state after the crash equals a clean run"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_RERUNS"
+title = "The model signature check and every dashboard saved query rerun"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMAS_BREAKING"
+title = "A change that can break a reader needs a new version"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMAS_INPUT_MISSING"
+title = "The schema inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_DIFFERS"
+title = "The two parsers differ on no row"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_OPTION"
+title = "Every dialect option is a supported one"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_UNTYPED"
+title = "The parsers are compared as typed records"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_KEY"
+title = "The parsers are compared by source_row_number"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARSER_PARITY_CASE"
+title = "The shared fixture covers every declared case"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMAS_NOTHING_SCANNED"
+title = "An audit that found no versioned contract proves nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMAS_ORPHANED"
+title = "A snapshot belongs to a versioned contract"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_COUNT"
+title = "Three unattended scheduled runs prove the daily refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_TRIGGER"
+title = "Each proving run is a PERIODIC trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_POSITION"
+title = "The dashboard task is the daily job's last task"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_FAILURE"
+title = "An upstream failure runs no refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_RUNS_TILE"
+title = "The tile keeps the last good batch after a failure"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_PERMISSIONS"
+title = "The dashboard publishes with individual data permissions"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_CACHE"
+title = "A viewer's cache is at most 24 hours old"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_REFRESH"
+title = "The refresh runs as the job identity"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_TILE"
+title = "The freshness tile shows query_executed_at"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_PUBLISH_USERS"
+title = "Freshness and security are checked under both test users"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMAS_STALE"
+title = "A changed schema is committed deliberately"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_RESCUED"
+title = "A batch with rescued data is refused, never appended"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_MUTABLE"
+title = "Bronze is append-only"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_MODE"
+title = "Bronze reads in PERMISSIVE mode"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_RESCUE"
+title = "Bronze rescues into _rescued_data"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_EVOLUTION"
+title = "Auto Loader fails on new columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRONZE_CONTRACT_SOURCE"
+title = "Auto Loader reads the monitored Volume"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMAS_UNSNAPSHOTTED"
+title = "Every versioned contract has a committed schema"
+severity = "error"
+
+[[problems]]
+code = "ERR_SETUP_ENV_INHERITED"
+title = "Setup inherits no environment-selecting variable"
+severity = "error"
+
+[[problems]]
+code = "ERR_SETUP_ENV_UNOBSERVED"
+title = "The setup environment must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIGNING_INPUT_MISSING"
+title = "The key state is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIGNING_KEY_ABSENT"
+title = "The private key exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIGNING_KEY_EXPOSED"
+title = "The private key is protected and outside every repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIGNING_KEY_UNLISTED"
+title = "The key is published by this repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_ANCHOR_COUNT"
+title = "Every anchor is found exactly as often as expected"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_CREATE_EXISTS"
+title = "A created file is new"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_INPUT_MISSING"
+title = "The apply request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_LINE_TOO_LONG"
+title = "No line the spec writes into Python passes the line limit"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_PATH_OUTSIDE"
+title = "Every path is inside the repository and outside .git"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_PYTHON_UNPARSEABLE"
+title = "Every Python file the spec leaves behind parses"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_REPLACE_MISSING"
+title = "A replaced file exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_TOML_UNPARSEABLE"
+title = "Every TOML file the spec leaves behind parses"
+severity = "error"
+
+[[problems]]
+code = "ERR_SUPPRESSION_INPUT_MISSING"
+title = "The suppression inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SUPPRESSION_UNREGISTERED"
+title = "Every inline suppression is registered"
+severity = "error"
+
+[[problems]]
+code = "ERR_TASK_CURL_PIPE_SHELL"
+title = "Only nix:bootstrap may pipe a fetch into a shell"
+severity = "error"
+
+[[problems]]
+code = "ERR_TASK_MISE_EXEC"
+title = "mise exec resolves through shims that no longer exist"
+severity = "error"
+
+[[problems]]
+code = "ERR_TASK_NAMED_INPUT_MISSING"
+title = "The named-task inventory is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_TASK_NAMED_PROFILE"
+title = "Credentials live in the DEFAULT profile"
+severity = "error"
+
+[[problems]]
+code = "ERR_TASK_NAMED_UNDECLARED"
+title = "A named task is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_TASK_RAW_API_CALL"
+title = "Infrastructure work belongs in the bundle"
+severity = "error"
+
+[[problems]]
+code = "ERR_TASK_SECRET_RENDERED"
+title = "A secret goes API to stdin to the store, never through a variable"
+severity = "error"
+
+[[problems]]
+code = "ERR_TASK_UNDESCRIBED"
+title = "Every task says what it does"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_DESTINATION_INSIDE"
+title = "The destination is outside the source"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_DESTINATION_OCCUPIED"
+title = "The destination is new"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_INPUT_MISSING"
+title = "The template:new request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_SOURCE_NOT_SSH"
+title = "The source is SSH"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_UNPINNED"
+title = "The ref is a full commit sha"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_GIT_ENV_LEAKED"
+title = "No repository-local git variable reaches a test"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_GIT_ENV_UNOBSERVED"
+title = "The session's git environment must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_MISSING"
+title = "Every commit names a plan step"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_RETIRED"
+title = "A named step is live"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_UNKNOWN"
+title = "A named step was issued"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_UNOBSERVED"
+title = "Commits must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_DEFAULT_PERMISSIONS"
+title = "Every workflow declares its permissions"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_ID_TOKEN_WITHOUT_ENVIRONMENT"
+title = "An id-token grant runs only inside an environment"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_INPUT_MISSING"
+title = "The workflow inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_PERMISSION_UNLISTED"
+title = "Every grant is named exactly in the allow-list"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_SUPPRESSION_PRESENT"
+title = "No suppression switches the audit off"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_WRITE_ALL"
+title = "No grant is write-all"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_ZIZMOR_FINDING"
+title = "zizmor finds nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_ZIZMOR_UNAVAILABLE"
+title = "zizmor completed its audit"
+severity = "error"
+
+[[problems]]
+code = "WARN_NIX_ABSENT_NOT_REQUIRED"
+title = "An absent Nix is noted when nothing yet depends on one"
+severity = "warning"
+
+[[problems]]
+code = "WARN_NIX_BUILD_GROUP_MISSING"
+title = "A build group indicates a multi-user install"
+severity = "warning"
+
+[[problems]]
+code = "WARN_NIX_STORE_PATH_UNTRUSTED"
+title = "Store paths should carry a trusted signature"
+severity = "warning"
+
+[[problems]]
+code = "WARN_NIX_STORE_PERMISSIONS"
+title = "Store ownership and mode should match the documented values"
+severity = "warning"
+
+[[problems]]
+code = "WARN_NIX_STORE_VERIFY_KILLED"
+title = "Store verification should complete"
+severity = "warning"
+
+[[problems]]
+code = "WARN_NIX_UNKNOWN_PLATFORM"
+title = "The platform must be one this toolchain supports"
+severity = "warning"
+
+[[problems]]
+code = "ERR_PUBLICATION_GATE_FAILED"
+title = "No gate failed on the snapshot"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLICATION_GATE_UNOBSERVED"
+title = "Every declared gate ran on the snapshot"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLICATION_INPUT_MISSING"
+title = "The publish evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLICATION_NOTHING_EXPECTED"
+title = "Publication declares the gates it requires"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLICATION_PASSED_SET_MISMATCH"
+title = "The passed gates are exactly the declared gates"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_ANCHORS_AMBIGUOUS"
+title = "No anchor is ambiguous"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_ANCHORS_INPUT_MISSING"
+title = "The anchor inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_ANCHORS_NOTHING_SCANNED"
+title = "The gate read at least one spec"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_ANCHORS_STALE"
+title = "Every anchor is still in its file"
+severity = "error"
+
+[[problems]]
+code = "ERR_MUTATION_ANCHORS_UNREADABLE"
+title = "Every spec reads as a mutation spec"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCHES_PRUNE_HELD"
+title = "A branch a worktree holds is in use, and is never deleted"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCHES_PRUNE_INPUT_MISSING"
+title = "The prune request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCHES_PRUNE_PROTECTED"
+title = "A protected branch is never deleted, whatever its state"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCHES_PRUNE_UNMERGED"
+title = "Only a branch proven merged into the integration branch is deleted"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCHES_RETIRE_ARCHIVED"
+title = "An existing archive is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCHES_RETIRE_HELD"
+title = "A branch a worktree holds is in use, and is never retired"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCHES_RETIRE_INPUT_MISSING"
+title = "The retire request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCHES_RETIRE_PROTECTED"
+title = "A protected branch is never retired"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCHES_RETIRE_STEP_UNKNOWN"
+title = "A branch is retired only for a step the plan declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_DATA_LOAD_ASSIGNMENT_UNDECLARED"
+title = "An assignment loads only what its own manifest declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_DATA_LOAD_INPUT_MISSING"
+title = "The load request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DATA_LOAD_REFERENCE_UNRESOLVED"
+title = "Every resolved name is a value, never a reference"
+severity = "error"
+
+[[problems]]
+code = "ERR_DATA_LOAD_SOURCE_MISSING"
+title = "Every declared source file is staged before anything uploads"
+severity = "error"
+
+[[problems]]
+code = "ERR_DATA_LOAD_VOLUME_UNDECLARED"
+title = "The schema and volume a manifest names are resources the bundle declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_BACK_MERGE_DIRTY"
+title = "A back-merge starts from a clean working tree"
+severity = "error"
+
+[[problems]]
+code = "ERR_BACK_MERGE_INPUT_MISSING"
+title = "The back-merge request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BACK_MERGE_PROTECTED"
+title = "develop and main change only through a pull request, never by a back-merge"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_PDF_DESTINATION_EXISTS"
+retired = true
+title = "An existing PDF is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_PDF_INPUT_MISSING"
+retired = true
+title = "The export:pdf request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_PDF_SOURCE_MISSING"
+retired = true
+title = "The assignment has exactly one export"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_PDF_UNRELEASED"
+retired = true
+title = "Only a released assignment is rendered"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_PDF_NOT_DRAWN"
+retired = true
+title = "A printed page drew the notebook's text"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_PDF_TOO_SMALL"
+retired = true
+title = "A PDF is larger than a blank page"
+severity = "error"
+
+[[problems]]
+code = "ERR_DATA_STAGE_DESTINATION_DIFFERS"
+title = "A staged file with other contents is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_DATA_STAGE_INPUT_MISSING"
+title = "The stage request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DATA_STAGE_SOURCE_MISSING"
+title = "The source file exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_DATA_STAGE_UNDECLARED"
+title = "Only a name the assignment's manifest declares is staged"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPORT_PDF_INCOMPLETE"
+retired = true
+title = "A PDF holds every code cell its notebook holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_DELETE_MISSING"
+title = "A deleted file exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_DELETE_UNTRACKED"
+title = "Only a file git tracks is deleted, so history can restore it"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_REMOVE_BEYOND"
+title = "Only the package and what it alone required leave the lock"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_REMOVE_CHANGED"
+title = "No remaining package changes version"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_REMOVE_INPUT_MISSING"
+title = "The removal request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_REMOVE_LOCK_STALE"
+title = "The lock matches pyproject.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_REMOVE_NOT_REMOVED"
+title = "The removed package is no longer declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_REMOVE_UNDECLARED"
+title = "Only a package the project declares is removed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_TASK_INPUT_MISSING"
+title = "The bundle request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_TASK_TARGET_UNDECLARED"
+title = "The target is one the bundle declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_TASK_UNVALIDATED"
+title = "A deploy validates strictly first, on the same target"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_TASK_VARIABLE_UNSET"
+title = "Every required bundle variable has a value, and its remedy is named"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_TASK_DESTRUCTIVE"
+title = "A deploy never deletes or recreates a resource"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_SECRET_INPUT_MISSING"
+title = "The rotation request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_SECRET_PRINCIPAL_UNMATCHED"
+title = "Exactly one service principal holds the declared client id"
+severity = "error"
+
+[[problems]]
+code = "ERR_AUTH_DESCRIBE_INPUT_MISSING"
+title = "The description is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_AUTH_DESCRIBE_UNAUTHENTICATED"
+title = "The CLI authenticated"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_RESOLVE_INPUT_MISSING"
+title = "The resolve plan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_RESOLVE_NOTHING_CONFLICTED"
+title = "A plan file is in conflict"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_RESOLVE_NO_OPERATION"
+title = "A merge or a rebase is in progress"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARITY_OPEN"
+title = "Every entry is done or declined"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARITY_UNOBSERVED"
+title = "The inventory is observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARITY_UPSTREAM_PENDING"
+title = "Every capability built in a sibling reaches this repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_LINEAGE_INPUT_MISSING"
+title = "The lineage calls must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_LINEAGE_NOTHING_SCANNED"
+title = "Something must have been scanned"
+severity = "error"
+
+[[problems]]
+code = "ERR_LINEAGE_REWRITTEN"
+title = "No script runs a git command that rewrites lineage"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTINUE_NO_MERGE"
+title = "A merge is in progress"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUSH_ANCESTRY_UNKNOWN"
+title = "Every ref update's ancestry is known"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUSH_INPUT_MISSING"
+title = "The ref updates must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUSH_NOT_FAST_FORWARD"
+title = "Every ref update is a fast-forward"
+severity = "error"
+
+[[problems]]
+code = "ERR_REF_LINEAGE_INPUT_MISSING"
+title = "The branch and tag updates must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_REF_NOT_FAST_FORWARD"
+title = "A branch or tag moves only forward"
+severity = "error"
+
+[[problems]]
+code = "ERR_REF_DELETION_UNPRESERVED"
+title = "A deleted branch or tag leaves its commits held by another ref"
+severity = "error"
+
+[[problems]]
+code = "ERR_REF_ANCESTRY_UNKNOWN"
+title = "Every branch and tag update's lineage is known"
+severity = "error"
+
+[[problems]]
+code = "ERR_REF_REBASE_REFUSED"
+title = "No rebase is ever started"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_FORCE_ALLOWED"
+title = "Every branch refuses a force push"
+severity = "error"
+
+[[problems]]
+code = "ERR_CENTRALIZATION_INPUT_MISSING"
+title = "The inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CENTRALIZATION_UNCLASSIFIED"
+title = "Every absent capability is classified"
+severity = "error"
+
+[[problems]]
+code = "ERR_COPIES_INPUT_MISSING"
+title = "The copy inventory is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_COPIES_UNVERIFIED"
+title = "Every untracked copy matches the pinned tree"
+severity = "error"
+
+[[problems]]
+code = "ERR_PORT_INPUT_MISSING"
+title = "The port request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PORT_NO_PATHS"
+title = "A port names at least one path"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADAPT_INPUT_MISSING"
+title = "The adaptation request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADAPT_OUT_OUTSIDE_ARTIFACTS"
+title = "A planned spec is saved under .artifacts"
+severity = "error"
+
+[[problems]]
+code = "ERR_UPSTREAM_INPUT_MISSING"
+title = "The upstream request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_UPSTREAM_OPTION_SHAPED"
+title = "No option-shaped source or ref reaches git"
+severity = "error"
+
+[[problems]]
+code = "ERR_CENTRALIZATION_SURVEY_EMPTY"
+title = "At least one sibling is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_CENTRALIZATION_SURVEY_INPUT_MISSING"
+title = "The survey is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CENTRALIZATION_SURVEY_UNREADABLE"
+title = "Every declared sibling can be read"
+severity = "error"
+
+[[problems]]
+code = "ERR_CENTRALIZATION_SURVEY_ANSWERS_UNREADABLE"
+title = "Every sibling's answers file names its template commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_GREEN_INPUT_MISSING"
+title = "The GREEN request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_RED_INPUT_MISSING"
+title = "The RED request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_RED_NODE_UNNAMED"
+title = "Every named proof names its test"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_CONFIG_MODIFIED"
+title = "The sibling's mise.toml is unmodified"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_HEAD_NOT_ON_DEVELOP"
+title = "The sibling's HEAD is a commit on its develop"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_OVERRIDE_MISMATCH"
+title = "The sibling's override is exactly the declared FAS mode"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_TRUST_INPUT_MISSING"
+title = "The sibling's trust evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_TOOLCHAIN_STALE"
+title = "The sibling's flake.lock still pins the nixpkgs its FAS mode was read from"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_OVERRIDE_FOREIGN"
+title = "The clone's origin is the declared source"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_OVERRIDE_INPUT_MISSING"
+title = "The override request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_OVERRIDE_NO_CLONE"
+title = "The sibling is already cloned"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_ORIGIN_FOREIGN"
+title = "Only the transport may change, never the repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_ORIGIN_INPUT_MISSING"
+title = "The origin request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SIBLING_ORIGIN_NO_CLONE"
+title = "The sibling is already cloned"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCH_PUSH_INPUT_MISSING"
+title = "The push request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCH_PUSH_DETACHED"
+title = "A detached head is never pushed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCH_PUSH_PROTECTED"
+title = "A protected branch changes only through a merged pull request"
+severity = "error"
+
+[[problems]]
+code = "ERR_BRANCH_PUSH_GATE_UNPROVEN"
+title = "The full gate passed at the commit being pushed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTINUE_UNSTAGED"
+title = "Every tracked change is staged before a merge is concluded"
+severity = "error"
+
+[[problems]]
+code = "ERR_CENTRALIZATION_SURVEY_UNACCOUNTED"
+title = "Every capability a sibling has and the hub lacks is accounted for in its ledger"
+severity = "error"
+
+[[problems]]
+code = "ERR_ARTIFACTS_PATH_BARE"
+title = "A bare main repository has no working tree to hold evidence"
+severity = "error"
+
+[[problems]]
+code = "ERR_ARTIFACTS_PATH_INPUT_MISSING"
+title = "The observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ARTIFACTS_PATH_UNANSWERED"
+title = "git could not name the main checkout, so no folder is guessed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_DESCRIBE_INPUT_MISSING"
+title = "The environment observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_STATUS_PATHS_INPUT_MISSING"
+title = "The status observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_STATUS_PATHS_UNANSWERED"
+title = "A git that could not answer is never read as a clean tree"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_REPORT_INPUT_MISSING"
+title = "The report observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_REPORT_NO_RECORD"
+title = "A report needs a recorded observation to read"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_REPORT_RECORD_UNREADABLE"
+title = "A record that cannot name its moment is never read against today's plan"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_REPORT_PLAN_DIFFERS"
+title = "A record is read only against the plan it was observed with"
+severity = "error"
+
+[[problems]]
+code = "ERR_PULL_INPUT_MISSING"
+title = "The pull observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PULL_DETACHED"
+title = "A detached HEAD has no branch to bring up to date"
+severity = "error"
+
+[[problems]]
+code = "ERR_PULL_PROTECTED"
+title = "The long-lived branches are sync's"
+severity = "error"
+
+[[problems]]
+code = "ERR_PULL_DIRTY"
+title = "A fast-forward moves the working tree, so tracked changes stop it"
+severity = "error"
+
+[[problems]]
+code = "ERR_PULL_NO_UPSTREAM"
+title = "A branch with no upstream has nothing to fast-forward from"
+severity = "error"
+
+[[problems]]
+code = "ERR_PULL_UNFETCHED"
+title = "An upstream that could not be fetched is never read as level"
+severity = "error"
+
+[[problems]]
+code = "ERR_PULL_DIVERGED"
+title = "A branch with commits its upstream lacks is never merged into it"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_REVERT_INPUT_MISSING"
+title = "The revert observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_REVERT_UNREAD"
+title = "A pull request that could not be read is never reverted"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_REVERT_NOT_MERGED"
+title = "A pull request that was never merged has nothing to undo"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_REVERT_WRONG_BASE"
+title = "Only work merged into develop is undone here"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_REVERT_NO_MERGE_COMMIT"
+title = "A squashed or rebased pull request has no merge commit to invert"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_REVERT_UNTRACED"
+title = "A revert names the plan steps it undoes"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_REVERT_DIRTY"
+title = "Uncommitted work is never swept into a revert"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_REVERT_PROTECTED"
+title = "A revert reaches develop by pull request, from a feature branch"
+severity = "error"
+
+[[problems]]
+code = "ERR_HEADERS_INPUT_MISSING"
+title = "The headers observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_HEADERS_UNREADABLE"
+title = "A declaration that cannot be read judges nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_HEADERS_MISSING_PATH"
+title = "An authored file opens with its own path"
+severity = "error"
+
+[[problems]]
+code = "ERR_HEADERS_BASELINE_STALE"
+title = "A baseline entry that names its path leaves the baseline"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONFIG_INPUT_MISSING"
+title = "The configuration observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONFIG_UNREADABLE"
+title = "A configuration that cannot be read judges nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONFIG_SELECTION_NARROWED"
+title = "Every declared rule family stays selected"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONFIG_RULE_IGNORED"
+title = "No rule is ignored for every file"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONFIG_EXCLUSION_WIDENED"
+title = "No path is excluded beyond what is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONFIG_NOT_STRICT"
+title = "mypy runs strict"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONFIG_FLAG_RELAXED"
+title = "Every declared fail-closed flag stays on"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONFIG_ERROR_CODE_DROPPED"
+title = "Every declared error code stays enabled"
+severity = "error"
+
+[[problems]]
+code = "ERR_CREDENTIALS_INPUT_MISSING"
+title = "The credential audit is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CREDENTIALS_UNREADABLE"
+title = "A declaration that cannot be read judges nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_CREDENTIALS_LIVE"
+title = "A retired credential is not live"
+severity = "error"
+
+[[problems]]
+code = "ERR_CREDENTIALS_UNVERIFIABLE"
+title = "A credential not confirmed gone is not gone"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_UNSUPPORTED_PLATFORM"
+title = "A platform with no declared artifact is named, never guessed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_DECLARATION_UNREADABLE"
+title = "A toolchain declaration that cannot be read installs nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_DOWNLOAD_FAILED"
+title = "An artifact that could not be fetched installs nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_DIGEST_MISMATCH"
+title = "An artifact whose digest differs from its pin installs nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_TOOLCHAIN_INPUT_MISSING"
+title = "The toolchain run is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_TOOLCHAIN_UNANSWERED"
+title = "A prelude that did not answer installed nothing that can be trusted"
+severity = "error"
+
+[[problems]]
+code = "ERR_VERIFY_INPUT_MISSING"
+title = "The verification evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_VERIFY_TAG_UNRESOLVED"
+title = "A tag that names no commit is resolved before anything is touched"
+severity = "error"
+
+[[problems]]
+code = "ERR_VERIFY_STEP_FAILED"
+title = "Every step of the re-run completed"
+severity = "error"
+
+[[problems]]
+code = "ERR_VERIFY_RUN_FAILED"
+title = "The run Databricks reports ended in success"
+severity = "error"
+
+[[problems]]
+code = "ERR_VERIFY_EXPORT_AMBIGUOUS"
+title = "The run's export holds exactly one notebook"
+severity = "error"
+
+[[problems]]
+code = "ERR_VERIFY_EXPORT_EMPTY"
+title = "The run's export is large enough to hold outputs"
+severity = "error"
+
+[[problems]]
+code = "ERR_VERIFY_JOB_UNDECLARED"
+title = "The job verified is one the tag's bundle declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_VERIFY_RUN_UNRECORDED"
+title = "A release records the run it shipped"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARITY_GATE_INPUT_MISSING"
+title = "The parity gate's evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARITY_GATE_UNPLANNED"
+title = "An open entry names the step that will port it"
+severity = "error"
+
+[[problems]]
+code = "ERR_PARITY_GATE_OPEN"
+title = "While entries are open, a branch ports one of them"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_UPDATE_INPUT_MISSING"
+title = "The update request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_UPDATE_REF_UNPINNED"
+title = "The template ref is a full commit sha"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_UPDATE_NOT_A_REPOSITORY"
+title = "The project is a git repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_UPDATE_DIRTY"
+title = "The project's working tree is clean"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_UPDATE_NOT_FEATURE"
+title = "The update lands on a feature branch"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_UPDATE_UNGENERATED"
+title = "The project was generated from the template"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_UPDATE_STEP_INVALID"
+title = "The update names a plan step"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_ADOPT_INPUT_MISSING"
+title = "The adoption request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_ADOPT_REF_UNPINNED"
+title = "The template ref is a full commit sha"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_ADOPT_NOT_A_REPOSITORY"
+title = "The sibling is a git repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_ADOPT_DIRTY"
+title = "The sibling's working tree is clean"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_ADOPT_NOT_FEATURE"
+title = "The adoption lands on a feature branch"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_ADOPT_GENERATED"
+title = "A sibling is adopted once; one already generated moves with template:update"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_ADOPT_STEP_INVALID"
+title = "The adoption names a plan step"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_RELEASE_INPUT_MISSING"
+title = "The release request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_RELEASE_TAG_UNSERIES"
+title = "The tag is a template version"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_RELEASE_TAG_EXISTS"
+title = "A template version is tagged once"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_RELEASE_DIRTY"
+title = "A release is made from a clean tree"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_RELEASE_UNFETCHED"
+title = "The release judges origin as it now stands"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_RELEASE_DEVELOP_BEHIND"
+title = "develop contains main before it is promoted"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEMPLATE_RELEASE_NOT_PROMOTED"
+title = "The promotion landed before main is tagged"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPO_CHECK_INPUT_MISSING"
+title = "The settings observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPO_CHECK_SETTING_DIFFERS"
+title = "Every merge setting GitHub shows is the declared value"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_SCAN_INPUT_MISSING"
+title = "The scan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_VULNERABLE"
+title = "No scanned package has a known vulnerability"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_UPGRADE_COLLATERAL"
+title = "Nothing unnamed changes or leaves the lock"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_UPGRADE_INPUT_MISSING"
+title = "The upgrade's evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_UPGRADE_LOCK_STALE"
+title = "The lock matches pyproject.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_UPGRADE_NOTHING_NAMED"
+title = "At least one locked package is named"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_UPGRADE_NOT_RAISED"
+title = "Every named package rises to a later release"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_UPGRADE_UNLOCKED"
+title = "Every named package is locked"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_ABORT_INPUT_MISSING"
+title = "The abort plan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_ABORT_NO_MERGE"
+title = "A merge is held"
+severity = "error"
+
+[[problems]]
+code = "ERR_MERGE_ABORT_REBASE"
+title = "No rebase is ever managed"
+severity = "error"
+
+[[problems]]
+code = "ERR_REBASE_ABANDON_INPUT_MISSING"
+title = "The abandon plan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_REBASE_ABANDON_NO_REBASE"
+title = "A rebase is stopped"
+severity = "error"
+
+[[problems]]
+code = "ERR_REBASE_ABANDON_MERGE"
+title = "A held merge is merge:abort's"
+severity = "error"
+
+[[problems]]
+code = "ERR_REBASE_ABANDON_ORIGIN_UNKNOWN"
+title = "The branch the rebase began from is known"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_CATALOG_INPUT_MISSING"
+title = "The catalog plan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_CATALOG_NAME_UNSAFE"
+title = "The catalog name is a plain identifier"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_CATALOG_NO_WAREHOUSE"
+title = "An absent catalog has a warehouse to be created on"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_INPUT_MISSING"
+title = "The bootstrap run is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_STEP_FAILED"
+title = "Every step succeeded"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_LIST_INPUT_MISSING"
+title = "The tags evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_LIST_LOCAL_UNREAD"
+title = "This repository's tags were read"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_LIST_ORIGIN_UNREAD"
+title = "Origin's tags were read, so none is reported absent that is only unknown"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_REMOVE_ARCHIVE"
+title = "An archive is never removed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_REMOVE_INPUT_MISSING"
+title = "The removal evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_REMOVE_NOTHING_NAMED"
+title = "At least one tag is named"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_REMOVE_NOT_HERE"
+title = "A tag on origin is read here before it is removed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_REMOVE_OPTION_UNKNOWN"
+title = "The only option is --yes"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_REMOVE_ORIGIN_UNREAD"
+title = "Origin's tags were read before anything is removed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_REMOVE_RELEASE"
+title = "A release is never removed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_REMOVE_UNKNOWN"
+title = "Every named tag exists here or on origin"
+severity = "error"
+
+[[problems]]
+code = "ERR_TAGS_REMOVE_UNVERIFIED"
+title = "Origin no longer holds a removed tag before any is removed here"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_MERGE_BASE"
+title = "The pull request targets develop"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_MERGE_INPUT_MISSING"
+title = "The merge request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_MERGE_NOT_A_NUMBER"
+title = "Exactly one positive pull request number is given"
+severity = "error"
+
+[[problems]]
+code = "ERR_PR_MERGE_UNCONFIRMED"
+title = "The pull request reads as merged once the merge is done"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_MERGE_INPUT_MISSING"
+title = "The sweep's evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_MERGE_LIST_UNREAD"
+title = "The open dependency updates were listed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_MERGE_UNACCOUNTED"
+title = "Every listed update was merged or left open"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_GATE_REPORT_UNKEPT"
+title = "The gate keeps its report"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_JOB_UNTIMED"
+title = "Every job declares a timeout"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_REPORT_GH_FAILED"
+title = "Every gh call succeeded"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_REPORT_INPUT_MISSING"
+title = "The report request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_REPORT_NOT_A_NUMBER"
+title = "Exactly one pull request number is given"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_REPORT_NO_RUN"
+title = "The pull request's head has a completed CI run"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_REPORT_UNKEPT"
+title = "The run kept its gate report"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_REPORT_UNREADABLE"
+title = "The kept report is a gate report"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_REPORT_GATE_JOB_MISSING"
+title = "The run's gate job was found"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACTIONS_PIN_COOLDOWN_UNDECLARED"
+title = "The cooldown is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACTIONS_PIN_GH_FAILED"
+title = "Every gh call succeeded"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACTIONS_PIN_INPUT_MISSING"
+title = "The pin request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACTIONS_PIN_NONE_COOLED"
+title = "A stable release is at least the cooldown old"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACTIONS_PIN_NOT_AN_ACTION"
+title = "Exactly one owner/repo is named"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACTIONS_PIN_UNRESOLVED"
+title = "The pinned release names a full commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKFLOW_NIX_CACHE_SAVED_OFF_DEVELOP"
+title = "A Nix store cache is saved only from a push to develop"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_ARCHIVE_EMPTY"
+title = "The archive holds course files"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_ARCHIVE_MISSING"
+title = "The archive exists"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_FILE_DIFFERS"
+title = "No course file already here holds other bytes"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_INPUT_MISSING"
+title = "The vendor plan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_MANIFEST_DIFFERS"
+title = "No course manifest already here says something else"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_NOTEBOOK_MISSING"
+title = "The archive holds the course's Databricks notebook"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_FILES_INPUT_MISSING"
+title = "The course files observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_MANIFEST_DROPPED"
+title = "No committed course manifest is dropped"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_MANIFEST_EDITED"
+title = "Every course manifest is what course:vendor writes"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_MANIFEST_UNREADABLE"
+title = "Every course manifest reads through its contract"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_STAGED_FILE_EDITED"
+title = "A staged course file matches its pin"
+severity = "error"
+
+[[problems]]
+code = "ERR_COURSE_STAGED_FILE_MISSING"
+title = "A staged archive holds every file it pins"
+severity = "error"
+
+[[problems]]
+code = "ERR_MACHINE_MODE_FOREIGN"
+title = "A miserc this task did not write is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_MACHINE_MODE_INPUT_MISSING"
+title = "The mode selection is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MACHINE_MODE_UNDECLARED"
+title = "Only a mode the checkout declares is selected"
+severity = "error"
+
+[[problems]]
+code = "ERR_MACHINE_MODE_UNWRITTEN"
+title = "An allowed selection is written"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_DETACH_INPUT_MISSING"
+title = "The launch is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_TRIGGER"
+title = "Every stream runs with trigger availableNow"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_COUNT"
+title = "All seven Enefit sources stream incrementally"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_CHECKPOINT"
+title = "Each source keeps its own checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_WRITE"
+title = "Every stream writes by MERGE in foreachBatch"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_WATERMARK"
+title = "A stateless MERGE stream carries no event-time watermark"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_PROOFS"
+title = "All five incremental proofs are declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_CATALOG"
+title = "Tests and CI use the CI catalog, never production"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_WATCHED"
+title = "The arrival trigger watches landing/incoming"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_REJECTED"
+title = "Rejected files leave incoming to rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_VOLUMES"
+title = "Staging, monitored and checkpoints are separate Volumes"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_HOLDER"
+title = "Only the pipeline principal holds the Volumes"
+severity = "error"
+
+[[problems]]
+code = "ERR_STORAGE_LAYOUT_REFERENCE"
+title = "Only the daily job references the production monitored path"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_DETACH_UNDECLARED"
+title = "Only a declared task is started"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_DETACH_UNSTARTED"
+title = "A declared task is started"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_ROWS"
+title = "No test user sees more rows after the replacement"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_OWNER"
+title = "The replaced function keeps its owner"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_GRANTS"
+title = "The replaced function's grants are re-applied"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_TABLES"
+title = "The row filter stays on all three tables"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILTER_REPLACEMENT_RERUN"
+title = "Tests a, b, c, k and l are rerun after the replacement"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_WATCH_INPUT_MISSING"
+title = "The state is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECRETS_FOUND"
+title = "No finding in the repository's history"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECRETS_SCAN_INPUT_MISSING"
+title = "The scan is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_POLICY_FIX_FAILED"
+title = "regal fix completed"
+severity = "error"
+
+[[problems]]
+code = "ERR_POLICY_FIX_INPUT_MISSING"
+title = "The fix run is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_IDENTITY_CLIENT_ID_DISAGREES"
+title = "A declared client id is the one the platform holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_IDENTITY_INPUT_MISSING"
+title = "The bootstrap report is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BOOTSTRAP_IDENTITY_PRINCIPAL_MISSING"
+title = "The CI principal exists once provisioned"
+severity = "error"
+
+[[problems]]
+code = "ERR_SETUP_ALREADY_SET_UP"
+title = "The destination is not yet set up"
+severity = "error"
+
+[[problems]]
+code = "ERR_SETUP_INPUT_MISSING"
+title = "The template:setup request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_SETUP_INSIDE_SOURCE"
+title = "The destination is outside the source"
+severity = "error"
+
+[[problems]]
+code = "ERR_SETUP_NOT_A_REPOSITORY"
+title = "The destination is a git repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_SETUP_NOT_GENERATED"
+title = "The destination was generated"
+severity = "error"
+
+[[problems]]
+code = "ERR_SETUP_UNPUBLISHED"
+title = "The destination is published"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_READ_BLOB_MISMATCH"
+title = "The plan hashes to its blob"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_READ_GH_BELOW_FLOOR"
+title = "gh meets its floor"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_READ_INPUT_MISSING"
+title = "The plan:read evidence is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_READ_REMOTE_UNREACHABLE"
+title = "GitHub answered for the plan"
+severity = "error"
+
+[[problems]]
+code = "ERR_PLAN_READ_STEP_UNKNOWN"
+title = "The step is in GitHub's plan"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_PRUNE_INPUT_MISSING"
+title = "The worktree:prune request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_PRUNE_LIVE"
+title = "Only a registration git marks prunable is pruned"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_PRUNE_LOCKED"
+title = "A locked registration is never pruned"
+severity = "error"
+
+[[problems]]
+code = "ERR_COLLABORATORS_INPUT_MISSING"
+title = "The collaborators:apply request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_COLLABORATORS_PERMISSION_TOO_HIGH"
+title = "A classmate holds pull, triage or push at most"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_ACTIONS_DISABLED"
+title = "GitHub Actions is enabled for the repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_ACTIONS_RESTRICTED"
+title = "An actions policy has not stopped every repository workflow"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_GITHUB_DEGRADED"
+title = "GitHub's Actions service is operational while nothing has started"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_INPUT_MISSING"
+title = "The CI state request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_NO_PR"
+title = "There is a pull request"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_NO_RUN"
+title = "A repository workflow was dispatched for the head"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_STARTUP_FAILURE"
+title = "No repository workflow failed at startup"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_UNOBSERVED"
+title = "Every state CI depends on was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_WORKFLOW_INACTIVE"
+title = "Every registered repository workflow is active"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_STATE_WORKFLOW_UNREGISTERED"
+title = "The workflow file is registered with GitHub"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_DISPATCH_INPUT_MISSING"
+title = "The dispatch request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_DISPATCH_NOT_DISPATCHABLE"
+title = "The gate workflow declares a workflow_dispatch trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_WEAKENED_UNDECLARED"
+title = "A weakened test is declared in contracts/test-exceptions.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_EXCEPTION_EXPIRED"
+title = "A test exception is honoured only until it expires"
+severity = "error"
+
+[[problems]]
+code = "ERR_TEST_WEAKENING_POLICY_NOT_BASE"
+title = "A range is judged with the policy at its base"
+severity = "error"
+
+[[problems]]
+code = "ERR_README_DRIFT"
+title = "README.md is exactly its render from the contracts"
+severity = "error"
+
+[[problems]]
+code = "ERR_JOB_DAG_DRIFT"
+title = "Every job task depends exactly as the declared DAG says"
+severity = "error"
+
+[[problems]]
+code = "ERR_JOB_DAG_UNSOURCED_READ"
+title = "Every table a task reads is written by a task upstream of it"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_KEY"
+title = "A file's identity is its source and content SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_STATES"
+title = "A file moves through its four states in order"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_ALIAS"
+title = "An alias of admitted bytes expects no rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_REPLACED"
+title = "Changed bytes at a known path are rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_FILE_IDENTITY_OVERWRITE"
+title = "A materialized copy is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_NO_JOB"
+title = "The bundle declares at least one job"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_COMMIT"
+title = "The rebuild uses the same commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_SEED"
+title = "The rebuild uses the same seed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_MAE"
+title = "The test MAE is held within 0.5%"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_PREDICTION"
+title = "Every prediction is held within 1e-6"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_EQUIVALENT"
+title = "A passing rebuild is labelled NUMERICALLY EQUIVALENT"
+severity = "error"
+
+[[problems]]
+code = "ERR_MODEL_RECONSTRUCTION_NOT_EQUIVALENT"
+title = "A failing rebuild is labelled NOT EQUIVALENT"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_CLEAN"
+title = "A repaired run ends equal to a clean run"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_COVERAGE"
+title = "A failure is injected before and after every write"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_EARLY"
+title = "No batch shows COMPLETE before its writes finish"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_COMPARES"
+title = "A retry compares checksums and the bronze count"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_STATES"
+title = "The lifecycle declares its four states in order"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_REFUSAL"
+title = "A source without approval is refused as SOURCE_NOT_APPROVED"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_UNDECLARED"
+title = "Every approval record names a declared source"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_MISSING"
+title = "Every declared source has an approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_DUPLICATE"
+title = "Every declared source has one approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_EVIDENCE"
+title = "An approved source carries its profile and schema hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_RETRY_RECOVERY_STATE_ROW"
+title = "A retry never trusts the state row alone"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_JOB"
+title = "The deadline names a job the bundle declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_ZONE"
+title = "The job is scheduled in the declared zone"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_START"
+title = "The job starts at one fixed minute of the day"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_TIMEOUT"
+title = "The job states a timeout"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_OVERRUN"
+title = "A run that times out still ends by the deadline"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_DEADLINE_STATUSES"
+title = "The deadline declares every run status"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_JOB_TIMEOUT"
+title = "Every job times out at the declared limit"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_RPO"
+title = "At most one daily batch of data is lost"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_RTO"
+title = "Recovery finishes within 4 hours"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_STEPS"
+title = "A full recovery rebuilds every step"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_TIMED"
+title = "Every recovery step is timed separately"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_PARTIAL"
+title = "A skipped or reused step is labelled PARTIAL RECOVERY"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_NO_WARNING"
+title = "Every job warns once a run passes the declared duration"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_ALERT_PATH"
+title = "Every job alerts email and Slack on failure and on the duration warning"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_BUDGET_TASK_RETRY"
+title = "Every task times out at the declared limit and retries once after the declared interval"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_TASKS"
+title = "Jobs stay within the 5 concurrent job tasks Free Edition allows"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_CONCURRENCY"
+title = "Every job runs with at most 1 concurrent run"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_QUEUE"
+title = "A run beyond the limit queues"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_SLOT"
+title = "A heavy run ends by 20:30 ET, before the daily job"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_STATUSES"
+title = "A held or stopped run reports DELAYED or QUOTA_BLOCKED"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_PRIORITY"
+title = "Priority is an operating policy, never preemption"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_NO_JOB"
+title = "The bundle declares the job the timing names"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_SCHEDULE"
+title = "The job is scheduled at the declared time"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_TIMEZONE"
+title = "The job is scheduled in the declared time zone"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_PAUSE"
+title = "The job states whether its schedule is paused"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_CONCURRENCY"
+title = "The job allows exactly the declared concurrent runs"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRIGGER_TIMING_QUEUE"
+title = "The job queues a run that finds it busy"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_DISPATCH_NO_PR"
+title = "There is a pull request to dispatch on"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_DISPATCH_RUN_EXISTS"
+title = "The gate has no run on the head yet"
+severity = "error"
+
+[[problems]]
+code = "ERR_CI_DISPATCH_UNOBSERVED"
+title = "Every state a dispatch depends on was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKSPACE_MEMBERS_INPUT_MISSING"
+title = "The workspace:members request is present"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKSPACE_MEMBERS_NOT_AN_EMAIL"
+title = "A teammate is named by an email address"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_DEVELOP_BEHIND"
+title = "develop contains main before it is promoted"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_DIRTY"
+title = "A release is made from a clean tree"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_INPUT_MISSING"
+title = "The release request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_NOT_PROMOTED"
+title = "The promotion landed before main is tagged"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_TAG_EXISTS"
+title = "A project version is tagged once"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_TAG_UNSERIES"
+title = "The tag is a project version"
+severity = "error"
+
+[[problems]]
+code = "ERR_RELEASE_PROMOTE_UNFETCHED"
+title = "The release judges origin as it now stands"
+severity = "error"
+
+[[problems]]
+code = "ERR_PRE_PUSH_GATE_FAILED"
+title = "A gate that ran passed"
+severity = "error"
+
+[[problems]]
+code = "ERR_PRE_PUSH_GATE_INPUT_MISSING"
+title = "The gate's outcome is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECRETS_SET_INPUT_MISSING"
+title = "The secrets:set request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECRETS_SET_UNDECLARED"
+title = "A secret is stored only under a name contracts/secrets.toml declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECRETS_SET_VALUE_EMPTY"
+title = "A secret is stored only with a value"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_LOCK_INPUT_MISSING"
+title = "The re-lock's evidence is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_LOCK_MEMBERSHIP_CHANGED"
+title = "No package joins or leaves the lock"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPS_LOCK_VERSION_CHANGED"
+title = "Every locked package keeps its version"
+severity = "error"
+
+[[problems]]
+code = "ERR_COMMIT_MESSAGE_UNOBSERVED"
+title = "The commit messages are observed, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_COAUTHOR"
+title = "A co-author is a declared collaborator"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_LINK"
+title = "No trailer carries a link"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_UNDECLARED"
+title = "Every trailer key is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_NAMES_INPUT_MISSING"
+title = "The observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_NAME_HARDCODED"
+title = "A catalog or schema name is a bundle substitution, never a literal"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_APPROVAL_UNPROVEN"
+title = "An approval is a merged pull request whose required checks passed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_APPROVAL_STALE"
+title = "An approval counts only for the head that passed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_POLICY_NOT_BASE"
+title = "The gate judges with the base branch policy"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACTS_GATE_CODE_BEFORE_SCHEMA"
+title = "A layer holds code only once its schema is agreed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACTS_GATE_INPUT_MISSING"
+title = "The contracts gate observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_INPUT_MISSING"
+title = "The load-bearing order observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_PREREQUISITE_LATE"
+title = "A prerequisite is scheduled before the step that needs it"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_PREREQUISITE_UNSCHEDULED"
+title = "Every prerequisite is scheduled by some step"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_SCHEDULED_TWICE"
+title = "An obligation is scheduled once"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_OBLIGATION_MISSING"
+title = "Every contract has its PRE, RUN and REL obligation scheduled"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_ORDER_STEP_GAP"
+title = "The steps are numbered without a gap"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_DRAFT"
+title = "The governing contract is approved"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_BEFORE_CODE_LATE"
+title = "The governing contract was approved before the merge-base"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_CHANGED_AFTER_APPROVAL"
+title = "An approval holds only at the bytes it approved"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_FAMILY_UNDECLARED"
+title = "A contract names a declared family"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_REGISTRY_INPUT_MISSING"
+title = "The registry observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_CONTRACT_SELF_APPROVED"
+title = "The role that wrote a contract never approves it"
+severity = "error"
+
+[[problems]]
+code = "ERR_SKELETON_CHECK_DROPPED"
+title = "Every governed check is still declared by the skeleton"
+severity = "error"
+
+[[problems]]
+code = "ERR_SKELETON_CHECK_UNGOVERNED"
+title = "Every skeleton check names the contract that governs it"
+severity = "error"
+
+[[problems]]
+code = "ERR_SKELETON_CONTRACT_UNREGISTERED"
+title = "A check names only a contract the registry holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_NOT_APPROVED"
+title = "An ingestion change touches only approved sources"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_SCHEMA_HASH_MISSING"
+title = "A source an ingestion change touches carries its schema hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_SOURCE"
+title = "The expected coverage is built once from the training period"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_HOURS"
+title = "A local day has 23, 24 or 25 hours"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_DATING"
+title = "Each profile row is effective-dated"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_CHANGES"
+title = "Profile rows are only appended or closed, never edited"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_PATH"
+title = "A profile change goes only through a reviewed contract PR"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_UNEXPECTED"
+title = "A unit outside the profile is reported and counted"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_ABSENT"
+title = "A profiled unit absent 7 days is flagged for review"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_RECOMPUTE"
+title = "Recomputing every past day differs by 0 rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_UNDECLARED"
+title = "Each of the seven sources is declared in contracts/source-approvals.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_IDENTITY_UNPROBED"
+title = "Every identity declares the probe that proves it"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_UNGRANTED"
+title = "A probe expects only access the authorization matrix grants"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRANT_UNDECLARED"
+title = "A grant is made only to a principal a role declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_REGIONAL_CASE_UNDECLARED"
+title = "Every required regional case is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_REGIONAL_CASE_NO_ROWS"
+title = "Every regional case names the rows its reader must see"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLE_OUTSIDE_ROW"
+title = "A role is granted only the actions its row permits"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_NOT_SATISFIED"
+title = "A role is recorded onboarded only by a satisfied nix:contract run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ONBOARDING_RECORD_INCOMPLETE"
+title = "Every onboarding record names its platform and its run"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECOND_RUN_ROW_COUNT"
+title = "A second run over the same inputs keeps every row count"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECOND_RUN_CONTENT"
+title = "A second run over the same inputs keeps every content hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_TARGET_UNDECLARED"
+title = "Every target the bundle deploys to is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_CATALOG_UNDECLARED"
+title = "A resource names its catalog only through the catalog variable"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_HOST_HARDCODED"
+title = "A resource never hardcodes a workspace host"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_PATH_HARDCODED"
+title = "A resource reaches a workspace or volume path only through a variable"
+severity = "error"
+
+[[problems]]
+code = "ERR_FREEZE_ARTIFACT_REBUILT"
+title = "The released artifact is the one built at the freeze"
+severity = "error"
+
+[[problems]]
+code = "ERR_FREEZE_CHANGE_UNDECLARED"
+title = "A change merged after the freeze is declared in contracts/freeze-exceptions.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_ZONE"
+title = "Source hours convert to UTC with Europe/Tallinn"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_HOURS"
+title = "Each declared change day has the local hours Europe/Tallinn counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_AMBIGUOUS"
+title = "The repeated autumn hour is flagged, never resolved without a proven rule"
+severity = "error"
+
+[[problems]]
+code = "ERR_TIME_IDENTITY_NO_AUTUMN"
+title = "The time identity declares an autumn change day"
+severity = "error"
+
+[[problems]]
+code = "ERR_FREEZE_EXCEPTION_EXPIRED"
+title = "A freeze exception is honoured only until it expires"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_REVIEW_REQUIRED"
+title = "A merge needs no approving review"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_EVIDENCE_NO_ROW"
+title = "Every admitted source has a row in docs/evidence/sources.csv"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_EVIDENCE_LINK"
+title = "Every link of an admitted source's evidence chain is filled"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_GATE_ABSENT"
+title = "A declared gate is one check_all.py names"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_INPUT_MISSING"
+title = "The enforcement points observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_TYPE"
+title = "A material join is left or inner"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_UNMATCHED"
+title = "Unmatched keys of a material join are retained, quarantined or excluded"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_ROWS"
+title = "A material join's row-count rule follows its type and unmatched policy"
+severity = "error"
+
+[[problems]]
+code = "ERR_MATERIAL_JOINS_PRICES_UNMATCHED"
+title = "The prices join tolerates no unmatched key"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_PACKAGE_ABSENT"
+title = "A declared point belongs to a package some policy declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_STEP_ABSENT"
+title = "A planned point names a step the plan holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_TASK_ABSENT"
+title = "A declared task is one mise.toml defines"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_TYPE"
+title = "The row filter parameter has the filtered column's type"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_COLUMN"
+title = "The row filter is applied on county"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_UNFILTERED"
+title = "report_published carries the county row filter"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_FILTER_VERSION"
+title = "A changed row filter body carries a new contract version"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENFORCEMENT_POINTS_UNDECLARED"
+title = "Every runs package names at least one enforcement point"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_CODE"
+title = "A code rollback redeploys the previous release tag"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_COMPAT"
+title = "The previous release tag is tested against the current schema"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_DATA"
+title = "A data rollback restores silver, then the gold MERGE recomputes gold"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_KINDS"
+title = "Code, data and model rollbacks are kept apart"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_MODEL"
+title = "A model rollback moves the Champion alias to the previous version"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_RETENTION"
+title = "Silver keeps 30 days of history to restore from"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_SCOPE"
+title = "A model rollback affects future scoring only"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_BINDING"
+title = "Each decision stays bound to its contract revision"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_CANDIDATES"
+title = "Selected candidates equal admitted plus rejected plus aliases"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_INCOMPLETE"
+title = "An incomplete admission is never published"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_LATE"
+title = "A late file is logged post-cutoff and selected by the next run"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_LISTINGS"
+title = "admit_files lists landing/incoming once per run"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_MIGRATION"
+title = "A migration adds a revalidation row and never edits a decision"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_PENDING"
+title = "A pending-recovery payload is reconciled separately"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_TIME"
+title = "The listing is taken at the start of the run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_BUSINESS"
+title = "A business-rule break stays validated and is quarantined at the silver write"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_CHECKS"
+title = "Validation checks the header, the column count and every value cast"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_DURATION"
+title = "The validation duration is logged per file"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_FAILURE"
+title = "Any failure rejects the file with per-column counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_NUMBERING"
+title = "Each physical record is numbered 1..n"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_ORDER"
+title = "The file is read sequentially in byte order"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_READS"
+title = "admit_files reads the whole file once"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_TIMEOUT"
+title = "Validation runs inside the task's 60 min timeout"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_CANDIDATES"
+title = "The candidates are exactly the admitted, rejected and aliases"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_COMPLETE"
+title = "Admission completes only when every payload is materialized and ingested"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_DECISION"
+title = "A decision stays bound to its contract revision"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_FORCED"
+title = "A forced publish after a crash is rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_INCOMPLETE"
+title = "An admission-incomplete batch is never published"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_LATE"
+title = "A file landing after the listing waits for the next run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_LISTING"
+title = "admit_files lists landing/incoming once, at its start"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_PENDING"
+title = "Payloads pending recovery are reconciled apart"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_CHECKS"
+title = "The staged copy is checked by row count and SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_CONCURRENCY"
+title = "admit_files and ingest_silver run in one job with at most 1 concurrent run"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_INGESTED"
+title = "A payload is ingested only when bronze holds exactly its n rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_LISTED"
+title = "A mismatched copy already listed fails with an alert"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_NUMBERING"
+title = "Each physical record is numbered in source_row_number"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_OVERWRITE"
+title = "A monitored file is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_PATH"
+title = "The final copy is named by its content SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_RETRY"
+title = "A retry compares both checksums and the bronze count"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_STAGING"
+title = "The numbered copy is built in a staging volume no reader monitors"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_UNLISTED"
+title = "A mismatched copy never listed is deleted and rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_KEYS"
+title = "A violation is keyed by record id and rule id"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_MODE"
+title = "Bronze parses in PERMISSIVE mode"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_PARTS"
+title = "A record id is its source, content SHA-256 and source row number"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RECOMPUTED"
+title = "The record id is never recomputed downstream"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RESCUE"
+title = "Unparsed values are rescued into _rescued_data"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RESCUED"
+title = "A batch holding rescued data raises before it is appended"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_SILVER"
+title = "Silver merges on the business key"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_TXN"
+title = "Idempotency comes from the keys, not txnAppId"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_WRITE"
+title = "A violation is written by MERGE, inserted only when not matched"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_WRITTEN"
+title = "The record id is written once, into bronze"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_DISPOSITIONS"
+title = "Each quality rule has one primary disposition at one enforcement point"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_ESCAPED"
+title = "A row escaping routing fails the job"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_GOLD"
+title = "Row-filtered gold is guarded by NOT NULL and an assertion task"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_QUARANTINE"
+title = "A row breaking a rule is quarantined at the silver write"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_RECORDED"
+title = "Each run records its routing outcome"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_REJECT"
+title = "A bad file is rejected at admit_files, before bronze"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_SILVER"
+title = "Silver carries NOT NULL and CHECK as the routing backstop"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_COMPLETE"
+title = "A day is COMPLETE only when received equals expected"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_CUTOFF"
+title = "A missing slot is LATE before the 2-day cutoff and MISSING after it"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_EXPECTED"
+title = "The expected count comes from the frozen expected-coverage profile"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_FAILED"
+title = "A day is FAILED when a slot is still MISSING after the cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_FIELDS"
+title = "Each completeness row carries its counts, reconciliation time and status"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_GRAIN"
+title = "ops_daily_completeness holds one row per business_date"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_SLOTS"
+title = "Each missing slot is KNOWN_GAP, INACTIVE, LATE or MISSING"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_STATUSES"
+title = "A day is PROVISIONAL, COMPLETE, CORRECTED or FAILED"
+severity = "error"
