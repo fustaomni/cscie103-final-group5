@@ -17,7 +17,7 @@ points = [
   { package = "runs.price_policy", kind = "gate", name = "price policy" },
   { package = "runs.extended_gold", kind = "gate", name = "extended gold" },
   { package = "runs.canonical_grain", kind = "gate", name = "canonical grain" },
-  { package = "runs.definition_of_done", kind = "planned", name = "F.116" },
+  { package = "runs.definition_of_done", kind = "gate", name = "definition of done" },
   { package = "runs.rubric_acceptance", kind = "planned", name = "F.23" },
   { package = "runs.back_merge", kind = "task", name = "branches:back-merge" },
   { package = "runs.bootstrap", kind = "task", name = "bootstrap" },
