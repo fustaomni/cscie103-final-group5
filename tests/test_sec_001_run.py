@@ -86,9 +86,9 @@ def test_a_run_whose_grants_cannot_be_observed_fails_closed(
 
 
 def test_the_runtime_check_runs_after_every_job_run() -> None:
-    """D.31: wired, not just written: bundle:run's second step is this check, on its target."""
+    """D.31: wired, not just written: bundle:run's last step is this check, on its target."""
     tasks = tomllib.loads((ROOT / "mise.toml").read_text(encoding="utf-8"))["tasks"]
     steps = tasks["bundle:run"]["run"]
-    assert isinstance(steps, list) and len(steps) == 2, steps
-    assert "scripts/bundle.py run" in steps[0], steps
-    assert steps[1].endswith('scripts/security_matrix_run.py "${usage_target}"'), steps
+    assert isinstance(steps, list) and len(steps) == 3, steps
+    assert "scripts/bundle.py run" in steps[1], steps
+    assert steps[2].endswith('scripts/security_matrix_run.py "${usage_target}"'), steps
