@@ -1,0 +1,54 @@
+# contracts/mutations/c1.toml
+# C.1: no governed layer implements code before its schema is agreed.
+
+[[mutants]]
+id = "code-before-schema-admitted"
+file = "policies/runs/contracts_gate/contracts_gate.rego"
+before = "\tlayer.status != \"agreed\""
+after = "\tfalse"
+killers = [
+  "tests/test_contracts_gate_policy.py::test_code_behind_a_proposed_schema_is_refused",
+  "tests/test_contracts_gate_policy.py::test_code_behind_a_missing_schema_is_refused",
+]
+
+[[mutants]]
+id = "stub-counted-as-code"
+file = "scripts/contracts_gate.py"
+before = "    return len(body) == 1 and isinstance(body[0], ast.Raise)"
+after = "    return False"
+killers = ["tests/test_contracts_gate_policy.py::test_a_refusing_stub_behind_a_proposed_schema_passes"]
+
+[[mutants]]
+id = "missing-schema-read-as-agreed"
+file = "scripts/contracts_gate.py"
+before = "        return \"missing\""
+after = "        return \"agreed\""
+killers = ["tests/test_contracts_gate_policy.py::test_code_behind_a_missing_schema_is_refused"]
+
+[[mutants]]
+id = "agreed-schema-read-as-proposed"
+file = "scripts/contracts_gate.py"
+before = "    return from_document(_Status, tomllib.loads(text)).status"
+after = "    return \"proposed\""
+killers = ["tests/test_contracts_gate_policy.py::test_code_behind_an_agreed_schema_passes"]
+
+[[mutants]]
+id = "unproven-approval-admitted"
+file = "policies/merge/contract_before_code/contract_before_code.rego"
+before = "\tnot _proven(step)"
+after = "\tfalse"
+killers = ["tests/test_contract_before_code.py::test_an_approval_is_a_merged_pull_request_whose_required_checks_passed"]
+
+[[mutants]]
+id = "stale-approval-admitted"
+file = "policies/merge/contract_before_code/contract_before_code.rego"
+before = "\thead != passed"
+after = "\tfalse"
+killers = ["tests/test_contract_before_code.py::test_an_approval_counts_only_for_the_head_that_passed"]
+
+[[mutants]]
+id = "head-policy-admitted"
+file = "policies/merge/contract_before_code/contract_before_code.rego"
+before = "\tref != base"
+after = "\tfalse"
+killers = ["tests/test_contract_before_code.py::test_the_gate_judges_with_the_base_branch_policy"]

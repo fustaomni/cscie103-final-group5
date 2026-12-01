@@ -26,6 +26,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from any_inventory import observe
+from check_contract_registry import observe as observe_registry
 from databricks_cli import ResolvedBundle
 from hooks import observe as observe_hooks
 from invocations import observe as observe_invocations
@@ -160,6 +161,8 @@ def main() -> int:
         "identity_inventory": observe_identity(ROOT).model_dump(mode="json"),
         # Every module's five layers and the step owning any gap, for policies/layers.
         "layer_audit": observe_layers(ROOT).model_dump(mode="json"),
+        # Every contract, its family and its approval at its bytes, for policies/contracts/registry.
+        "registry": observe_registry(ROOT).model_dump(mode="json"),
     }
 
     queried = entrypoints()

@@ -220,6 +220,12 @@ implementation = "scripts/config_policy.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "check:contract-registry"
+version = "1.0.0"
+implementation = "scripts/check_contract_registry.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "check:course-files"
 version = "1.0.0"
 implementation = "scripts/check_course_files.py"
