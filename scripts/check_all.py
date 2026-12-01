@@ -355,6 +355,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="architecture diagram",
+        command=("uv", "run", "python", "scripts/architecture_diagram.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="canonical grain",
         command=("uv", "run", "python", "scripts/canonical_grain.py"),
         runs_in_hooks=False,
