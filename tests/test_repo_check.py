@@ -87,7 +87,7 @@ def test_the_merge_policy_is_declared_once() -> None:
     assert copies == [], copies
     text = (ROOT / "contracts" / "repository-settings.json").read_text(encoding="utf-8")
     declared = json.loads(text)
-    assert declared["contract"] == "repository-settings/v1", declared
+    assert declared["contract"] == "repository-settings/v2", declared
     assert declared["settings"] == DECLARED, declared
 
 

@@ -1,6 +1,6 @@
 {
   "$comment": "contracts/repository-settings.json: the merge policy repo:configure applies and repo:check verifies (D.345).",
-  "contract": "repository-settings/v1",
+  "contract": "repository-settings/v2",
   "settings": {
     "allow_auto_merge": true,
     "allow_merge_commit": true,

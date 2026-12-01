@@ -46,12 +46,12 @@ class MergeSettings(Contract):
 
 
 class SettingsFile(Contract):
-    """repository-settings/v1: contracts/repository-settings.json, as committed."""
+    """repository-settings/v2: contracts/repository-settings.json, as committed."""
 
-    CONTRACT_ID: ClassVar[str] = "repository-settings/v1"
+    CONTRACT_ID: ClassVar[str] = "repository-settings/v2"
 
     comment: str = Field(default="", alias="$comment")
-    contract: Literal["repository-settings/v1"] = "repository-settings/v1"
+    contract: Literal["repository-settings/v2"] = "repository-settings/v2"
     settings: MergeSettings
 
 
@@ -67,11 +67,11 @@ class _Observed(Reading):
 
 
 class SettingsState(Contract):
-    """repository-settings-state/v1: the declared settings and what GitHub reported."""
+    """repository-settings-state/v2: the declared settings and what GitHub reported."""
 
-    CONTRACT_ID: ClassVar[str] = "repository-settings-state/v1"
+    CONTRACT_ID: ClassVar[str] = "repository-settings-state/v2"
 
-    contract: Literal["repository-settings-state/v1"] = "repository-settings-state/v1"
+    contract: Literal["repository-settings-state/v2"] = "repository-settings-state/v2"
     declared: MergeSettings
     observed: dict[str, bool | str | None]
 
