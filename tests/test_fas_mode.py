@@ -22,9 +22,13 @@ MODE = ROOT / "mise.ood.toml"
 RAW = "https://raw.githubusercontent.com/NixOS/nixpkgs"
 VERSION = re.compile(r'^\s*version\s*=\s*"([^"]+)";', re.MULTILINE)
 TEMURIN = "pkgs/development/compilers/temurin-bin/sources.json"
+# THE CLI IS THE FLAKE'S RELEASE PIN, NOT NIXPKGS' (D.86): flake.nix builds databricks-cli from the
+# release archive it pins by SHA-256, so its version is read there; nixpkgs moving it is not drift.
+FLAKE_RELEASE = "flake.nix#release"
+RELEASE = re.compile(r"releases/download/v([0-9][0-9.]*)/databricks_cli_")
 SOURCES = {
     "betterleaks": ("betterleaks", "pkgs/by-name/be/betterleaks/package.nix"),
-    "databricks-cli": ("databricks-cli", "pkgs/by-name/da/databricks-cli/package.nix"),
+    "databricks-cli": ("databricks-cli", FLAKE_RELEASE),
     "gh": ("gh", "pkgs/by-name/gh/gh/package.nix"),
     "java": ("temurin-bin-17", f"{TEMURIN}#hotspot.linux.jdk.openjdk17.x86_64.version"),
     "lefthook": ("lefthook", "pkgs/by-name/le/lefthook/package.nix"),
@@ -63,6 +67,9 @@ def _fetch(url: str) -> str:
 
 
 def _shipped(revision: str, source: str) -> str:
+    if source == FLAKE_RELEASE:
+        pinned = RELEASE.search((ROOT / "flake.nix").read_text(encoding="utf-8"))
+        return pinned.group(1) if pinned else "no release pin in flake.nix"
     path, _, key = source.partition("#")
     text = _fetch(f"{RAW}/{revision}/{path}")
     if not key:

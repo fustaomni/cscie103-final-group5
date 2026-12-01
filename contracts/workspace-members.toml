@@ -1,0 +1,6 @@
+# contracts/workspace-members.toml
+# Who joins this project's Databricks workspace (D.511): each teammate by the email they sign in
+# with. Changed by reviewed pull request; workspace:members adds each to the workspace and the
+# project's team group. Empty until a classmate gives the email they use.
+contract = "workspace-members/v1"
+members = []

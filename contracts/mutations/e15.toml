@@ -1,44 +1,66 @@
 # contracts/mutations/e15.toml
-# The Instagram case study cites twelve sources, each once, and every claim names one (E.15).
+# The promotion contract is gated before merge (E.15): each half of the gate and each rule of
+# runs.model_promotion is reverted, one mutant at a time, and each is killed.
 
 [[mutants]]
-id = "url-listed-twice"
-file = "case-studies/instagram/claims.toml"
-before = 'url = "https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf"'
-after = 'url = "https://s21.q4cdn.com/399680738/files/doc_financials/2026/q1/META-Q1-2026-Earnings-Call-Transcript.pdf"'
-killers = ["tests/test_case_study_claims.py::test_every_source_is_listed_once_and_every_claim_names_one"]
+id = "refusal-passed"
+file = "scripts/model_promotion.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ml_005_pre.py::test_a_change_breaking_ml_005_is_refused_before_merge"]
 
 [[mutants]]
-id = "excluded-promoted"
-file = "case-studies/instagram/claims.toml"
-before = "status = \"excluded\"\nscope = \"meta\"\ndate = \"2026-05-26\""
-after = "status = \"supported\"\nscope = \"meta\"\ndate = \"2026-05-26\""
-killers = ["tests/test_case_study_claims.py::test_every_source_is_listed_once_and_every_claim_names_one"]
+id = "malformed-passed"
+file = "scripts/model_promotion.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ml_005_pre.py::test_a_malformed_promotion_declaration_fails_closed"]
 
 [[mutants]]
-id = "source-orphaned"
-file = "case-studies/instagram/claims.toml"
-before = "date = \"2025-09-24\"\nslide = \"background\"\nsource = \"S08\""
-after = "date = \"2025-09-24\"\nslide = \"background\"\nsource = \"S07\""
-killers = ["tests/test_case_study_claims.py::test_every_source_is_listed_once_and_every_claim_names_one"]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/model_promotion.py"),'
+after = 'command=("uv", "run", "python", "scripts/model_promotion_unwired.py"),'
+killers = ["tests/test_ml_005_pre.py::test_the_model_promotion_gate_runs_in_ci"]
 
 [[mutants]]
-id = "unlisted-source-cited"
-file = "case-studies/instagram/deck.md"
-before = "September 2025 [S08]."
-after = "September 2025 [S13]."
-killers = ["tests/test_case_study_claims.py::test_every_figure_in_the_deck_cites_a_listed_source"]
+id = "period-unchecked"
+file = "policies/runs/model_promotion/model_promotion.rego"
+before = 'm.judged_on != "VALIDATION"'
+after = 'm.judged_on == "never"'
+killers = ["tests/test_ml_005_pre.py::test_each_ml_005_rule_refuses_its_own_breach"]
 
 [[mutants]]
-id = "figure-uncited"
-file = "case-studies/instagram/deck.md"
-before = "by the end of 2023 [S02]."
-after = "by the end of 2023."
-killers = ["tests/test_case_study_claims.py::test_every_figure_in_the_deck_cites_a_listed_source"]
+id = "checks-unchecked"
+file = "policies/runs/model_promotion/model_promotion.rego"
+before = 'not check in m.checks'
+after = 'check in m.checks'
+killers = ["tests/test_ml_005_pre.py::test_each_ml_005_rule_refuses_its_own_breach"]
 
 [[mutants]]
-id = "section-renamed"
-file = "case-studies/instagram/deck.md"
-before = "## Present State"
-after = "## Current State"
-killers = ["tests/test_case_study_claims.py::test_every_figure_in_the_deck_cites_a_listed_source"]
+id = "margin-unchecked"
+file = "policies/runs/model_promotion/model_promotion.rego"
+before = 'm.margin_percent < 2'
+after = 'm.margin_percent < 0'
+killers = ["tests/test_ml_005_pre.py::test_each_ml_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "test-unchecked"
+file = "policies/runs/model_promotion/model_promotion.rego"
+before = 'm.test_role != "REPORT_ONLY"'
+after = 'm.test_role == "never"'
+killers = ["tests/test_ml_005_pre.py::test_each_ml_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "alias-unchecked"
+file = "policies/runs/model_promotion/model_promotion.rego"
+before = 'm.alias_mover != "PROMOTION_TASK"'
+after = 'm.alias_mover == "never"'
+killers = ["tests/test_ml_005_pre.py::test_a_change_breaking_ml_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "log-unchecked"
+file = "policies/runs/model_promotion/model_promotion.rego"
+before = 'm.decision_log != "ops_model_promotions"'
+after = 'm.decision_log == "never"'
+killers = ["tests/test_ml_005_pre.py::test_each_ml_005_rule_refuses_its_own_breach"]

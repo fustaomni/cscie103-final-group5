@@ -161,6 +161,49 @@ def test_no_manifest_says_nothing_was_checked(
     assert "nothing checked" in str(outcome["message"])
 
 
+# THE TEMPLATE REPOSITORY'S OWN COURSEWORK (A.3): a generated project carries none of it, and the
+# template's README is known by its text, so the project may still write a README of its own.
+TEMPLATE_COURSE_FILES = (
+    "case-studies",
+    "tests/test_case_study_claims.py",
+    "context/review-d168.toml",
+)
+TEMPLATE_README = "Coursework repository: assignments, case studies, and final project."
+# The template's course mutation specs are known by their text too (E.15): each mutates the case
+# study's proof, so a project step's own e15.toml or e16.toml is never mistaken for them.
+TEMPLATE_MUTATION_SPECS = ("contracts/mutations/e15.toml", "contracts/mutations/e16.toml")
+TEMPLATE_MUTATION_TEXT = "tests/test_case_study_claims.py"
+
+
+def _template_course_files(root: Path) -> list[str]:
+    """Each template course file under root: by path, or by its text where names collide."""
+    present = [path for path in TEMPLATE_COURSE_FILES if (root / path).exists()]
+    for path in TEMPLATE_MUTATION_SPECS:
+        spec = root / path
+        if spec.is_file() and TEMPLATE_MUTATION_TEXT in spec.read_text(encoding="utf-8"):
+            present.append(path)
+    readme = root / "README.md"
+    if readme.is_file() and TEMPLATE_README in readme.read_text(encoding="utf-8"):
+        present.append("README.md")
+    return present
+
+
+def test_no_template_course_file_remains() -> None:
+    """A.3: none of the template repository's coursework is carried here, and none returns."""
+    present = _template_course_files(Path(__file__).resolve().parent.parent)
+    assert present == [], present
+
+
+def test_a_project_mutation_spec_is_not_mistaken_for_the_templates(tmp_path: Path) -> None:
+    """E.15: the template's e15.toml is still refused; a project's own e15.toml is not."""
+    spec = tmp_path / "contracts" / "mutations" / "e15.toml"
+    spec.parent.mkdir(parents=True)
+    spec.write_text('test = "tests/test_ml_005_pre.py"\\n', encoding="utf-8")
+    assert _template_course_files(tmp_path) == []
+    spec.write_text(f'test = "{TEMPLATE_MUTATION_TEXT}"\\n', encoding="utf-8")
+    assert _template_course_files(tmp_path) == ["contracts/mutations/e15.toml"]
+
+
 def test_every_commit_runs_check_course_files_without_a_glob() -> None:
     """No glob, as upstream: the case worth catching is a commit touching something else."""
     hooks = yaml.safe_load((ROOT / "lefthook.yml").read_text(encoding="utf-8"))

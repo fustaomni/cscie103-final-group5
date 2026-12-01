@@ -1,0 +1,23 @@
+# contracts/mutations/d534.toml
+# D.534: the claim keeps its ssh alive and names a refused push. Each mutant drops one of them.
+
+[[mutants]]
+id = "no-keepalive"
+file = "scripts/worktree.py"
+before = "    pushed = git_run(\"push\", \"--quiet\", \"origin\", refspec, cwd=path, extra_env=_push_env())"
+after = "    pushed = git_run(\"push\", \"--quiet\", \"origin\", refspec, cwd=path)"
+killers = ["tests/test_worktree_claim.py::test_the_claim_keeps_its_ssh_connection_alive"]
+
+[[mutants]]
+id = "no-exit"
+file = "scripts/worktree.py"
+before = "            f\"{branch} could not be claimed on origin: git push exited {pushed.returncode}: \""
+after = "            f\"{branch} could not be claimed on origin: \""
+killers = ["tests/test_worktree_claim.py::test_a_refused_claim_names_the_push_exit_and_stderr"]
+
+[[mutants]]
+id = "no-stderr"
+file = "scripts/worktree.py"
+before = "            f\"{pushed.stderr.strip()}; remove {path}, then retry\""
+after = "            f\"remove {path}, then retry\""
+killers = ["tests/test_worktree_claim.py::test_a_refused_claim_names_the_push_exit_and_stderr"]

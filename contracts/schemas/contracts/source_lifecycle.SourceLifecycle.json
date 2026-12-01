@@ -1,0 +1,45 @@
+{
+  "ids": [
+    "source-lifecycle/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the approval lifecycle every Enefit source moves through.",
+    "properties": {
+      "contract": {
+        "const": "source-lifecycle/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "refusal": {
+        "minLength": 1,
+        "title": "Refusal",
+        "type": "string"
+      },
+      "sources": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Sources",
+        "type": "array"
+      },
+      "states": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "States",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "states",
+      "sources",
+      "refusal"
+    ],
+    "title": "SourceLifecycle",
+    "type": "object"
+  }
+}

@@ -1,0 +1,46 @@
+# contracts/mutations/d505.toml
+# D.505: each mutant removes one guard plan:read relies on, and the named proof kills it.
+# Removing _fetched's "if not reached" refusal has no mutant: a gh that timed out prints nothing,
+# and an empty body fails GitHubContent's validation, so the result is None either way.
+
+[[mutants]]
+id = "floor-ignored"
+file = "scripts/plan_read.py"
+before = '    meets = bool(seen) and seen >= _parts(floor)'
+after = '    meets = bool(seen)'
+killers = ["tests/test_plan_read.py::test_a_gh_below_its_floor_is_refused"]
+
+[[mutants]]
+id = "blob-unchecked"
+file = "scripts/plan_read.py"
+before = "        and blob_sha(body) == content.sha\n"
+after = ""
+killers = ["tests/test_plan_read.py::test_a_body_that_does_not_hash_to_its_blob_is_refused"]
+
+[[mutants]]
+id = "reads-the-checkout"
+file = "scripts/plan_read.py"
+before = '        return view_of(body.decode("utf-8"), step_id)'
+after = '        return view_of((ROOT / PLAN).read_text(encoding="utf-8"), step_id)'
+killers = ["tests/test_plan_read.py::test_a_step_is_read_from_the_remote_plan_not_the_checkout"]
+
+[[mutants]]
+id = "unreachable-allowed"
+file = "policies/runs/plan_read/plan_read.rego"
+before = "\tnot input.plan_read.reachable\n"
+after = "\tfalse\n"
+killers = ["tests/test_plan_read.py::test_an_unreachable_remote_is_refused_not_read_locally"]
+
+[[mutants]]
+id = "step-code-lost"
+file = "scripts/plan_read.py"
+before = '    "ERR_PLAN_READ_STEP_UNKNOWN": "step_unknown",'
+after = ''
+killers = ["tests/test_plan_read.py::test_an_unknown_step_on_the_remote_is_refused"]
+
+[[mutants]]
+id = "wrong-ref"
+file = "scripts/plan_read.py"
+before = 'REF = "develop"'
+after = 'REF = "main"'
+killers = ["tests/test_plan_read.py::test_the_repository_ref_and_blob_read_are_reported"]

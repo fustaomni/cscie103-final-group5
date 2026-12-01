@@ -1,0 +1,40 @@
+# contracts/mutations/d510.toml
+# D.510: each mutant removes one guard collaborators:apply promises, and the proof written for
+# that guard kills it. No guard here is equivalent: each changes what is sent or what is said.
+
+[[mutants]]
+id = "dry-run-invites"
+file = "scripts/collaborators_apply.py"
+before = '    execute = "--yes" in args'
+after = '    execute = True'
+killers = ["tests/test_collaborators_apply.py::test_a_dry_run_lists_invitations_and_changes_nothing"]
+
+[[mutants]]
+id = "pending-invited-again"
+file = "scripts/collaborators_apply.py"
+before = '    held = {one.github for one in inventory.present}'
+after = '    held = {one.github for one in inventory.present if not one.pending}'
+killers = [
+  "tests/test_collaborators_apply.py::test_yes_invites_each_declared_user_once_and_skips_a_pending_invitation",
+]
+
+[[mutants]]
+id = "admin-allowed"
+file = "policies/runs/collaborators_apply/collaborators_apply.rego"
+before = 'collaborator.permission in {"admin", "maintain"}'
+after = 'collaborator.permission in {"maintain"}'
+killers = ["tests/test_collaborators_apply.py::test_admin_or_maintain_is_refused"]
+
+[[mutants]]
+id = "undeclared-unreported"
+file = "scripts/collaborators_apply.py"
+before = '    if not to_invite and not removals:'
+after = '    if not to_invite:'
+killers = ["tests/test_collaborators_apply.py::test_an_undeclared_collaborator_is_proposed_for_removal"]
+
+[[mutants]]
+id = "empty-says-something"
+file = "scripts/collaborators_apply.py"
+before = '        message = "nothing to invite or report"'
+after = '        message = "no change proposed"'
+killers = ["tests/test_collaborators_apply.py::test_an_empty_list_proposes_nothing"]

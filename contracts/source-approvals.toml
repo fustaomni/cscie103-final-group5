@@ -1,0 +1,46 @@
+# contracts/source-approvals.toml
+# Each Enefit source's approval before ingestion code uses it (C.16, SRC-001 to SRC-007): its
+# profile, the SHA-256 of its approved schema, and whether the contracts gate approved it.
+contract = "source-approvals/v2"
+
+[[approvals]]
+source = "train"
+profile = ""
+schema_hash = ""
+state = "UNPROFILED"
+
+[[approvals]]
+source = "client"
+profile = ""
+schema_hash = ""
+state = "UNPROFILED"
+
+[[approvals]]
+source = "electricity_prices"
+profile = ""
+schema_hash = ""
+state = "UNPROFILED"
+
+[[approvals]]
+source = "gas_prices"
+profile = ""
+schema_hash = ""
+state = "UNPROFILED"
+
+[[approvals]]
+source = "forecast_weather"
+profile = ""
+schema_hash = ""
+state = "UNPROFILED"
+
+[[approvals]]
+source = "historical_weather"
+profile = ""
+schema_hash = ""
+state = "UNPROFILED"
+
+[[approvals]]
+source = "weather_station_to_county_mapping"
+profile = ""
+schema_hash = ""
+state = "UNPROFILED"

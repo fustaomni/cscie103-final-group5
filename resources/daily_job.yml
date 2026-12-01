@@ -1,0 +1,189 @@
+# resources/daily_job.yml
+# The pipeline's one daily job (A.14).
+#
+# ONE RUN AT A TIME, AND NONE LOST. Free Edition runs at most five job tasks at once, and a run
+# that starts while the job is already at max_concurrent_runs is SKIPPED unless the job queues.
+# So the job allows one run and queues the next: a second trigger waits for the first instead of
+# overlapping it or vanishing (timeline, rule 12).
+#
+# IN SEQUENCE, ON THE PACKAGE'S WHEEL. Each task depends on the one before it and runs an entry
+# point of the wheel this bundle builds from src/ (the pipeline artifact in databricks.yml), so
+# the job runs the same prosumers_pipeline code the tests import. Each stage's entry point is
+# added with that stage's own step, bronze first (A.15).
+#
+# PAUSED UNTIL THE SKELETON PASSES. The 9 PM ET schedule is declared but paused; the walking
+# skeleton unpauses it in its own pull request.
+#
+# TIME BUDGET (timeline, page 5): a task times out at 60 minutes with one retry after 5 minutes;
+# the job times out at 2 hours and warns when a run passes 60 minutes.
+resources:
+  jobs:
+    prosumers_daily:
+      name: prosumers-daily
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      timeout_seconds: 7200
+      health:
+        rules:
+          - metric: RUN_DURATION_SECONDS
+            op: GREATER_THAN
+            value: 3600
+      schedule:
+        quartz_cron_expression: "0 0 21 * * ?"
+        timezone_id: America/New_York
+        pause_status: PAUSED
+      # ALERTS REACH TWO PATHS INDEPENDENTLY (F.3): email and a Slack destination each hear of a
+      # failure and of a run past the 60-minute warning, so one path failing never silences both.
+      email_notifications:
+        on_failure:
+          - ${var.owner_email}
+        on_duration_warning_threshold_exceeded:
+          - ${var.owner_email}
+      webhook_notifications:
+        on_failure:
+          - id: ${var.slack_destination_id}
+        on_duration_warning_threshold_exceeded:
+          - id: ${var.slack_destination_id}
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema_prefix}${var.schema}
+      environments:
+        - environment_key: pipeline
+          spec:
+            environment_version: ${var.environment_version}
+            dependencies:
+              - ../dist/*.whl
+      # THE DAILY DAG (F.2): thirteen stages in the timeline's order, each on an entry point of
+      # the wheel; a stage that is one layer's whole work runs that layer's job entry point.
+      tasks:
+        - task_key: admit_files
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: bronze
+        - task_key: ingest_silver
+          depends_on:
+            - task_key: admit_files
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: silver
+        - task_key: manifest
+          depends_on:
+            - task_key: ingest_silver
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: manifest
+        - task_key: dispositions
+          depends_on:
+            - task_key: manifest
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: quality
+        - task_key: gold_merge
+          depends_on:
+            - task_key: dispositions
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: gold
+        - task_key: features
+          depends_on:
+            - task_key: gold_merge
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: features
+        - task_key: score
+          depends_on:
+            - task_key: features
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: scoring
+        - task_key: report_staging
+          depends_on:
+            - task_key: score
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: report_staging
+        - task_key: verify
+          depends_on:
+            - task_key: report_staging
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: verify
+        - task_key: publish
+          depends_on:
+            - task_key: verify
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: publish
+        - task_key: probe
+          depends_on:
+            - task_key: publish
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: probe
+        - task_key: reconcile
+          depends_on:
+            - task_key: probe
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: reconcile
+        - task_key: refresh
+          depends_on:
+            - task_key: reconcile
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: refresh

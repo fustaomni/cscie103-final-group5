@@ -126,6 +126,33 @@ def redact(node: JsonValue) -> JsonValue:
     return node
 
 
+# THE BUNDLE ROOT, WRITTEN AS A PLACEHOLDER (D.532). A whl artifact resolves its path and its
+# files to the absolute checkout path, so a fixture captured in a worktree failed in the gate's
+# snapshot, whose root is a temp directory. Snapshot practice replaces the root's prefix with a
+# placeholder; the separator after the root keeps a sibling sharing its prefix out of the match.
+ROOT_PLACEHOLDER = "<ROOT>"
+
+
+def relocate(node: JsonValue, root: str) -> JsonValue:
+    """Write every path under the bundle root as <ROOT>, at any depth (D.532)."""
+    if isinstance(node, dict):
+        return {key: relocate(value, root) for key, value in node.items()}
+    if isinstance(node, list):
+        return [relocate(value, root) for value in node]
+    if isinstance(node, str) and (node == root or node.startswith(root + "/")):
+        return ROOT_PLACEHOLDER + node[len(root) :]
+    return node
+
+
+def normalized(document: dict[str, JsonValue], root: str) -> JsonValue:
+    """The one normalizer (D.537): scrub, write the root as <ROOT>, redact identity.
+
+    capture() writes the fixture with it and the identity proof compares by it, so a fixture
+    captured in one checkout matches the proof in any other checkout and in CI.
+    """
+    return redact(relocate(scrub_nondeterministic(document), root))
+
+
 def capture() -> str:
     result = subprocess.run(
         # THE FIXTURE TARGET, NOT dev. dev applies a name prefix and a user-scoped
@@ -142,7 +169,7 @@ def capture() -> str:
         print(result.stderr.strip(), file=sys.stderr)
         raise SystemExit("bundle validate failed; fixture not updated")
 
-    redacted = redact(scrub_nondeterministic(_OBJECT.validate_json(result.stdout)))
+    redacted = normalized(_OBJECT.validate_json(result.stdout), str(ROOT))
     serialised = json.dumps(redacted, indent=2, sort_keys=True) + "\n"
 
     # A redaction that silently missed would commit the address it was written to

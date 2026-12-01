@@ -1,0 +1,44 @@
+# contracts/mutations/d487.toml
+# template:setup runs a generated project's first setup inside a run the source records (D.487).
+
+[[mutants]]
+id = "not-generated-allowed"
+file = "policies/runs/template/setup/setup.rego"
+before = "\tnot input.template_setup.answers_present"
+after = "\tfalse"
+killers = ["tests/test_template_setup.py::test_the_policy_refuses_a_destination_not_generated"]
+
+[[mutants]]
+id = "not-a-repository-allowed"
+file = "policies/runs/template/setup/setup.rego"
+before = "\tnot input.template_setup.is_repository"
+after = "\tfalse"
+killers = ["tests/test_template_setup.py::test_the_policy_refuses_a_destination_not_a_repository"]
+
+[[mutants]]
+id = "inside-source-allowed"
+file = "policies/runs/template/setup/setup.rego"
+before = "\tinput.template_setup.inside_source"
+after = "\tfalse"
+killers = ["tests/test_template_setup.py::test_the_policy_refuses_a_destination_inside_the_source"]
+
+[[mutants]]
+id = "unpublished-allowed"
+file = "policies/runs/template/setup/setup.rego"
+before = "\tnot input.template_setup.has_origin"
+after = "\tfalse"
+killers = ["tests/test_template_setup.py::test_the_policy_refuses_a_destination_not_yet_published"]
+
+[[mutants]]
+id = "already-set-up-allowed"
+file = "policies/runs/template/setup/setup.rego"
+before = "\tinput.template_setup.hooks_installed"
+after = "\tfalse"
+killers = ["tests/test_template_setup.py::test_the_policy_refuses_a_destination_already_set_up"]
+
+[[mutants]]
+id = "origin-assumed"
+file = "scripts/template_setup.py"
+before = "        origin = _has_origin(target)"
+after = "        origin = True"
+killers = ["tests/test_template_setup.py::test_the_policy_refuses_a_destination_not_yet_published"]

@@ -1,0 +1,16 @@
+# contracts/mutations/d425.toml
+# D.425: worktree:add refuses a branch origin holds, and claims a new one on origin before setup.
+
+[[mutants]]
+id = "held-branch-cut"
+file = "scripts/worktree.py"
+before = '    if held.stdout.strip():'
+after = '    if False:'
+killers = ["tests/test_worktree_claim.py::test_a_slug_whose_branch_origin_holds_is_refused"]
+
+[[mutants]]
+id = "claim-skipped"
+file = "scripts/worktree.py"
+before = '    claim(path, branch)'
+after = '    pass'
+killers = ["tests/test_worktree_claim.py::test_a_new_branch_is_on_origin_once_cut"]

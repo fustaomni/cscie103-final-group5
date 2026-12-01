@@ -57,6 +57,13 @@ pre-commit:
     # catching is a commit touching something else while a manifest is already gone or edited.
     - name: course files
       run: mise run check:course-files
+    # EVERY CONTRACT GOVERNED, EVERY COMMIT, NO GLOB (D.611): a contract edited after its approval
+    # returns to draft whatever else the commit touches.
+    - name: contract registry
+      run: mise run check:contract-registry
+    # README.MD IS ONLY ITS RENDER, AND THE ONLY MARKDOWN (F.114): refused here, and by CI's gate.
+    - name: readme
+      run: mise run readme:render
 
 commit-msg:
   jobs:
@@ -64,6 +71,9 @@ commit-msg:
     # --no-verify skips this; the gate, which CI runs, does not.
     - name: plan steps
       run: mise run plan:trailers {1}
+    # ONLY THE TRAILERS contracts/trailers.toml DECLARES (D.540), judged as the message is written.
+    - name: declared trailers
+      run: mise run commit:message {1}
 
 pre-push:
   jobs:
@@ -73,5 +83,20 @@ pre-push:
     - name: fast-forward only
       run: mise run hook:fast-forward
       use_stdin: true
+    # A CLEAN PASS FOR THIS TREE IS REUSED (D.519); any other tree runs the offline gate.
     - name: gate (offline)
-      run: mise run check:offline
+      run: mise run hook:gate
+
+reference-transaction:
+  jobs:
+    # NEVER A REWRITE, WHATEVER MADE IT (D.500): git hands this hook the transaction's state as
+    # {1} and one line per ref update on stdin; a refusal while prepared aborts the whole update.
+    - name: lineage kept
+      run: mise run hook:ref-lineage {1}
+      use_stdin: true
+
+pre-rebase:
+  jobs:
+    # NO REBASE EVER STARTS (D.500): a branch takes develop by a merge commit, never a rewrite.
+    - name: no rebase
+      run: mise run hook:no-rebase

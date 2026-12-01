@@ -1,0 +1,37 @@
+{
+  "ids": [
+    "trailers/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "trailers/v1: the trailer keys a message may carry and the co-authors it may name.",
+    "properties": {
+      "co_authors": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Co Authors",
+        "type": "array"
+      },
+      "contract": {
+        "const": "trailers/v1",
+        "default": "trailers/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "keys": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Keys",
+        "type": "array"
+      }
+    },
+    "required": [
+      "keys",
+      "co_authors"
+    ],
+    "title": "TrailerDeclaration",
+    "type": "object"
+  }
+}

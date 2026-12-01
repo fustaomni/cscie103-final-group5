@@ -122,6 +122,11 @@ class RunRecord(Contract):
     recorded_at: datetime
     branch: str
     head: str
+    # THE TREE THE RUN SAW, AND WHETHER IT HELD ONLY THE COMMIT (D.519): a gate pass is reused
+    # for that tree alone, and only from a clean run. ABSENT, NEVER NULL, while unset: an older
+    # record dumps, stores and hashes exactly as it did before these fields existed.
+    tree: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    clean: bool | None = Field(default=None, exclude_if=lambda value: value is None)
     verdict: Verdict
     outcome: dict[str, JsonValue]
     previous_sha256: str = Field(pattern=HASH)
@@ -243,8 +248,24 @@ def sealed(ledger: Path) -> bool:
     return _sealing_began(lines)
 
 
+def _observed() -> tuple[str, bool]:
+    """The tree HEAD names, and whether the checkout holds nothing beside it (D.519)."""
+    tree = git("rev-parse", "HEAD^{tree}", cwd=ROOT).stdout.strip()
+    status = git("status", "--porcelain", cwd=ROOT).stdout
+    return tree, not status.strip()
+
+
+def observed_tree() -> tuple[str, bool]:
+    """The tree HEAD holds and whether the checkout holds only it, as a run starts (D.519)."""
+    return _observed()
+
+
 def append(
-    outcome: CommandOutcome, *, ledger: Path | None = None, signer: Signer | None
+    outcome: CommandOutcome,
+    *,
+    ledger: Path | None = None,
+    signer: Signer | None,
+    observed: tuple[str, bool] | None = None,
 ) -> RunRecord:
     """Record one run, chained to the record before it, under an exclusive lock.
 
@@ -264,12 +285,15 @@ def append(
                 tool="run_ledger",
             )
         previous = _Link.model_validate_json(lines[-1]).sha256 if lines else GENESIS
+        tree, clean = observed if observed is not None else _observed()
         draft = RunRecord(
             run_id=uuid.uuid4().hex,
             task=outcome.command,
             recorded_at=datetime.now(UTC),
             branch=git("rev-parse", "--abbrev-ref", "HEAD", cwd=ROOT).stdout.strip(),
             head=git("rev-parse", "HEAD", cwd=ROOT).stdout.strip(),
+            tree=tree,
+            clean=clean,
             verdict=verdict_of(outcome),
             outcome=outcome.model_dump(mode="json"),
             previous_sha256=previous,

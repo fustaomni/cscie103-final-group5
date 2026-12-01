@@ -15,3 +15,22 @@ workflow = ".github/workflows/ci.yml"
 scope = "pull-requests"
 access = "read"
 reason = "the parity gate (D.380) asks GitHub which pull requests merged; it reads, and writes nothing"
+
+[[allowed]]
+workflow = ".github/workflows/ci.yml"
+job = "mirror"
+scope = "statuses"
+access = "write"
+reason = "posts a dispatched gate's own result as the quality gate commit status the pull request counts (D.515)"
+
+[[allowed]]
+workflow = ".github/workflows/deploy.yml"
+scope = "contents"
+access = "read"
+reason = "actions/checkout reads the release on main for the prod deploy; it writes nothing to GitHub (D.523)"
+
+[[allowed]]
+workflow = ".github/workflows/bootstrap.yml"
+scope = "contents"
+access = "read"
+reason = "actions/checkout reads the repository so the one-command setup runs on Linux and macOS (D.528)"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MERGE_CORRECTNESS_SOURCE.toml
+code = "ERR_MERGE_CORRECTNESS_SOURCE"
+title = "The source sums valid silver up to the reporting cutoff block"
+severity = "error"

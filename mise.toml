@@ -417,6 +417,12 @@ description = "Evaluate this repo's own tasks against the policies"
 # input proves the repo obeys its own rules.
 run = "uv run --no-sync python scripts/evaluate_policies.py"
 
+[tasks."check:contract-registry"]
+description = "Refuse a contract in an undeclared family, changed after its approval, or approved by its author"
+# D.611: contract-registry/v1 is the evidence and the registry policy decides; it runs on every
+# commit with no glob, because a contract can change in any file the registry names.
+run = "uv run --no-sync python scripts/check_contract_registry.py"
+
 [tasks."deps:install"]
 description = "Install exactly what uv.lock pins, refusing a lock that no longer resolves"
 # --locked, NOT --frozen: --frozen installs a stale lock without complaint and
@@ -653,6 +659,11 @@ description = "Promote develop to main as a release does and tag it as a templat
 raw_args = true
 run = "uv run --no-sync python scripts/template_release.py"
 
+[tasks."release:promote"]
+description = "Promote develop to main as a release does and tag it as a project version: <tag>"
+# D.521: a generated project's release, vN, the main its production deploy runs from (D.523).
+run = "uv run --no-sync python scripts/release_promote.py"
+
 [tasks."check:parity"]
 description = "Refuse a branch while a sibling ledger entry is open, unless it ports one"
 # G6 OF THE HUB-PARITY EFFORT (D.380): the branch's ledgers and plan against what has merged on
@@ -798,6 +809,12 @@ description = "Decide each step's state from the evidence on origin/develop, and
 # .artifacts/plan-status/ so progress is compared from data, not from memory.
 run = "uv run --no-sync python scripts/plan_status.py"
 
+[tasks."commit:message"]
+description = "Refuse a commit message carrying a trailer contracts/trailers.toml does not declare"
+# PASS-THROUGH (D.540): a message file from the commit-msg hook, or --range <revision> over saved
+# commits; scripts/commit_message.py judges its own arguments.
+run = "uv run --no-sync python scripts/commit_message.py"
+
 [tasks."plan:trailers"]
 description = "Refuse a commit that names no plan step, or one never issued or retired"
 # TWO POINTS, ONE POLICY. With a message file it is the commit-msg hook; with
@@ -813,10 +830,28 @@ description = "Derive the requirement matrix, record it, and refuse what fails t
 # and every done step to the change that did it; policies/plan decides.
 run = "uv run --no-sync python scripts/plan_matrix.py"
 
+[tasks."readme:render"]
+description = "Render README.md from the team, timeline and deck contracts"
+# A.11: README.md IS GENERATED, NEVER WRITTEN BY HAND. tests/test_readme.py compares the
+# committed README with a fresh render, so a hand edit or an unrendered contract change fails.
+run = "uv run --no-sync python scripts/readme_render.py --write"
+
 [tasks."repo:state"]
 description = "Observe every worktree and long-lived branch as typed evidence, and record the run"
 # EVIDENCE AS DATA: repository-state/v1, verdicts as booleans, never console prose.
 run = "uv run --no-sync python scripts/repo_report.py"
+
+[tasks."run:detach"]
+description = "Start a declared task in its own session, judged by runs.run_detach, and report its id"
+# F.104 (the platform's D.428, D.701): the launch is judged before it starts and recorded.
+raw_args = true
+run = "uv run --no-sync python scripts/run_detach.py"
+
+[tasks."run:watch"]
+description = "Read a detached run back by its id, judged by runs.run_watch: running, or its exit code"
+# F.104 (the platform's D.428, D.701): an id run:detach never reported is refused.
+raw_args = true
+run = "uv run --no-sync python scripts/run_watch.py"
 
 [tasks."runs:verify"]
 description = "Verify the run ledger's hash chain is intact, and record the run"
@@ -901,6 +936,16 @@ description = "Re-run this branch's failed CI run once, only while Actions is st
 # operational three times in a row and the run is this branch's head (D.83).
 run = "uv run --no-sync python scripts/ci_rerun.py"
 
+[tasks."ci:state"]
+description = "Name why CI cannot run on this branch's pull request head, from what GitHub holds"
+# D.512, ported from pharma-biotech-ai-platform: permissions, runs, registry, service; read-only.
+run = "uv run --no-sync python scripts/ci_state.py"
+
+[tasks."ci:dispatch"]
+description = "Run the gate on this branch's pull request head when GitHub created no run there"
+# D.513, ported from applied-genai-agentic-ai: dispatches ci.yml, done once its run is seen.
+run = "uv run --no-sync python scripts/ci_dispatch.py"
+
 [tasks."pr:checks"]
 description = "Re-request an app's check suite on this PR's head when a declared check never ran"
 # THE CHECK THAT NEVER REGISTERED (D.217): GitGuardian posted nothing on PR #157. Decided by
@@ -917,7 +962,15 @@ usage = '''
 arg "[target]" default="dev" help="Bundle target: dev, or prod from main"
 '''
 # D.91: runs.bundle_task judges first -- a declared target, every required variable valued.
-run = 'uv run --no-sync python scripts/bundle.py deploy "${usage_target}"'
+# F.48: before that, every weakening the deploy carries since its target's release base is
+# judged by runs.test_weakening; each step stops the task on failure, so nothing deploys.
+# F.63: then runs.freeze_exception judges the release candidate, so a frozen release changes
+# only by a declared, unexpired exception whose artifact digests match.
+run = [
+  'uv run --no-sync python scripts/weakening.py "${usage_target}"',
+  'uv run --no-sync python scripts/freeze_exception.py',
+  'uv run --no-sync python scripts/bundle.py deploy "${usage_target}"',
+]
 
 [tasks."bundle:run"]
 description = "Run a deployed job and wait for it, failing when the job fails"
@@ -928,7 +981,15 @@ arg "<job>" help="Job key in the bundle, e.g. assignment_02_etl"
 arg "[target]" default="dev" help="Bundle target"
 '''
 # D.91: judged by runs.bundle_task before the job starts, as bundle:deploy is.
-run = 'uv run --no-sync python scripts/bundle.py run "${usage_job?}" "${usage_target}"'
+# C.20: first, the staged sources are judged by runs.source_approval, so a run over an
+# unapproved or unstaged source never starts.
+# D.31: only once the job succeeded, the live grants are judged by runs.authorization_matrix;
+# each step stops the task on failure, so a run whose grants drifted fails here.
+run = [
+  'uv run --no-sync python scripts/source_approval_run.py "${usage_target}"',
+  'uv run --no-sync python scripts/bundle.py run "${usage_job?}" "${usage_target}"',
+  'uv run --no-sync python scripts/security_matrix_run.py "${usage_target}"',
+]
 
 [tasks.run]
 description = "Run any task, stream its output to the console, and record the run in the ledger"
@@ -954,6 +1015,12 @@ description = "Read one plan step as validated data and exactly as written, with
 usage = 'arg "<id>" help="Step id, e.g. D.12"'
 run = 'uv run --no-sync python scripts/plan_step.py "${usage_id?}"'
 
+[tasks."plan:read"]
+description = "Read one plan step from the plan on GitHub, verified against its blob, never from the checkout"
+# D.505: the identity's repository at develop, through gh's contents API at the bounded runner.
+usage = 'arg "<id>" help="Step id, e.g. D.12"'
+run = 'uv run --no-sync python scripts/plan_read.py "${usage_id?}"'
+
 [tasks."tasks:list"]
 description = "List every task mise will run, with its description and source, as data"
 # MISE'S OWN INVENTORY, validated: the audit reads what exists, not a recollection.
@@ -965,6 +1032,12 @@ description = "Add a dependency with uv and its lock, refusing any change to pac
 # refused and both files restored. raw_args passes --group <name> through untouched.
 raw_args = true
 run = "uv run --no-sync python scripts/deps_add.py"
+
+[tasks."deps:lock"]
+description = "Re-resolve uv.lock after a pyproject.toml change, refusing any moved locked version"
+# A RE-LOCK MOVES NOTHING (D.529): every locked package keeps its version and none joins or
+# leaves; a refusal or a failed uv restores both files.
+run = "uv run --no-sync python scripts/deps_lock.py"
 
 [tasks."deps:upgrade"]
 description = "Raise named locked packages to newer releases, refusing any other change to uv.lock"
@@ -981,11 +1054,29 @@ description = "Add plan steps, their ids and one trace entry from a spec, preser
 usage = 'arg "<spec>" help="TOML spec: [[steps]] and one [trace]"'
 run = 'uv run --no-sync python scripts/plan_edit.py add "${usage_spec?}"'
 
+[tasks."hook:gate"]
+description = "The pre-push gate: reuse a clean pass the ledger records for this tree, or run check:offline"
+run = "uv run --no-sync python scripts/pre_push_gate.py"
+
 [tasks."hook:fast-forward"]
 description = "Refuse a pushed ref update that is not a fast-forward of what the remote holds"
 # D.301: the pre-push hook hands git's ref lines on stdin; raw connects them to the task.
 raw = true
 run = "uv run --no-sync python scripts/push_lineage.py"
+
+[tasks."hook:ref-lineage"]
+description = "Refuse a branch or tag update that rewrites lineage, while git prepares it"
+# D.500: reference-transaction hands its state as {1} and git's ref lines on stdin; raw connects
+# them to the task, and only a prepared transaction is judged, the one state a refusal aborts.
+usage = 'arg "<state>" help="The state git names: preparing, prepared, committed or aborted"'
+raw = true
+run = 'uv run --no-sync python scripts/ref_lineage.py "${usage_state?}"'
+
+[tasks."hook:no-rebase"]
+description = "Refuse every rebase before it starts: a branch takes develop by a merge commit"
+# D.500: pre-rebase runs before any rebase begins; git starts none when this exits non-zero.
+raw = true
+run = "uv run --no-sync python scripts/ref_lineage.py --rebase"
 
 [tasks."plan:amend"]
 description = "Replace named fields of one plan step from a spec, preserving every comment"
@@ -1062,6 +1153,14 @@ arg "<repository>" help="owner/name on GitHub"
 arg "<visibility>" help="public or private"
 '''
 run = 'uv run --no-sync python scripts/template_publish.py "${usage_destination?}" "${usage_repository?}" "${usage_visibility?}"'
+
+[tasks."template:setup"]
+description = "Run a published generated project's first setup inside a run this repository records"
+# D.487: the project's own recorder needs the venv its setup creates, so its first setup runs
+# here, as worktree:add runs a new worktree's (D.12). Refused unless generated, a repository,
+# outside this one, published (D.62) and not yet set up. Trust is never granted here.
+usage = 'arg "<destination>" help="A project template:publish published, whose hooks are not yet installed"'
+run = 'uv run --no-sync python scripts/template_setup.py "${usage_destination?}"'
 
 [tasks."template:discard"]
 description = "Remove an unpublished generated project that holds only its generated commit"
@@ -1262,6 +1361,15 @@ description = "Rotate the CI service principal's OAuth secret into GitHub"
 # D.90: the module finds the principal by its declared client id and stores the secret on stdin.
 run = "uv run --no-sync python scripts/ci_secret.py"
 
+[tasks."secrets:set"]
+description = "Store a repository secret the project declares, its value read from stdin, never shown"
+# D.526: the name must be one contracts/secrets.toml declares, judged by policies/runs/secrets_set;
+# the value arrives on stdin, never as an argument, and nothing printed carries it.
+raw_args = true
+# F.115: mise reads no stdin for a task unless raw is set, so the value never arrived.
+raw = true
+run = "uv run --no-sync python scripts/secrets_set.py"
+
 # --- Repository configuration -------------------------------------------------
 
 [tasks."repo:configure"]
@@ -1348,16 +1456,38 @@ description = "Create a sibling worktree on a new feature branch, with setup run
 # cannot run and a commit is refused.
 usage = '''
 arg "<slug>" help="Short kebab-case description, e.g. workstation-as-code"
+arg "[base]" help="A published feature branch to stack on (D.304); origin/develop when omitted"
 '''
-run = 'uv run --no-sync python scripts/worktree.py add "${usage_slug?}"'
+run = 'uv run --no-sync python scripts/worktree.py add "${usage_slug?}" ${usage_base:-}'
 
 [tasks."worktree:list"]
 description = "List worktrees, their branches, and any locked or prunable flags"
 run = "uv run --no-sync python scripts/worktree.py list"
 
+[tasks."worktree:inspect"]
+description = "Check a tag or commit out detached beside the clone, with no branch and no setup, to be read and ported"
+# D.503: <repo>-inspect-<slug>, at the ref's commit, peeled through an annotated tag. Nothing runs
+# there; source:port reads its files, and worktree:remove inspect-<slug> removes it.
+usage = 'arg "<slug>" help="Short kebab-case name for the inspection, e.g. template-setup"; arg "<ref>" help="A tag or commit, e.g. archive/feature/template-setup-d297"'
+run = 'uv run --no-sync python scripts/worktree.py inspect "${usage_slug?}" "${usage_ref?}"'
+
+[tasks."worktree:prune"]
+description = "Prune the registrations of worktrees whose folders are gone, a dry run unless --yes"
+# D.506: only what git marks prunable and not locked; the explicit step D.442 kept apart.
+run = "uv run --no-sync python scripts/worktree_prune.py"
+
 [tasks."branches:prune"]
 description = "Delete a merged branch left behind, locally or on origin, once proven merged; a dry run unless --yes"
 run = "uv run --no-sync python scripts/branches_prune.py"
+
+[tasks."collaborators:apply"]
+description = "Invite the declared outside collaborators at pull, triage or push, a dry run unless --yes"
+# D.510: removals are reported, never made; admin and maintain are refused.
+run = "uv run --no-sync python scripts/collaborators_apply.py"
+
+[tasks."workspace:members"]
+description = "Add the declared team to the workspace and its team group with the schema's privileges, a dry run unless --yes"
+run = "uv run --no-sync python scripts/workspace_members.py"
 
 [tasks."branches:retire"]
 description = "Retire a superseded unmerged branch for a plan step: archive its tip, then delete it; a dry run unless --yes"
@@ -1368,7 +1498,7 @@ description = "Merge origin/main into this branch with a merge commit, for pr to
 run = "uv run --no-sync python scripts/back_merge.py"
 
 [tasks."worktree:remove"]
-description = "Remove a worktree and delete its branch, refusing to force either"
+description = "Remove a worktree and delete its branch, refusing to force either; an inspection has none"
 # `git worktree remove` refuses on modified or untracked files and `git branch
 # -d` refuses unmerged work. Neither is forced: the first prevents losing an
 # uncommitted change, the second doubles as proof the merge happened.
@@ -1476,6 +1606,12 @@ run = "uv run --no-sync python scripts/schema_audit.py"
 description = "Refuse an expired exemption, or one naming a path that no longer exists"
 # D.174, R55.4: contracts/exemptions.toml is the only place an exemption exists, and each lapses.
 run = "uv run --no-sync python scripts/exemptions.py"
+
+[tasks."policy:fix"]
+description = "Run regal fix over the policies named, or every policy, and report what it fixed"
+# D.33: Regal's own fixer, judged on the spine; never --force, so uncommitted work is never rewritten.
+raw_args = true
+run = "uv run --no-sync python scripts/policy_fix.py"
 
 [tasks."audit:suppressions"]
 description = "Refuse an inline suppression that no live exemption registers"

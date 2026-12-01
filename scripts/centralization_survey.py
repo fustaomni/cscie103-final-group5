@@ -29,7 +29,7 @@ from git_observe import (
 from gitenv import git as git_run
 from library_errors import PreconditionError
 from port_inventory import read_ledger
-from spine import decide, enforce, evaluate, reasons, refusal_code
+from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
 DECLARED = ROOT / "contracts" / "siblings.toml"
@@ -184,6 +184,33 @@ def _head(root: Path) -> str:
     return read.stdout.strip() if read.returncode == 0 else "unknown"
 
 
+def _fetched(root: Path, branch: str) -> str | None:
+    """origin's branch tip after a fetch, or None when origin cannot be fetched (D.493)."""
+    if git_run("fetch", "--quiet", "origin", branch, cwd=root).returncode != 0:
+        return None
+    ref = f"refs/remotes/origin/{branch}"
+    read = git_run("rev-parse", "--verify", "--end-of-options", ref, cwd=root)
+    return read.stdout.strip() if read.returncode == 0 else None
+
+
+def judge_fetched(siblings: Mapping[str, Path], branch: str) -> dict[str, str]:
+    """Each sibling's fetched branch tip; any whose origin cannot be fetched is refused by name."""
+    tips = {name: _fetched(root, branch) for name, root in siblings.items()}
+    lost = tuple(name for name, tip in tips.items() if tip is None)
+    if lost:
+        raise PreconditionError(
+            f"declared siblings whose origin cannot be fetched: {', '.join(lost)}",
+            remediation="make each origin reachable, or correct its declared source",
+            unfetched=lost,
+        )
+    return {name: tip for name, tip in tips.items() if tip is not None}
+
+
+def fetched_tip(root: Path, branch: str) -> str:
+    """The commit origin's branch holds after a fetch, never the one checked out (D.493)."""
+    return judge_fetched({root.name: root}, branch)[root.name]
+
+
 def locations(text: str, root: Path | None = None) -> dict[str, Path]:
     """Each declared sibling's location: ~ expanded, a relative path from the main checkout.
 
@@ -204,10 +231,16 @@ def main() -> int:
     missing = unreadable(declared)
     readable = {name: root for name, root in declared.items() if name not in missing}
     broken = unanswered(readable)
+    try:
+        # MEASURED AT ORIGIN'S TIP (D.493): a sibling's checkout may lag what it published.
+        tips = judge_fetched(readable, "develop")
+    except PreconditionError as lost:
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, str(lost))
+        return enforce(announce(COMMAND, stopped, "survey_unfetched", str(lost), {}))
     siblings = tuple(
         SiblingSurvey(
             name=item.name,
-            head=_head(declared[item.name]),
+            head=tips.get(item.name, "unknown"),
             template_commit=template_commit(declared[item.name]),
             up=item.up,
             down=item.down,

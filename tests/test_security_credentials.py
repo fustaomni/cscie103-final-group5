@@ -177,5 +177,5 @@ def test_the_declaration_carries_no_secret_and_every_entry_a_reason() -> None:
     declared = (ROOT / "contracts" / "retired-credentials.toml").read_text(encoding="utf-8")
     assert LEAK.search(declared) is None, declared
     entries = security_credentials.retired(ROOT).retired
-    assert len(entries) == 3, entries
+    assert len(entries) == 2, entries
     assert [item.identity for item in entries if not item.reason] == [], entries

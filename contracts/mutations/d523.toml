@@ -1,0 +1,38 @@
+# contracts/mutations/d523.toml
+# Production deploys by dispatch from main, reading only, through the governed deploy, as the CI
+# principal (D.523).
+
+[[mutants]]
+id = "push-deploys"
+file = ".github/workflows/deploy.yml"
+before = "  workflow_dispatch:"
+after = "  push:"
+killers = ["tests/test_deploy_workflow.py::test_the_deploy_runs_only_by_dispatch_on_main"]
+
+[[mutants]]
+id = "any-branch-deploys"
+file = ".github/workflows/deploy.yml"
+before = "    if: github.ref == 'refs/heads/main'"
+after = "    if: always()"
+killers = ["tests/test_deploy_workflow.py::test_the_deploy_runs_only_by_dispatch_on_main"]
+
+[[mutants]]
+id = "token-writes"
+file = ".github/workflows/deploy.yml"
+before = "  contents: read"
+after = "  contents: write"
+killers = ["tests/test_deploy_workflow.py::test_the_deploy_holds_only_contents_read"]
+
+[[mutants]]
+id = "deploy-ungoverned"
+file = ".github/workflows/deploy.yml"
+before = "        run: mise run run bundle:deploy prod"
+after = "        run: databricks bundle deploy -t prod"
+killers = ["tests/test_deploy_workflow.py::test_the_deploy_validates_strictly_before_it_deploys_prod"]
+
+[[mutants]]
+id = "runs-as-a-person"
+file = "databricks.yml"
+before = "      service_principal_name:"
+after = "      user_name:"
+killers = ["tests/test_deploy_workflow.py::test_prod_runs_as_the_ci_principal_and_grants_no_person"]

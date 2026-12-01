@@ -130,6 +130,11 @@ WORKSPACE_ENTITLEMENTS = ["workspace-access"]
 # validates, and the schema grants it already inherits cover the rest.
 CATALOG_PRIVILEGES = ("USE_CATALOG", "BROWSE")
 
+# THE DEPLOYER GROUP CREATES THE PROJECT'S SCHEMAS (D.522) and owns what it creates. Unity
+# Catalog gives CREATE_SCHEMA to a purpose-named group the CI principal joins, never to the
+# principal itself, so production deploys from CI while the reader group stays read-only.
+DEPLOYER_PRIVILEGES = ("USE_CATALOG", "CREATE_SCHEMA")
+
 
 class Desired(Contract):
     """Every identity relation this script reconciles, derived from one declaration."""
@@ -158,12 +163,21 @@ class BootstrapReport(Contract):
 
 
 def desired(identity: ProjectIdentity | Names) -> Desired:
-    """The groups, principals, memberships and grants this project needs (D.52)."""
+    """The groups, principals, memberships and grants this project needs (D.52, D.522)."""
+    deployers = f"{identity.ci_principal}-deployers"
     return Desired(
-        groups=(identity.reader_group,),
+        groups=(identity.reader_group, deployers),
         service_principals=(identity.ci_principal,),
-        memberships={identity.reader_group: (identity.ci_principal,)},
-        catalog_grants={identity.catalog: {identity.reader_group: CATALOG_PRIVILEGES}},
+        memberships={
+            identity.reader_group: (identity.ci_principal,),
+            deployers: (identity.ci_principal,),
+        },
+        catalog_grants={
+            identity.catalog: {
+                identity.reader_group: CATALOG_PRIVILEGES,
+                deployers: DEPLOYER_PRIVILEGES,
+            }
+        },
     )
 
 

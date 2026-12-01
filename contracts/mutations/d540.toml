@@ -1,0 +1,44 @@
+# contracts/mutations/d540.toml
+# D.540: a commit message carries only the trailers contracts/trailers.toml declares.
+
+[[mutants]]
+id = "undeclared-key-admitted"
+file = "policies/runs/commit_message/commit_message.rego"
+before = "\tnot lower(trailer.key) in declared_keys"
+after = "\tfalse"
+killers = ["tests/test_trailers.py::test_an_undeclared_trailer_key_is_refused"]
+
+[[mutants]]
+id = "any-co-author-admitted"
+file = "policies/runs/commit_message/commit_message.rego"
+before = "\tnot lower(trailer.address) in co_authors"
+after = "\tfalse"
+killers = ["tests/test_trailers.py::test_a_co_author_outside_the_collaborators_is_refused"]
+
+[[mutants]]
+id = "link-admitted"
+file = "policies/runs/commit_message/commit_message.rego"
+before = "\tcontains(trailer.value, \"://\")"
+after = "\tfalse"
+killers = ["tests/test_trailers.py::test_a_session_link_in_the_message_is_refused"]
+
+[[mutants]]
+id = "range-unread"
+file = "scripts/commit_message.py"
+before = "source, commits = args[1], observe_range(args[1], repo)"
+after = "source, commits = args[1], ()"
+killers = ["tests/test_trailers.py::test_pre_push_refuses_a_pushed_commit_with_an_undeclared_trailer"]
+
+[[mutants]]
+id = "gate-range-narrowed"
+file = "scripts/check_all.py"
+before = "            \"origin/develop..HEAD\","
+after = "            \"HEAD..HEAD\","
+killers = ["tests/test_trailers_wiring.py::test_the_gate_judges_every_commit_the_branch_adds"]
+
+[[mutants]]
+id = "hook-unwired"
+file = "lefthook.yml"
+before = "      run: mise run commit:message {1}"
+after = "      run: mise run plan:trailers {1}"
+killers = ["tests/test_trailers_wiring.py::test_the_commit_msg_hook_judges_the_held_message"]

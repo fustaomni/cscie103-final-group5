@@ -108,3 +108,16 @@ def test_a_login_that_leaves_a_profile_invalid_halts() -> None:
 def test_an_absent_request_is_refused_by_the_policy() -> None:
     empty = LoginPlan(desired=(), observed=(), login=(), stale=())
     assert "ERR_AUTH_INPUT_MISSING" in _codes(empty, "not_auth_login")
+
+
+def test_the_profiles_to_log_in_and_remove_are_decided_by_policy() -> None:
+    """D.163: which profiles log in and which leave is the policy's answer to the evidence."""
+    from auth_login import desired
+    from opa import query
+
+    stale: Entry = {"name": "OLD", "host": IDENTITY.workspace_host, "valid": True}
+    invalid: Entry = {"name": "DEFAULT", "host": IDENTITY.workspace_host, "valid": False}
+    wanted = [profile.model_dump(mode="json") for profile in desired(ROOT)]
+    payload = {"auth_login": {"desired": wanted, "observed": [invalid, stale]}}
+    assert query("data.runs.auth_login.login", payload) == ["ACCOUNT", "DEFAULT"]
+    assert query("data.runs.auth_login.stale", payload) == ["OLD"]

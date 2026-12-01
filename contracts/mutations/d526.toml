@@ -1,0 +1,16 @@
+# contracts/mutations/d526.toml
+# A repository secret is stored only under a declared name, from stdin, never shown (D.526).
+
+[[mutants]]
+id = "undeclared-allowed"
+file = "policies/runs/secrets_set/secrets_set.rego"
+before = "\tnot request.name in request.declared"
+after = "\tnot request.name"
+killers = ["tests/test_secrets_set.py::test_an_undeclared_secret_name_is_refused"]
+
+[[mutants]]
+id = "value-echoed"
+file = "scripts/secrets_set.py"
+before = '    message = f"{request.name} stored from stdin"'
+after = '    message = f"{request.name} stored: {value}"'
+killers = ["tests/test_secrets_set.py::test_a_declared_secret_is_stored_from_stdin_and_never_echoed"]

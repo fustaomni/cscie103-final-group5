@@ -15,10 +15,13 @@ IdLedger, PlanTrace -- before any file is written; any failure writes nothing.
 
 from __future__ import annotations
 
+import fcntl
 import json
+import os
 import sys
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
 import tomlkit
@@ -28,6 +31,7 @@ from tomlkit.toml_document import TOMLDocument
 
 from command_outcome import CommandOutcome
 from contract_base import Contract, from_document
+from git_observe import GitObservationFailure, common_dir
 from gitenv import git
 from plan_models import IdLedger, PlanTrace, ProjectPlan
 from plan_proofs import declares_proof
@@ -36,6 +40,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PLAN = Path("context") / "plan.toml"
 IDS = Path("context") / "plan-ids.toml"
 TRACE = Path("context") / "plan-trace.toml"
+# EVERY ID THIS CLONE HAS ISSUED, IN THE DIRECTORY ALL ITS WORKTREES SHARE (D.162).
+RESERVED = "plan-reservations"
 
 
 class _Trace(Contract):
@@ -122,6 +128,23 @@ def _array(document: TOMLDocument, key: str) -> Array:
     return found
 
 
+def _extendable(document: TOMLDocument, key: str) -> bool:
+    """Whether key holds a list the plan writers produce: [[key]] tables or an inline array."""
+    return isinstance(document.get(key), (AoT, Array))
+
+
+def _extend(document: TOMLDocument, key: str, entry: dict[str, JsonValue]) -> None:
+    """One entry joins the list in the shape the file holds it (A.7, ported from D.270)."""
+    found = document[key]
+    if isinstance(found, AoT):
+        table = tomlkit.table()
+        for name, value in entry.items():
+            table[name] = _value(value)
+        found.append(table)
+    else:
+        _array(document, key).add_line(_value(entry), indent="  ")
+
+
 def _steps(document: TOMLDocument) -> AoT:
     found = document["steps"]
     if not isinstance(found, AoT):
@@ -193,10 +216,71 @@ def _issued_elsewhere(root: Path) -> dict[str, str] | None:
     return found
 
 
+def _common(root: Path) -> Path | None:
+    """The clone's common directory, which every worktree shares; None outside git (D.162)."""
+    found = common_dir(root)
+    return None if isinstance(found, GitObservationFailure) else found
+
+
+@contextmanager
+def _locked(common: Path | None) -> Iterator[None]:
+    """ONE WRITER AT A TIME (D.162): the lock spans the read, every check and the write."""
+    if common is None:
+        yield
+        return
+    with (common / "plan-edit.lock").open("a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def _reserved(common: Path | None, ids: Sequence[str]) -> list[str]:
+    """Every id another worktree of this clone has already issued (D.162)."""
+    if common is None:
+        return []
+    return [new for new in ids if (common / RESERVED / new).exists()]
+
+
+def _reserve(common: Path | None, ids: Sequence[str]) -> None:
+    """Each id just issued, reserved for the whole clone."""
+    if common is None:
+        return
+    (common / RESERVED).mkdir(exist_ok=True)
+    for new in ids:
+        (common / RESERVED / new).touch()
+
+
+def _write_all(root: Path, rendered: dict[Path, str], before: dict[Path, bytes]) -> str | None:
+    """Every file replaced, or every one restored, so the three never disagree (D.162)."""
+    done: list[Path] = []
+    for relative, text in rendered.items():
+        staged = root / relative.with_name(relative.name + ".new")
+        try:
+            staged.write_text(text, encoding="utf-8")
+            os.replace(staged, root / relative)
+        except OSError as failure:
+            staged.unlink(missing_ok=True)
+            for kept in done:
+                (root / kept).write_bytes(before[kept])
+            return f"{relative}: {failure}"
+        done.append(relative)
+    return None
+
+
 def add(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """plan:add <spec> -- threads, steps, their ids and one trace entry, all or nothing."""
     spec = from_document(AddSpec, tomllib.loads(_spec_text(argv, "add")))
+    common = _common(root)
+    with _locked(common):
+        return _add(spec, root, common)
+
+
+def _add(spec: AddSpec, root: Path, common: Path | None) -> int:
+    """The add itself, under the clone's lock."""
     documents = {relative: _parse(root, relative) for relative in (PLAN, IDS, TRACE)}
+    before = {relative: (root / relative).read_bytes() for relative in (PLAN, IDS, TRACE)}
     planned = {str(step["id"]) for step in _steps(documents[PLAN])}
     issued = {str(entry["id"]) for entry in _array(documents[IDS], "issued")}
     if not spec.steps and not spec.decisions:
@@ -246,6 +330,10 @@ def add(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
             f"already issued on another branch: {named}",
             {"taken": clashing},
         )
+    reserved = _reserved(common, new_ids)
+    if reserved:
+        message = f"reserved by another worktree of this clone: {', '.join(reserved)}"
+        return _report("plan:add", "refused", "id_reserved", message, {"taken": list(reserved)})
     existing = {str(thread["id"]) for thread in _array(documents[PLAN], "threads")}
     declared = [str(thread.get("id", "")) for thread in spec.threads]
     reused = sorted(set(declared) & existing)
@@ -309,8 +397,16 @@ def add(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
             str(error).splitlines()[0],
             {"ids": list(new_ids), "errors": _errors(error)},
         )
-    for relative, text in rendered.items():
-        (root / relative).write_text(text, encoding="utf-8")
+    changed = [
+        str(relative) for relative, read in before.items() if (root / relative).read_bytes() != read
+    ]
+    if changed:
+        message = f"changed since it was read: {', '.join(changed)}"
+        return _report("plan:add", "refused", "plan_changed", message, {"changed": list(changed)})
+    failure = _write_all(root, rendered, before)
+    if failure is not None:
+        return _report("plan:add", "refused", "write_failed", failure, {"ids": list(new_ids)})
+    _reserve(common, new_ids)
     return _report(
         "plan:add",
         "success",
@@ -392,6 +488,17 @@ def record(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """plan:record <spec> -- sources, and candidates mapped to planned steps or declared not."""
     spec = from_document(TraceSpec, tomllib.loads(_spec_text(argv, "record")))
     documents = {relative: _parse(root, relative) for relative in (PLAN, TRACE)}
+    # A TRACE THIS WRITER CANNOT EXTEND IS REFUSED FIRST, before anything else reads it (A.7).
+    keys = ("sources", "candidates")
+    unextendable = [key for key in keys if not _extendable(documents[TRACE], key)]
+    if unextendable:
+        return _report(
+            "plan:record",
+            "refused",
+            "trace_unextendable",
+            f"cannot extend: {', '.join(unextendable)}",
+            {"keys": list(unextendable)},
+        )
     planned = {str(step["id"]) for step in _steps(documents[PLAN])}
     named = {step for candidate in spec.candidates for step in _mapped(candidate)}
     unplanned = sorted(named - planned)
@@ -417,9 +524,9 @@ def record(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
             {"repeated": list(listed)},
         )
     for source in spec.sources:
-        _array(documents[TRACE], "sources").add_line(_value(source), indent="  ")
+        _extend(documents[TRACE], "sources", source)
     for candidate in spec.candidates:
-        _array(documents[TRACE], "candidates").add_line(_value(candidate), indent="  ")
+        _extend(documents[TRACE], "candidates", candidate)
     try:
         rendered = _validated(documents)
     except ValidationError as error:

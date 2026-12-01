@@ -1,0 +1,79 @@
+{
+  "ids": [
+    "collaborators-request/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Declared": {
+        "additionalProperties": false,
+        "description": "One collaborator the project declares: a GitHub username and the permission it holds.",
+        "properties": {
+          "github": {
+            "title": "Github",
+            "type": "string"
+          },
+          "permission": {
+            "enum": [
+              "pull",
+              "triage",
+              "push",
+              "maintain",
+              "admin"
+            ],
+            "title": "Permission",
+            "type": "string"
+          }
+        },
+        "required": [
+          "github",
+          "permission"
+        ],
+        "title": "Declared",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "collaborators-request/v1: the declared list and what it proposes, judged by policy.",
+    "properties": {
+      "contract": {
+        "const": "collaborators-request/v1",
+        "default": "collaborators-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "items": {
+          "$ref": "#/$defs/Declared"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "execute": {
+        "title": "Execute",
+        "type": "boolean"
+      },
+      "invitations": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Invitations",
+        "type": "array"
+      },
+      "removals": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Removals",
+        "type": "array"
+      }
+    },
+    "required": [
+      "declared",
+      "invitations",
+      "removals",
+      "execute"
+    ],
+    "title": "ApplyRequest",
+    "type": "object"
+  }
+}

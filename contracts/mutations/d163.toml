@@ -1,0 +1,16 @@
+# contracts/mutations/d163.toml
+# D.163: who logs in and who leaves is the login policy's decision from the evidence.
+
+[[mutants]]
+id = "validity-ignored"
+file = "policies/runs/auth_login/auth_login.rego"
+before = "\tseen.host == profile.host\n\tseen.valid\n"
+after = "\tseen.host == profile.host\n"
+killers = ["tests/test_auth_login.py::test_the_profiles_to_log_in_and_remove_are_decided_by_policy"]
+
+[[mutants]]
+id = "stale-never-decided"
+file = "policies/runs/auth_login/auth_login.rego"
+before = "\tnot _declared(seen.name)"
+after = "\tfalse"
+killers = ["tests/test_auth_login.py::test_the_profiles_to_log_in_and_remove_are_decided_by_policy"]

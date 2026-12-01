@@ -75,7 +75,14 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
-from pydantic import ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import (
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 from command_outcome import CommandOutcome
 from contract_base import Contract, Reading, from_document
@@ -212,6 +219,16 @@ PASSING_CONCLUSIONS = frozenset(
     {CheckConclusion.SUCCESS, CheckConclusion.NEUTRAL, CheckConclusion.SKIPPED}
 )
 
+# A COMMIT STATUS SETTLES BY ITS STATE (D.517): success passes, failure and error fail, pending
+# and expected keep the wait open. Any other state fails validation, as an unknown conclusion does.
+STATUS_CONCLUSIONS: dict[str, CheckConclusion | None] = {
+    "SUCCESS": CheckConclusion.SUCCESS,
+    "FAILURE": CheckConclusion.FAILURE,
+    "ERROR": CheckConclusion.FAILURE,
+    "PENDING": None,
+    "EXPECTED": None,
+}
+
 
 class MergeState(StrEnum):
     """GitHub's mergeStateStatus: exactly these eight values (D.19).
@@ -251,6 +268,22 @@ class Check(Reading):
         ONE representation, while an unrecognised non-empty value still fails.
         """
         return None if value == "" else value
+
+    @model_validator(mode="before")
+    @classmethod
+    def a_status_reads_as_a_check(cls, value: object) -> object:
+        """A commit status is named by its context and settled by its state (D.517).
+
+        statusCheckRollup is a union: a StatusContext carries context and state, never name and
+        conclusion, so read as a check run it was nameless and never settled.
+        """
+        if not isinstance(value, dict) or "context" not in value:
+            return value
+        state = str(value.get("state", ""))
+        if state not in STATUS_CONCLUSIONS:
+            raise ValueError(f"unknown commit status state: {state!r}")
+        conclusion = STATUS_CONCLUSIONS[state]
+        return {"name": value["context"], "conclusion": conclusion.value if conclusion else None}
 
 
 class PullRequest(Reading):
@@ -888,6 +921,92 @@ def verify_lineage(landed: MergeCommit, head: str) -> MergeCommit:
     return landed
 
 
+# THE GATE WORKFLOW A QUEUE'S REF IS DISPATCHED ON (D.518), as ci:dispatch dispatches a head.
+GATE_WORKFLOW = "ci.yml"
+
+
+class _RefObject(Reading):
+    sha: str
+
+
+class _QueueRef(Reading):
+    model_config = ConfigDict(populate_by_name=True)
+
+    ref: str
+    target: _RefObject = Field(alias="object")
+
+
+class _Runs(Reading):
+    total_count: int
+
+
+_QUEUE_REFS = TypeAdapter(tuple[_QueueRef, ...])
+
+
+def dispatch_queue_gate(number: int, base: str, grace: float = CHECKS_APPEAR_TIMEOUT) -> bool:
+    """Dispatch the gate on the merge queue's own ref when no run appears there (D.518).
+
+    Where GitHub creates no merge_group run, the queue waits out its check timeout on a commit
+    nothing gates. A run on the queue's commit, GitHub's or a dispatch's, is the gate: only when
+    none has appeared within the grace is ci.yml dispatched there, once. True when this
+    dispatched; False when a run was there, or no queue ref appeared to dispatch on.
+    """
+    prefix = f"gh-readonly-queue/{base}/pr-{number}-"
+    deadline = time.monotonic() + CHECKS_APPEAR_TIMEOUT + grace
+    first_seen: float | None = None
+    while time.monotonic() < deadline:
+        found = _QUEUE_REFS.validate_json(
+            gh_read("api", f"repos/{{owner}}/{{repo}}/git/matching-refs/heads/{prefix}")
+        )
+        if found:
+            ref = found[-1].ref.removeprefix("refs/heads/")
+            runs_path = f"repos/{{owner}}/{{repo}}/actions/runs?head_sha={found[-1].target.sha}"
+            if _Runs.model_validate_json(gh_read("api", runs_path)).total_count:
+                return False
+            now = time.monotonic()
+            first_seen = now if first_seen is None else first_seen
+            if now - first_seen >= grace:
+                gh("workflow", "run", GATE_WORKFLOW, "--ref", ref)
+                print(f"no run on {ref}: dispatched the gate there")
+                return True
+        time.sleep(poll_delay())
+    print(f"#{number}: no merge queue ref appeared to dispatch the gate on", file=sys.stderr)
+    return False
+
+
+class _Head(Reading):
+    model_config = ConfigDict(populate_by_name=True)
+
+    branch: str = Field(alias="headRefName")
+    sha: str = Field(alias="headRefOid")
+
+
+def dispatch_head_gate(number: int | None = None, grace: float = CHECKS_APPEAR_TIMEOUT) -> bool:
+    """Dispatch the gate on a pull request's head when no gate run registers there (F.111).
+
+    An app's check can register first and end the wait for checks to appear while the required
+    quality gate never started. A dispatched run's own checks never count for a pull request, so
+    the dispatched gate posts its verdict as the quality gate commit status instead (F.4). When
+    no ci.yml run exists on the head commit after the grace, ci.yml is dispatched on the head
+    branch, once, and that is reported.
+    """
+    named = () if number is None else (str(number),)
+    head = _Head.model_validate_json(
+        gh_read("pr", "view", *named, "--json", "headRefName,headRefOid")
+    )
+    runs_path = (
+        f"repos/{{owner}}/{{repo}}/actions/workflows/{GATE_WORKFLOW}/runs?head_sha={head.sha}"
+    )
+    deadline = time.monotonic() + grace
+    while not _Runs.model_validate_json(gh_read("api", runs_path)).total_count:
+        if time.monotonic() >= deadline:
+            gh("workflow", "run", GATE_WORKFLOW, "--ref", head.branch)
+            print(f"no gate run on {head.sha[:12]}: dispatched the gate on {head.branch}")
+            return True
+        time.sleep(poll_delay())
+    return False
+
+
 def merge_when_green(number: int | None = None) -> MergeResult | None:
     """Observe, verify, act, observe the result.
 
@@ -896,6 +1015,8 @@ def merge_when_green(number: int | None = None) -> MergeResult | None:
     """
     if not wait_for_checks_to_register(time.monotonic() + CHECKS_APPEAR_TIMEOUT, *_named(number)):
         raise SystemExit(f"no checks registered within {CHECKS_APPEAR_TIMEOUT}s")
+    # AN APP'S CHECK IS NOT THE GATE (F.111): a head with no gate run gets one dispatched.
+    dispatch_head_gate(number)
 
     observed = wait_for_checks(time.monotonic() + CHECKS_COMPLETE_TIMEOUT, *_named(number))
     if observed.is_terminal:
@@ -915,6 +1036,7 @@ def merge_when_green(number: int | None = None) -> MergeResult | None:
         else:
             enqueue(target)
             print(f"enqueued #{observed.number} at {target.head[:12]}; waiting for the queue")
+        dispatch_queue_gate(observed.number, observed.base)
         landed = verify_lineage(await_queued_merge(observed.number), target.head)
         message = "merged by the merge queue as a merge commit"
         print(f"merged {landed.oid[:12]}: {message}")

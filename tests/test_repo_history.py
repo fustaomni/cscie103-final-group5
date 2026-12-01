@@ -14,6 +14,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from repo_history import history, main
 
 
@@ -86,3 +88,43 @@ def test_the_limit_is_respected(tmp_path: Path) -> None:
 
 def test_an_unknown_revision_is_refused() -> None:
     assert main(["no-such-revision-anywhere"]) == 2
+
+
+def test_the_resolved_commit_is_recorded(tmp_path: Path) -> None:
+    """D.268: the read names the commit its revision resolved to."""
+    read = history(_repo(tmp_path), "HEAD", 10)
+    assert read.resolved == read.commits[0].sha, read
+
+
+def test_a_failed_file_listing_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """D.268: a commit whose files git could not list is refused, never shown with none."""
+    import repo_history
+
+    repo = _repo(tmp_path)
+    from gitenv import git as real
+
+    def git(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
+        if args[0] == "show":
+            return subprocess.CompletedProcess(list(args), 128, "", "fatal: bad object")
+        return real(*args, cwd=cwd)
+
+    monkeypatch.setattr(repo_history, "git", git)
+    with pytest.raises(ValueError, match="bad object"):
+        history(repo, "HEAD", 10)
+
+
+def test_a_truncated_read_says_so(tmp_path: Path) -> None:
+    """D.268: a limit that cut the history short is reported, never left to be guessed."""
+    repo = _repo(tmp_path)
+    assert history(repo, "HEAD", 1).truncated is True
+    assert history(repo, "HEAD", 10).truncated is False
+
+
+def test_a_second_page_continues_where_the_first_ended(tmp_path: Path) -> None:
+    """D.268: the first page names where the next begins, and the pages never overlap."""
+    repo = _repo(tmp_path)
+    first = history(repo, "HEAD", 1)
+    assert first.next is not None, first
+    second = history(repo, first.next, 1)
+    shown = [commit.subject for commit in (*first.commits, *second.commits)]
+    assert shown == ["feat: add b", "start"], shown

@@ -9,12 +9,16 @@ same contracts as plan:add, and a refusal writes nothing.
 
 from __future__ import annotations
 
+import json
 import shutil
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from contract_base import from_document
 from plan_edit import record
+from plan_init import write_day_one
 from plan_models import PlanTrace
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -104,3 +108,71 @@ def test_plan_record_is_declared_to_run_the_record_verb() -> None:
     """plan:trace already reports agreement; recording is its own task, checked by what it runs."""
     tasks = tomllib.loads((ROOT / "mise.toml").read_text(encoding="utf-8"))["tasks"]
     assert "plan_edit.py record" in str(tasks["plan:record"]["run"]), tasks["plan:record"]
+
+
+DAY_ONE_SPEC = "\n".join(
+    (
+        "[[sources]]",
+        'id = "RUNS"',
+        'title = "the run ledger"',
+        'locator = ".artifacts/runs/ledger.jsonl"',
+        "",
+        "[[candidates]]",
+        'source = "RUNS"',
+        'ref = "check:offline d4bd5695"',
+        'text = "all 19 gates passed"',
+        'maps_to = ["A.1"]',
+        "",
+    )
+)
+
+UNEXTENDABLE = "\n".join(
+    (
+        'contract = "plan-trace/v1"',
+        "candidates = [",
+        '  { source = "TEMPLATE", ref = "day one", text = "t", maps_to = ["A.1"] },',
+        "]",
+        'sources = { id = "TEMPLATE", title = "t", locator = "l" }',
+        "",
+    )
+)
+
+
+def _day_one(tmp_path: Path) -> Path:
+    """The files a generated project is born with, written by their real producer (D.61)."""
+    root = tmp_path / "born"
+    write_day_one(root)
+    return root
+
+
+def test_a_source_is_recorded_into_a_day_one_trace(tmp_path: Path) -> None:
+    """A.7: the [[sources]] a generated project is born with takes a new source."""
+    root = _day_one(tmp_path)
+    assert record([_spec(tmp_path, DAY_ONE_SPEC)], root=root) == 0
+    text = (root / FILES[2]).read_text(encoding="utf-8")
+    recorded = from_document(PlanTrace, tomllib.loads(text))
+    assert {s.id for s in recorded.sources} == {"TEMPLATE", "RUNS"}, recorded
+    pairs = {(c.source, c.ref) for c in recorded.candidates}
+    assert ("RUNS", "check:offline d4bd5695") in pairs, pairs
+
+
+def test_a_spec_source_is_validated_before_anything_is_written(tmp_path: Path) -> None:
+    """A.7: a source the trace contract refuses leaves the day-one files byte for byte."""
+    root = _day_one(tmp_path)
+    before = _bytes(root)
+    invalid = DAY_ONE_SPEC.replace('id = "RUNS"', 'id = "runs"')
+    assert invalid != DAY_ONE_SPEC
+    assert record([_spec(tmp_path, invalid)], root=root) == 2
+    assert _bytes(root) == before
+
+
+def test_a_trace_it_cannot_extend_is_refused_as_data(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A.7: a sources key in neither form is refused as data, never crashed on."""
+    root = _day_one(tmp_path)
+    (root / FILES[2]).write_text(UNEXTENDABLE, encoding="utf-8")
+    before = _bytes(root)
+    assert record([_spec(tmp_path, DAY_ONE_SPEC)], root=root) == 2
+    assert json.loads(capsys.readouterr().out)["code"] == "trace_unextendable"
+    assert _bytes(root) == before

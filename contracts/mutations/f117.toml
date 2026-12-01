@@ -1,0 +1,12 @@
+# contracts/mutations/f117.toml
+# README.md shows collaborators the plan's live status (F.117): the declared default branch is
+# changed, and the proof that verifies it against GitHub kills the mutant.
+
+[[mutants]]
+id = "default-branch-not-develop"
+file = "contracts/repository-settings.json"
+before = '"default_branch": "develop"'
+after = '"default_branch": "main"'
+killers = [
+  "tests/test_repo_check.py::test_the_default_branch_is_declared_and_verified",
+]

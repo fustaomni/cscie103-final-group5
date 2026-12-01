@@ -1,0 +1,21 @@
+# contracts/mutations/d499.toml
+# D.499: plan:trace judges the proof baseline from the merge-base, never develop's moving tip.
+
+[[mutants]]
+id = "baseline-read-at-the-tip"
+file = "scripts/plan_proofs.py"
+before = '    shown = git("show", f"{fork.stdout.strip()}:{BASELINE.as_posix()}", cwd=root)'
+after = '    shown = git("show", f"{UPSTREAM}:{BASELINE.as_posix()}", cwd=root)'
+killers = [
+  "tests/test_plan_baseline_merge_base.py::test_a_checkout_behind_its_base_is_not_refused_for_entries_the_base_removed",
+  "tests/test_plan_baseline_merge_base.py::test_an_entry_added_past_the_merge_base_is_the_only_one_refused",
+]
+
+[[mutants]]
+id = "merge-base-never-read"
+file = "scripts/plan_proofs.py"
+before = "    if fork.returncode != 0:"
+after = "    if fork.returncode == 0:"
+killers = [
+  "tests/test_plan_baseline_merge_base.py::test_an_entry_added_past_the_merge_base_is_the_only_one_refused",
+]

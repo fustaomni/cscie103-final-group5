@@ -1,0 +1,80 @@
+{
+  "ids": [
+    "material-joins/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "MaterialJoin": {
+        "additionalProperties": false,
+        "description": "One material join as declared: its type, unmatched policy, row rule, limit and grain.",
+        "properties": {
+          "grain": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Grain",
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "row_count": {
+            "minLength": 1,
+            "title": "Row Count",
+            "type": "string"
+          },
+          "type": {
+            "minLength": 1,
+            "title": "Type",
+            "type": "string"
+          },
+          "unmatched": {
+            "minLength": 1,
+            "title": "Unmatched",
+            "type": "string"
+          },
+          "unmatched_limit": {
+            "minimum": 0,
+            "title": "Unmatched Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "unmatched",
+          "row_count",
+          "unmatched_limit",
+          "grain"
+        ],
+        "title": "MaterialJoin",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "The committed declaration of every material join the run makes.",
+    "properties": {
+      "contract": {
+        "const": "material-joins/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "joins": {
+        "items": {
+          "$ref": "#/$defs/MaterialJoin"
+        },
+        "title": "Joins",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "joins"
+    ],
+    "title": "MaterialJoins",
+    "type": "object"
+  }
+}
