@@ -372,6 +372,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # PRICES ARE NON-ADDITIVE (B.38, GLD-003): runs.price_policy over contracts/price-policy.toml.
+    GateSpec(
+        name="price policy",
+        command=("uv", "run", "python", "scripts/price_policy.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # QUALITY ROUTING, ENFORCED (B.25, SLV-001): one disposition per rule, a backstop that fails
     # the job on an escaped row. Offline and quick; CI runs it too.
     GateSpec(
