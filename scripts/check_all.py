@@ -379,6 +379,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # THE EXTENDED PRODUCT ADDS A TABLE, NEVER ALTERS ONE (B.39, GLD-004): runs.extended_gold.
+    GateSpec(
+        name="extended gold",
+        command=("uv", "run", "python", "scripts/extended_gold.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # PRICES ARE NON-ADDITIVE (B.38, GLD-003): runs.price_policy over contracts/price-policy.toml.
     GateSpec(
         name="price policy",
