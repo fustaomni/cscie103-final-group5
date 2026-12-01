@@ -1,0 +1,80 @@
+# contracts/mutations/b34.toml
+# The frozen expected-coverage profile is gated before merge (B.34): each half of the gate and each
+# rule of runs.expected_coverage is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/expected_coverage.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_cov_001_pre.py::test_a_change_breaking_cov_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/expected_coverage.py"
+before = '        return _unjudged(f"{COVERAGE} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_cov_001_pre.py::test_a_malformed_coverage_profile_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/expected_coverage.py"),'
+after = 'command=("uv", "run", "python", "scripts/expected_coverage_unwired.py"),'
+killers = ["tests/test_cov_001_pre.py::test_the_expected_coverage_gate_runs_in_ci"]
+
+[[mutants]]
+id = "source-unchecked"
+file = "policies/runs/expected_coverage/expected_coverage.rego"
+before = 'e.built_from != "TRAINING_PERIOD_ONCE"'
+after = 'e.built_from == "never"'
+killers = ["tests/test_cov_001_pre.py::test_each_cov_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "hours-unchecked"
+file = "policies/runs/expected_coverage/expected_coverage.rego"
+before = 'e.local_day_hours != required_hours'
+after = 'e.local_day_hours == "never"'
+killers = ["tests/test_cov_001_pre.py::test_each_cov_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "dating-unchecked"
+file = "policies/runs/expected_coverage/expected_coverage.rego"
+before = 'e.effective_dating != required_dating'
+after = 'e.effective_dating == "never"'
+killers = ["tests/test_cov_001_pre.py::test_each_cov_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "changes-unchecked"
+file = "policies/runs/expected_coverage/expected_coverage.rego"
+before = 'e.row_changes != allowed_changes'
+after = 'e.row_changes == "never"'
+killers = ["tests/test_cov_001_pre.py::test_a_change_breaking_cov_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "path-unchecked"
+file = "policies/runs/expected_coverage/expected_coverage.rego"
+before = 'e.change_path != "REVIEWED_CONTRACT_PR"'
+after = 'e.change_path == "never"'
+killers = ["tests/test_cov_001_pre.py::test_each_cov_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "unexpected-unchecked"
+file = "policies/runs/expected_coverage/expected_coverage.rego"
+before = 'e.unexpected_unit != "REPORTED_COUNTED"'
+after = 'e.unexpected_unit == "never"'
+killers = ["tests/test_cov_001_pre.py::test_each_cov_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "absent-unchecked"
+file = "policies/runs/expected_coverage/expected_coverage.rego"
+before = 'e.absent_review_days != 7'
+after = 'e.absent_review_days == -1'
+killers = ["tests/test_cov_001_pre.py::test_each_cov_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "recompute-unchecked"
+file = "policies/runs/expected_coverage/expected_coverage.rego"
+before = 'e.recompute_diff_rows != 0'
+after = 'e.recompute_diff_rows == -1'
+killers = ["tests/test_cov_001_pre.py::test_each_cov_001_rule_refuses_its_own_breach"]
