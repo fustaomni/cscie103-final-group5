@@ -1,0 +1,3 @@
+code = "ERR_BATCH_OUTCOMES_RUBRIC"
+title = "The rubric is COMPLETE, PARTIAL, NOT_MET or PENDING"
+severity = "error"

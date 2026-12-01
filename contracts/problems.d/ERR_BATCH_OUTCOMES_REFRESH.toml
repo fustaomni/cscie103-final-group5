@@ -1,0 +1,3 @@
+code = "ERR_BATCH_OUTCOMES_REFRESH"
+title = "Refresh is REFRESHED, STALE or FAILED"
+severity = "error"

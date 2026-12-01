@@ -1,0 +1,3 @@
+code = "ERR_BATCH_OUTCOMES_IMPLIES"
+title = "Publication never implies security passed"
+severity = "error"

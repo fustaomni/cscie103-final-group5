@@ -1,0 +1,3 @@
+code = "ERR_BATCH_OUTCOMES_PUBLICATION"
+title = "Publication is PUBLISHED or REJECTED"
+severity = "error"

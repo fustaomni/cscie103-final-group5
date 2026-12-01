@@ -1,0 +1,3 @@
+code = "ERR_BATCH_OUTCOMES_FIELDS"
+title = "A batch reports six separate outcomes"
+severity = "error"

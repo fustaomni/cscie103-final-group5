@@ -1,0 +1,3 @@
+code = "ERR_BATCH_OUTCOMES_DATA"
+title = "Data correctness is PASSED or FAILED"
+severity = "error"
