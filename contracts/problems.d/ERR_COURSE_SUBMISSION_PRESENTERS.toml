@@ -1,3 +1,4 @@
+# contracts/problems.d/ERR_COURSE_SUBMISSION_PRESENTERS.toml
 code = "ERR_COURSE_SUBMISSION_PRESENTERS"
 title = "All six members present live"
 severity = "error"
