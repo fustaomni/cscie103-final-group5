@@ -3955,6 +3955,56 @@ title = "A mismatched copy never listed is deleted and rewritten"
 severity = "error"
 
 [[problems]]
+code = "ERR_RECORD_IDENTITY_KEYS"
+title = "A violation is keyed by record id and rule id"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_MODE"
+title = "Bronze parses in PERMISSIVE mode"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_PARTS"
+title = "A record id is its source, content SHA-256 and source row number"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RECOMPUTED"
+title = "The record id is never recomputed downstream"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RESCUE"
+title = "Unparsed values are rescued into _rescued_data"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RESCUED"
+title = "A batch holding rescued data raises before it is appended"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_SILVER"
+title = "Silver merges on the business key"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_TXN"
+title = "Idempotency comes from the keys, not txnAppId"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_WRITE"
+title = "A violation is written by MERGE, inserted only when not matched"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_WRITTEN"
+title = "The record id is written once, into bronze"
+severity = "error"
+
+[[problems]]
 code = "ERR_DAILY_COMPLETENESS_COMPLETE"
 title = "A day is COMPLETE only when received equals expected"
 severity = "error"

@@ -255,6 +255,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # RECORD IDENTITY, ENFORCED (B.21, ING-004): one id per record from bronze on, rescued data
+    # stops its batch, a violation is one keyed row. Offline and quick; CI runs it too.
+    GateSpec(
+        name="record identity",
+        command=("uv", "run", "python", "scripts/record_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="expected coverage",
         command=("uv", "run", "python", "scripts/expected_coverage.py"),
