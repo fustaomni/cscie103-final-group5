@@ -31,10 +31,10 @@ after = 'm.winner == "never"'
 killers = ["tests/test_slv_005_pre.py::test_each_slv_005_rule_refuses_its_own_breach"]
 
 [[mutants]]
-id = "tie-unchecked"
+id = "same-block-unchecked"
 file = "policies/runs/correction_winner/correction_winner.rego"
-before = 'm.tie_breaker != "DETERMINISTIC_SOURCE_SEQUENCE"'
-after = 'm.tie_breaker == "never"'
+before = 'm.same_block != "CONFLICTED_NEVER_PICKED"'
+after = 'm.same_block == "never"'
 killers = ["tests/test_slv_005_pre.py::test_each_slv_005_rule_refuses_its_own_breach"]
 
 [[mutants]]

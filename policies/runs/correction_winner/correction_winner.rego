@@ -18,15 +18,15 @@ deny contains denial if {
 }
 
 # METADATA
-# title: Ties are broken by a deterministic source sequence
+# title: Rows of one key in one block that disagree are all conflicted, none picked
 # custom:
-#   code: ERR_CORRECTION_WINNER_TIE
+#   code: ERR_CORRECTION_WINNER_SAME_BLOCK
 deny contains denial if {
 	m := input.correction_winner
-	m.tie_breaker != "DETERMINISTIC_SOURCE_SEQUENCE"
+	m.same_block != "CONFLICTED_NEVER_PICKED"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": "ties are broken by a deterministic source sequence",
+		"message": "rows of one key in one block that disagree are all conflicted, none picked",
 	}
 }
 

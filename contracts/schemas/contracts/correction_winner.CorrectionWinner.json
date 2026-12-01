@@ -1,6 +1,6 @@
 {
   "ids": [
-    "correction-winner/v1"
+    "correction-winner/v2"
   ],
   "json_schema": {
     "additionalProperties": false,
@@ -17,7 +17,7 @@
         "type": "string"
       },
       "contract": {
-        "const": "correction-winner/v1",
+        "const": "correction-winner/v2",
         "title": "Contract",
         "type": "string"
       },
@@ -31,9 +31,9 @@
         "title": "Late Rows",
         "type": "string"
       },
-      "tie_breaker": {
+      "same_block": {
         "minLength": 1,
-        "title": "Tie Breaker",
+        "title": "Same Block",
         "type": "string"
       },
       "winner": {
@@ -45,7 +45,7 @@
     "required": [
       "contract",
       "winner",
-      "tie_breaker",
+      "same_block",
       "late_rows",
       "correction",
       "as_of",

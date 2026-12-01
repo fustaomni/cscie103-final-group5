@@ -1,8 +1,8 @@
 # scripts/correction_winner.py
 """Enforce SLV-005's pair: the as-of correction winner (B.29).
 
-The declaration names how one identity's winner is chosen: the highest data_block_id, ties
-broken by a deterministic source sequence, late rows never overwriting a newer winner,
+The declaration names how one identity's winner is chosen: the highest data_block_id, every
+row conflicted when one block disagrees, late rows never overwriting a newer winner,
 corrections replacing the value they correct, as-of reads choosing among blocks at or before
 their cutoff, and a MERGE that updates only for a newer block. A change that loosens any of
 these is refused before it merges.
@@ -29,10 +29,10 @@ COMMAND = "correction-winner:gate"
 class CorrectionWinner(Contract):
     """The committed declaration of how one identity's as-of winner is chosen."""
 
-    CONTRACT_ID: ClassVar[str] = "correction-winner/v1"
-    contract: Literal["correction-winner/v1"]
+    CONTRACT_ID: ClassVar[str] = "correction-winner/v2"
+    contract: Literal["correction-winner/v2"]
     winner: str = Field(min_length=1)
-    tie_breaker: str = Field(min_length=1)
+    same_block: str = Field(min_length=1)
     late_rows: str = Field(min_length=1)
     correction: str = Field(min_length=1)
     as_of: str = Field(min_length=1)

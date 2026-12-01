@@ -19,9 +19,9 @@ from correction_winner import DECLARATION
 
 GATE = ("scripts/correction_winner.py",)
 DECLARED = (
-    'contract = "correction-winner/v1"\n'
+    'contract = "correction-winner/v2"\n'
     'winner = "HIGHEST_DATA_BLOCK_ID"\n'
-    'tie_breaker = "DETERMINISTIC_SOURCE_SEQUENCE"\n'
+    'same_block = "CONFLICTED_NEVER_PICKED"\n'
     'late_rows = "NEVER_OVERWRITE_NEWER"\n'
     'correction = "REPLACES_VALUE"\n'
     'as_of = "HIGHEST_BLOCK_AT_OR_BEFORE_CUTOFF"\n'
@@ -37,10 +37,10 @@ BREACHES = [
         id="block",
     ),
     pytest.param(
-        '"DETERMINISTIC_SOURCE_SEQUENCE"',
-        '"ANY_ROW"',
-        "ties are broken by a deterministic source sequence",
-        id="tie",
+        '"CONFLICTED_NEVER_PICKED"',
+        '"FIRST_ROW_PICKED"',
+        "rows of one key in one block that disagree are all conflicted, none picked",
+        id="same-block",
     ),
     pytest.param(
         '"NEVER_OVERWRITE_NEWER"',
