@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_AS_OF_FEATURES_ELIGIBLE.toml
+code = "ERR_AS_OF_FEATURES_ELIGIBLE"
+title = "Only rows at or before the feature cutoff block are eligible"
+severity = "error"
