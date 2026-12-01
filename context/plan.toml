@@ -260,8 +260,8 @@ done_when = [
 id = "B.5"
 title = "The two joins gold reads, train to prices on hour_local and train to gas prices on the date, are LEFT joins that keep the train row; the five join checks run in the pipeline and fail it when broken, with unmatched counts asserted exactly on the full load and by the span rule on a daily run (owner data-engineer-ingestion, backup data-engineer-platform, due Sat Nov 28)"
 thread = "B"
-depends_on = ["B.4", "C.4"]
-because = { "B.4" = "the incremental silver the joins build on", "C.4" = "the source contracts each join enforces" }
+depends_on = ["B.4"]
+because = { "B.4" = "the incremental silver the joins build on" }
 branch = "feature/silver-joins"
 done_when = [
   { kind = "proof", test = "tests/test_silver_joins.py::test_every_join_keeps_its_declared_row_count_and_unmatched_limit" },
@@ -334,8 +334,8 @@ done_when = [
 id = "B.12"
 title = "report_published is checked before the commit and replaced in one INSERT OVERWRITE: a contract-version precondition and a verify task (unique grain, totals, the staged rows equal to the fact joined to predictions by EXCEPT ALL in both directions, the dimensions, the filter binding) prevent a wrong publish; that the row filter and the grants survive the publish can be shown only in Unity Catalog, and no repository test proves it yet (the demo notebook's check F02 is the material for one) (owner data-engineer-ingestion, backup data-engineer-platform, due Sun Nov 29)"
 thread = "B"
-depends_on = ["B.8", "D.2"]
-because = { "B.8" = "the gold the report publishes", "D.2" = "the row filters the precondition checks" }
+depends_on = ["B.8"]
+because = { "B.8" = "the gold the report publishes" }
 branch = "feature/report-published"
 done_when = [
   { kind = "proof", test = "tests/test_report_published.py::test_a_mismatched_contract_version_is_rejected_before_any_commit" },
