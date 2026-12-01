@@ -1,10 +1,10 @@
 {
   "ids": [
-    "readme-check/v1"
+    "readme-check/v2"
   ],
   "json_schema": {
     "additionalProperties": false,
-    "description": "readme-check/v1: the committed README's digest beside its fresh render's.",
+    "description": "readme-check/v2: the committed README's digest beside its fresh render's.",
     "properties": {
       "committed": {
         "anyOf": [
@@ -18,10 +18,17 @@
         "title": "Committed"
       },
       "contract": {
-        "const": "readme-check/v1",
-        "default": "readme-check/v1",
+        "const": "readme-check/v2",
+        "default": "readme-check/v2",
         "title": "Contract",
         "type": "string"
+      },
+      "hand_written": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Hand Written",
+        "type": "array"
       },
       "rendered": {
         "title": "Rendered",
@@ -30,7 +37,8 @@
     },
     "required": [
       "committed",
-      "rendered"
+      "rendered",
+      "hand_written"
     ],
     "title": "ReadmeCheck",
     "type": "object"

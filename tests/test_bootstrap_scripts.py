@@ -76,7 +76,7 @@ def test_ci_runs_the_shell_bootstrap_on_linux_and_macos() -> None:
     workflow = ROOT / ".github" / "workflows" / "bootstrap.yml"
     jobs = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]
     matrix = jobs["bootstrap"]["strategy"]["matrix"]["os"]
-    assert set(matrix) == {"ubuntu-latest", "macos-latest"}, matrix
+    assert set(matrix) == {"ubuntu-latest", "ubuntu-24.04-arm", "macos-latest"}, matrix
     runs = [step.get("run", "") for step in nonempty(jobs["bootstrap"]["steps"])]
     assert "sh script/bootstrap.sh </dev/null" in runs, runs
     ruleset = (ROOT / "contracts" / "ruleset-develop-and-main.json").read_text(encoding="utf-8")

@@ -841,6 +841,18 @@ description = "Observe every worktree and long-lived branch as typed evidence, a
 # EVIDENCE AS DATA: repository-state/v1, verdicts as booleans, never console prose.
 run = "uv run --no-sync python scripts/repo_report.py"
 
+[tasks."run:detach"]
+description = "Start a declared task in its own session, judged by runs.run_detach, and report its id"
+# F.104 (the platform's D.428, D.701): the launch is judged before it starts and recorded.
+raw_args = true
+run = "uv run --no-sync python scripts/run_detach.py"
+
+[tasks."run:watch"]
+description = "Read a detached run back by its id, judged by runs.run_watch: running, or its exit code"
+# F.104 (the platform's D.428, D.701): an id run:detach never reported is refused.
+raw_args = true
+run = "uv run --no-sync python scripts/run_watch.py"
+
 [tasks."runs:verify"]
 description = "Verify the run ledger's hash chain is intact, and record the run"
 # A BROKEN CHAIN IS REFUSED AND NOT APPENDED TO, so the break stays visible.
@@ -1348,6 +1360,8 @@ description = "Store a repository secret the project declares, its value read fr
 # D.526: the name must be one contracts/secrets.toml declares, judged by policies/runs/secrets_set;
 # the value arrives on stdin, never as an argument, and nothing printed carries it.
 raw_args = true
+# F.115: mise reads no stdin for a task unless raw is set, so the value never arrived.
+raw = true
 run = "uv run --no-sync python scripts/secrets_set.py"
 
 # --- Repository configuration -------------------------------------------------
