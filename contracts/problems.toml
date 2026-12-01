@@ -3905,6 +3905,46 @@ title = "Validation runs inside the task's 60 min timeout"
 severity = "error"
 
 [[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_CANDIDATES"
+title = "The candidates are exactly the admitted, rejected and aliases"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_COMPLETE"
+title = "Admission completes only when every payload is materialized and ingested"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_DECISION"
+title = "A decision stays bound to its contract revision"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_FORCED"
+title = "A forced publish after a crash is rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_INCOMPLETE"
+title = "An admission-incomplete batch is never published"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_LATE"
+title = "A file landing after the listing waits for the next run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_LISTING"
+title = "admit_files lists landing/incoming once, at its start"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_PENDING"
+title = "Payloads pending recovery are reconciled apart"
+severity = "error"
+
+[[problems]]
 code = "ERR_NUMBERED_MATERIALIZATION_CHECKS"
 title = "The staged copy is checked by row count and SHA-256"
 severity = "error"

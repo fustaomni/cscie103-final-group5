@@ -249,6 +249,14 @@ GATES: tuple[GateSpec, ...] = (
     # ingestion code for an unapproved source cannot merge. Offline and quick; CI runs it too.
     # EXPECTED COVERAGE, ENFORCED (step, B.34): a frozen, versioned profile built once from the
     # training period, changed only by a reviewed PR, recomputing the past to 0 rows (COV-001).
+    # ADMISSION COMPLETENESS, ENFORCED (B.33, ING-008): one frozen listing per run; an
+    # admission-incomplete batch is never published. Offline and quick; CI runs it too.
+    GateSpec(
+        name="admission completeness",
+        command=("uv", "run", "python", "scripts/admission_completeness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="numbered materialization",
         command=("uv", "run", "python", "scripts/numbered_materialization.py"),
