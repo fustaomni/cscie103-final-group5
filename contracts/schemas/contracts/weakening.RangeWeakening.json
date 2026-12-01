@@ -1,0 +1,128 @@
+{
+  "ids": [
+    "test-weakening/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Weakening": {
+        "additionalProperties": false,
+        "description": "One way a range weakens the tests.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "removed_proof",
+              "new_skip",
+              "removed_mutant",
+              "changed_fixture"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "title": "Weakening",
+        "type": "object"
+      },
+      "WeakeningException": {
+        "additionalProperties": false,
+        "description": "One weakening declared on purpose: what, why, the approving step and when it lapses.",
+        "properties": {
+          "expires": {
+            "format": "date",
+            "title": "Expires",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "removed_proof",
+              "new_skip",
+              "removed_mutant",
+              "changed_fixture"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "reason",
+          "step",
+          "expires"
+        ],
+        "title": "WeakeningException",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "test-weakening/v1: a range's weakenings, its exceptions and the ref whose policy judges.",
+    "properties": {
+      "base": {
+        "title": "Base",
+        "type": "string"
+      },
+      "contract": {
+        "const": "test-weakening/v1",
+        "default": "test-weakening/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "exceptions": {
+        "items": {
+          "$ref": "#/$defs/WeakeningException"
+        },
+        "title": "Exceptions",
+        "type": "array"
+      },
+      "found": {
+        "items": {
+          "$ref": "#/$defs/Weakening"
+        },
+        "title": "Found",
+        "type": "array"
+      },
+      "head": {
+        "title": "Head",
+        "type": "string"
+      },
+      "policy_ref": {
+        "title": "Policy Ref",
+        "type": "string"
+      },
+      "today": {
+        "format": "date",
+        "title": "Today",
+        "type": "string"
+      }
+    },
+    "required": [
+      "base",
+      "head",
+      "today",
+      "policy_ref",
+      "found",
+      "exceptions"
+    ],
+    "title": "RangeWeakening",
+    "type": "object"
+  }
+}

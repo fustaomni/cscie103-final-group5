@@ -1,0 +1,22 @@
+# contracts/parser-parity.toml
+# ING-009 (B.22): the Python and Spark parsers read the shared fixture with one supported dialect,
+# compared as typed records keyed by source_row_number; differences lists any row they disagree on.
+contract = "parser-parity/v1"
+compared_by = "source_row_number"
+typed = true
+cases = [
+  "empty_fields", "quoted_commas", "embedded_quotes", "embedded_newlines",
+  "bom", "negative_decimals", "dst_times",
+]
+differences = []
+
+[dialect]
+delimiter = ","
+quote = '"'
+escape = '\\'
+header = true
+encoding = "UTF-8"
+multiline = true
+null_value = ""
+timestamp_format = "yyyy-MM-dd HH:mm:ss"
+decimal = "."

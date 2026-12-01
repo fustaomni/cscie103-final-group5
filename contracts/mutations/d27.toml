@@ -1,0 +1,59 @@
+# contracts/mutations/d27.toml
+# The dashboard publish declaration is gated before merge (D.27): each half of the gate and each
+# rule of runs.dashboard_publish is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/dashboard_publish.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_bi_003_pre.py::test_a_change_breaking_bi_003_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/dashboard_publish.py"
+before = '        return _unjudged(f"{PUBLISH} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_bi_003_pre.py::test_a_malformed_dashboard_publish_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/dashboard_publish.py"),'
+after = 'command=("uv", "run", "python", "scripts/dashboard_publish_unwired.py"),'
+killers = ["tests/test_bi_003_pre.py::test_the_dashboard_publish_gate_runs_in_ci"]
+
+[[mutants]]
+id = "permissions-unchecked"
+file = "policies/runs/dashboard_publish/dashboard_publish.rego"
+before = 'r.data_permissions != "individual"'
+after = 'r.data_permissions == "never"'
+killers = ["tests/test_bi_003_pre.py::test_a_change_breaking_bi_003_is_refused_before_merge"]
+
+[[mutants]]
+id = "cache-unchecked"
+file = "policies/runs/dashboard_publish/dashboard_publish.rego"
+before = 'r.cache_hours > 24'
+after = 'r.cache_hours > 99'
+killers = ["tests/test_bi_003_pre.py::test_each_bi_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "refresh-unchecked"
+file = "policies/runs/dashboard_publish/dashboard_publish.rego"
+before = 'r.refresh_identity != "job"'
+after = 'r.refresh_identity == "never"'
+killers = ["tests/test_bi_003_pre.py::test_each_bi_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "tile-unchecked"
+file = "policies/runs/dashboard_publish/dashboard_publish.rego"
+before = 'not "query_executed_at" in r.tile_fields'
+after = '"never" in r.tile_fields'
+killers = ["tests/test_bi_003_pre.py::test_each_bi_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "users-unchecked"
+file = "policies/runs/dashboard_publish/dashboard_publish.rego"
+before = 'checked < 2'
+after = 'checked < 1'
+killers = ["tests/test_bi_003_pre.py::test_each_bi_003_rule_refuses_its_own_breach"]

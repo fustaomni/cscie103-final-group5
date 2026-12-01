@@ -1,0 +1,59 @@
+# contracts/mutations/f35.toml
+# The fault-injection record is gated before merge (F.35): each half of the gate and each rule of
+# runs.retry_recovery is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/retry_recovery.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ops_004_pre.py::test_a_change_breaking_ops_004_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/retry_recovery.py"
+before = '        return _unjudged(f"{RECOVERY} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ops_004_pre.py::test_a_malformed_retry_recovery_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/retry_recovery.py"),'
+after = 'command=("uv", "run", "python", "scripts/retry_recovery_unwired.py"),'
+killers = ["tests/test_ops_004_pre.py::test_the_retry_recovery_gate_runs_in_ci"]
+
+[[mutants]]
+id = "clean-unchecked"
+file = "policies/runs/retry_recovery/retry_recovery.rego"
+before = 'not r.ends_equal_clean_run'
+after = 'r.ends_equal_clean_run == "never"'
+killers = ["tests/test_ops_004_pre.py::test_a_change_breaking_ops_004_is_refused_before_merge"]
+
+[[mutants]]
+id = "coverage-unchecked"
+file = "policies/runs/retry_recovery/retry_recovery.rego"
+before = 'not w in injected'
+after = 'w == "never"'
+killers = ["tests/test_ops_004_pre.py::test_each_ops_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "early-unchecked"
+file = "policies/runs/retry_recovery/retry_recovery.rego"
+before = 'r.complete_before_writes == true'
+after = 'r.complete_before_writes == "never"'
+killers = ["tests/test_ops_004_pre.py::test_each_ops_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "compares-unchecked"
+file = "policies/runs/retry_recovery/retry_recovery.rego"
+before = 'not c in r.retry_compares'
+after = 'c == "never"'
+killers = ["tests/test_ops_004_pre.py::test_each_ops_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "state-row-unchecked"
+file = "policies/runs/retry_recovery/retry_recovery.rego"
+before = 'r.retry_trusts_state_row == true'
+after = 'r.retry_trusts_state_row == "never"'
+killers = ["tests/test_ops_004_pre.py::test_each_ops_004_rule_refuses_its_own_breach"]
