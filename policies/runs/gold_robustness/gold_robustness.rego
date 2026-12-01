@@ -11,7 +11,10 @@ import rego.v1
 deny contains denial if {
 	m := input.gold_robustness
 	m.rerun_same_day != "SAME_ROW_COUNTS"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "a re-run of day N gives the same row counts"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "a re-run of day N gives the same row counts",
+	}
 }
 
 # METADATA
@@ -21,7 +24,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.gold_robustness
 	m.next_day != "ONLY_NEW_ROWS"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "day N+1 adds only new rows"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "day N+1 adds only new rows",
+	}
 }
 
 # METADATA
@@ -31,7 +37,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.gold_robustness
 	m.duplicate_input != "DROPPED_ON_BUSINESS_KEY"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "duplicate input rows are dropped on the business key"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "duplicate input rows are dropped on the business key",
+	}
 }
 
 # METADATA
@@ -41,7 +50,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.gold_robustness
 	m.changed_replay != "UPDATES_WITHOUT_DUPLICATE_KEYS"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "a changed replay updates gold with no duplicate keys"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "a changed replay updates gold with no duplicate keys",
+	}
 }
 
 # METADATA
@@ -51,7 +63,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.gold_robustness
 	m.merge_twice != "UNCHANGED"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "the gold MERGE run twice leaves gold unchanged"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "the gold MERGE run twice leaves gold unchanged",
+	}
 }
 
 # METADATA
@@ -61,7 +76,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.gold_robustness
 	m.merge_schema != "OFF"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "mergeSchema is off on every write"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "mergeSchema is off on every write",
+	}
 }
 
 # METADATA
@@ -71,7 +89,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.gold_robustness
 	m.undeclared_column != "BRONZE_FAILS"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "an undeclared new column fails bronze"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "an undeclared new column fails bronze",
+	}
 }
 
 # METADATA
@@ -81,7 +102,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.gold_robustness
 	m.correction_order != "IDENTICAL_SILVER"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "two corrections replayed in either file order give identical silver"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "two corrections replayed in either file order give identical silver",
+	}
 }
 
 # METADATA
@@ -91,5 +115,8 @@ deny contains denial if {
 deny contains denial if {
 	m := input.gold_robustness
 	m.same_block_tie != "QUARANTINED"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "a same-block tie with different values goes to silver_quarantine"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "a same-block tie with different values goes to silver_quarantine",
+	}
 }
