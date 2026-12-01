@@ -1,0 +1,11 @@
+# contracts/price-policy.toml
+# GLD-003 (B.38): prices are non-additive in gold. An hourly electricity price is one value per
+# hour, never summed or averaged across segment rows; a daily price averages one price per hour of
+# the day; a gas price is taken on its own day, never by fact-row count; doubling the segments with
+# identical prices leaves every reported price unchanged while energy totals change (timeline, page 10).
+contract = "price-policy/v1"
+hourly_electricity_price = "ONE_VALUE_PER_HOUR"
+across_segments = "NEVER_SUMMED_OR_AVERAGED"
+daily_electricity_price = "AVG_OF_ONE_PRICE_PER_HOUR"
+gas_price = "ITS_OWN_DAY_NEVER_BY_ROW_COUNT"
+doubled_segments = "PRICE_UNCHANGED"

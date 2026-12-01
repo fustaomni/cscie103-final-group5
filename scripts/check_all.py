@@ -314,6 +314,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # SPLIT BY TIME, BEATEN BY A SEASONAL NAIVE BASELINE (E.13, ML-003): runs.temporal_split.
+    GateSpec(
+        name="temporal split",
+        command=("uv", "run", "python", "scripts/temporal_split.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="load-bearing order",
         command=("uv", "run", "python", "scripts/load_bearing_order.py"),
@@ -372,6 +379,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # PRICES ARE NON-ADDITIVE (B.38, GLD-003): runs.price_policy over contracts/price-policy.toml.
+    GateSpec(
+        name="price policy",
+        command=("uv", "run", "python", "scripts/price_policy.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # QUALITY ROUTING, ENFORCED (B.25, SLV-001): one disposition per rule, a backstop that fails
     # the job on an escaped row. Offline and quick; CI runs it too.
     GateSpec(
@@ -398,6 +412,13 @@ GATES: tuple[GateSpec, ...] = (
         name="names",
         command=("uv", "run", "python", "scripts/no_names.py"),
         runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    # GOLD SURVIVES RE-RUNS AND REPLAYS (B.40, GLD-005): runs.gold_robustness over its declaration.
+    GateSpec(
+        name="gold robustness",
+        command=("uv", "run", "python", "scripts/gold_robustness.py"),
+        runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
     GateSpec(

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRICE_POLICY_SEGMENTS.toml
+code = "ERR_PRICE_POLICY_SEGMENTS"
+title = "A price is never summed or averaged across segment rows"
+severity = "error"
