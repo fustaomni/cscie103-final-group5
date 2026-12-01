@@ -3935,6 +3935,181 @@ title = "Validation runs inside the task's 60 min timeout"
 severity = "error"
 
 [[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_CANDIDATES"
+title = "The candidates are exactly the admitted, rejected and aliases"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_COMPLETE"
+title = "Admission completes only when every payload is materialized and ingested"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_DECISION"
+title = "A decision stays bound to its contract revision"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_FORCED"
+title = "A forced publish after a crash is rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_INCOMPLETE"
+title = "An admission-incomplete batch is never published"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_LATE"
+title = "A file landing after the listing waits for the next run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_LISTING"
+title = "admit_files lists landing/incoming once, at its start"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_PENDING"
+title = "Payloads pending recovery are reconciled apart"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_CHECKS"
+title = "The staged copy is checked by row count and SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_CONCURRENCY"
+title = "admit_files and ingest_silver run in one job with at most 1 concurrent run"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_INGESTED"
+title = "A payload is ingested only when bronze holds exactly its n rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_LISTED"
+title = "A mismatched copy already listed fails with an alert"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_NUMBERING"
+title = "Each physical record is numbered in source_row_number"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_OVERWRITE"
+title = "A monitored file is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_PATH"
+title = "The final copy is named by its content SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_RETRY"
+title = "A retry compares both checksums and the bronze count"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_STAGING"
+title = "The numbered copy is built in a staging volume no reader monitors"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_UNLISTED"
+title = "A mismatched copy never listed is deleted and rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_KEYS"
+title = "A violation is keyed by record id and rule id"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_MODE"
+title = "Bronze parses in PERMISSIVE mode"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_PARTS"
+title = "A record id is its source, content SHA-256 and source row number"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RECOMPUTED"
+title = "The record id is never recomputed downstream"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RESCUE"
+title = "Unparsed values are rescued into _rescued_data"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RESCUED"
+title = "A batch holding rescued data raises before it is appended"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_SILVER"
+title = "Silver merges on the business key"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_TXN"
+title = "Idempotency comes from the keys, not txnAppId"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_WRITE"
+title = "A violation is written by MERGE, inserted only when not matched"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_WRITTEN"
+title = "The record id is written once, into bronze"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_DISPOSITIONS"
+title = "Each quality rule has one primary disposition at one enforcement point"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_ESCAPED"
+title = "A row escaping routing fails the job"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_GOLD"
+title = "Row-filtered gold is guarded by NOT NULL and an assertion task"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_QUARANTINE"
+title = "A row breaking a rule is quarantined at the silver write"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_RECORDED"
+title = "Each run records its routing outcome"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_REJECT"
+title = "A bad file is rejected at admit_files, before bronze"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_SILVER"
+title = "Silver carries NOT NULL and CHECK as the routing backstop"
+severity = "error"
+
+[[problems]]
 code = "ERR_DAILY_COMPLETENESS_COMPLETE"
 title = "A day is COMPLETE only when received equals expected"
 severity = "error"
