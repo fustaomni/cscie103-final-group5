@@ -3905,6 +3905,56 @@ title = "Validation runs inside the task's 60 min timeout"
 severity = "error"
 
 [[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_CHECKS"
+title = "The staged copy is checked by row count and SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_CONCURRENCY"
+title = "admit_files and ingest_silver run in one job with at most 1 concurrent run"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_INGESTED"
+title = "A payload is ingested only when bronze holds exactly its n rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_LISTED"
+title = "A mismatched copy already listed fails with an alert"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_NUMBERING"
+title = "Each physical record is numbered in source_row_number"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_OVERWRITE"
+title = "A monitored file is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_PATH"
+title = "The final copy is named by its content SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_RETRY"
+title = "A retry compares both checksums and the bronze count"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_STAGING"
+title = "The numbered copy is built in a staging volume no reader monitors"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_UNLISTED"
+title = "A mismatched copy never listed is deleted and rewritten"
+severity = "error"
+
+[[problems]]
 code = "ERR_DAILY_COMPLETENESS_COMPLETE"
 title = "A day is COMPLETE only when received equals expected"
 severity = "error"
