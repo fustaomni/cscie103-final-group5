@@ -4250,6 +4250,36 @@ title = "The same key with a lower data_block_id is SUPERSEDED"
 severity = "error"
 
 [[problems]]
+code = "ERR_CORRECTION_WINNER_APPLY"
+title = "Silver applies the winner with a MERGE only when the incoming block is newer"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_AS_OF"
+title = "An as-of read returns the winner among blocks at or before its cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_BLOCK"
+title = "The winner is the row with the highest data_block_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_CORRECTION"
+title = "A correction replaces the value it corrects, never adds to it"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_LATE"
+title = "A late or replayed row never overwrites a newer winner"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_SAME_BLOCK"
+title = "Rows of one key in one block that disagree are all conflicted, none picked"
+severity = "error"
+
+[[problems]]
 code = "ERR_RECORD_IDENTITY_KEYS"
 title = "A violation is keyed by record id and rule id"
 severity = "error"

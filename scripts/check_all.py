@@ -336,6 +336,12 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    GateSpec(
+        name="correction winner",
+        command=("uv", "run", "python", "scripts/correction_winner.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # QUALITY ROUTING, ENFORCED (B.25, SLV-001): one disposition per rule, a backstop that fails
     # the job on an escaped row. Offline and quick; CI runs it too.
     GateSpec(
