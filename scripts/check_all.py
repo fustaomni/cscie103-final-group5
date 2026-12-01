@@ -252,6 +252,12 @@ GATES: tuple[GateSpec, ...] = (
     # SNAPSHOT MANIFEST, ENFORCED (F.30, INT-004): one manifest per batch, read by version; a
     # stale snapshot is never published. Offline and quick; CI runs it too.
     GateSpec(
+        name="course submission",
+        command=("uv", "run", "python", "scripts/course_submission.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="snapshot manifest",
         command=("uv", "run", "python", "scripts/snapshot_manifest.py"),
         runs_in_hooks=False,
@@ -311,6 +317,13 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="bundle names",
         command=("uv", "run", "python", "scripts/bundle_names.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # A REGISTERED RUN IS REPRODUCIBLE (E.14, ML-004): runs.model_reproducibility.
+    GateSpec(
+        name="model reproducibility",
+        command=("uv", "run", "python", "scripts/model_reproducibility.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -376,6 +389,13 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="merge correctness",
         command=("uv", "run", "python", "scripts/merge_correctness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE EXTENDED PRODUCT ADDS A TABLE, NEVER ALTERS ONE (B.39, GLD-004): runs.extended_gold.
+    GateSpec(
+        name="extended gold",
+        command=("uv", "run", "python", "scripts/extended_gold.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -637,6 +657,12 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="current state conservation",
         command=("uv", "run", "python", "scripts/current_state_conservation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="batch outcomes",
+        command=("uv", "run", "python", "scripts/batch_outcomes.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
