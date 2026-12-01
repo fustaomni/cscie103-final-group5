@@ -321,6 +321,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # A REGISTERED RUN IS REPRODUCIBLE (E.14, ML-004): runs.model_reproducibility.
+    GateSpec(
+        name="model reproducibility",
+        command=("uv", "run", "python", "scripts/model_reproducibility.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # SPLIT BY TIME, BEATEN BY A SEASONAL NAIVE BASELINE (E.13, ML-003): runs.temporal_split.
     GateSpec(
         name="temporal split",
@@ -383,6 +390,13 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="merge correctness",
         command=("uv", "run", "python", "scripts/merge_correctness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE EXTENDED PRODUCT ADDS A TABLE, NEVER ALTERS ONE (B.39, GLD-004): runs.extended_gold.
+    GateSpec(
+        name="extended gold",
+        command=("uv", "run", "python", "scripts/extended_gold.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),

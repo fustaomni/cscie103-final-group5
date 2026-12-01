@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUBRIC_STATE_UNDECLARED.toml
+code = "ERR_RUBRIC_STATE_UNDECLARED"
+title = "A rubric line holds only declared states"
+severity = "error"
