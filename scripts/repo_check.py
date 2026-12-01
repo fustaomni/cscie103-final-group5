@@ -16,7 +16,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import ClassVar, Literal
 
-from pydantic import Field, StrictBool
+from pydantic import Field, StrictBool, StrictStr
 
 from check_ruleset import Gh, _asked, _gh, _read
 from command_outcome import announce
@@ -34,13 +34,15 @@ DECLARED = ROOT / "contracts" / "repository-settings.json"
 
 
 class MergeSettings(Contract):
-    """The five merge settings the repository must hold, strictly typed."""
+    """The merge settings and the default branch the repository must hold, strictly typed."""
 
     allow_auto_merge: StrictBool
     allow_merge_commit: StrictBool
     allow_squash_merge: StrictBool
     allow_rebase_merge: StrictBool
     delete_branch_on_merge: StrictBool
+    # F.117: GitHub shows the default branch's README, which is rendered on develop.
+    default_branch: StrictStr
 
 
 class SettingsFile(Contract):
@@ -61,6 +63,7 @@ class _Observed(Reading):
     allow_squash_merge: StrictBool | None = None
     allow_rebase_merge: StrictBool | None = None
     delete_branch_on_merge: StrictBool | None = None
+    default_branch: StrictStr | None = None
 
 
 class SettingsState(Contract):
@@ -70,7 +73,7 @@ class SettingsState(Contract):
 
     contract: Literal["repository-settings-state/v1"] = "repository-settings-state/v1"
     declared: MergeSettings
-    observed: dict[str, bool | None]
+    observed: dict[str, bool | str | None]
 
 
 def declared(path: Path = DECLARED) -> MergeSettings:
