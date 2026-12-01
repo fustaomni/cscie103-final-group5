@@ -263,6 +263,12 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    GateSpec(
+        name="forecast eligibility",
+        command=("uv", "run", "python", "scripts/forecast_eligibility.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # ADMISSION COMPLETENESS, ENFORCED (B.33, ING-008): one frozen listing per run; an
     # admission-incomplete batch is never published. Offline and quick; CI runs it too.
     GateSpec(
@@ -339,6 +345,12 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="correction winner",
         command=("uv", "run", "python", "scripts/correction_winner.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="canonical grain",
+        command=("uv", "run", "python", "scripts/canonical_grain.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
