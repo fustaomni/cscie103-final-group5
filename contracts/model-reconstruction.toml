@@ -1,0 +1,11 @@
+# contracts/model-reconstruction.toml
+# OPS-007 (F.38): a rebuilt model is NUMERICALLY EQUIVALENT, never identical, only when the same
+# commit and seed give a test MAE within 0.5% and every prediction within 1e-6 of the original;
+# otherwise it is NOT EQUIVALENT (timeline, page 11).
+contract = "model-reconstruction/v1"
+same_commit = true
+same_seed = true
+mae_relative_tolerance = 0.005
+prediction_tolerance = 1e-6
+equivalent_label = "NUMERICALLY EQUIVALENT"
+failing_label = "NOT EQUIVALENT"

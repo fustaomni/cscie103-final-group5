@@ -1,0 +1,96 @@
+{
+  "ids": [
+    "batch-outcomes/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the outcomes a batch reports.",
+    "properties": {
+      "combined": {
+        "minLength": 1,
+        "title": "Combined",
+        "type": "string"
+      },
+      "contract": {
+        "const": "batch-outcomes/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "data_correctness": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Data Correctness",
+        "type": "array"
+      },
+      "job_run": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Job Run",
+        "type": "array"
+      },
+      "outcomes": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Outcomes",
+        "type": "array"
+      },
+      "publication": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Publication",
+        "type": "array"
+      },
+      "published_implies_security": {
+        "minLength": 1,
+        "title": "Published Implies Security",
+        "type": "string"
+      },
+      "refresh": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Refresh",
+        "type": "array"
+      },
+      "rubric": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Rubric",
+        "type": "array"
+      },
+      "security": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Security",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "outcomes",
+      "data_correctness",
+      "publication",
+      "security",
+      "refresh",
+      "job_run",
+      "rubric",
+      "combined",
+      "published_implies_security"
+    ],
+    "title": "BatchOutcomes",
+    "type": "object"
+  }
+}

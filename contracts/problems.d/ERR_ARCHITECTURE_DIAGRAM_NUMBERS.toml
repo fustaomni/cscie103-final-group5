@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_ARCHITECTURE_DIAGRAM_NUMBERS.toml
+code = "ERR_ARCHITECTURE_DIAGRAM_NUMBERS"
+title = "Annotations are measured numbers, projections labelled"
+severity = "error"

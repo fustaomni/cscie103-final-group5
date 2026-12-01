@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_COURSE_SUBMISSION_ABSENT.toml
+code = "ERR_COURSE_SUBMISSION_ABSENT"
+title = "An absent member's recorded segment is played in their place"
+severity = "error"

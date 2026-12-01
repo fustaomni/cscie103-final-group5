@@ -42,3 +42,63 @@ file = "scripts/source_apply.py"
 before = "    if args[0] == \"-\":"
 after = "    if False:"
 killers = ["tests/test_source_apply.py::test_a_spec_read_from_stdin_applies"]
+
+# SEC-010 (plan step D.25): the row-filter replacement record is gated before merge. The mutants
+# above belong to the template's own source:apply step of the same number; these follow them.
+# Each half of the gate and each rule of runs.filter_replacement is reverted and killed.
+
+[[mutants]]
+id = "replacement-refusal-passed"
+file = "scripts/filter_replacement.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_sec_010_pre.py::test_a_change_breaking_sec_010_is_refused_before_merge"]
+
+[[mutants]]
+id = "replacement-malformed-passed"
+file = "scripts/filter_replacement.py"
+before = '        return _unjudged(f"{REPLACEMENT} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_sec_010_pre.py::test_a_malformed_filter_replacement_fails_closed"]
+
+[[mutants]]
+id = "replacement-gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/filter_replacement.py"),'
+after = 'command=("uv", "run", "python", "scripts/filter_replacement_unwired.py"),'
+killers = ["tests/test_sec_010_pre.py::test_the_filter_replacement_gate_runs_in_ci"]
+
+[[mutants]]
+id = "replacement-rows-unchecked"
+file = "policies/runs/filter_replacement/filter_replacement.rego"
+before = 'after > r.rows_before[user]'
+after = 'after > 999999'
+killers = ["tests/test_sec_010_pre.py::test_a_change_breaking_sec_010_is_refused_before_merge"]
+
+[[mutants]]
+id = "replacement-owner-unchecked"
+file = "policies/runs/filter_replacement/filter_replacement.rego"
+before = 'r.owner_after != r.owner_before'
+after = 'r.owner_after == "never"'
+killers = ["tests/test_sec_010_pre.py::test_each_sec_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "replacement-grants-unchecked"
+file = "policies/runs/filter_replacement/filter_replacement.rego"
+before = 'not r.grants_reapplied'
+after = 'r.grants_reapplied == "never"'
+killers = ["tests/test_sec_010_pre.py::test_each_sec_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "replacement-tables-unchecked"
+file = "policies/runs/filter_replacement/filter_replacement.rego"
+before = 'n < 3'
+after = 'n < 1'
+killers = ["tests/test_sec_010_pre.py::test_each_sec_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "replacement-rerun-unchecked"
+file = "policies/runs/filter_replacement/filter_replacement.rego"
+before = 'not t in r.reran'
+after = 't == "never"'
+killers = ["tests/test_sec_010_pre.py::test_each_sec_010_rule_refuses_its_own_breach"]

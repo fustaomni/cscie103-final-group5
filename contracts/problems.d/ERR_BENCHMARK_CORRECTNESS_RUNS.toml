@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BENCHMARK_CORRECTNESS_RUNS.toml
+code = "ERR_BENCHMARK_CORRECTNESS_RUNS"
+title = "One cold and five warm runs, median reported"
+severity = "error"
