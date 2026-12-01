@@ -21,6 +21,7 @@ points = [
   { package = "runs.branches_prune", kind = "task", name = "branches:prune" },
   { package = "runs.branches_retire", kind = "task", name = "branches:retire" },
   { package = "runs.bundle_names", kind = "gate", name = "bundle names" },
+  { package = "runs.benchmark_correctness", kind = "gate", name = "benchmark correctness" },
   { package = "runs.bundle_task", kind = "task", name = "bundle:deploy" },
   { package = "runs.bundle_task", kind = "task", name = "bundle:run" },
   { package = "runs.capabilities", kind = "task", name = "audit:capabilities" },

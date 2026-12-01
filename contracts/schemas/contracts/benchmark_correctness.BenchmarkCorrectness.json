@@ -1,0 +1,75 @@
+{
+  "ids": [
+    "benchmark-correctness/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how layouts are compared, then timed.",
+    "properties": {
+      "contract": {
+        "const": "benchmark-correctness/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "copies": {
+        "minLength": 1,
+        "title": "Copies",
+        "type": "string"
+      },
+      "double_tolerance": {
+        "minLength": 1,
+        "title": "Double Tolerance",
+        "type": "string"
+      },
+      "exact_compare": {
+        "minLength": 1,
+        "title": "Exact Compare",
+        "type": "string"
+      },
+      "failed_layout": {
+        "minLength": 1,
+        "title": "Failed Layout",
+        "type": "string"
+      },
+      "layouts": {
+        "exclusiveMinimum": 0,
+        "title": "Layouts",
+        "type": "integer"
+      },
+      "order": {
+        "minLength": 1,
+        "title": "Order",
+        "type": "string"
+      },
+      "projections": {
+        "minLength": 1,
+        "title": "Projections",
+        "type": "string"
+      },
+      "result_cache": {
+        "minLength": 1,
+        "title": "Result Cache",
+        "type": "string"
+      },
+      "runs": {
+        "minLength": 1,
+        "title": "Runs",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "layouts",
+      "order",
+      "exact_compare",
+      "double_tolerance",
+      "failed_layout",
+      "runs",
+      "result_cache",
+      "copies",
+      "projections"
+    ],
+    "title": "BenchmarkCorrectness",
+    "type": "object"
+  }
+}
