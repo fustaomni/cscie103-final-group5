@@ -264,6 +264,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="as-of features",
+        command=("uv", "run", "python", "scripts/as_of_features.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="forecast eligibility",
         command=("uv", "run", "python", "scripts/forecast_eligibility.py"),
         runs_in_hooks=False,
