@@ -772,6 +772,18 @@ implementation = "scripts/run_task.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "run:detach"
+version = "1.0.0"
+implementation = "scripts/run_detach.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run:watch"
+version = "1.0.0"
+implementation = "scripts/run_watch.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "runs:verify"
 version = "1.0.0"
 implementation = "scripts/run_ledger.py"

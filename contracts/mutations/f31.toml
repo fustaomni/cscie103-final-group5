@@ -1,0 +1,88 @@
+# contracts/mutations/f31.toml
+# Source-time and availability cutoffs are gated before merge (F.31): each half of the gate and
+# each rule of runs.availability_cutoffs is reverted, one mutant at a time, and each is killed by
+# its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/availability_cutoffs.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_int_005_pre.py::test_a_change_breaking_int_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/availability_cutoffs.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_int_005_pre.py::test_a_malformed_cutoffs_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/availability_cutoffs.py"),'
+after = 'command=("uv", "run", "python", "scripts/availability_cutoffs_unwired.py"),'
+killers = ["tests/test_int_005_pre.py::test_the_availability_cutoffs_gate_runs_in_ci"]
+
+[[mutants]]
+id = "declared-unchecked"
+file = "policies/runs/availability_cutoffs/availability_cutoffs.rego"
+before = 'm.cutoffs != required_cutoffs'
+after = 'm.cutoffs == "never"'
+killers = ["tests/test_int_005_pre.py::test_each_int_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "features-unchecked"
+file = "policies/runs/availability_cutoffs/availability_cutoffs.rego"
+before = 'm.features != "AS_OF_BRONZE_TO_FEATURE_CUTOFF"'
+after = 'm.features == "never"'
+killers = ["tests/test_int_005_pre.py::test_each_int_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "rule-unchecked"
+file = "policies/runs/availability_cutoffs/availability_cutoffs.rego"
+before = 'm.feature_rule != "SOURCE_OWN_RULE"'
+after = 'm.feature_rule == "never"'
+killers = ["tests/test_int_005_pre.py::test_each_int_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "arrival-unchecked"
+file = "policies/runs/availability_cutoffs/availability_cutoffs.rego"
+before = 'm.arrival_time != "NEVER_USED"'
+after = 'm.arrival_time == "never"'
+killers = ["tests/test_int_005_pre.py::test_a_change_breaking_int_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "gold-unchecked"
+file = "policies/runs/availability_cutoffs/availability_cutoffs.rego"
+before = 'm.gold_read != "SILVER_VERSION_AS_OF_MANIFEST"'
+after = 'm.gold_read == "never"'
+killers = ["tests/test_int_005_pre.py::test_each_int_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "reporting-unchecked"
+file = "policies/runs/availability_cutoffs/availability_cutoffs.rego"
+before = 'm.reporting_filter != "REPORTING_CUTOFF_BLOCK"'
+after = 'm.reporting_filter == "never"'
+killers = ["tests/test_int_005_pre.py::test_each_int_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "corrections-unchecked"
+file = "policies/runs/availability_cutoffs/availability_cutoffs.rego"
+before = 'm.corrections != "LAND_IN_GOLD"'
+after = 'm.corrections == "never"'
+killers = ["tests/test_int_005_pre.py::test_each_int_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "admission-unchecked"
+file = "policies/runs/availability_cutoffs/availability_cutoffs.rego"
+before = 'm.admission != "PER_SOURCE"'
+after = 'm.admission == "never"'
+killers = ["tests/test_int_005_pre.py::test_each_int_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "eligibility-unchecked"
+file = "policies/runs/availability_cutoffs/availability_cutoffs.rego"
+before = 'm.eligibility != "MANIFEST_SILVER_VERSION_AND_FEATURE_CUTOFF"'
+after = 'm.eligibility == "never"'
+killers = ["tests/test_int_005_pre.py::test_each_int_005_rule_refuses_its_own_breach"]

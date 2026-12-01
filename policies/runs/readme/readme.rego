@@ -13,3 +13,13 @@ deny contains denial if {
 	said := "README.md differs from its render: run mise run run readme:render"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
+
+# METADATA
+# title: README.md is the only Markdown, and only its render
+# custom:
+#   code: ERR_README_HAND_WRITTEN_MARKDOWN
+deny contains denial if {
+	some path in input.readme.hand_written
+	said := $"{path} is hand-written Markdown: README.md is the only Markdown, rendered"
+	denial := {"code": rego.metadata.rule().custom.code, "message": said}
+}
