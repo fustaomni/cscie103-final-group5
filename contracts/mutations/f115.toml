@@ -9,6 +9,13 @@ after = "# F.115: mise reads no stdin for a task unless raw is set, so the value
 killers = ["tests/test_secrets_set.py::test_the_value_reaches_the_task_through_run"]
 
 [[mutants]]
+id = "entry-point-missing"
+file = "scripts/secrets_set.py"
+before = '    raise SystemExit(main())'
+after = '    pass'
+killers = ["tests/test_secrets_set_entry.py::test_the_script_refuses_an_empty_value_when_run_as_the_task_runs_it"]
+
+[[mutants]]
 id = "empty-value-admitted"
 file = "policies/runs/secrets_set/secrets_set.rego"
 before = "\trequest.value_chars == 0"
