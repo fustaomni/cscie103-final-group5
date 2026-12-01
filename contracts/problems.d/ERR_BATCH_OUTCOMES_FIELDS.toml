@@ -1,3 +1,4 @@
+# contracts/problems.d/ERR_BATCH_OUTCOMES_FIELDS.toml
 code = "ERR_BATCH_OUTCOMES_FIELDS"
 title = "A batch reports six separate outcomes"
 severity = "error"

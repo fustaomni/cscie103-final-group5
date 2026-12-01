@@ -1,3 +1,4 @@
+# contracts/problems.d/ERR_BATCH_OUTCOMES_DATA.toml
 code = "ERR_BATCH_OUTCOMES_DATA"
 title = "Data correctness is PASSED or FAILED"
 severity = "error"
