@@ -720,6 +720,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="idempotency",
+        command=("uv", "run", "python", "scripts/idempotency.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="pii",
         command=("uv", "run", "python", "scripts/check_pii.py"),
         runs_in_hooks=False,
