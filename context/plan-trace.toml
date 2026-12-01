@@ -52,6 +52,7 @@ candidates = [
   { source = "TEMPLATE", ref = "PR #76 conflicted with develop in contracts/problems.toml", text = "B.20 and develop both appended codes to contracts/problems.toml and the merge conflicted; the platform's D.605 reads one fragment per code so no two branches edit one file", maps_to = ["F.112"] },
   { source = "TEMPLATE", ref = "the platform's D.651, for worktrees that fetch at the same time", text = "many terminals fetch and add worktrees against one repository at once; the platform's D.651 sets core.filesRefLockTimeout and core.packedRefsTimeout so they wait instead of failing", maps_to = ["F.113"] },
   { source = "TEAM", ref = "README follows the otsafety-gnn design", text = "the README carries no hand-written prose: it is generated from the code, its drift is refused, and hand-written Markdown is refused in the hook and in CI", maps_to = ["F.114"] },
+  { source = "TEAM", ref = "F.20 check refused: runs.definition_of_done declares no enforcement point", text = "The enforcement points audit refused F.20's merge because runs.definition_of_done names no point; like the pairs F.105 to F.110, it is planned so the registry names the step that will hold its gate", maps_to = ["F.116"] },
 ]
 
 [[sources]]
