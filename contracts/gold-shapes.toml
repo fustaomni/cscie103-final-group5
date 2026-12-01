@@ -12,8 +12,16 @@
 # architect and the ingestion data engineer. The [[decided]] entries record each decision and
 # the role that made it. Question numbers refer to Group5_Gold_Contract.md, posted in that
 # channel on 2026-11-20.
-contract = "gold-shapes/v2"
-status = "agreed"
+#
+# v3 (2026-11-30) adds [[extensions]] with the shape of gold_energy_price_hourly (B.10), which
+# the BI analyst accepted in the group Slack channel on 2026-11-27 (plan update proposal,
+# items A2 and A3; recorded under [[decided]]) and the data architect accepted in the same
+# thread. It also narrows the definition of max_data_block_id to what the MERGE does. That
+# narrowing replaces an agreed definition, so it needs the backup's approval in its pull
+# request (plan, TEST CHANGES). Until then it is the one open point, recorded under
+# [[undecided]], and the status is "proposed".
+contract = "gold-shapes/v3"
+status = "proposed"
 
 [fact]
 name = "fact_energy_hourly"
@@ -80,7 +88,7 @@ name = "max_data_block_id"
 type = "INT"
 role = "lineage"
 basis = "team"
-definition = "Highest data_block_id among the silver train rows summed into the row."
+definition = "Highest data_block_id among the silver train rows summed into the row, as of the row's last write. A higher block that leaves the measures unchanged does not rewrite the row."
 
 [[fact.columns]]
 name = "origin_manifest_id"
@@ -141,6 +149,73 @@ name = "net_energy_kwh"
 stored = false
 rule = "Consumption minus production, computed in the query. Never a SUM over both directions."
 
+# A table built from the fact for a new use (B.10): chart 5, energy against price.
+[[extensions]]
+name = "gold_energy_price_hourly"
+source = "fact_energy_hourly"
+basis = "team"
+purpose = "Energy against the hourly electricity price per county, direction and hour, for chart 5."
+# One row per county x is_consumption x hour: the fact's segments of a county-hour, summed.
+grain = ["county", "is_consumption", "hour_local"]
+merge_key = ["county", "is_consumption", "hour_local"]
+hour = "hour_local"
+not_null = ["county", "is_consumption", "hour_local"]
+
+[[extensions.columns]]
+name = "county"
+type = "INT"
+role = "key"
+basis = "plan"
+definition = "County ID."
+
+[[extensions.columns]]
+name = "is_consumption"
+type = "BOOLEAN"
+role = "key"
+basis = "plan"
+definition = "true for consumption, false for production."
+
+[[extensions.columns]]
+name = "hour_local"
+type = "TIMESTAMP_NTZ"
+role = "key"
+basis = "team"
+definition = "Start of the observation hour as labelled in the source, with no time-zone conversion."
+
+[[extensions.columns]]
+name = "local_date"
+type = "DATE"
+role = "attribute"
+basis = "plan"
+definition = "Calendar date of the hour."
+
+[[extensions.columns]]
+name = "county_name"
+type = "STRING"
+role = "attribute"
+basis = "team"
+definition = "County name, copied from dim_county so that chart 5 needs no second lookup."
+
+[[extensions.measures]]
+name = "energy_kwh"
+type = "DOUBLE"
+unit = "kWh"
+additive = true
+aggregation = "sum"
+basis = "plan"
+rule_basis = "plan"
+rule = "SUM of the fact's energy_kwh over the segments of the county, direction and hour. NULL where every segment is NULL."
+
+[[extensions.measures]]
+name = "electricity_price_eur_mwh"
+type = "DOUBLE"
+unit = "EUR/MWh"
+additive = false
+aggregation = "one_per_hour"
+basis = "plan"
+rule_basis = "plan"
+rule = "The hour's one price, taken from the fact. Never summed or averaged across the segments."
+
 [[shares_grain]]
 name = "predictions"
 hour = "datetime"
@@ -150,6 +225,12 @@ key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
 name = "report_published"
 hour = "hour_local"
 key = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
+
+[[undecided]]
+ref = "Group5_AmendedPlan.md, Table 13, step B.8"
+decides = "data-engineer-platform"
+affects = ["max_data_block_id"]
+question = "Is max_data_block_id the highest block as of the row's last write, so that a higher block with unchanged measures does not rewrite the row?"
 
 [[decided]]
 ref = "Group5_Gold_Contract.md, question 1"
@@ -192,3 +273,10 @@ decided_by = "data-architect"
 on = "2026-11-24"
 affects = ["energy_kwh"]
 decision = "The 528 source rows with no target are kept, with energy_kwh NULL in gold."
+
+[[decided]]
+ref = "Slack, plan update proposal, items A2 and A3, 2026-11-27"
+decided_by = "bi-analyst"
+on = "2026-11-27"
+affects = ["energy_kwh", "electricity_price_eur_mwh"]
+decision = "Chart 5 reads gold_energy_price_hourly, one row per county, direction and local hour, with the county name on the row."
