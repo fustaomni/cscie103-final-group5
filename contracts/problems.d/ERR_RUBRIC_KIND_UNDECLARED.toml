@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUBRIC_KIND_UNDECLARED.toml
+code = "ERR_RUBRIC_KIND_UNDECLARED"
+title = "A rubric line names a declared evidence kind"
+severity = "error"
