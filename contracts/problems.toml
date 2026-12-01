@@ -1018,6 +1018,36 @@ title = "Only a declared task is started"
 severity = "error"
 
 [[problems]]
+code = "ERR_FIRST_PUBLICATION_CREATE"
+title = "report_published is created empty with its row filter in the same DDL"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_CHECKS"
+title = "The bootstrap checks row_filters, the UDF signature and the grants"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_BINDING"
+title = "A missing or wrong binding fails the bootstrap before any grant"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_PROBE"
+title = "Both probe principals read 0 rows right after the grant"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_INITIAL"
+title = "A new snapshot starts NOT_PROBED, never inferred from publication"
+severity = "error"
+
+[[problems]]
+code = "ERR_FIRST_PUBLICATION_STATES"
+title = "A probed batch ends in one of the four security states"
+severity = "error"
+
+[[problems]]
 code = "ERR_SECURITY_RUBRIC_CLAIM"
 title = "The rubric claims the verdict its properties give"
 severity = "error"
@@ -1030,6 +1060,41 @@ severity = "error"
 [[problems]]
 code = "ERR_SECURITY_RUBRIC_USERS"
 title = "Rows and the dashboard are read by both test users"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CHANGE"
+title = "A schema change only adds a column"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_NULLABLE"
+title = "An added column is nullable"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CRASH"
+title = "The crash proof kills after ALTER TABLE, before the new reader deploys"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_READER"
+title = "The old reader writes only its declared columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_CHECKPOINT"
+title = "The new reader deploys on the same checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_STATE"
+title = "Business state after the crash equals a clean run"
+severity = "error"
+
+[[problems]]
+code = "ERR_SCHEMA_MIGRATION_RERUNS"
+title = "The model signature check and every dashboard saved query rerun"
 severity = "error"
 
 [[problems]]
@@ -2725,6 +2790,36 @@ title = "The launch is supplied, never assumed"
 severity = "error"
 
 [[problems]]
+code = "ERR_INCREMENTAL_STREAMS_TRIGGER"
+title = "Every stream runs with trigger availableNow"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_COUNT"
+title = "All seven Enefit sources stream incrementally"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_CHECKPOINT"
+title = "Each source keeps its own checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_WRITE"
+title = "Every stream writes by MERGE in foreachBatch"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_WATERMARK"
+title = "A stateless MERGE stream carries no event-time watermark"
+severity = "error"
+
+[[problems]]
+code = "ERR_INCREMENTAL_STREAMS_PROOFS"
+title = "All five incremental proofs are declared"
+severity = "error"
+
+[[problems]]
 code = "ERR_STORAGE_LAYOUT_CATALOG"
 title = "Tests and CI use the CI catalog, never production"
 severity = "error"
@@ -3080,6 +3175,36 @@ title = "A retry compares checksums and the bronze count"
 severity = "error"
 
 [[problems]]
+code = "ERR_SOURCE_LIFECYCLE_STATES"
+title = "The lifecycle declares its four states in order"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_REFUSAL"
+title = "A source without approval is refused as SOURCE_NOT_APPROVED"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_UNDECLARED"
+title = "Every approval record names a declared source"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_MISSING"
+title = "Every declared source has an approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_DUPLICATE"
+title = "Every declared source has one approval record"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_LIFECYCLE_EVIDENCE"
+title = "An approved source carries its profile and schema hash"
+severity = "error"
+
+[[problems]]
 code = "ERR_RETRY_RECOVERY_STATE_ROW"
 title = "A retry never trusts the state row alone"
 severity = "error"
@@ -3120,6 +3245,31 @@ title = "Every job times out at the declared limit"
 severity = "error"
 
 [[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_RPO"
+title = "At most one daily batch of data is lost"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_RTO"
+title = "Recovery finishes within 4 hours"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_STEPS"
+title = "A full recovery rebuilds every step"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_TIMED"
+title = "Every recovery step is timed separately"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECOVERY_OBJECTIVES_PARTIAL"
+title = "A skipped or reused step is labelled PARTIAL RECOVERY"
+severity = "error"
+
+[[problems]]
 code = "ERR_RUN_BUDGET_NO_WARNING"
 title = "Every job warns once a run passes the declared duration"
 severity = "error"
@@ -3132,6 +3282,36 @@ severity = "error"
 [[problems]]
 code = "ERR_RUN_BUDGET_TASK_RETRY"
 title = "Every task times out at the declared limit and retries once after the declared interval"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_TASKS"
+title = "Jobs stay within the 5 concurrent job tasks Free Edition allows"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_CONCURRENCY"
+title = "Every job runs with at most 1 concurrent run"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_QUEUE"
+title = "A run beyond the limit queues"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_SLOT"
+title = "A heavy run ends by 20:30 ET, before the daily job"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_STATUSES"
+title = "A held or stopped run reports DELAYED or QUOTA_BLOCKED"
+severity = "error"
+
+[[problems]]
+code = "ERR_RUN_COORDINATION_PRIORITY"
+title = "Priority is an operating policy, never preemption"
 severity = "error"
 
 [[problems]]
@@ -3405,6 +3585,46 @@ title = "A source an ingestion change touches carries its schema hash"
 severity = "error"
 
 [[problems]]
+code = "ERR_EXPECTED_COVERAGE_SOURCE"
+title = "The expected coverage is built once from the training period"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_HOURS"
+title = "A local day has 23, 24 or 25 hours"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_DATING"
+title = "Each profile row is effective-dated"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_CHANGES"
+title = "Profile rows are only appended or closed, never edited"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_PATH"
+title = "A profile change goes only through a reviewed contract PR"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_UNEXPECTED"
+title = "A unit outside the profile is reported and counted"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_ABSENT"
+title = "A profiled unit absent 7 days is flagged for review"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXPECTED_COVERAGE_RECOMPUTE"
+title = "Recomputing every past day differs by 0 rows"
+severity = "error"
+
+[[problems]]
 code = "ERR_SOURCE_UNDECLARED"
 title = "Each of the seven sources is declared in contracts/source-approvals.toml"
 severity = "error"
@@ -3597,4 +3817,519 @@ severity = "error"
 [[problems]]
 code = "ERR_ENFORCEMENT_POINTS_UNDECLARED"
 title = "Every runs package names at least one enforcement point"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_DENYLIST_ABSENT"
+title = "CI holds the denylist, or the gate fails closed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_INPUT_MISSING"
+title = "The names observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_MEMBER_NAMED"
+title = "No tracked line names a listed member"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_CODE"
+title = "A code rollback redeploys the previous release tag"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_COMPAT"
+title = "The previous release tag is tested against the current schema"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_DATA"
+title = "A data rollback restores silver, then the gold MERGE recomputes gold"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_KINDS"
+title = "Code, data and model rollbacks are kept apart"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_MODEL"
+title = "A model rollback moves the Champion alias to the previous version"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_RETENTION"
+title = "Silver keeps 30 days of history to restore from"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLLBACK_DISTINCTION_SCOPE"
+title = "A model rollback affects future scoring only"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_BINDING"
+title = "Each decision stays bound to its contract revision"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_CANDIDATES"
+title = "Selected candidates equal admitted plus rejected plus aliases"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_INCOMPLETE"
+title = "An incomplete admission is never published"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_LATE"
+title = "A late file is logged post-cutoff and selected by the next run"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_LISTINGS"
+title = "admit_files lists landing/incoming once per run"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_MIGRATION"
+title = "A migration adds a revalidation row and never edits a decision"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_PENDING"
+title = "A pending-recovery payload is reconciled separately"
+severity = "error"
+
+[[problems]]
+code = "ERR_CANDIDATE_LISTING_TIME"
+title = "The listing is taken at the start of the run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_BUSINESS"
+title = "A business-rule break stays validated and is quarantined at the silver write"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_CHECKS"
+title = "Validation checks the header, the column count and every value cast"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_DURATION"
+title = "The validation duration is logged per file"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_FAILURE"
+title = "Any failure rejects the file with per-column counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_NUMBERING"
+title = "Each physical record is numbered 1..n"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_ORDER"
+title = "The file is read sequentially in byte order"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_READS"
+title = "admit_files reads the whole file once"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_VALIDATION_TIMEOUT"
+title = "Validation runs inside the task's 60 min timeout"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_CANDIDATES"
+title = "The candidates are exactly the admitted, rejected and aliases"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_COMPLETE"
+title = "Admission completes only when every payload is materialized and ingested"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_DECISION"
+title = "A decision stays bound to its contract revision"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_FORCED"
+title = "A forced publish after a crash is rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_INCOMPLETE"
+title = "An admission-incomplete batch is never published"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_LATE"
+title = "A file landing after the listing waits for the next run"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_LISTING"
+title = "admit_files lists landing/incoming once, at its start"
+severity = "error"
+
+[[problems]]
+code = "ERR_ADMISSION_COMPLETENESS_PENDING"
+title = "Payloads pending recovery are reconciled apart"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_CHECKPOINT"
+title = "Each source has its own checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_OPTIMIZE"
+title = "An empty batch after OPTIMIZE is tolerated"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_RECORDED"
+title = "Offsets are recorded and explained against DESCRIBE HISTORY"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_SOURCE"
+title = "The streaming source is append-only"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_STATE"
+title = "The stream keeps no state between batches"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_TRIGGER"
+title = "Each stream runs with trigger availableNow"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_VERSION"
+title = "A stream is never forced to one table version"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_WATERMARK"
+title = "A stateless stream declares no event-time watermark"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_WRITE"
+title = "Silver applies each batch with MERGE in foreachBatch"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_FOREIGN"
+title = "A snapshot from another batch is rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_MISMATCH"
+title = "A version that does not match the manifest is rejected"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_ORDER"
+title = "The manifest is written after ingest_silver and before its readers"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_READERS"
+title = "Dispositions, gold_merge and features read through the manifest"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_READ_MODE"
+title = "Every reader pins its table with VERSION AS OF"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_RECORDS"
+title = "The manifest records the bronze, silver and quarantine versions"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_SCOPE"
+title = "The verifier checks exactly one manifest per batch"
+severity = "error"
+
+[[problems]]
+code = "ERR_SNAPSHOT_MANIFEST_STALE"
+title = "A stale snapshot is never published"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_CHECKS"
+title = "The staged copy is checked by row count and SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_CONCURRENCY"
+title = "admit_files and ingest_silver run in one job with at most 1 concurrent run"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_INGESTED"
+title = "A payload is ingested only when bronze holds exactly its n rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_LISTED"
+title = "A mismatched copy already listed fails with an alert"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_NUMBERING"
+title = "Each physical record is numbered in source_row_number"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_OVERWRITE"
+title = "A monitored file is never overwritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_PATH"
+title = "The final copy is named by its content SHA-256"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_RETRY"
+title = "A retry compares both checksums and the bronze count"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_STAGING"
+title = "The numbered copy is built in a staging volume no reader monitors"
+severity = "error"
+
+[[problems]]
+code = "ERR_NUMBERED_MATERIALIZATION_UNLISTED"
+title = "A mismatched copy never listed is deleted and rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_AGGREGATES"
+title = "Aggregates reconcile through contributing ids, never raw row counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_BRONZE"
+title = "Bronze keeps every physical record and dedups only in silver"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_CONSERVATION"
+title = "Distinct ids equal the sum over dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_CURRENT"
+title = "Each bronze source_record_id has one current disposition"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_DUPLICATE"
+title = "The accepted duplicate is the smallest source, content SHA-256 and row number"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_PRECEDENCE"
+title = "Dispositions follow QUARANTINED > CONFLICTED > DUPLICATE > SUPERSEDED > ACCEPTED_CURRENT"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SCOPE"
+title = "Duplicate and conflict detection compares only rule-passing records"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SET"
+title = "Each record takes one of the six declared dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SUPERSEDED"
+title = "The same key with a lower data_block_id is SUPERSEDED"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_KEYS"
+title = "A violation is keyed by record id and rule id"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_MODE"
+title = "Bronze parses in PERMISSIVE mode"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_PARTS"
+title = "A record id is its source, content SHA-256 and source row number"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RECOMPUTED"
+title = "The record id is never recomputed downstream"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RESCUE"
+title = "Unparsed values are rescued into _rescued_data"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_RESCUED"
+title = "A batch holding rescued data raises before it is appended"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_SILVER"
+title = "Silver merges on the business key"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_TXN"
+title = "Idempotency comes from the keys, not txnAppId"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_WRITE"
+title = "A violation is written by MERGE, inserted only when not matched"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_IDENTITY_WRITTEN"
+title = "The record id is written once, into bronze"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_BYPASS"
+title = "A file that bypasses admission fails the run, bronze unchanged"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_IDEMPOTENCY"
+title = "The keys make the write idempotent, never a txnAppId"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_KEY"
+title = "One violation row per source_record_id and rule_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_ORDER"
+title = "The quarantine MERGE runs before the silver MERGE"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_PARTITIONS"
+title = "Violation ids are the same for any shuffle partition count"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_REPLAY"
+title = "A replay changes nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_SILVER_KEY"
+title = "Silver merges on the business key"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_WRITE"
+title = "The quarantine MERGE inserts only keys not yet matched"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_DISPOSITIONS"
+title = "Each quality rule has one primary disposition at one enforcement point"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_ESCAPED"
+title = "A row escaping routing fails the job"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_GOLD"
+title = "Row-filtered gold is guarded by NOT NULL and an assertion task"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_QUARANTINE"
+title = "A row breaking a rule is quarantined at the silver write"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_RECORDED"
+title = "Each run records its routing outcome"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_REJECT"
+title = "A bad file is rejected at admit_files, before bronze"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUALITY_ROUTING_SILVER"
+title = "Silver carries NOT NULL and CHECK as the routing backstop"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_COMPLETE"
+title = "A day is COMPLETE only when received equals expected"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_CUTOFF"
+title = "A missing slot is LATE before the 2-day cutoff and MISSING after it"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_EXPECTED"
+title = "The expected count comes from the frozen expected-coverage profile"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_FAILED"
+title = "A day is FAILED when a slot is still MISSING after the cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_FIELDS"
+title = "Each completeness row carries its counts, reconciliation time and status"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_GRAIN"
+title = "ops_daily_completeness holds one row per business_date"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_SLOTS"
+title = "Each missing slot is KNOWN_GAP, INACTIVE, LATE or MISSING"
+severity = "error"
+
+[[problems]]
+code = "ERR_DAILY_COMPLETENESS_STATUSES"
+title = "A day is PROVISIONAL, COMPLETE, CORRECTED or FAILED"
 severity = "error"
