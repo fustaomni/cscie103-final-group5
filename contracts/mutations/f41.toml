@@ -1,0 +1,87 @@
+# contracts/mutations/f41.toml
+# A batch's outcomes are kept separate before merge (F.41): each half of the gate and each rule
+# of runs.batch_outcomes is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/batch_outcomes.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_rel_001_pre.py::test_a_change_breaking_rel_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/batch_outcomes.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_rel_001_pre.py::test_a_malformed_outcomes_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/batch_outcomes.py"),'
+after = 'command=("uv", "run", "python", "scripts/batch_outcomes_unwired.py"),'
+killers = ["tests/test_rel_001_pre.py::test_the_batch_outcomes_gate_runs_in_ci"]
+
+[[mutants]]
+id = "outcomes-unchecked"
+file = "policies/runs/batch_outcomes/batch_outcomes.rego"
+before = 'm.outcomes != ["data_correctness", "publication", "security", "refresh", "job_run", "rubric"]'
+after = 'm.outcomes == "never"'
+killers = ["tests/test_rel_001_pre.py::test_each_rel_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "data-unchecked"
+file = "policies/runs/batch_outcomes/batch_outcomes.rego"
+before = 'm.data_correctness != ["PASSED", "FAILED"]'
+after = 'm.data_correctness == "never"'
+killers = ["tests/test_rel_001_pre.py::test_each_rel_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "publication-unchecked"
+file = "policies/runs/batch_outcomes/batch_outcomes.rego"
+before = 'm.publication != ["PUBLISHED", "REJECTED"]'
+after = 'm.publication == "never"'
+killers = ["tests/test_rel_001_pre.py::test_each_rel_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "security-unchecked"
+file = "policies/runs/batch_outcomes/batch_outcomes.rego"
+before = 'm.security != ["AUTO_VERIFIED", "MANUAL_VERIFIED", "INCOMPLETE", "HOLD"]'
+after = 'm.security == "never"'
+killers = ["tests/test_rel_001_pre.py::test_each_rel_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "refresh-unchecked"
+file = "policies/runs/batch_outcomes/batch_outcomes.rego"
+before = 'm.refresh != ["REFRESHED", "STALE", "FAILED"]'
+after = 'm.refresh == "never"'
+killers = ["tests/test_rel_001_pre.py::test_each_rel_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "job-run-unchecked"
+file = "policies/runs/batch_outcomes/batch_outcomes.rego"
+before = 'm.job_run != ["SUCCEEDED", "FAILED", "TIMED_OUT"]'
+after = 'm.job_run == "never"'
+killers = ["tests/test_rel_001_pre.py::test_each_rel_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "rubric-unchecked"
+file = "policies/runs/batch_outcomes/batch_outcomes.rego"
+before = 'm.rubric != ["COMPLETE", "PARTIAL", "NOT_MET", "PENDING"]'
+after = 'm.rubric == "never"'
+killers = ["tests/test_rel_001_pre.py::test_each_rel_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "combined-unchecked"
+file = "policies/runs/batch_outcomes/batch_outcomes.rego"
+before = 'm.combined != "NEVER_ONE_SUCCESS"'
+after = 'm.combined == "never"'
+killers = ["tests/test_rel_001_pre.py::test_a_change_breaking_rel_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "implies-unchecked"
+file = "policies/runs/batch_outcomes/batch_outcomes.rego"
+before = 'm.published_implies_security != "NEVER"'
+after = 'm.published_implies_security == "never"'
+killers = ["tests/test_rel_001_pre.py::test_each_rel_001_rule_refuses_its_own_breach"]
