@@ -8,8 +8,10 @@ manifest lists for the file's name, and the file's first line must be the source
 columns. A batch with a file that fails either check stops, and nothing of it is appended.
 
 A refused file stops the stream on every run until a manifest lists it or the file is removed.
-With Spark's plain file stream both ways out are tested. With Auto Loader the removal has
-not been run: if Auto Loader fails on the missing file, listing it is the way out.
+Auto Loader replays the failed batch from its record of the batch's files and, by default,
+fails on a file that is no longer there. The stream therefore reads with ignoreMissingFiles:
+a removed file brings no row, and the stream goes on. Spark's plain file stream lists the
+folder again and drops a removed file without the option; both ways out are tested there.
 
 Bronze does not cast. Every source column is text, a row whose number of fields differs from
 the header keeps its raw line in _corrupt_record, and the table is append only (B.13).
@@ -208,6 +210,9 @@ def run_bronze_stream(
         .option("header", "true")
         .option("mode", "PERMISSIVE")
         .option("columnNameOfCorruptRecord", CORRUPT)
+        # Removing a refused file is how it is withdrawn. Without this option Auto Loader
+        # fails on every later run, because it replays the batch that named the file.
+        .option("ignoreMissingFiles", "true")
     )
     if auto_loader:
         reader = reader.format("cloudFiles").option("cloudFiles.format", "csv")
