@@ -127,6 +127,7 @@ points = [
   { package = "runs.stream_offsets", kind = "gate", name = "stream offsets" },
   { package = "runs.as_of_features", kind = "gate", name = "as-of features" },
   { package = "runs.current_state_conservation", kind = "gate", name = "current state conservation" },
+  { package = "runs.batch_outcomes", kind = "gate", name = "batch outcomes" },
   { package = "runs.provenance_adapt", kind = "task", name = "provenance:adapt" },
   { package = "runs.publish", kind = "planned", name = "F.104" },
   { package = "runs.pull", kind = "task", name = "pull" },

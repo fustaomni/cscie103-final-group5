@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BATCH_OUTCOMES_COMBINED.toml
+code = "ERR_BATCH_OUTCOMES_COMBINED"
+title = "A batch never reports one combined success"
+severity = "error"

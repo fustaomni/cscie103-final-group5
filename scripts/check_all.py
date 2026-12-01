@@ -661,6 +661,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="batch outcomes",
+        command=("uv", "run", "python", "scripts/batch_outcomes.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="storage layout",
         command=("uv", "run", "python", "scripts/storage_layout.py"),
         runs_in_hooks=False,
