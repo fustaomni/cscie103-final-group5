@@ -4080,6 +4080,51 @@ title = "A mismatched copy never listed is deleted and rewritten"
 severity = "error"
 
 [[problems]]
+code = "ERR_RECORD_DISPOSITIONS_AGGREGATES"
+title = "Aggregates reconcile through contributing ids, never raw row counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_BRONZE"
+title = "Bronze keeps every physical record and dedups only in silver"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_CONSERVATION"
+title = "Distinct ids equal the sum over dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_CURRENT"
+title = "Each bronze source_record_id has one current disposition"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_DUPLICATE"
+title = "The accepted duplicate is the smallest source, content SHA-256 and row number"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_PRECEDENCE"
+title = "Dispositions follow QUARANTINED > CONFLICTED > DUPLICATE > SUPERSEDED > ACCEPTED_CURRENT"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SCOPE"
+title = "Duplicate and conflict detection compares only rule-passing records"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SET"
+title = "Each record takes one of the six declared dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SUPERSEDED"
+title = "The same key with a lower data_block_id is SUPERSEDED"
+severity = "error"
+
+[[problems]]
 code = "ERR_RECORD_IDENTITY_KEYS"
 title = "A violation is keyed by record id and rule id"
 severity = "error"

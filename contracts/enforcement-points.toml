@@ -151,6 +151,7 @@ points = [
   { package = "runs.numbered_materialization", kind = "gate", name = "numbered materialization" },
   { package = "runs.record_identity", kind = "gate", name = "record identity" },
   { package = "runs.quality_routing", kind = "gate", name = "quality routing" },
+  { package = "runs.record_dispositions", kind = "gate", name = "record dispositions" },
   { package = "runs.violation_quarantine", kind = "gate", name = "violation quarantine" },
   { package = "runs.source_approval", kind = "gate", name = "source approval" },
   { package = "runs.source_evidence", kind = "gate", name = "source evidence" },
