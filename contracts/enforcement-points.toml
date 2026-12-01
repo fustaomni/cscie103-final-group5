@@ -133,6 +133,7 @@ points = [
   { package = "runs.repo_check", kind = "task", name = "repo:check" },
   { package = "runs.row_filter", kind = "gate", name = "row filter" },
   { package = "runs.run_detach", kind = "task", name = "run:detach" },
+  { package = "runs.architecture_diagram", kind = "gate", name = "architecture diagram" },
   { package = "runs.run_request", kind = "task", name = "run" },
   { package = "runs.run_watch", kind = "task", name = "run:watch" },
   { package = "runs.safeguards", kind = "task", name = "safeguards:prove" },
