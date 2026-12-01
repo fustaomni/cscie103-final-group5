@@ -1,0 +1,21 @@
+# contracts/mutations/f119.toml
+# The publish point is held, not only planned (F.119): the registry row returns to planned, or
+# pr publishes without the judged push, and the proof kills each mutant.
+
+[[mutants]]
+id = "publish-point-planned"
+file = "contracts/enforcement-points.toml"
+before = '  { package = "runs.publish", kind = "task", name = "pr" },'
+after = '  { package = "runs.publish", kind = "planned", name = "F.104" },'
+killers = [
+  "tests/test_project_enforcement_points.py::test_the_publish_point_is_held_by_the_pr_task",
+]
+
+[[mutants]]
+id = "publish-unjudged"
+file = "scripts/pr.py"
+before = "_publish = publish"
+after = "_publish = print"
+killers = [
+  "tests/test_project_enforcement_points.py::test_the_publish_point_is_held_by_the_pr_task",
+]
