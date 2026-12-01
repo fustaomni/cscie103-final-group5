@@ -1,0 +1,31 @@
+# contracts/mutations/f116.toml
+# The definition of done is gated (F.116): each half of the gate is reverted, one mutant at a
+# time, and each is killed by a proof that drives the gate's entry point.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/definition_of_done.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_definition_of_done_gate.py::test_a_change_breaking_gov_003_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/definition_of_done.py"
+before = '        return _unjudged(f"{ROLES} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_definition_of_done_gate.py::test_a_malformed_roles_file_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/definition_of_done.py"),'
+after = 'command=("uv", "run", "python", "scripts/definition_of_done_unwired.py"),'
+killers = ["tests/test_definition_of_done_gate.py::test_the_definition_of_done_gate_runs_in_ci"]
+
+[[mutants]]
+id = "due-unread"
+file = "scripts/definition_of_done.py"
+before = 'OWNERSHIP = re.compile(r"\(owner ([a-z][a-z-]*), backup ([a-z][a-z-]*)(?:, due [^)]*)?\)")'
+after = 'OWNERSHIP = re.compile(r"\(owner ([a-z][a-z-]*), backup ([a-z][a-z-]*)\)")'
+killers = ["tests/test_definition_of_done_gate.py::test_a_title_naming_its_due_date_still_names_its_owner_and_backup"]
