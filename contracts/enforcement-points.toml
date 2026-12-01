@@ -65,7 +65,7 @@ points = [
   { package = "runs.exemptions", kind = "gate", name = "exemptions" },
   { package = "runs.file_identity", kind = "gate", name = "file identity" },
   { package = "runs.admission_validation", kind = "gate", name = "admission validation" },
-  { package = "runs.freeze_exception", kind = "planned", name = "F.109" },
+  { package = "runs.freeze_exception", kind = "gate", name = "freeze exception" },
   { package = "runs.git_spawns", kind = "gate", name = "git spawns" },
   { package = "runs.green_verify", kind = "task", name = "test:green" },
   { package = "runs.headers", kind = "task", name = "policy:headers" },

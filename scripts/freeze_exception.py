@@ -16,8 +16,9 @@ from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field
 
+from command_outcome import CommandOutcome, announce
 from contract_base import Contract, from_document
-from spine import Decision, decide, evaluate, reasons
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "freeze_exception"
@@ -85,3 +86,65 @@ def judge(observed: FrozenRelease, *, policy: Path | None = None) -> tuple[Decis
     """runs.freeze_exception's decision over a release candidate."""
     found = evaluate(observed, SUBJECT, policy or ROOT / POLICY_DIR, ENTRYPOINT)
     return decide(found), reasons(found)
+
+
+# THE GATE (F.109): the exceptions file is required and always validated, so a malformed one is
+# refused even before any freeze; a release candidate is judged once release tooling writes one.
+CANDIDATE = "contracts/release-candidate.toml"
+COMMAND = "freeze-exception:gate"
+
+
+def candidate(root: Path = ROOT, today: date | None = None) -> FrozenRelease | None:
+    """The release candidate beside the committed exceptions, or None before any freeze."""
+    committed_exceptions(root)
+    path = root / CANDIDATE
+    if not path.exists():
+        return None
+    document = tomllib.loads(path.read_text(encoding="utf-8"))
+    changed = document["changed"]
+    if not isinstance(changed, list):
+        raise ValueError(f"{CANDIDATE}: changed must be a list of paths")
+    return observe(
+        tuple(changed),
+        document["frozen_digest"],
+        document["release_digest"],
+        root=root,
+        today=today,
+    )
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, FrozenRelease, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "freeze_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT, today: date | None = None) -> int:
+    """Judge the release candidate against the freeze, refusing what cannot be read."""
+    try:
+        observed = candidate(root, today)
+    except (OSError, ValueError, KeyError) as failure:
+        return _unjudged(f"{EXCEPTIONS} or {CANDIDATE} cannot be validated: {failure}")
+    if observed is None:
+        said = f"no freeze declared: {CANDIDATE} is absent and {EXCEPTIONS} is valid"
+        kept = CommandOutcome.model_validate(
+            {
+                "command": COMMAND,
+                "outcome": "success",
+                "code": "no_freeze",
+                "message": said,
+                "data": {},
+            }
+        )
+        print(kept.model_dump_json(indent=2))
+        return 0
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "freeze_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = "after the freeze only a declared exception changes the release"
+    return enforce(announce(COMMAND, decision, "freeze_kept", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
