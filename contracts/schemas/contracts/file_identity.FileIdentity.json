@@ -1,0 +1,55 @@
+{
+  "ids": [
+    "file-identity/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how an Enefit file is identified on its way to bronze.",
+    "properties": {
+      "alias_expected_rows": {
+        "title": "Alias Expected Rows",
+        "type": "integer"
+      },
+      "allow_overwrites": {
+        "title": "Allow Overwrites",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "file-identity/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "identity": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Identity",
+        "type": "array"
+      },
+      "replaced": {
+        "minLength": 1,
+        "title": "Replaced",
+        "type": "string"
+      },
+      "states": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "States",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "identity",
+      "states",
+      "alias_expected_rows",
+      "replaced",
+      "allow_overwrites"
+    ],
+    "title": "FileIdentity",
+    "type": "object"
+  }
+}

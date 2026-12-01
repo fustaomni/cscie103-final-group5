@@ -1,0 +1,81 @@
+{
+  "ids": [
+    "canonical-grain/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the canonical hourly fact.",
+    "properties": {
+      "contract": {
+        "const": "canonical-grain/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "duplicate_keys": {
+        "minLength": 1,
+        "title": "Duplicate Keys",
+        "type": "string"
+      },
+      "energy": {
+        "minLength": 1,
+        "title": "Energy",
+        "type": "string"
+      },
+      "fact_table": {
+        "minLength": 1,
+        "title": "Fact Table",
+        "type": "string"
+      },
+      "foreign_keys": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Foreign Keys",
+        "type": "array"
+      },
+      "grain": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Grain",
+        "type": "array"
+      },
+      "grain_unit": {
+        "minLength": 1,
+        "title": "Grain Unit",
+        "type": "string"
+      },
+      "key_constraints": {
+        "minLength": 1,
+        "title": "Key Constraints",
+        "type": "string"
+      },
+      "merge_target": {
+        "minLength": 1,
+        "title": "Merge Target",
+        "type": "string"
+      },
+      "orphan_keys": {
+        "minLength": 1,
+        "title": "Orphan Keys",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "fact_table",
+      "grain",
+      "grain_unit",
+      "foreign_keys",
+      "key_constraints",
+      "duplicate_keys",
+      "orphan_keys",
+      "energy",
+      "merge_target"
+    ],
+    "title": "CanonicalGrain",
+    "type": "object"
+  }
+}

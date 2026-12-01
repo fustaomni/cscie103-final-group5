@@ -1,0 +1,18 @@
+# contracts/availability-cutoffs.toml
+# INT-005 (F.31): each batch manifest declares two logical cutoffs. feature_cutoff_block is what
+# was available at forecast time by each source's own rule, and features are rebuilt as of
+# append-only bronze up to it, never from file arrival time. reporting_cutoff_block is the latest
+# block the batch reveals; gold is a batch MERGE from silver VERSION AS OF the manifest, filtered
+# by it, never a stream reading silver, so corrections to old dates still land in gold. Admission
+# is per source, never one global cutoff, and eligibility comes from the manifest's per-source
+# silver version and feature cutoff (timeline, page 9).
+contract = "availability-cutoffs/v1"
+cutoffs = ["feature_cutoff_block", "reporting_cutoff_block"]
+features = "AS_OF_BRONZE_TO_FEATURE_CUTOFF"
+feature_rule = "SOURCE_OWN_RULE"
+arrival_time = "NEVER_USED"
+gold_read = "SILVER_VERSION_AS_OF_MANIFEST"
+reporting_filter = "REPORTING_CUTOFF_BLOCK"
+corrections = "LAND_IN_GOLD"
+admission = "PER_SOURCE"
+eligibility = "MANIFEST_SILVER_VERSION_AND_FEATURE_CUTOFF"

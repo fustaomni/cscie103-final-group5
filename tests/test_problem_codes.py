@@ -25,6 +25,7 @@ from problem_codes import (
     load,
     observe,
     prose_dispatches,
+    register,
 )
 from template_publish import remote_from
 
@@ -163,6 +164,79 @@ def test_a_branch_that_retitles_a_shared_code_is_still_refused(tmp_path: Path) -
 def test_a_branch_that_removes_a_shared_code_is_still_refused(tmp_path: Path) -> None:
     """D.269: a code both sides hold at the merge-base is never removed, only retired."""
     assert "ERR_PROBLEMS_REPURPOSED" in _failing(observe(_behind(tmp_path, branch=())))
+
+
+FRAGMENTS = "contracts/problems.d"
+PLANTED_RULE = NEWLINE.join(
+    (
+        "package runs.probe",
+        "",
+        "import rego.v1",
+        "",
+        "# METADATA",
+        "# title: A rule this branch adds",
+        "# custom:",
+        "#   code: ERR_NEW_CODE",
+        "deny contains denial if {",
+        "\tfalse",
+        '\tdenial := {"code": rego.metadata.rule().custom.code, "message": "never"}',
+        "}",
+        "",
+    )
+)
+
+
+def _registry_tree(tmp_path: Path) -> Path:
+    """A tree holding the frozen registry with one entry, and an empty fragment directory."""
+    registry = tmp_path / REGISTRY
+    registry.parent.mkdir(parents=True)
+    registry.write_text(
+        NEWLINE.join(
+            (
+                'contract = "problems/v1"',
+                "",
+                "[[problems]]",
+                'code = "ERR_PROBE"',
+                'title = "a probe"',
+                'severity = "error"',
+                "",
+            )
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / FRAGMENTS).mkdir()
+    return tmp_path
+
+
+def test_the_registry_is_read_one_fragment_per_code(tmp_path: Path) -> None:
+    """F.112: a code registered as its own fragment is read beside the frozen registry."""
+    root = _registry_tree(tmp_path)
+    fragment = root / FRAGMENTS / "ERR_FRAGMENT.toml"
+    fragment.write_text(
+        NEWLINE.join(
+            (
+                'code = "ERR_FRAGMENT"',
+                'title = "a fragment"',
+                'severity = "error"',
+                "",
+            )
+        ),
+        encoding="utf-8",
+    )
+    codes = [problem.code for problem in nonempty(load(root).problems)]
+    assert codes == ["ERR_PROBE", "ERR_FRAGMENT"], codes
+
+
+def test_register_writes_a_new_fragment_and_rewrites_none(tmp_path: Path) -> None:
+    """F.112: a new code becomes its own fragment; the frozen registry is never rewritten."""
+    root = _registry_tree(tmp_path)
+    rule = root / "policies" / "runs" / "probe" / "probe.rego"
+    rule.parent.mkdir(parents=True)
+    rule.write_text(PLANTED_RULE, encoding="utf-8")
+    before = (root / REGISTRY).read_bytes()
+    assert register(root) == ("ERR_NEW_CODE",)
+    assert (root / REGISTRY).read_bytes() == before
+    assert (root / FRAGMENTS / "ERR_NEW_CODE.toml").is_file()
 
 
 def test_the_registry_agrees_both_ways_on_a_branch_behind_its_base(tmp_path: Path) -> None:

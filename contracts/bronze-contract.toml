@@ -1,0 +1,10 @@
+# contracts/bronze-contract.toml
+# ING-005 (B.23): bronze is append-only, reads PERMISSIVE with a _rescued_data column, refuses new
+# columns, reads only the monitored Volume, and refuses a batch whose rescued column is not null.
+contract = "bronze-contract/v1"
+append_only = true
+mode = "PERMISSIVE"
+rescued_data_column = "_rescued_data"
+schema_evolution = "failOnNewColumns"
+source = "monitored"
+rescued_must_be_null = true
