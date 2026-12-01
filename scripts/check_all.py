@@ -250,6 +250,12 @@ GATES: tuple[GateSpec, ...] = (
     # EXPECTED COVERAGE, ENFORCED (step, B.34): a frozen, versioned profile built once from the
     # training period, changed only by a reviewed PR, recomputing the past to 0 rows (COV-001).
     GateSpec(
+        name="numbered materialization",
+        command=("uv", "run", "python", "scripts/numbered_materialization.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="expected coverage",
         command=("uv", "run", "python", "scripts/expected_coverage.py"),
         runs_in_hooks=False,
@@ -307,6 +313,12 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # ENVIRONMENT PORTABILITY, ENFORCED (F.105): INT-006's pair asked of the bundle, so an
     # undeclared target or a hardcoded host or path cannot merge. CI runs it too.
+    GateSpec(
+        name="daily completeness",
+        command=("uv", "run", "python", "scripts/daily_completeness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="environment portability",
         command=("uv", "run", "python", "scripts/environment_portability.py"),
