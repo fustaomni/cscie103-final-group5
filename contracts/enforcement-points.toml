@@ -89,6 +89,7 @@ points = [
   { package = "runs.mutation", kind = "task", name = "mutation:check" },
   { package = "runs.mutation_anchors", kind = "gate", name = "mutation anchors" },
   { package = "runs.nix_lock", kind = "task", name = "nix:lock-update" },
+  { package = "runs.no_names", kind = "gate", name = "names" },
   { package = "runs.onboarding", kind = "gate", name = "onboarding" },
   { package = "runs.dr_reconstruction", kind = "gate", name = "dr reconstruction" },
   { package = "runs.model_reconstruction", kind = "gate", name = "model reconstruction" },
