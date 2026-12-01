@@ -324,6 +324,12 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    GateSpec(
+        name="record dispositions",
+        command=("uv", "run", "python", "scripts/record_dispositions.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # QUALITY ROUTING, ENFORCED (B.25, SLV-001): one disposition per rule, a backstop that fails
     # the job on an escaped row. Offline and quick; CI runs it too.
     GateSpec(
@@ -341,6 +347,14 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="source approval",
         command=("uv", "run", "python", "scripts/source_approval_gate.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    # NO MEMBER NAMED (A.25): every tracked file asked of runs.no_names against a denylist held
+    # only as a CI secret and an untracked local file; CI without the denylist fails closed.
+    GateSpec(
+        name="names",
+        command=("uv", "run", "python", "scripts/no_names.py"),
         runs_in_hooks=True,
         timeout_seconds=120.0,
     ),
@@ -542,6 +556,12 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="incremental streams",
         command=("uv", "run", "python", "scripts/incremental_streams.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="stream offsets",
+        command=("uv", "run", "python", "scripts/stream_offsets.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),

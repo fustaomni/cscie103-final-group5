@@ -3825,6 +3825,21 @@ title = "README.md is the only Markdown, and only its render"
 severity = "error"
 
 [[problems]]
+code = "ERR_NO_NAMES_DENYLIST_ABSENT"
+title = "CI holds the denylist, or the gate fails closed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_INPUT_MISSING"
+title = "The names observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_NO_NAMES_MEMBER_NAMED"
+title = "No tracked line names a listed member"
+severity = "error"
+
+[[problems]]
 code = "ERR_ROLLBACK_DISTINCTION_CODE"
 title = "A code rollback redeploys the previous release tag"
 severity = "error"
@@ -3980,6 +3995,51 @@ title = "Payloads pending recovery are reconciled apart"
 severity = "error"
 
 [[problems]]
+code = "ERR_STREAM_OFFSETS_CHECKPOINT"
+title = "Each source has its own checkpoint"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_OPTIMIZE"
+title = "An empty batch after OPTIMIZE is tolerated"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_RECORDED"
+title = "Offsets are recorded and explained against DESCRIBE HISTORY"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_SOURCE"
+title = "The streaming source is append-only"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_STATE"
+title = "The stream keeps no state between batches"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_TRIGGER"
+title = "Each stream runs with trigger availableNow"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_VERSION"
+title = "A stream is never forced to one table version"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_WATERMARK"
+title = "A stateless stream declares no event-time watermark"
+severity = "error"
+
+[[problems]]
+code = "ERR_STREAM_OFFSETS_WRITE"
+title = "Silver applies each batch with MERGE in foreachBatch"
+severity = "error"
+
+[[problems]]
 code = "ERR_SNAPSHOT_MANIFEST_FOREIGN"
 title = "A snapshot from another batch is rejected"
 severity = "error"
@@ -4067,6 +4127,51 @@ severity = "error"
 [[problems]]
 code = "ERR_NUMBERED_MATERIALIZATION_UNLISTED"
 title = "A mismatched copy never listed is deleted and rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_AGGREGATES"
+title = "Aggregates reconcile through contributing ids, never raw row counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_BRONZE"
+title = "Bronze keeps every physical record and dedups only in silver"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_CONSERVATION"
+title = "Distinct ids equal the sum over dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_CURRENT"
+title = "Each bronze source_record_id has one current disposition"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_DUPLICATE"
+title = "The accepted duplicate is the smallest source, content SHA-256 and row number"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_PRECEDENCE"
+title = "Dispositions follow QUARANTINED > CONFLICTED > DUPLICATE > SUPERSEDED > ACCEPTED_CURRENT"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SCOPE"
+title = "Duplicate and conflict detection compares only rule-passing records"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SET"
+title = "Each record takes one of the six declared dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RECORD_DISPOSITIONS_SUPERSEDED"
+title = "The same key with a lower data_block_id is SUPERSEDED"
 severity = "error"
 
 [[problems]]
