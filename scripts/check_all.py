@@ -572,6 +572,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="current state conservation",
+        command=("uv", "run", "python", "scripts/current_state_conservation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="storage layout",
         command=("uv", "run", "python", "scripts/storage_layout.py"),
         runs_in_hooks=False,
