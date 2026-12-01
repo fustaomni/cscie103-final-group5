@@ -1,0 +1,66 @@
+# contracts/mutations/b29.toml
+# The as-of correction winner is gated before merge (B.29): each half of the gate and each rule
+# of runs.correction_winner is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/correction_winner.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_slv_005_pre.py::test_a_change_breaking_slv_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/correction_winner.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_slv_005_pre.py::test_a_malformed_winner_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/correction_winner.py"),'
+after = 'command=("uv", "run", "python", "scripts/correction_winner_unwired.py"),'
+killers = ["tests/test_slv_005_pre.py::test_the_correction_winner_gate_runs_in_ci"]
+
+[[mutants]]
+id = "block-unchecked"
+file = "policies/runs/correction_winner/correction_winner.rego"
+before = 'm.winner != "HIGHEST_DATA_BLOCK_ID"'
+after = 'm.winner == "never"'
+killers = ["tests/test_slv_005_pre.py::test_each_slv_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "tie-unchecked"
+file = "policies/runs/correction_winner/correction_winner.rego"
+before = 'm.tie_breaker != "DETERMINISTIC_SOURCE_SEQUENCE"'
+after = 'm.tie_breaker == "never"'
+killers = ["tests/test_slv_005_pre.py::test_each_slv_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "late-unchecked"
+file = "policies/runs/correction_winner/correction_winner.rego"
+before = 'm.late_rows != "NEVER_OVERWRITE_NEWER"'
+after = 'm.late_rows == "never"'
+killers = ["tests/test_slv_005_pre.py::test_each_slv_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "correction-unchecked"
+file = "policies/runs/correction_winner/correction_winner.rego"
+before = 'm.correction != "REPLACES_VALUE"'
+after = 'm.correction == "never"'
+killers = ["tests/test_slv_005_pre.py::test_a_change_breaking_slv_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "as-of-unchecked"
+file = "policies/runs/correction_winner/correction_winner.rego"
+before = 'm.as_of != "HIGHEST_BLOCK_AT_OR_BEFORE_CUTOFF"'
+after = 'm.as_of == "never"'
+killers = ["tests/test_slv_005_pre.py::test_each_slv_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "apply-unchecked"
+file = "policies/runs/correction_winner/correction_winner.rego"
+before = 'm.apply != "MERGE_WHEN_NEWER_BLOCK"'
+after = 'm.apply == "never"'
+killers = ["tests/test_slv_005_pre.py::test_each_slv_005_rule_refuses_its_own_breach"]
