@@ -1,3 +1,4 @@
+# contracts/problems.d/ERR_FORECAST_ELIGIBILITY_ISSUED.toml
 code = "ERR_FORECAST_ELIGIBILITY_ISSUED"
 title = "One forecast is issued per data_block_id"
 severity = "error"

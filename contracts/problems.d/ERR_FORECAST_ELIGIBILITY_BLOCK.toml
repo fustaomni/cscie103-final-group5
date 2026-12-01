@@ -1,3 +1,4 @@
+# contracts/problems.d/ERR_FORECAST_ELIGIBILITY_BLOCK.toml
 code = "ERR_FORECAST_ELIGIBILITY_BLOCK"
 title = "The data_block_id is verified for each source file"
 severity = "error"
