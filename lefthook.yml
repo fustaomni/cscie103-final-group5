@@ -61,6 +61,9 @@ pre-commit:
     # returns to draft whatever else the commit touches.
     - name: contract registry
       run: mise run check:contract-registry
+    # README.MD IS ONLY ITS RENDER, AND THE ONLY MARKDOWN (F.114): refused here, and by CI's gate.
+    - name: readme
+      run: mise run readme:render
 
 commit-msg:
   jobs:
