@@ -125,6 +125,13 @@ class GateReport(Contract):
 # Databricks auth, or it is slow enough that including it would train people to
 # bypass the hook. Both make a gate that belongs in CI, where a bypass is caught.
 GATES: tuple[GateSpec, ...] = (
+    # DONE MEANS OWNED AND EVIDENCED (F.116, GOV-003): runs.definition_of_done over the plan.
+    GateSpec(
+        name="definition of done",
+        command=("uv", "run", "python", "scripts/definition_of_done.py"),
+        runs_in_hooks=False,
+        timeout_seconds=300.0,
+    ),
     # MATERIAL JOINS, ENFORCED (C.19, SRC-008): every material join keeps its declared type,
     # unmatched policy and row rule. CI judges the real declaration; canaries run in the test gate.
     GateSpec(
