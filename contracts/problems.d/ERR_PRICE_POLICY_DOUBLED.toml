@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRICE_POLICY_DOUBLED.toml
+code = "ERR_PRICE_POLICY_DOUBLED"
+title = "Doubling the segments leaves the reported price unchanged"
+severity = "error"
