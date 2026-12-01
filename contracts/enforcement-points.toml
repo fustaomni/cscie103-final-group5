@@ -12,6 +12,7 @@ points = [
   { package = "runs.auth_describe", kind = "task", name = "auth:describe" },
   { package = "runs.auth_login", kind = "task", name = "auth:login" },
   { package = "runs.authorization_matrix", kind = "gate", name = "security matrix" },
+  { package = "runs.merge_correctness", kind = "gate", name = "merge correctness" },
   { package = "runs.canonical_grain", kind = "gate", name = "canonical grain" },
   { package = "runs.back_merge", kind = "task", name = "branches:back-merge" },
   { package = "runs.bootstrap", kind = "task", name = "bootstrap" },
