@@ -3820,6 +3820,11 @@ title = "Every runs package names at least one enforcement point"
 severity = "error"
 
 [[problems]]
+code = "ERR_README_HAND_WRITTEN_MARKDOWN"
+title = "README.md is the only Markdown, and only its render"
+severity = "error"
+
+[[problems]]
 code = "ERR_NO_NAMES_DENYLIST_ABSENT"
 title = "CI holds the denylist, or the gate fails closed"
 severity = "error"
