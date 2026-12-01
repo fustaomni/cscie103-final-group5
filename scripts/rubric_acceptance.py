@@ -13,14 +13,16 @@ import tomllib
 from pathlib import Path
 from typing import ClassVar, Literal
 
+from command_outcome import announce
 from contract_base import Contract, from_document
-from spine import Decision, decide, evaluate, reasons
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "rubric_acceptance"
 POLICY = ROOT / "policies" / "runs" / "rubric_acceptance"
 ENTRYPOINT = "data.runs.rubric_acceptance.deny"
 STATES = "contracts/rubric-states.toml"
+COMMAND = "rubric-acceptance:gate"
 
 
 class EvidenceKind(Contract):
@@ -70,3 +72,32 @@ def judge(observed: RubricAcceptance) -> tuple[Decision, str]:
     """runs.rubric_acceptance's decision over the observed rubric lines."""
     found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
     return decide(found), reasons(found)
+
+
+def observe(root: Path = ROOT) -> RubricAcceptance:
+    """The declared states, validated at the boundary; rubric lines join from F.11's index."""
+    return RubricAcceptance(declared=declared_states(root), lines=())
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, RubricAcceptance, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "rubric_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT) -> int:
+    """Judge the committed rubric states, refusing what cannot be read."""
+    try:
+        observed = observe(root)
+    except (OSError, ValueError) as failure:
+        return _unjudged(f"{STATES} cannot be validated: {failure}")
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "rubric_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = "every rubric line is judged in the six declared states"
+    return enforce(announce(COMMAND, decision, "rubric_kept", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

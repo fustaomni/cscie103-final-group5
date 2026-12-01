@@ -327,6 +327,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # EVERY RUBRIC LINE IS JUDGED IN A DECLARED STATE (F.118, GOV-005): runs.rubric_acceptance.
+    GateSpec(
+        name="rubric acceptance",
+        command=("uv", "run", "python", "scripts/rubric_acceptance.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # A REGISTERED RUN IS REPRODUCIBLE (E.14, ML-004): runs.model_reproducibility.
     GateSpec(
         name="model reproducibility",
