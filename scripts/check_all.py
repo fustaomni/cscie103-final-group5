@@ -271,6 +271,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # VIOLATION QUARANTINE, ENFORCED (B.26, SLV-002): one keyed violation row per record and
+    # rule; a replay changes nothing. Offline and quick; CI runs it too.
+    GateSpec(
+        name="violation quarantine",
+        command=("uv", "run", "python", "scripts/violation_quarantine.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # QUALITY ROUTING, ENFORCED (B.25, SLV-001): one disposition per rule, a backstop that fails
     # the job on an escaped row. Offline and quick; CI runs it too.
     GateSpec(

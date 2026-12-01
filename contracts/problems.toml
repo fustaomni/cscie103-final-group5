@@ -4075,6 +4075,46 @@ title = "The record id is written once, into bronze"
 severity = "error"
 
 [[problems]]
+code = "ERR_VIOLATION_QUARANTINE_BYPASS"
+title = "A file that bypasses admission fails the run, bronze unchanged"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_IDEMPOTENCY"
+title = "The keys make the write idempotent, never a txnAppId"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_KEY"
+title = "One violation row per source_record_id and rule_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_ORDER"
+title = "The quarantine MERGE runs before the silver MERGE"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_PARTITIONS"
+title = "Violation ids are the same for any shuffle partition count"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_REPLAY"
+title = "A replay changes nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_SILVER_KEY"
+title = "Silver merges on the business key"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIOLATION_QUARANTINE_WRITE"
+title = "The quarantine MERGE inserts only keys not yet matched"
+severity = "error"
+
+[[problems]]
 code = "ERR_QUALITY_ROUTING_DISPOSITIONS"
 title = "Each quality rule has one primary disposition at one enforcement point"
 severity = "error"
