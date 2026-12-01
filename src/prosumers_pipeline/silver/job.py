@@ -1,11 +1,29 @@
 # src/prosumers_pipeline/silver/job.py
-"""The daily job's silver task (A.14): the entry point the wheel's metadata names.
+"""The daily job's ingest_silver task: the stream from bronze to silver of each source (B.4).
 
-The layer's work lands with B.5. Until then the task fails loudly, rather than
-reporting a run that did nothing.
+Each source has its own checkpoint. Rows that break a rule go to silver_quarantine, one
+table for the seven sources.
 """
+
+from __future__ import annotations
+
+from prosumers_pipeline.runtime import log, session, settings
+from prosumers_pipeline.silver.stream import run_silver_stream
+from prosumers_pipeline.sources import QUARANTINE, SOURCES
 
 
 def main() -> None:
     """Run the silver layer of the daily job."""
-    raise NotImplementedError("the silver task's work lands with B.5")
+    spark, known = session(), settings()
+    quarantine = known.names.table(QUARANTINE)
+    for source in SOURCES:
+        silver = known.names.table(source.silver)
+        run_silver_stream(
+            spark,
+            source,
+            bronze=known.names.table(source.bronze),
+            silver=silver,
+            quarantine=quarantine,
+            checkpoint=f"{known.checkpoints}/silver_{source.name}",
+        )
+        log(f"{source.silver}: {spark.table(silver).count()} rows")
