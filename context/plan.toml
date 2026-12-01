@@ -15,7 +15,7 @@ threads = [
 
 [[steps]]
 id = "A.1"
-title = "The project is generated from the platform template"
+title = "The project is generated from the platform template (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 done_when = [
   { kind = "task", name = "identity:set" },
@@ -24,7 +24,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.2"
-title = "The project follows the platform template at c4c420bd2bc2d8224298c8cd34cd85c39c01ef49: its plan is read back from GitHub, its outside collaborators are reconciled from a declared list, and its gate runs on a pull request's head and on its merge queue's ref and counts even where GitHub creates no run there, each shown by the imported proofs running in this project's suite"
+title = "The project follows the platform template at c4c420bd2bc2d8224298c8cd34cd85c39c01ef49: its plan is read back from GitHub, its outside collaborators are reconciled from a declared list, and its gate runs on a pull request's head and on its merge queue's ref and counts even where GitHub creates no run there, each shown by the imported proofs running in this project's suite (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.1"]
 because = { "A.1" = "the project was generated from the template, so it updates from it" }
@@ -44,7 +44,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.3"
-title = "The project carries none of the template repository's course files: its case study, the case study's proof, the course mutation specs, the template's README and its review record are removed, and a proof refuses any that return"
+title = "The project carries none of the template repository's course files: its case study, the case study's proof, the course mutation specs, the template's README and its review record are removed, and a proof refuses any that return (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.2"]
 because = { "A.2" = "the update brings the exclusions first, so a removed file is not shipped again" }
@@ -54,7 +54,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.4"
-title = "The five team members are this repository's outside collaborators at push, each declared in contracts/collaborators.toml by GitHub username and invited by collaborators:apply, never as organization members"
+title = "The five team members are this repository's outside collaborators at push, each declared in contracts/collaborators.toml by GitHub username and invited by collaborators:apply, never as organization members (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.2"]
 because = { "A.2" = "the update brought collaborators:apply and its declared list" }
@@ -65,7 +65,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.5"
-title = "The five team members are workspace users in the project's team group, each declared by the email they sign in with and added by workspace:members, the group holding the project schema's read and write privileges while production writes stay with the CI principal"
+title = "The five team members are workspace users in the project's team group, each declared by the email they sign in with and added by workspace:members, the group holding the project schema's read and write privileges while production writes stay with the CI principal (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.2"]
 because = { "A.2" = "the template carries workspace:members once the platform's D.511 is merged" }
@@ -76,7 +76,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.6"
-title = "The project's schema and its raw and audit volumes exist in the workspace, deployed from this repository by bundle:deploy, with their resource keys named for the project rather than the template's first assignment"
+title = "The project's schema and its raw and audit volumes exist in the workspace, deployed from this repository by bundle:deploy, with their resource keys named for the project rather than the template's first assignment (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.2"]
 because = { "A.2" = "the identity and catalog grants the deploy relies on" }
@@ -87,7 +87,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.7"
-title = "plan:record extends the day-one trace a project is born with, and refuses as data a trace it cannot extend, ported from pharma-biotech-ai-platform dc6d918, the template's D.270"
+title = "plan:record extends the day-one trace a project is born with, and refuses as data a trace it cannot extend, ported from pharma-biotech-ai-platform dc6d918, the template's D.270 (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.1"]
 because = { "A.1" = "the day-one plan, trace and ledger this project was born with" }
@@ -100,7 +100,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.8"
-title = "Every teammate who has answered is an outside collaborator at push, declared in contracts/collaborators.toml and invited by collaborators:apply, while A.4 waits for all five"
+title = "Every teammate who has answered is an outside collaborator at push, declared in contracts/collaborators.toml and invited by collaborators:apply, while A.4 waits for all five (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.2"]
 because = { "A.2" = "the update brought collaborators:apply and its declared list" }
@@ -111,7 +111,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.9"
-title = "The project's schema and its raw and audit volumes are named prosumers, for the chosen Enefit dataset, before the first production deploy creates them"
+title = "The project's schema and its raw and audit volumes are named prosumers, for the chosen Enefit dataset, before the first production deploy creates them (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.6"]
 because = { "A.6" = "it keyed the schema and volumes by the identity's default schema" }
@@ -121,7 +121,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.10"
-title = "Every teammate who has answered is a workspace user in the project's team group, declared by sign-in email and added by workspace:members, while A.5 waits for all five"
+title = "Every teammate who has answered is a workspace user in the project's team group, declared by sign-in email and added by workspace:members, while A.5 waits for all five (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.9"]
 because = { "A.9" = "the first production deploy, after the rename, creates the schema whose grants workspace:members reads" }
@@ -132,7 +132,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.11"
-title = "The README opens with the team, roles, dataset and delivery timeline rendered from contracts/team.toml, contracts/timeline.toml and contracts/deck.toml, and states the collaboration and git-history rules the repository enforces, each named with its contract, policy, enforcement point and proof, and a proof refuses a README that drifts from them"
+title = "The README opens with the team, roles, dataset and delivery timeline rendered from contracts/team.toml, contracts/timeline.toml and contracts/deck.toml, and states the collaboration and git-history rules the repository enforces, each named with its contract, policy, enforcement point and proof, and a proof refuses a README that drifts from them (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.1"]
 because = { "A.1" = "the project's own plan and the proofs that judge it" }
@@ -143,7 +143,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.12"
-title = "A merge into develop or main needs no approving review: the pull request rule requires 0 approvals and the quality gate is the required check, pinned to its app and strict, applied by repo:configure and judged by check:ruleset"
+title = "A merge into develop or main needs no approving review: the pull request rule requires 0 approvals and the quality gate is the required check, pinned to its app and strict, applied by repo:configure and judged by check:ruleset (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.8"]
 because = { "A.8" = "a code owner must already hold write access, so collaborators accept before review is required" }
@@ -154,7 +154,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.13"
-title = "The pipeline's code is the installed src/prosumers_pipeline package, one subpackage per layer (bronze, silver, gold, scoring, quality), imported by the tests as the job will import it"
+title = "The pipeline's code is the installed src/prosumers_pipeline package, one subpackage per layer (bronze, silver, gold, scoring, quality), imported by the tests as the job will import it (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.6"]
 because = { "A.6" = "the schema and the raw and audit volumes the pipeline reads and writes" }
@@ -166,7 +166,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.14"
-title = "One daily job in resources/daily_job.yml runs its tasks in sequence on serverless, with max_concurrent_runs 1 and queueing on so a second run waits instead of being skipped, each task naming an environment that installs the package's wheel"
+title = "One daily job in resources/daily_job.yml runs its tasks in sequence on serverless, with max_concurrent_runs 1 and queueing on so a second run waits instead of being skipped, each task naming an environment that installs the package's wheel (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.13"]
 because = { "A.13" = "the package whose wheel the job's environment installs" }
@@ -178,7 +178,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.15"
-title = "Bronze ingests a staged Enefit source file into a Delta table whose every row carries its source file path, the file's modification time and its load time, and whose row count equals the admitted file rows"
+title = "Bronze ingests a staged Enefit source file into a Delta table whose every row carries its source file path, the file's modification time and its load time, and whose row count equals the admitted file rows (owner data-engineer-ingestion, backup data-engineer-platform)"
 thread = "A"
 depends_on = ["A.13", "A.14"]
 because = { "A.13" = "the bronze subpackage the ingest lives in", "A.14" = "the daily job its task is added to" }
@@ -189,7 +189,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.16"
-title = "The integration smoke test is recorded in contracts/smoke-test.toml: each check names its owner, backup and fallback, and an outcome of PASS, FAIL or NOT_RUN, and a PASS or FAIL without a run id or log as evidence is refused"
+title = "The integration smoke test is recorded in contracts/smoke-test.toml: each check names its owner, backup and fallback, and an outcome of PASS, FAIL or NOT_RUN, and a PASS or FAIL without a run id or log as evidence is refused (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.6"]
 because = { "A.6" = "the deployed schema and volumes the smoke test exercises" }
@@ -200,7 +200,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.17"
-title = "The walking skeleton's nine acceptance checks are declared in contracts/skeleton-acceptance.toml before it is built, each naming its component, its minimum real behavior, its owner and the evidence that passes it, in the order the timeline's acceptance contract lists them"
+title = "The walking skeleton's nine acceptance checks are declared in contracts/skeleton-acceptance.toml before it is built, each naming its component, its minimum real behavior, its owner and the evidence that passes it, in the order the timeline's acceptance contract lists them (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.14"]
 because = { "A.14" = "the daily job whose two runs the integration check judges" }
@@ -211,7 +211,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.18"
-title = "The project follows the platform template at 0c03dd42175526a60c635f672dacb25bb3bd5e00: its resolved-bundle fixture writes the bundle root as <ROOT>, so the fixture captured in a worktree matches the gate's snapshot, shown by the imported proofs running in this project's suite"
+title = "The project follows the platform template at 0c03dd42175526a60c635f672dacb25bb3bd5e00: its resolved-bundle fixture writes the bundle root as <ROOT>, so the fixture captured in a worktree matches the gate's snapshot, shown by the imported proofs running in this project's suite (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.2"]
 because = { "A.2" = "the template commit this update moves the project forward from" }
@@ -1016,7 +1016,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.19"
-title = "The project's data lives in its own catalog: the identity declares cscie103_final_group5 and its readers group cscie103_final_group5_readers, identity:set writes both to every slot, and a proof refuses an identity whose catalog is not named for the project or whose readers group is not named for that catalog"
+title = "The project's data lives in its own catalog: the identity declares cscie103_final_group5 and its readers group cscie103_final_group5_readers, identity:set writes both to every slot, and a proof refuses an identity whose catalog is not named for the project or whose readers group is not named for that catalog (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.9"]
 because = { "A.9" = "the schema and volumes named prosumers, which redeploy into the project's own catalog" }
@@ -1028,7 +1028,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.20"
-title = "The project follows the platform template at 44e608b11639861ebdfe714905caafb7398c1b48: a commit message carries only the trailers contracts/trailers.toml declares, judged by commit:message in the commit-msg hook and over every commit a branch adds in the gate, and the release promotion is titled as a scoped subject, shown by the imported proofs running in this project's suite"
+title = "The project follows the platform template at 44e608b11639861ebdfe714905caafb7398c1b48: a commit message carries only the trailers contracts/trailers.toml declares, judged by commit:message in the commit-msg hook and over every commit a branch adds in the gate, and the release promotion is titled as a scoped subject, shown by the imported proofs running in this project's suite (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.18"]
 branch = "feature/template-trailers"
@@ -1144,7 +1144,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.22"
-title = "The project follows the platform template at 133091fb0d7e8e8fe6dd044e3d5fba7fbabdcf4c: contracts/trailers.toml declares Plan-Step as the only trailer key, so a co-author trailer is refused as undeclared at commit-msg, at pre-push and in CI, shown by the imported proofs running in this project's suite"
+title = "The project follows the platform template at 133091fb0d7e8e8fe6dd044e3d5fba7fbabdcf4c: contracts/trailers.toml declares Plan-Step as the only trailer key, so a co-author trailer is refused as undeclared at commit-msg, at pre-push and in CI, shown by the imported proofs running in this project's suite (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["A.20"]
 because = { "A.20" = "the template commit this update moves the project forward from" }
@@ -4158,7 +4158,7 @@ done_when = [
 ]
 [[steps]]
 id = "A.24"
-title = "Every load-bearing obligation the approved specifications name is registered as its own plan step in the load-bearing order, each with its owner, its proof and its mutation spec, so no obligation is built before it is planned"
+title = "Every load-bearing obligation the approved specifications name is registered as its own plan step in the load-bearing order, each with its owner, its proof and its mutation spec, so no obligation is built before it is planned (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
 depends_on = ["F.18", "F.27"]
 because = { "F.18" = "the load-bearing order that schedules each obligation once, after what it needs", "F.27" = "the coverage gate that refuses an obligation no plan step names" }
