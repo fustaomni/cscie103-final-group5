@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_REPRODUCIBILITY_SIGNATURE.toml
+code = "ERR_MODEL_REPRODUCIBILITY_SIGNATURE"
+title = "The model signature is validated before merge"
+severity = "error"

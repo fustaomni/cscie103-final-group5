@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BATCH_OUTCOMES_IMPLIES.toml
+code = "ERR_BATCH_OUTCOMES_IMPLIES"
+title = "Publication never implies security passed"
+severity = "error"
