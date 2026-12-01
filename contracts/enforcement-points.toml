@@ -16,7 +16,7 @@ points = [
   { package = "runs.merge_correctness", kind = "gate", name = "merge correctness" },
   { package = "runs.price_policy", kind = "gate", name = "price policy" },
   { package = "runs.canonical_grain", kind = "gate", name = "canonical grain" },
-  { package = "runs.definition_of_done", kind = "planned", name = "F.116" },
+  { package = "runs.definition_of_done", kind = "gate", name = "definition of done" },
   { package = "runs.back_merge", kind = "task", name = "branches:back-merge" },
   { package = "runs.bootstrap", kind = "task", name = "bootstrap" },
   { package = "runs.bootstrap_catalog", kind = "task", name = "bootstrap:catalog" },
