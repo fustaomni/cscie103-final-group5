@@ -983,6 +983,21 @@ title = "A body that cannot be tokenised was not checked"
 severity = "error"
 
 [[problems]]
+code = "ERR_DONE_BACKUP_IS_OWNER"
+title = "A done step's backup is a second role"
+severity = "error"
+
+[[problems]]
+code = "ERR_DONE_EVIDENCE_MISSING"
+title = "Every done_when entry of a done step has evidence on the ref"
+severity = "error"
+
+[[problems]]
+code = "ERR_DONE_ROLE_UNDECLARED"
+title = "A done step's owner and backup are declared roles"
+severity = "error"
+
+[[problems]]
 code = "ERR_DR_RECONSTRUCTION_NAMING"
 title = "A reconstruction is named EXACT or FUNCTIONAL"
 severity = "error"
@@ -4247,6 +4262,36 @@ severity = "error"
 [[problems]]
 code = "ERR_RECORD_DISPOSITIONS_SUPERSEDED"
 title = "The same key with a lower data_block_id is SUPERSEDED"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_APPLY"
+title = "Silver applies the winner with a MERGE only when the incoming block is newer"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_AS_OF"
+title = "An as-of read returns the winner among blocks at or before its cutoff"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_BLOCK"
+title = "The winner is the row with the highest data_block_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_CORRECTION"
+title = "A correction replaces the value it corrects, never adds to it"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_LATE"
+title = "A late or replayed row never overwrites a newer winner"
+severity = "error"
+
+[[problems]]
+code = "ERR_CORRECTION_WINNER_SAME_BLOCK"
+title = "Rows of one key in one block that disagree are all conflicted, none picked"
 severity = "error"
 
 [[problems]]

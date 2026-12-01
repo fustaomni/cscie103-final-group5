@@ -269,6 +269,18 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    GateSpec(
+        name="as-of features",
+        command=("uv", "run", "python", "scripts/as_of_features.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="forecast eligibility",
+        command=("uv", "run", "python", "scripts/forecast_eligibility.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # ADMISSION COMPLETENESS, ENFORCED (B.33, ING-008): one frozen listing per run; an
     # admission-incomplete batch is never published. Offline and quick; CI runs it too.
     GateSpec(
@@ -339,6 +351,30 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="record dispositions",
         command=("uv", "run", "python", "scripts/record_dispositions.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="correction winner",
+        command=("uv", "run", "python", "scripts/correction_winner.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="architecture diagram",
+        command=("uv", "run", "python", "scripts/architecture_diagram.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="canonical grain",
+        command=("uv", "run", "python", "scripts/canonical_grain.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="merge correctness",
+        command=("uv", "run", "python", "scripts/merge_correctness.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -578,6 +614,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="benchmark correctness",
+        command=("uv", "run", "python", "scripts/benchmark_correctness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="current state conservation",
         command=("uv", "run", "python", "scripts/current_state_conservation.py"),
         runs_in_hooks=False,
@@ -600,6 +642,12 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="schema migration",
         command=("uv", "run", "python", "scripts/schema_migration.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="freeze exception",
+        command=("uv", "run", "python", "scripts/freeze_exception.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -680,6 +728,12 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="file identity",
         command=("uv", "run", "python", "scripts/file_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="idempotency",
+        command=("uv", "run", "python", "scripts/idempotency.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
