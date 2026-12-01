@@ -640,6 +640,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="freeze exception",
+        command=("uv", "run", "python", "scripts/freeze_exception.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="schemas",
         command=("uv", "run", "python", "scripts/schema_audit.py"),
         runs_in_hooks=True,
