@@ -978,9 +978,12 @@ arg "<job>" help="Job key in the bundle, e.g. assignment_02_etl"
 arg "[target]" default="dev" help="Bundle target"
 '''
 # D.91: judged by runs.bundle_task before the job starts, as bundle:deploy is.
+# C.20: first, the staged sources are judged by runs.source_approval, so a run over an
+# unapproved or unstaged source never starts.
 # D.31: only once the job succeeded, the live grants are judged by runs.authorization_matrix;
 # each step stops the task on failure, so a run whose grants drifted fails here.
 run = [
+  'uv run --no-sync python scripts/source_approval_run.py "${usage_target}"',
   'uv run --no-sync python scripts/bundle.py run "${usage_job?}" "${usage_target}"',
   'uv run --no-sync python scripts/security_matrix_run.py "${usage_target}"',
 ]
