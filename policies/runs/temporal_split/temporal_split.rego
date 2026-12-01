@@ -11,7 +11,10 @@ import rego.v1
 deny contains denial if {
 	m := input.temporal_split
 	m.split != "BY_TIME"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "the data is split by time"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "the data is split by time",
+	}
 }
 
 # METADATA
@@ -21,7 +24,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.temporal_split
 	m.shuffle != "NEVER"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "the split is never shuffled"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "the split is never shuffled",
+	}
 }
 
 # METADATA
@@ -31,7 +37,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.temporal_split
 	m.validation_weeks != 4
-	denial := {"code": rego.metadata.rule().custom.code, "message": "validation is the 4 weeks before test"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "validation is the 4 weeks before test",
+	}
 }
 
 # METADATA
@@ -41,7 +50,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.temporal_split
 	m.test_weeks != 8
-	denial := {"code": rego.metadata.rule().custom.code, "message": "test is the final 8 weeks"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "test is the final 8 weeks",
+	}
 }
 
 # METADATA
@@ -51,7 +63,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.temporal_split
 	m.test_period != "UNTOUCHED_UNTIL_FINAL_RUN"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "the test period is untouched until the final run"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "the test period is untouched until the final run",
+	}
 }
 
 # METADATA
@@ -61,7 +76,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.temporal_split
 	m.selection != "ON_VALIDATION_ONLY"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "the model is chosen on validation, never on test"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "the model is chosen on validation, never on test",
+	}
 }
 
 # METADATA
@@ -71,7 +89,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.temporal_split
 	m.baseline != "SEASONAL_NAIVE_LATEST_ELIGIBLE_DAY"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "the baseline is seasonal naive from the latest eligible day"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "the baseline is seasonal naive from the latest eligible day",
+	}
 }
 
 # METADATA
@@ -81,7 +102,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.temporal_split
 	m.metric != "MAE"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "the metric is MAE"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "the metric is MAE",
+	}
 }
 
 # METADATA
@@ -91,5 +115,8 @@ deny contains denial if {
 deny contains denial if {
 	m := input.temporal_split
 	m.reported != "OVERALL_AND_BY_IS_CONSUMPTION_BESIDE_BASELINE"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "MAE is reported overall and by is_consumption beside the baseline"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "MAE is reported overall and by is_consumption beside the baseline",
+	}
 }
