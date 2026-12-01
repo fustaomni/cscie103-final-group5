@@ -140,6 +140,7 @@ points = [
   { package = "runs.security_rubric", kind = "gate", name = "security rubric" },
   { package = "runs.temporal_split", kind = "gate", name = "temporal split" },
   { package = "runs.model_reproducibility", kind = "gate", name = "model reproducibility" },
+  { package = "runs.model_promotion", kind = "gate", name = "model promotion" },
   { package = "runs.release.promote", kind = "task", name = "release:promote" },
   { package = "runs.release_verify", kind = "task", name = "release:verify" },
   { package = "runs.repo_check", kind = "task", name = "repo:check" },

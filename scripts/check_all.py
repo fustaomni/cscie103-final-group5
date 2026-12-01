@@ -334,6 +334,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # A CHALLENGER WINS ONLY ON VALIDATION EVIDENCE (E.15, ML-005): runs.model_promotion.
+    GateSpec(
+        name="model promotion",
+        command=("uv", "run", "python", "scripts/model_promotion.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # SPLIT BY TIME, BEATEN BY A SEASONAL NAIVE BASELINE (E.13, ML-003): runs.temporal_split.
     GateSpec(
         name="temporal split",
