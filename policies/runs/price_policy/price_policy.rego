@@ -11,7 +11,10 @@ import rego.v1
 deny contains denial if {
 	m := input.price_policy
 	m.hourly_electricity_price != "ONE_VALUE_PER_HOUR"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "an hourly electricity price is one value per hour"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "an hourly electricity price is one value per hour",
+	}
 }
 
 # METADATA
@@ -21,7 +24,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.price_policy
 	m.across_segments != "NEVER_SUMMED_OR_AVERAGED"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "a price is never summed or averaged across segment rows"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "a price is never summed or averaged across segment rows",
+	}
 }
 
 # METADATA
@@ -31,7 +37,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.price_policy
 	m.daily_electricity_price != "AVG_OF_ONE_PRICE_PER_HOUR"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "a daily price averages one price per hour of the day"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "a daily price averages one price per hour of the day",
+	}
 }
 
 # METADATA
@@ -41,7 +50,10 @@ deny contains denial if {
 deny contains denial if {
 	m := input.price_policy
 	m.gas_price != "ITS_OWN_DAY_NEVER_BY_ROW_COUNT"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "a gas price is taken on its own day, never by fact-row count"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "a gas price is taken on its own day, never by fact-row count",
+	}
 }
 
 # METADATA
@@ -51,5 +63,8 @@ deny contains denial if {
 deny contains denial if {
 	m := input.price_policy
 	m.doubled_segments != "PRICE_UNCHANGED"
-	denial := {"code": rego.metadata.rule().custom.code, "message": "doubling the segments leaves the reported price unchanged"}
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "doubling the segments leaves the reported price unchanged",
+	}
 }
