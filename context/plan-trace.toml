@@ -55,6 +55,7 @@ candidates = [
   { source = "TEAM", ref = "F.20 check refused: runs.definition_of_done declares no enforcement point", text = "The enforcement points audit refused F.20's merge because runs.definition_of_done names no point; like the pairs F.105 to F.110, it is planned so the registry names the step that will hold its gate", maps_to = ["F.116"] },
   { source = "MEMBER", ref = "2026-12-01 README generated from the code, drift refused", text = "The README is generated from the real code with no hand-written prose, and a check refuses a hand-written or drifted README in the hook and in CI", maps_to = ["F.114"] },
   { source = "MEMBER", ref = "2026-12-01 README shows the live plan status", text = "A collaborator opening the repository on GitHub sees a README derived from the codebase that states the project and its live plan status: steps done of the total, each thread with each step's state, what is in progress and ready, and the decisions", maps_to = ["F.117"] },
+  { source = "TEAM", ref = "enforcement-points.toml at 0b1a9d4: runs.rubric_acceptance and runs.publish planned", text = "F.23 and F.104 are recorded done while their packages stay planned, so two merged contracts have no held enforcement point", maps_to = ["F.118", "F.119"] },
 ]
 
 [[sources]]
