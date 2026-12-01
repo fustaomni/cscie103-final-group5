@@ -125,6 +125,13 @@ class GateReport(Contract):
 # Databricks auth, or it is slow enough that including it would train people to
 # bypass the hook. Both make a gate that belongs in CI, where a bypass is caught.
 GATES: tuple[GateSpec, ...] = (
+    # DONE MEANS OWNED AND EVIDENCED (F.116, GOV-003): runs.definition_of_done over the plan.
+    GateSpec(
+        name="definition of done",
+        command=("uv", "run", "python", "scripts/definition_of_done.py"),
+        runs_in_hooks=False,
+        timeout_seconds=300.0,
+    ),
     # MATERIAL JOINS, ENFORCED (C.19, SRC-008): every material join keeps its declared type,
     # unmatched policy and row rule. CI judges the real declaration; canaries run in the test gate.
     GateSpec(
@@ -320,10 +327,24 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # EVERY RUBRIC LINE IS JUDGED IN A DECLARED STATE (F.118, GOV-005): runs.rubric_acceptance.
+    GateSpec(
+        name="rubric acceptance",
+        command=("uv", "run", "python", "scripts/rubric_acceptance.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # A REGISTERED RUN IS REPRODUCIBLE (E.14, ML-004): runs.model_reproducibility.
     GateSpec(
         name="model reproducibility",
         command=("uv", "run", "python", "scripts/model_reproducibility.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # A CHALLENGER WINS ONLY ON VALIDATION EVIDENCE (E.15, ML-005): runs.model_promotion.
+    GateSpec(
+        name="model promotion",
+        command=("uv", "run", "python", "scripts/model_promotion.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
