@@ -4035,6 +4035,36 @@ title = "Silver applies each batch with MERGE in foreachBatch"
 severity = "error"
 
 [[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_AGGREGATES"
+title = "Aggregates reconcile through contributing ids, never raw row counts"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_IDENTITIES"
+title = "Distinct ids equal the sum over dispositions"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_ONE_EACH"
+title = "Every source_record_id holds exactly one disposition, never zero or two"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_PER_PAYLOAD"
+title = "Conservation is checked for every payload"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_QUARANTINED"
+title = "Quarantined records are counted as a disposition, never dropped"
+severity = "error"
+
+[[problems]]
+code = "ERR_CURRENT_STATE_CONSERVATION_TOLERANCE"
+title = "Conservation allows zero tolerance"
+severity = "error"
+
+[[problems]]
 code = "ERR_SNAPSHOT_MANIFEST_FOREIGN"
 title = "A snapshot from another batch is rejected"
 severity = "error"

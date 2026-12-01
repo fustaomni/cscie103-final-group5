@@ -114,6 +114,7 @@ points = [
   { package = "runs.admission_completeness", kind = "gate", name = "admission completeness" },
   { package = "runs.snapshot_manifest", kind = "gate", name = "snapshot manifest" },
   { package = "runs.stream_offsets", kind = "gate", name = "stream offsets" },
+  { package = "runs.current_state_conservation", kind = "gate", name = "current state conservation" },
   { package = "runs.provenance_adapt", kind = "task", name = "provenance:adapt" },
   { package = "runs.publish", kind = "planned", name = "F.104" },
   { package = "runs.pull", kind = "task", name = "pull" },
