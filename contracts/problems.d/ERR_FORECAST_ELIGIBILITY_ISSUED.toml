@@ -1,0 +1,3 @@
+code = "ERR_FORECAST_ELIGIBILITY_ISSUED"
+title = "One forecast is issued per data_block_id"
+severity = "error"

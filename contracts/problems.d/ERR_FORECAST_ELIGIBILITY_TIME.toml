@@ -1,0 +1,3 @@
+code = "ERR_FORECAST_ELIGIBILITY_TIME"
+title = "The forecast is made at 11:00 Europe/Tallinn on day D"
+severity = "error"

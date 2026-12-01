@@ -114,6 +114,7 @@ points = [
   { package = "runs.bronze_contract", kind = "gate", name = "bronze contract" },
   { package = "runs.admission_completeness", kind = "gate", name = "admission completeness" },
   { package = "runs.snapshot_manifest", kind = "gate", name = "snapshot manifest" },
+  { package = "runs.forecast_eligibility", kind = "gate", name = "forecast eligibility" },
   { package = "runs.stream_offsets", kind = "gate", name = "stream offsets" },
   { package = "runs.current_state_conservation", kind = "gate", name = "current state conservation" },
   { package = "runs.provenance_adapt", kind = "task", name = "provenance:adapt" },

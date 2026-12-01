@@ -1,0 +1,3 @@
+code = "ERR_FORECAST_ELIGIBILITY_GRAIN"
+title = "The grain is county, is_business, product_type, is_consumption"
+severity = "error"

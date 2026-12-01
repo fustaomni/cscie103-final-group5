@@ -1,0 +1,3 @@
+code = "ERR_FORECAST_ELIGIBILITY_HORIZON"
+title = "The forecast covers every target hour of local day D+1"
+severity = "error"

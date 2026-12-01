@@ -1,0 +1,3 @@
+code = "ERR_FORECAST_ELIGIBILITY_NO_FUTURE"
+title = "No day D+1 observation is used as a feature"
+severity = "error"

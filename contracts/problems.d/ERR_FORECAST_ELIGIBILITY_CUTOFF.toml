@@ -1,0 +1,3 @@
+code = "ERR_FORECAST_ELIGIBILITY_CUTOFF"
+title = "Features use only blocks at or before the forecast's block"
+severity = "error"
