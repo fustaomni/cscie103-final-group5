@@ -314,6 +314,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # SPLIT BY TIME, BEATEN BY A SEASONAL NAIVE BASELINE (E.13, ML-003): runs.temporal_split.
+    GateSpec(
+        name="temporal split",
+        command=("uv", "run", "python", "scripts/temporal_split.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="load-bearing order",
         command=("uv", "run", "python", "scripts/load_bearing_order.py"),

@@ -134,6 +134,7 @@ points = [
   { package = "runs.regional_matrix", kind = "gate", name = "regional matrix" },
   { package = "runs.first_publication", kind = "gate", name = "first publication" },
   { package = "runs.security_rubric", kind = "gate", name = "security rubric" },
+  { package = "runs.temporal_split", kind = "gate", name = "temporal split" },
   { package = "runs.release.promote", kind = "task", name = "release:promote" },
   { package = "runs.release_verify", kind = "task", name = "release:verify" },
   { package = "runs.repo_check", kind = "task", name = "repo:check" },
