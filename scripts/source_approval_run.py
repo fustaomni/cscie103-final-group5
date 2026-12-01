@@ -19,13 +19,15 @@ from command_outcome import announce
 from contract_base import Reading
 from databricks_cli import ResolvedBundle, cli
 from library_errors import ToolFailedError, ToolOutputUnreadableError
+from project_identity import load as load_identity
 from source_approval import SUBJECT, SourceApproval, judge, observe
 from spine import decide, enforce, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMAND = "source-approval:run"
-SCHEMA = "prosumers"
-VOLUME = "prosumers_raw"
+# D.52: the schema is the identity's declared slot, never a copy; its raw volume follows it.
+SCHEMA = load_identity(ROOT).default_schema
+VOLUME = f"{SCHEMA}_raw"
 UNOBSERVED: tuple[type[Exception], ...] = (
     OSError,
     ValueError,

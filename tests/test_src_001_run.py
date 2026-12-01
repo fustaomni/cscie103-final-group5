@@ -15,17 +15,17 @@ import pytest
 
 import source_approval_run
 from library_errors import ToolOutputUnreadableError
-from source_approval import APPROVALS, SOURCES
+from source_approval import APPROVALS, SOURCES, Approvals
 
 RAW = "dbfs:/Volumes/c/dev_x_prosumers/raw"
 
 
 def _approvals(root: Path, approved: tuple[str, ...]) -> Path:
-    lines = ['contract = "source-approvals/v1"']
+    lines = [f'contract = "{Approvals.CONTRACT_ID}"']
     for source in SOURCES:
-        flag = "true" if source in approved else "false"
+        state = "APPROVED" if source in approved else "PROFILED"
         lines += ["", "[[approvals]]", f'source = "{source}"', 'profile = "p"']
-        lines += ['schema_hash = "h"', f"approved = {flag}"]
+        lines += ['schema_hash = "h"', f'state = "{state}"']
     (root / "contracts").mkdir(parents=True)
     (root / APPROVALS).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return root
