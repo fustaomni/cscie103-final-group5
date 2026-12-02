@@ -348,6 +348,27 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # EVERY ACTUAL AND EVERY FORECAST IS REPORTED (B.41, PUB-001): runs.report_grain.
+    GateSpec(
+        name="report grain",
+        command=("uv", "run", "python", "scripts/report_grain.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE FIRST ACCEPTED FORECAST IS KEPT (E.17, ML-007): runs.forecast_acceptance.
+    GateSpec(
+        name="forecast acceptance",
+        command=("uv", "run", "python", "scripts/forecast_acceptance.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # ONLY MATCHED PAIRS ARE SCORED (E.18, ML-008): runs.matched_evaluation.
+    GateSpec(
+        name="matched evaluation",
+        command=("uv", "run", "python", "scripts/matched_evaluation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # A CHALLENGER WINS ONLY ON VALIDATION EVIDENCE (E.15, ML-005): runs.model_promotion.
     GateSpec(
         name="model promotion",
@@ -371,6 +392,13 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="onboarding",
         command=("uv", "run", "python", "scripts/onboarding.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE COORDINATOR AND EVERY ROLE ARE RECORDED (G.4): runs.group over contracts/group.toml.
+    GateSpec(
+        name="group record",
+        command=("uv", "run", "python", "scripts/group_record.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -794,9 +822,53 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # REPORT SNAPSHOT, ENFORCED (B.42, PUB-002): report_published holds one committed batch,
+    # verified before the commit, under one publication_id equal to its batch_id.
+    GateSpec(
+        name="report snapshot",
+        command=("uv", "run", "python", "scripts/report_snapshot.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # STAGING VALIDATION, ENFORCED (B.43, PUB-003): a staging attempt is published only on an
+    # all-true verdict row bound to its manifest, fingerprints and security hash.
+    GateSpec(
+        name="staging validation",
+        command=("uv", "run", "python", "scripts/staging_validation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # DASHBOARD DATASETS, ENFORCED (D.19, BI-001): every dataset reads only report_published
+    # through saved, parameterized SQL, and the dashboard has exactly six named charts.
+    GateSpec(
+        name="dashboard datasets",
+        command=("uv", "run", "python", "scripts/dashboard_datasets.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # ROW STATUSES, ENFORCED (D.26, BI-002): every report_published row is MATCHED,
+    # PENDING_ACTUAL or NO_FORECAST, and its error is computed only on MATCHED rows.
+    GateSpec(
+        name="row statuses",
+        command=("uv", "run", "python", "scripts/row_statuses.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="integration deadline",
+        command=("uv", "run", "python", "scripts/integration_deadline.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="file identity",
         command=("uv", "run", "python", "scripts/file_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="new insight",
+        command=("uv", "run", "python", "scripts/new_insight.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -816,6 +888,12 @@ GATES: tuple[GateSpec, ...] = (
     # SOURCE LIFECYCLE, ENFORCED (step, B.16): every Enefit source holds one approval record,
     # and APPROVED carries its committed profile and approved schema hash (ING-010).
     GateSpec(
+        name="result equivalence",
+        command=("uv", "run", "python", "scripts/result_equivalence.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="source lifecycle",
         command=("uv", "run", "python", "scripts/source_lifecycle.py"),
         runs_in_hooks=False,
@@ -829,6 +907,18 @@ GATES: tuple[GateSpec, ...] = (
     # Needs the bundle, so it needs the network.
     # DAILY DEADLINE, ENFORCED (step, F.33): the daily job's timeout ends by its 11 PM ET
     # publication deadline, and every run status the deadline names is declared (OPS-003).
+    GateSpec(
+        name="publish ledger",
+        command=("uv", "run", "python", "scripts/publish_ledger.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="atomic publish",
+        command=("uv", "run", "python", "scripts/atomic_publish.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="daily deadline",
         command=("uv", "run", "python", "scripts/daily_deadline.py"),

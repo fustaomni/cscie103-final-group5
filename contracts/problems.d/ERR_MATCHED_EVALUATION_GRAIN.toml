@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MATCHED_EVALUATION_GRAIN.toml
+code = "ERR_MATCHED_EVALUATION_GRAIN"
+title = "A prediction joins its actual on the full grain"
+severity = "error"

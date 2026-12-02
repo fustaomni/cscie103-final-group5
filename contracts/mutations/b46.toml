@@ -1,0 +1,73 @@
+# contracts/mutations/b46.toml
+# Publish ledger and fault recovery is gated before merge (B.46): each half of the gate and
+# each rule of runs.publish_ledger is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/publish_ledger.py"),'
+after = 'command=("uv", "run", "python", "scripts/publish_ledger_unwired.py"),'
+killers = ["tests/test_pub_005_pre.py::test_the_publish_ledger_gate_runs_in_ci"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/publish_ledger.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_pub_005_pre.py::test_a_change_breaking_pub_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/publish_ledger.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_pub_005_pre.py::test_a_malformed_publish_ledger_fails_closed"]
+
+[[mutants]]
+id = "authority-unchecked"
+file = "policies/runs/publish_ledger/publish_ledger.rego"
+before = 'v.authority != "ONE_ROW_PER_PUBLICATION_ID"'
+after = 'v.authority == "never"'
+killers = ["tests/test_pub_005_pre.py::test_each_pub_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "first-state-unchecked"
+file = "policies/runs/publish_ledger/publish_ledger.rego"
+before = 'v.first_state != "PUBLISHED_NOT_PROBED"'
+after = 'v.first_state == "never"'
+killers = ["tests/test_pub_005_pre.py::test_each_pub_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "missing-row-unchecked"
+file = "policies/runs/publish_ledger/publish_ledger.rego"
+before = 'v.missing_row != "INSERTED_AT_NEXT_RUN_START"'
+after = 'v.missing_row == "never"'
+killers = ["tests/test_pub_005_pre.py::test_each_pub_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "unprobed-unchecked"
+file = "policies/runs/publish_ledger/publish_ledger.rego"
+before = 'v.unprobed != "PROBED_BEFORE_NEW_WORK"'
+after = 'v.unprobed == "never"'
+killers = ["tests/test_pub_005_pre.py::test_each_pub_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "republish-unchecked"
+file = "policies/runs/publish_ledger/publish_ledger.rego"
+before = 'v.republish != "NEVER"'
+after = 'v.republish == "never"'
+killers = ["tests/test_pub_005_pre.py::test_a_change_breaking_pub_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "failed-probe-unchecked"
+file = "policies/runs/publish_ledger/publish_ledger.rego"
+before = 'v.failed_probe != "SECURITY_HOLD"'
+after = 'v.failed_probe == "never"'
+killers = ["tests/test_pub_005_pre.py::test_each_pub_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "failed-refresh-unchecked"
+file = "policies/runs/publish_ledger/publish_ledger.rego"
+before = 'v.failed_refresh != "REFRESH_INCOMPLETE"'
+after = 'v.failed_refresh == "never"'
+killers = ["tests/test_pub_005_pre.py::test_each_pub_005_rule_refuses_its_own_breach"]

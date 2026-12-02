@@ -1,0 +1,48 @@
+{
+  "ids": [
+    "forecast-acceptance/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how scoring accepts a forecast, once.",
+    "properties": {
+      "contract": {
+        "const": "forecast-acceptance/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "key": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Key",
+        "type": "array"
+      },
+      "matched_action": {
+        "minLength": 1,
+        "title": "Matched Action",
+        "type": "string"
+      },
+      "rejected_log": {
+        "minLength": 1,
+        "title": "Rejected Log",
+        "type": "string"
+      },
+      "stamp": {
+        "minLength": 1,
+        "title": "Stamp",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "key",
+      "matched_action",
+      "stamp",
+      "rejected_log"
+    ],
+    "title": "ForecastAcceptance",
+    "type": "object"
+  }
+}

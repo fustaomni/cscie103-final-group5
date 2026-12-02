@@ -1,0 +1,73 @@
+# contracts/mutations/d19.toml
+# The dashboard dataset contract is gated before merge (D.19): each half of the gate and each
+# rule of runs.dashboard_datasets is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/dashboard_datasets.py"),'
+after = 'command=("uv", "run", "python", "scripts/dashboard_datasets_unwired.py"),'
+killers = ["tests/test_bi_001_pre.py::test_the_dashboard_datasets_gate_runs_in_ci"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/dashboard_datasets.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_bi_001_pre.py::test_a_change_breaking_bi_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/dashboard_datasets.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_bi_001_pre.py::test_a_malformed_dashboard_datasets_fails_closed"]
+
+[[mutants]]
+id = "reads-unchecked"
+file = "policies/runs/dashboard_datasets/dashboard_datasets.rego"
+before = 'v.reads != "REPORT_PUBLISHED_ONLY"'
+after = 'v.reads == "never"'
+killers = ["tests/test_bi_001_pre.py::test_a_change_breaking_bi_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "queries-unchecked"
+file = "policies/runs/dashboard_datasets/dashboard_datasets.rego"
+before = 'v.queries != "SAVED_SQL"'
+after = 'v.queries == "never"'
+killers = ["tests/test_bi_001_pre.py::test_each_bi_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "columns-unchecked"
+file = "policies/runs/dashboard_datasets/dashboard_datasets.rego"
+before = 'v.columns != "EXPLICIT"'
+after = 'v.columns == "never"'
+killers = ["tests/test_bi_001_pre.py::test_each_bi_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "parameters-unchecked"
+file = "policies/runs/dashboard_datasets/dashboard_datasets.rego"
+before = 'count(absent) > 0'
+after = 'count(absent) < 0'
+killers = ["tests/test_bi_001_pre.py::test_each_bi_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "shows-unchecked"
+file = "policies/runs/dashboard_datasets/dashboard_datasets.rego"
+before = 'count(unshown) > 0'
+after = 'count(unshown) < 0'
+killers = ["tests/test_bi_001_pre.py::test_each_bi_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "forecasts-unchecked"
+file = "policies/runs/dashboard_datasets/dashboard_datasets.rego"
+before = 'v.forecasts_from != "SCORING_TASK"'
+after = 'v.forecasts_from == "never"'
+killers = ["tests/test_bi_001_pre.py::test_each_bi_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "charts-unchecked"
+file = "policies/runs/dashboard_datasets/dashboard_datasets.rego"
+before = 'v.charts != 6'
+after = 'v.charts == -1'
+killers = ["tests/test_bi_001_pre.py::test_each_bi_001_rule_refuses_its_own_breach"]
