@@ -1,0 +1,77 @@
+# contracts/regional-matrix.toml
+# The county-scoped access cases a to l (D.15, SEC-004): each names its reader, whether that
+# reader must see rows, and the rows it must see, so a security change is judged against them.
+contract = "regional-matrix/v1"
+required = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
+
+[[cases]]
+case = "a"
+reader = "harju_readers"
+positive = true
+expected_rows = "report_published rows where county is Harju"
+
+[[cases]]
+case = "b"
+reader = "harju_readers"
+positive = false
+expected_rows = "no report_published rows where county is not Harju"
+
+[[cases]]
+case = "c"
+reader = "other_counties_readers"
+positive = true
+expected_rows = "report_published rows where county is not Harju"
+
+[[cases]]
+case = "d"
+reader = "other_counties_readers"
+positive = false
+expected_rows = "no report_published rows where county is Harju"
+
+[[cases]]
+case = "e"
+reader = "harju_readers"
+positive = true
+expected_rows = "base gold rows where county is Harju"
+
+[[cases]]
+case = "f"
+reader = "harju_readers"
+positive = false
+expected_rows = "no base gold rows where county is not Harju"
+
+[[cases]]
+case = "g"
+reader = "other_counties_readers"
+positive = true
+expected_rows = "base gold rows where county is not Harju"
+
+[[cases]]
+case = "h"
+reader = "other_counties_readers"
+positive = false
+expected_rows = "no base gold rows where county is Harju"
+
+[[cases]]
+case = "i"
+reader = "account users"
+positive = false
+expected_rows = "no rows of any governed table"
+
+[[cases]]
+case = "j"
+reader = "harju_readers"
+positive = false
+expected_rows = "no rows where county is null"
+
+[[cases]]
+case = "k"
+reader = "other_counties_readers"
+positive = false
+expected_rows = "no rows where county is null"
+
+[[cases]]
+case = "l"
+reader = "the deploying identity"
+positive = true
+expected_rows = "every row of every governed table"

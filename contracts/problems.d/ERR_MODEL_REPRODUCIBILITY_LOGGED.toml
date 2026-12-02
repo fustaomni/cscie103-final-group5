@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_REPRODUCIBILITY_LOGGED.toml
+code = "ERR_MODEL_REPRODUCIBILITY_LOGGED"
+title = "Every registered run logs what reproduces it"
+severity = "error"

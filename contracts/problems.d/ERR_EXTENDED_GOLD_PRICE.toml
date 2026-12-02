@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_PRICE.toml
+code = "ERR_EXTENDED_GOLD_PRICE"
+title = "Each hour carries that hour's one price"
+severity = "error"

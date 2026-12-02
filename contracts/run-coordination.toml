@@ -1,0 +1,13 @@
+# contracts/run-coordination.toml
+# INT-008 (F.34): Free Edition allows 5 concurrent job tasks, so every job runs with at most 1
+# concurrent run plus queueing; a heavy run (training, scale-up, DR drill) ends by 20:30 ET, before
+# the 9 PM ET daily job; a run held by the queue is DELAYED and one stopped by the quota is
+# QUOTA_BLOCKED; and priority is an operating policy, never platform preemption (timeline, page 4,
+# rule 12).
+contract = "run-coordination/v1"
+job_task_limit = 5
+max_concurrent_runs = 1
+queueing = "ENABLED"
+heavy_runs_end = "20:30"
+statuses = ["DELAYED", "QUOTA_BLOCKED"]
+priority = "OPERATING_POLICY"

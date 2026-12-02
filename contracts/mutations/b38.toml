@@ -1,0 +1,59 @@
+# contracts/mutations/b38.toml
+# The non-additive price policy is gated before merge (B.38): each half of the gate and each
+# rule of runs.price_policy is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/price_policy.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_gld_003_pre.py::test_a_change_breaking_gld_003_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/price_policy.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_gld_003_pre.py::test_a_malformed_price_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/price_policy.py"),'
+after = 'command=("uv", "run", "python", "scripts/price_policy_unwired.py"),'
+killers = ["tests/test_gld_003_pre.py::test_the_price_policy_gate_runs_in_ci"]
+
+[[mutants]]
+id = "hourly-unchecked"
+file = "policies/runs/price_policy/price_policy.rego"
+before = 'm.hourly_electricity_price != "ONE_VALUE_PER_HOUR"'
+after = 'm.hourly_electricity_price == "never"'
+killers = ["tests/test_gld_003_pre.py::test_each_gld_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "segments-unchecked"
+file = "policies/runs/price_policy/price_policy.rego"
+before = 'm.across_segments != "NEVER_SUMMED_OR_AVERAGED"'
+after = 'm.across_segments == "never"'
+killers = ["tests/test_gld_003_pre.py::test_a_change_breaking_gld_003_is_refused_before_merge"]
+
+[[mutants]]
+id = "daily-unchecked"
+file = "policies/runs/price_policy/price_policy.rego"
+before = 'm.daily_electricity_price != "AVG_OF_ONE_PRICE_PER_HOUR"'
+after = 'm.daily_electricity_price == "never"'
+killers = ["tests/test_gld_003_pre.py::test_each_gld_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "gas-unchecked"
+file = "policies/runs/price_policy/price_policy.rego"
+before = 'm.gas_price != "ITS_OWN_DAY_NEVER_BY_ROW_COUNT"'
+after = 'm.gas_price == "never"'
+killers = ["tests/test_gld_003_pre.py::test_each_gld_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "doubled-unchecked"
+file = "policies/runs/price_policy/price_policy.rego"
+before = 'm.doubled_segments != "PRICE_UNCHANGED"'
+after = 'm.doubled_segments == "never"'
+killers = ["tests/test_gld_003_pre.py::test_each_gld_003_rule_refuses_its_own_breach"]
