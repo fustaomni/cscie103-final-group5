@@ -4240,6 +4240,41 @@ title = "A retry of the same publication is a no-op"
 severity = "error"
 
 [[problems]]
+code = "ERR_SHARED_EVIDENCE_ALLOWLIST"
+title = "The exporter writes only the allowlisted fields"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_OTHER_FIELDS"
+title = "Every field outside the allowlist is dropped"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_RAW_PROBE"
+title = "Raw probe rows and per-county counts stay at the restricted level"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_COUNTY"
+title = "No county identifier or value reaches the shared level"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_COMMITMENT"
+title = "Each result is shared as a salted SHA-256 commitment"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_RECOMPUTE"
+title = "An authorized reviewer recomputes the commitment from its statement_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_SCHEMA"
+title = "The shared file's schema differs from the allowlist by nothing"
+severity = "error"
+
+[[problems]]
 code = "ERR_PUBLISH_LEDGER_AUTHORITY"
 title = "The ledger holds at most one authoritative row per publication_id"
 severity = "error"
