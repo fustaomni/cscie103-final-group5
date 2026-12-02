@@ -1,0 +1,60 @@
+# contracts/skeleton-acceptance.toml
+# The walking skeleton's acceptance contract (A.17), as the timeline declares it for Sun Nov 22.
+# A small sample is fine, but every connection must really work: no fixed values and no
+# hand-written rows, so a placeholder fails its check. Adding a stricter check may ride in a code
+# pull request; removing or loosening one is its own pull request, approved by the backup.
+contract = "skeleton-acceptance/v1"
+
+[[checks]]
+component = "Data"
+behavior = "One real Enefit source file (train sample) staged, with provenance"
+owner = "Amha"
+evidence = "file name, size and load time recorded"
+
+[[checks]]
+component = "Bronze"
+behavior = "A real Delta table with source-lineage columns (file, load time)"
+owner = "Amha"
+evidence = "row count equals the admitted file rows"
+
+[[checks]]
+component = "Silver"
+behavior = "An actual incremental Delta read and write with a checkpoint (availableNow)"
+owner = "Amha"
+evidence = "run 2 leaves silver state unchanged"
+
+[[checks]]
+component = "Gold"
+behavior = "One aggregate produced by an executable MERGE at the agreed grain"
+owner = "Amha"
+evidence = "the MERGE in the run log; totals equal silver"
+
+[[checks]]
+component = "MLflow"
+behavior = "A trivial baseline registered, named and tagged BASELINE"
+owner = "Vaibhav"
+evidence = "model version and its baseline tag"
+
+[[checks]]
+component = "Predictions"
+behavior = "The job loads that registered baseline and writes predictions"
+owner = "Vaibhav"
+evidence = "rows carry the model version and the run ID"
+
+[[checks]]
+component = "Dashboard"
+behavior = "One live tile on the skeleton report_published (published_at, checked_at)"
+owner = "Joseph"
+evidence = "the tile shows the run's rows and STATUS AS OF"
+
+[[checks]]
+component = "Deployment"
+behavior = "The bundle deploys the job and launches it"
+owner = "Phong"
+evidence = "the deploy log and the job run ID"
+
+[[checks]]
+component = "Integration"
+behavior = "Two full runs; run 2 leaves business data unchanged and adds ops records per type"
+owner = "Phong"
+evidence = "run IDs, before and after counts, and the tile time, in the pull request"

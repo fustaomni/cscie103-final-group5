@@ -1,0 +1,85 @@
+{
+  "ids": [
+    "numbered-materialization/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a payload is materialized and recovered.",
+    "properties": {
+      "allow_overwrites": {
+        "title": "Allow Overwrites",
+        "type": "boolean"
+      },
+      "built_in": {
+        "minLength": 1,
+        "title": "Built In",
+        "type": "string"
+      },
+      "contract": {
+        "const": "numbered-materialization/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "copy_checks": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Copy Checks",
+        "type": "array"
+      },
+      "final_path": {
+        "minLength": 1,
+        "title": "Final Path",
+        "type": "string"
+      },
+      "ingested_when": {
+        "minLength": 1,
+        "title": "Ingested When",
+        "type": "string"
+      },
+      "listed_mismatch": {
+        "minLength": 1,
+        "title": "Listed Mismatch",
+        "type": "string"
+      },
+      "max_concurrent_runs": {
+        "title": "Max Concurrent Runs",
+        "type": "integer"
+      },
+      "retry_compares": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Retry Compares",
+        "type": "array"
+      },
+      "row_number_column": {
+        "minLength": 1,
+        "title": "Row Number Column",
+        "type": "string"
+      },
+      "unlisted_mismatch": {
+        "minLength": 1,
+        "title": "Unlisted Mismatch",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "row_number_column",
+      "built_in",
+      "copy_checks",
+      "final_path",
+      "max_concurrent_runs",
+      "ingested_when",
+      "retry_compares",
+      "unlisted_mismatch",
+      "listed_mismatch",
+      "allow_overwrites"
+    ],
+    "title": "NumberedMaterialization",
+    "type": "object"
+  }
+}

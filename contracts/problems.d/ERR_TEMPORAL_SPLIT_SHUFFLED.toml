@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPORAL_SPLIT_SHUFFLED.toml
+code = "ERR_TEMPORAL_SPLIT_SHUFFLED"
+title = "The split is never shuffled"
+severity = "error"

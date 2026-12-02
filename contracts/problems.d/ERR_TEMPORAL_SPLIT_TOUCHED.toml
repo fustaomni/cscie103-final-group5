@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPORAL_SPLIT_TOUCHED.toml
+code = "ERR_TEMPORAL_SPLIT_TOUCHED"
+title = "The test period is untouched until the final run"
+severity = "error"

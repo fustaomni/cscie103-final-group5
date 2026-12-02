@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MERGE_CORRECTNESS_RETRY.toml
+code = "ERR_MERGE_CORRECTNESS_RETRY"
+title = "A retry makes zero changes"
+severity = "error"

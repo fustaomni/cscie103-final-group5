@@ -1,0 +1,16 @@
+# contracts/mutations/f112.toml
+# F.112: every new problem code is its own fragment, read beside the frozen registry.
+
+[[mutants]]
+id = "fragments-unread"
+file = "scripts/problem_codes.py"
+before = 'for fragment in sorted((root / FRAGMENTS).glob("*.toml"))'
+after = 'for fragment in sorted((root / FRAGMENTS).glob("*.none"))'
+killers = ["tests/test_problem_codes.py::test_the_registry_is_read_one_fragment_per_code"]
+
+[[mutants]]
+id = "fragment-misplaced"
+file = "scripts/problem_codes.py"
+before = "    fragments = root / FRAGMENTS"
+after = '    fragments = root / "contracts"'
+killers = ["tests/test_problem_codes.py::test_register_writes_a_new_fragment_and_rewrites_none"]

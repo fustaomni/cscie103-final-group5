@@ -1,0 +1,18 @@
+# contracts/extended-gold.toml
+# GLD-004 (B.39): the extended gold energy-price data product (timeline, pages 8 and 12). One new
+# gold table, gold_energy_price_hourly, at county x hour: energy summed over segments plus that
+# hour's ONE price, built only from the existing gold fact and silver prices, created with the same
+# county row filter and the same two group grants, so no new access path. The change adds only that
+# table's code and one job task; existing tables' content fingerprints do not change on the next
+# run; its chart is added without editing other datasets.
+contract = "extended-gold/v1"
+table = "gold_energy_price_hourly"
+grain = "COUNTY_X_HOUR"
+energy = "SUM_OVER_SEGMENTS"
+price = "THE_HOURS_ONE_PRICE"
+built_from = "EXISTING_GOLD_FACT_AND_SILVER_PRICES"
+row_filter = "SAME_COUNTY_ROW_FILTER"
+grants = "SAME_TWO_GROUP_GRANTS"
+change_scope = "ITS_TABLE_CODE_AND_ONE_JOB_TASK"
+existing_fingerprints = "UNCHANGED_ON_NEXT_RUN"
+chart = "ADDED_WITHOUT_EDITING_OTHER_DATASETS"
