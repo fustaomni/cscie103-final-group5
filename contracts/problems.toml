@@ -3995,6 +3995,31 @@ title = "The snapshot's security state is recorded apart from it"
 severity = "error"
 
 [[problems]]
+code = "ERR_STAGING_VALIDATION_STAGER"
+title = "Only the job identity writes report_staging"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_BINDING"
+title = "Each attempt is bound to its manifest, fingerprints and security hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_VERDICT"
+title = "The verdict row holds all eight checks"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_PUBLISH"
+title = "Only an all-true verdict is published"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_OTHERWISE"
+title = "Any false check rejects the attempt"
+severity = "error"
+
+[[problems]]
 code = "ERR_REPORT_SNAPSHOT_TIME_ZONE"
 title = "The session time zone is UTC"
 severity = "error"
