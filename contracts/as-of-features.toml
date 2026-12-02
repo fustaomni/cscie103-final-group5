@@ -1,0 +1,14 @@
+# contracts/as-of-features.toml
+# ML-002 (E.12): historical features are rebuilt as of the forecast's feature cutoff block from
+# append-only bronze, never from latest-wins silver. Per source, only rows whose data_block_id is
+# at or before the cutoff are eligible, the winner per key is the highest eligible block, and each
+# batch's snapshot is written once, keyed by manifest_id; silver feeds only gold reporting, and
+# data_block_id is verified per source (timeline, page 14: 100 in block 10, a correction to 120
+# in block 15, and the block-12 forecast rebuilt holds 100, never 120).
+contract = "as-of-features/v1"
+source_layer = "APPEND_ONLY_BRONZE"
+eligible_rows = "DATA_BLOCK_ID_LE_FEATURE_CUTOFF_BLOCK"
+winner = "HIGHEST_ELIGIBLE_BLOCK_PER_KEY"
+snapshot = "WRITTEN_ONCE_PER_BATCH_KEYED_BY_MANIFEST_ID"
+silver_use = "GOLD_REPORTING_ONLY"
+block_check = "PER_SOURCE_NEVER_ASSUMED_EQUAL"

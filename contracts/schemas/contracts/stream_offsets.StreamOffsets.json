@@ -1,0 +1,75 @@
+{
+  "ids": [
+    "stream-offsets/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how each stream reads, writes and survives maintenance.",
+    "properties": {
+      "checkpoint": {
+        "minLength": 1,
+        "title": "Checkpoint",
+        "type": "string"
+      },
+      "contract": {
+        "const": "stream-offsets/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "offsets": {
+        "minLength": 1,
+        "title": "Offsets",
+        "type": "string"
+      },
+      "optimize": {
+        "minLength": 1,
+        "title": "Optimize",
+        "type": "string"
+      },
+      "source": {
+        "minLength": 1,
+        "title": "Source",
+        "type": "string"
+      },
+      "state": {
+        "minLength": 1,
+        "title": "State",
+        "type": "string"
+      },
+      "trigger": {
+        "minLength": 1,
+        "title": "Trigger",
+        "type": "string"
+      },
+      "version": {
+        "minLength": 1,
+        "title": "Version",
+        "type": "string"
+      },
+      "watermark": {
+        "minLength": 1,
+        "title": "Watermark",
+        "type": "string"
+      },
+      "write": {
+        "minLength": 1,
+        "title": "Write",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "trigger",
+      "write",
+      "state",
+      "watermark",
+      "offsets",
+      "version",
+      "optimize",
+      "checkpoint",
+      "source"
+    ],
+    "title": "StreamOffsets",
+    "type": "object"
+  }
+}

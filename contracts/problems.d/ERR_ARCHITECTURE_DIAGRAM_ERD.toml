@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_ARCHITECTURE_DIAGRAM_ERD.toml
+code = "ERR_ARCHITECTURE_DIAGRAM_ERD"
+title = "The ERD inset is the gold star with PK and FK"
+severity = "error"

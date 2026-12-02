@@ -1,0 +1,70 @@
+{
+  "ids": [
+    "candidate-listing/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the frozen candidate listing.",
+    "properties": {
+      "candidates": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Candidates",
+        "type": "array"
+      },
+      "contract": {
+        "const": "candidate-listing/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "decision_binding": {
+        "minLength": 1,
+        "title": "Decision Binding",
+        "type": "string"
+      },
+      "late_arrivals": {
+        "minLength": 1,
+        "title": "Late Arrivals",
+        "type": "string"
+      },
+      "listing_time": {
+        "minLength": 1,
+        "title": "Listing Time",
+        "type": "string"
+      },
+      "listings_per_run": {
+        "title": "Listings Per Run",
+        "type": "integer"
+      },
+      "migration": {
+        "minLength": 1,
+        "title": "Migration",
+        "type": "string"
+      },
+      "pending_recovery": {
+        "minLength": 1,
+        "title": "Pending Recovery",
+        "type": "string"
+      },
+      "publish_when_incomplete": {
+        "title": "Publish When Incomplete",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contract",
+      "listings_per_run",
+      "listing_time",
+      "candidates",
+      "pending_recovery",
+      "late_arrivals",
+      "decision_binding",
+      "migration",
+      "publish_when_incomplete"
+    ],
+    "title": "CandidateListing",
+    "type": "object"
+  }
+}
