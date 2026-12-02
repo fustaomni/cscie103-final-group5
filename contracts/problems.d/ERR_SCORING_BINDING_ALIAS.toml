@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_SCORING_BINDING_ALIAS.toml
+code = "ERR_SCORING_BINDING_ALIAS"
+title = "Scoring loads the model through the Champion alias"
+severity = "error"
