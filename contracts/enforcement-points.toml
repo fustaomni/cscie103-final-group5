@@ -127,6 +127,7 @@ points = [
   { package = "runs.snapshot_manifest", kind = "gate", name = "snapshot manifest" },
   { package = "runs.forecast_eligibility", kind = "gate", name = "forecast eligibility" },
   { package = "runs.atomic_publish", kind = "gate", name = "atomic publish" },
+  { package = "runs.shared_evidence", kind = "gate", name = "shared evidence" },
   { package = "runs.publish_ledger", kind = "gate", name = "publish ledger" },
   { package = "runs.probe_identity", kind = "gate", name = "probe identity" },
   { package = "runs.stream_offsets", kind = "gate", name = "stream offsets" },
