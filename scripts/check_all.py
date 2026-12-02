@@ -888,6 +888,12 @@ GATES: tuple[GateSpec, ...] = (
     # SOURCE LIFECYCLE, ENFORCED (step, B.16): every Enefit source holds one approval record,
     # and APPROVED carries its committed profile and approved schema hash (ING-010).
     GateSpec(
+        name="result equivalence",
+        command=("uv", "run", "python", "scripts/result_equivalence.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="source lifecycle",
         command=("uv", "run", "python", "scripts/source_lifecycle.py"),
         runs_in_hooks=False,

@@ -4175,6 +4175,36 @@ title = "Corrections to old dates still land in gold"
 severity = "error"
 
 [[problems]]
+code = "ERR_RESULT_EQUIVALENCE_PROOF"
+title = "Equality is proven by EXCEPT ALL in both directions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_COLUMNS"
+title = "The proof compares key, values, status and lineage"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_METADATA"
+title = "Metadata is checked apart from the business columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_FINGERPRINT"
+title = "The fingerprint is a diagnostic, never the proof"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_NULLS"
+title = "The fingerprint keeps nulls"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_ZONE"
+title = "The fingerprint reads time in UTC"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_DECLARED"
 title = "Each batch manifest declares feature_cutoff_block and reporting_cutoff_block"
 severity = "error"
