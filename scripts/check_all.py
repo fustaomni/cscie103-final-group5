@@ -845,6 +845,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="new insight",
+        command=("uv", "run", "python", "scripts/new_insight.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="idempotency",
         command=("uv", "run", "python", "scripts/idempotency.py"),
         runs_in_hooks=False,

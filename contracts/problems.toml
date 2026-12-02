@@ -3990,6 +3990,36 @@ title = "Each snapshot's publication_id equals its batch_id"
 severity = "error"
 
 [[problems]]
+code = "ERR_NEW_INSIGHT_STATISTIC"
+title = "The insight is a within-hour Spearman correlation"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_FRAMING"
+title = "The insight is framed as descriptive, never causal"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_INTERVAL"
+title = "Its interval is a 95% day-block bootstrap"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_REPRODUCED"
+title = "The insight is reproduced from its saved query and batch_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_EXTENSION"
+title = "The extension is the next-day imbalance risk"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_GOLD_TABLES"
+title = "The extension adds exactly one gold table"
+severity = "error"
+
+[[problems]]
 code = "ERR_REPORT_SNAPSHOT_SECURITY"
 title = "The snapshot's security state is recorded apart from it"
 severity = "error"
