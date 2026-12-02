@@ -4005,6 +4005,41 @@ title = "The snapshot is verified before it is committed"
 severity = "error"
 
 [[problems]]
+code = "ERR_DASHBOARD_DATASETS_CHARTS"
+title = "The dashboard has exactly the six named charts"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_COLUMNS"
+title = "Every dataset names its columns explicitly"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_FORECASTS"
+title = "Forecasts come only from the daily scoring task"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_PARAMETERS"
+title = "Date and county are dataset parameters"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_QUERIES"
+title = "Every dataset is a saved SQL query"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_READS"
+title = "Every dataset reads only report_published"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_SHOWS"
+title = "Every dataset shows batch_id and model_version"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_ADMISSION"
 title = "Admission is per source, never one global cutoff"
 severity = "error"
