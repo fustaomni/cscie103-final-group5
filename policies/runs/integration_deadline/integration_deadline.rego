@@ -36,12 +36,12 @@ deny contains denial if {
 #   code: ERR_INTEGRATION_DEADLINE_ARTIFACTS
 deny contains denial if {
 	v := input.integration_deadline
-	some needed in {"model_version", "scoring_task", "dashboard_queries"}
-	not needed in v.required_artifacts
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": "every required artifact is named before the gate",
 	}
+	some needed in {"model_version", "scoring_task", "dashboard_queries"}
+	not needed in v.required_artifacts
 }
 
 # METADATA
@@ -50,12 +50,12 @@ deny contains denial if {
 #   code: ERR_INTEGRATION_DEADLINE_RECORD
 deny contains denial if {
 	v := input.integration_deadline
-	some kept in {"commit", "model_version", "query_hashes"}
-	not kept in v.run_record_stores
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": "each run record stores its commit, model version and query hashes",
 	}
+	some kept in {"commit", "model_version", "query_hashes"}
+	not kept in v.run_record_stores
 }
 
 # METADATA
