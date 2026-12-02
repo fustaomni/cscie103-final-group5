@@ -3995,6 +3995,31 @@ title = "The snapshot's security state is recorded apart from it"
 severity = "error"
 
 [[problems]]
+code = "ERR_STAGING_VALIDATION_STAGER"
+title = "Only the job identity writes report_staging"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_BINDING"
+title = "Each attempt is bound to its manifest, fingerprints and security hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_VERDICT"
+title = "The verdict row holds all eight checks"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_PUBLISH"
+title = "Only an all-true verdict is published"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_OTHERWISE"
+title = "Any false check rejects the attempt"
+severity = "error"
+
+[[problems]]
 code = "ERR_REPORT_SNAPSHOT_TIME_ZONE"
 title = "The session time zone is UTC"
 severity = "error"
@@ -4002,6 +4027,41 @@ severity = "error"
 [[problems]]
 code = "ERR_REPORT_SNAPSHOT_VERIFIED"
 title = "The snapshot is verified before it is committed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_STATUSES"
+title = "Every row carries one of the three statuses"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_ERROR"
+title = "The error is computed only on MATCHED rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_DUPLICATES"
+title = "No grain key repeats in report_published"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_PREDICTIONS"
+title = "Every prediction is kept, pending its actual"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_ACTUALS"
+title = "Every actual is kept, with or without a forecast"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_TOTALS"
+title = "Energy totals equal the fact totals"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_READERS"
+title = "The statuses are checked as both regional test users"
 severity = "error"
 
 [[problems]]
