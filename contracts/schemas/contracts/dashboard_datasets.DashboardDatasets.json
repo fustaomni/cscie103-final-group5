@@ -1,0 +1,68 @@
+{
+  "ids": [
+    "dashboard-datasets/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how every dashboard dataset reads and what it shows.",
+    "properties": {
+      "charts": {
+        "title": "Charts",
+        "type": "integer"
+      },
+      "columns": {
+        "minLength": 1,
+        "title": "Columns",
+        "type": "string"
+      },
+      "contract": {
+        "const": "dashboard-datasets/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "forecasts_from": {
+        "minLength": 1,
+        "title": "Forecasts From",
+        "type": "string"
+      },
+      "parameters": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Parameters",
+        "type": "array"
+      },
+      "queries": {
+        "minLength": 1,
+        "title": "Queries",
+        "type": "string"
+      },
+      "reads": {
+        "minLength": 1,
+        "title": "Reads",
+        "type": "string"
+      },
+      "shows": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Shows",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "reads",
+      "queries",
+      "columns",
+      "parameters",
+      "shows",
+      "forecasts_from",
+      "charts"
+    ],
+    "title": "DashboardDatasets",
+    "type": "object"
+  }
+}

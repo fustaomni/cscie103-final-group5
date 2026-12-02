@@ -1,0 +1,14 @@
+# contracts/schema-migration.toml
+# SLV-007 (B.32): a schema change is a backward-compatible migration. Only a nullable column is
+# added; a crash after ALTER TABLE and before the new reader deploys leaves the old reader writing
+# only its declared columns, the new reader deploys on the same checkpoint, and the business state
+# equals a clean run, with the model signature check and every dashboard saved query rerun
+# (timeline, page 18 E).
+contract = "schema-migration/v1"
+change = "ADD_COLUMN"
+nullability = "NULLABLE"
+crash_point = "AFTER_ALTER_BEFORE_READER"
+old_reader = "DECLARED_COLUMNS"
+checkpoint = "SAME"
+business_state = "EQUALS_CLEAN_RUN"
+reruns = ["model_signature", "dashboard_saved_queries"]

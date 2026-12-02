@@ -1,0 +1,7 @@
+# contracts/group.toml
+# The coordinator (the rubric's group leader) and its backup, by role, agreed in the channel
+# and on the Group Information form (G.4), judged by runs.group before any change merges.
+contract = "group/v1"
+coordinator = "data-architect"
+backup = "data-engineer-platform"
+agreed_in = ["channel", "group-information-form"]

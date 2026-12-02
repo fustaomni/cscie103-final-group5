@@ -70,6 +70,7 @@ class _Profile(Contract):
     sha256: str
     profiled_on: str
     tool: str
+    header: tuple[str, ...]
     grain: _Grain
     nulls: _Nulls
     time: _Time
@@ -94,6 +95,9 @@ def test_the_train_profile_records_grain_nulls_time_span_and_duplicates() -> Non
     assert profile.source == "train.csv", profile.source
     assert profile.sha256 == listed["train.csv"], profile.sha256
     grain, nulls, time, duplicates = profile.grain, profile.nulls, profile.time, profile.duplicates
+    header = nonempty(profile.header)
+    assert len(set(header)) == len(header), header
+    assert set(grain.key) <= set(header), grain.key
     for part in (grain, nulls, time, duplicates):
         nonempty(part.queries)
     nonempty(grain.key)

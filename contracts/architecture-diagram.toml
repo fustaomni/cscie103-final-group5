@@ -1,0 +1,14 @@
+# contracts/architecture-diagram.toml
+# REL-003 (F.43): one end-to-end diagram drawn from the built system, sources to dashboard through
+# every layer, with the Job DAG and its failure path, an ERD inset of the gold star (one fact,
+# three dims, PK and FK), annotations as measured numbers with projections labelled, checked
+# against Unity Catalog lineage, and a reader test: a teammate outside data engineering explains
+# the flow from the slide alone (timeline, page 11).
+contract = "architecture-diagram/v1"
+flow = ["sources", "volume", "bronze", "silver", "gold", "feature_table", "model", "predictions", "dashboard"]
+drawn_from = "BUILT_SYSTEM"
+job_dag = "SHOWN_WITH_FAILURE_PATH"
+erd = "GOLD_STAR_ONE_FACT_THREE_DIMS_PK_FK"
+numbers = "MEASURED_PROJECTIONS_LABELLED"
+lineage_check = "UNITY_CATALOG_LINEAGE"
+reader_test = "OUTSIDE_TEAMMATE_EXPLAINS_FROM_SLIDE"
