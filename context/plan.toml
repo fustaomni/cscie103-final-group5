@@ -1724,6 +1724,7 @@ branch = "feature/ml-005-pre"
 done_when = [
   { kind = "path", path = "contracts/mutations/e15.toml" },
   { kind = "proof", test = "tests/test_ml_005_pre.py::test_a_change_breaking_ml_005_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_course_files.py::test_a_project_mutation_spec_is_not_mistaken_for_the_templates" },
 ]
 [[steps]]
 id = "E.16"
@@ -4482,7 +4483,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.117"
-title = "README.md shows collaborators the plan's live status from the code: after every merge to develop a refresh records the observed merged pull requests in a committed observation and renders README.md from context/plan.toml through plan:status's own decision, landing it as a README-only pull request through the merge queue; the readme gate re-renders from the committed plan and observation and refuses any difference; and the repository settings declare develop the default branch so GitHub shows that README (owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "README.md shows collaborators the plan's live status from the code: after every merge to develop a refresh records the observed merged pull requests in a committed observation and renders README.md from context/plan.toml through plan:status's own decision, landing it as a README-only pull request through the merge queue; the readme gate re-renders from the committed plan and observation and refuses any difference; and the repository settings declare main the default branch, verified against GitHub, so GitHub shows the README each release promotes to main (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 depends_on = ["F.114"]
 because = { "F.114" = "the generated README and its drift gate, which this step extends with the plan's live status" }
@@ -4517,6 +4518,18 @@ branch = "feature/publish-held"
 done_when = [
   { kind = "path", path = "contracts/mutations/f119.toml" },
   { kind = "proof", test = "tests/test_project_enforcement_points.py::test_the_publish_point_is_held_by_the_pr_task" },
+]
+[[steps]]
+id = "F.120"
+title = "A worktree fetch that loses git's compare-and-swap on a remote-tracking ref to a concurrent fetch (is at X but expected Y) is retried once, and any other fetch failure is never retried, so parallel worktree:add and worktree:refresh do not fail on the race (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.113"]
+because = { "F.113" = "the held-lock wait in gitenv's fetch, which this extends to the compare-and-swap race it does not cover" }
+branch = "feature/fetch-ref-race"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f120.toml" },
+  { kind = "proof", test = "tests/test_gitenv.py::test_a_fetch_that_loses_the_ref_race_is_retried_once" },
+  { kind = "proof", test = "tests/test_gitenv.py::test_a_fetch_failing_for_another_reason_is_not_retried" },
 ]
 [[decisions]]
 id = "X.1"

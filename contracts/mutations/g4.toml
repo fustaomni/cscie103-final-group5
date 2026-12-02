@@ -1,0 +1,52 @@
+# contracts/mutations/g4.toml
+# The coordinator record is gated before merge (G.4): each half of the gate and each rule of
+# runs.group is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/group_record.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_evidence.py::test_the_coordinator_and_roles_are_recorded"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/group_record.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_evidence.py::test_a_malformed_group_record_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/group_record.py"),'
+after = 'command=("uv", "run", "python", "scripts/group_record_unwired.py"),'
+killers = ["tests/test_evidence.py::test_the_group_record_gate_runs_in_ci"]
+
+[[mutants]]
+id = "coordinator-unchecked"
+file = "policies/runs/group/group.rego"
+before = 'not g.coordinator in declared'
+after = 'g.coordinator in declared'
+killers = ["tests/test_evidence.py::test_the_coordinator_and_roles_are_recorded"]
+
+[[mutants]]
+id = "backup-unchecked"
+file = "policies/runs/group/group.rego"
+before = 'g.backup != g.coordinator'
+after = 'g.backup == g.backup'
+killers = ["tests/test_evidence.py::test_each_g4_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "agreement-unchecked"
+file = "policies/runs/group/group.rego"
+before = 'not place in g.agreed_in'
+after = 'place in g.agreed_in'
+killers = ["tests/test_evidence.py::test_each_g4_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "roles-unchecked"
+file = "policies/runs/group/group.rego"
+before = 'count(declared) != 6'
+after = 'count(declared) == 0'
+killers = ["tests/test_evidence.py::test_a_team_missing_a_role_is_refused"]

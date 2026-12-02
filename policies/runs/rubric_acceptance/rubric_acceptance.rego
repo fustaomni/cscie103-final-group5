@@ -75,3 +75,45 @@ deny contains denial if {
 		"message": said,
 	}
 }
+
+# METADATA
+# title: The six rubric states are declared
+# custom:
+#   code: ERR_RUBRIC_STATES_INCOMPLETE
+deny contains denial if {
+	some needed in required_states
+	not needed in declared.states
+	said := $"contracts/rubric-states.toml drops the {needed} state"
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": said,
+	}
+}
+
+# METADATA
+# title: A document never carries a run id
+# custom:
+#   code: ERR_RUBRIC_RUN_ID_INVENTED
+deny contains denial if {
+	some name in document_kinds
+	some field in run_ids
+	not field in kinds[name].forbids
+	said := $"{name} evidence must forbid {field}: no run id is invented for a document"
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": said,
+	}
+}
+
+required_states := {
+	"specified",
+	"test_approved",
+	"implemented",
+	"executed",
+	"passed",
+	"independently_reviewed",
+}
+
+document_kinds := {"DESIGN_DOCUMENT", "PRESENTATION", "PARTICIPATION"}
+
+run_ids := {"job_run_id", "mlflow_run_id"}

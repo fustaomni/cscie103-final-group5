@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_FORECAST_ACCEPTANCE_STAMP.toml
+code = "ERR_FORECAST_ACCEPTANCE_STAMP"
+title = "Every accepted forecast is stamped with accepted_at"
+severity = "error"
