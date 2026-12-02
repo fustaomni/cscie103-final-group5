@@ -34,11 +34,6 @@ deny contains denial if {
 	}
 }
 
-backup_held if {
-	g.backup in declared
-	g.backup != g.coordinator
-}
-
 # METADATA
 # title: The coordinator is agreed in the channel and on the Group Information form
 # custom:
@@ -62,4 +57,9 @@ deny contains denial if {
 		"code": rego.metadata.rule().custom.code,
 		"message": "every member's role is recorded: six declared roles",
 	}
+}
+
+backup_held if {
+	g.backup in declared
+	g.backup != g.coordinator
 }
