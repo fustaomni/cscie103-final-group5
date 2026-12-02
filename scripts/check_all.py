@@ -890,6 +890,12 @@ GATES: tuple[GateSpec, ...] = (
     # DAILY DEADLINE, ENFORCED (step, F.33): the daily job's timeout ends by its 11 PM ET
     # publication deadline, and every run status the deadline names is declared (OPS-003).
     GateSpec(
+        name="publish ledger",
+        command=("uv", "run", "python", "scripts/publish_ledger.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="atomic publish",
         command=("uv", "run", "python", "scripts/atomic_publish.py"),
         runs_in_hooks=False,

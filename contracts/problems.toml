@@ -4150,6 +4150,41 @@ title = "A retry of the same publication is a no-op"
 severity = "error"
 
 [[problems]]
+code = "ERR_PUBLISH_LEDGER_AUTHORITY"
+title = "The ledger holds at most one authoritative row per publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_FIRST_STATE"
+title = "The publish task writes PUBLISHED and NOT_PROBED right after the commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_MISSING_ROW"
+title = "The next run inserts a ledger row a crash left missing"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_UNPROBED"
+title = "A NOT_PROBED batch is probed before any new work"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_REPUBLISH"
+title = "A published batch is never published again"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_PROBE"
+title = "A failed probe leaves the batch PUBLISHED on SECURITY_HOLD"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_REFRESH"
+title = "A failed refresh leaves the batch PUBLISHED and REFRESH_INCOMPLETE"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_ELIGIBILITY"
 title = "Eligibility comes from the manifest's per-source silver version and feature cutoff"
 severity = "error"
