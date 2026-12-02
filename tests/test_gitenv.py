@@ -9,6 +9,7 @@ inherits. The hub's index (D.241) still names a temporary index file beside it.
 from __future__ import annotations
 
 import inspect
+import subprocess
 import threading
 from pathlib import Path
 
@@ -84,3 +85,39 @@ def test_an_index_is_still_named_beside_a_base(tmp_path: Path) -> None:
     index = tmp_path / "one.index"
     scrubbed = gitenv.scrubbed_env(index, base={"GIT_INDEX_FILE": "/other.index"})
     assert scrubbed.get("GIT_INDEX_FILE") == str(index), scrubbed
+
+
+def _answering(monkeypatch: pytest.MonkeyPatch, *stderrs: str) -> list[tuple[str, ...]]:
+    """git answers each call in turn: an empty stderr succeeds, any other fails with it."""
+    calls: list[tuple[str, ...]] = []
+
+    def once(
+        args: tuple[str, ...], cwd: object, index: object, extra_env: object
+    ) -> subprocess.CompletedProcess[str]:
+        calls.append(args)
+        said = stderrs[len(calls) - 1]
+        return subprocess.CompletedProcess(["git", *args], 1 if said else 0, "", said)
+
+    monkeypatch.setattr(gitenv, "_once", once)
+    return calls
+
+
+def test_a_fetch_that_loses_the_ref_race_is_retried_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """F.120: a fetch refused because another worktree moved the ref is run once more."""
+    moved = "error: cannot lock ref 'refs/remotes/origin/develop': is at 1a but expected 2b"
+    calls = _answering(monkeypatch, moved, "")
+    fetched = gitenv.git("fetch", "origin", cwd=".")
+    assert fetched.returncode == 0, fetched.stderr
+    assert calls == [("fetch", "origin"), ("fetch", "origin")], calls
+
+
+def test_a_fetch_failing_for_another_reason_is_not_retried(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """F.120: only the ref race is retried; any other failure is returned as git gave it."""
+    calls = _answering(monkeypatch, "fatal: unable to access the remote", "")
+    fetched = gitenv.git("fetch", "origin", cwd=".")
+    assert fetched.returncode != 0, fetched.stderr
+    assert calls == [("fetch", "origin")], calls
