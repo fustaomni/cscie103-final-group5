@@ -4030,6 +4030,41 @@ title = "The snapshot is verified before it is committed"
 severity = "error"
 
 [[problems]]
+code = "ERR_ROW_STATUSES_STATUSES"
+title = "Every row carries one of the three statuses"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_ERROR"
+title = "The error is computed only on MATCHED rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_DUPLICATES"
+title = "No grain key repeats in report_published"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_PREDICTIONS"
+title = "Every prediction is kept, pending its actual"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_ACTUALS"
+title = "Every actual is kept, with or without a forecast"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_TOTALS"
+title = "Energy totals equal the fact totals"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_READERS"
+title = "The statuses are checked as both regional test users"
+severity = "error"
+
+[[problems]]
 code = "ERR_DASHBOARD_DATASETS_CHARTS"
 title = "The dashboard has exactly the six named charts"
 severity = "error"
