@@ -4120,6 +4120,36 @@ title = "Each batch manifest declares feature_cutoff_block and reporting_cutoff_
 severity = "error"
 
 [[problems]]
+code = "ERR_ATOMIC_PUBLISH_COMMIT"
+title = "The report is published in one atomic Delta commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_RECHECK"
+title = "A re-check just before the commit finds every bound input unchanged"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_PRIMARY"
+title = "The primary publish is CREATE OR REPLACE TABLE AS SELECT"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_FALLBACK"
+title = "The fallback is a MERGE on the grain key"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_FORBIDDEN"
+title = "A publish never drops then creates, and never removes the filter"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_RETRY"
+title = "A retry of the same publication is a no-op"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_ELIGIBILITY"
 title = "Eligibility comes from the manifest's per-source silver version and feature cutoff"
 severity = "error"
