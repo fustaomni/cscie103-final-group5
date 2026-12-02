@@ -1,9 +1,9 @@
 # contracts/schemas/silver.toml
 # Physical Delta schema derived from Amha's deployed Silver DDL at d94c676.
-# Business keys specify row grain. Delta checks only the listed CHECK constraints.
+# Business keys specify row grain. The nullability and CHECK rules follow the DDL.
 # silver_quarantine records rejected rows and has no source business grain of its own.
 contract = "silver-schema/v1"
-status = "proposed"
+status = "agreed"
 format = "DELTA"
 source_commit = "d94c676"
 ddl_sha256 = "a06972e3c80d9b257af17340d99a4ce662c6d5b0f1853b62965268933c1e656a"
