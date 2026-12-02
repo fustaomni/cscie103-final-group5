@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import tomllib
 from pathlib import Path
 from typing import Literal
@@ -92,3 +93,34 @@ def test_the_train_contract_declares_keys_time_and_schema() -> None:
     assert contract.target_nulls.expected_hours == expected, contract.target_nulls
     assert all(hour["null_target"] == hour["rows"] for hour in nonempty(profiled_hours))
     assert sum(hour["null_target"] for hour in profiled_hours) == 528
+
+
+def test_every_source_declares_grain_join_cardinality_and_eligibility() -> None:
+    """Bind the approval records to the observed profiles and exact source contracts."""
+    approvals = tomllib.loads(
+        (ROOT / "contracts/source-approvals.toml").read_text(encoding="utf-8")
+    )["approvals"]
+    assert len(approvals) == len({approval["source"] for approval in approvals}) == 7
+
+    for approval in nonempty(approvals):
+        name = approval["source"]
+        path = TRAIN_CONTRACT.with_name(f"{name}.toml")
+        raw = path.read_bytes()
+        contract = tomllib.loads(raw.decode())
+        profile = tomllib.loads((ROOT / approval["profile"]).read_text(encoding="utf-8"))
+        assert approval["schema_hash"] == hashlib.sha256(raw).hexdigest()
+        assert contract["profile"] == approval["profile"]
+        assert contract["column_order"] == profile["header"] == list(contract["columns"])
+        assert contract["grain"] == profile["grain"]["key"]
+
+        if name == "train":
+            continue
+        join = contract["join"]
+        eligibility = contract["eligibility"]
+        source_key = nonempty(join["source_key"])
+        assert len(source_key) == len(join.get("train_key", join.get("weather_key", [])))
+        assert join["cardinality"] == "many_to_one"
+        assert contract["time"]["meaning"]
+        assert eligibility["issue_time"] == "11:00"
+        assert eligibility["issue_zone"] == "Europe/Tallinn"
+        assert eligibility["rule"]
