@@ -830,11 +830,27 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # STAGING VALIDATION, ENFORCED (B.43, PUB-003): a staging attempt is published only on an
+    # all-true verdict row bound to its manifest, fingerprints and security hash.
+    GateSpec(
+        name="staging validation",
+        command=("uv", "run", "python", "scripts/staging_validation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # DASHBOARD DATASETS, ENFORCED (D.19, BI-001): every dataset reads only report_published
     # through saved, parameterized SQL, and the dashboard has exactly six named charts.
     GateSpec(
         name="dashboard datasets",
         command=("uv", "run", "python", "scripts/dashboard_datasets.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # ROW STATUSES, ENFORCED (D.26, BI-002): every report_published row is MATCHED,
+    # PENDING_ACTUAL or NO_FORECAST, and its error is computed only on MATCHED rows.
+    GateSpec(
+        name="row statuses",
+        command=("uv", "run", "python", "scripts/row_statuses.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),

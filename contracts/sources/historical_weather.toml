@@ -1,0 +1,124 @@
+# contracts/sources/historical_weather.toml
+# Ordered source fields, staged-file profile and downstream join rules (C.4).
+contract = "source-contract/v1"
+source = "historical_weather.csv"
+grain = ["latitude", "longitude", "datetime"]
+column_order = [
+  "datetime",
+  "temperature",
+  "dewpoint",
+  "rain",
+  "snowfall",
+  "surface_pressure",
+  "cloudcover_total",
+  "cloudcover_low",
+  "cloudcover_mid",
+  "cloudcover_high",
+  "windspeed_10m",
+  "winddirection_10m",
+  "shortwave_radiation",
+  "direct_solar_radiation",
+  "diffuse_radiation",
+  "latitude",
+  "longitude",
+  "data_block_id",
+]
+profile = "docs/evidence/profiles/historical_weather.toml"
+
+[columns.datetime]
+type = "TIMESTAMP_NTZ"
+nullable = false
+
+[columns.temperature]
+type = "DOUBLE"
+nullable = true
+
+[columns.dewpoint]
+type = "DOUBLE"
+nullable = true
+
+[columns.rain]
+type = "DOUBLE"
+nullable = true
+
+[columns.snowfall]
+type = "DOUBLE"
+nullable = true
+
+[columns.surface_pressure]
+type = "DOUBLE"
+nullable = true
+
+[columns.cloudcover_total]
+type = "DOUBLE"
+nullable = true
+
+[columns.cloudcover_low]
+type = "DOUBLE"
+nullable = true
+
+[columns.cloudcover_mid]
+type = "DOUBLE"
+nullable = true
+
+[columns.cloudcover_high]
+type = "DOUBLE"
+nullable = true
+
+[columns.windspeed_10m]
+type = "DOUBLE"
+nullable = true
+
+[columns.winddirection_10m]
+type = "DOUBLE"
+nullable = true
+
+[columns.shortwave_radiation]
+type = "DOUBLE"
+nullable = true
+
+[columns.direct_solar_radiation]
+type = "DOUBLE"
+nullable = true
+
+[columns.diffuse_radiation]
+type = "DOUBLE"
+nullable = true
+
+[columns.latitude]
+type = "DOUBLE"
+nullable = false
+
+[columns.longitude]
+type = "DOUBLE"
+nullable = false
+
+[columns.data_block_id]
+type = "INT"
+nullable = false
+parse = "exact_integral_decimal_within_int_range"
+
+[time]
+column = "datetime"
+meaning = "observation hour label"
+source_clock = "preserve the offset-free observation labels"
+
+[join]
+cardinality = "many_to_one"
+missing_match = "keep_train_row"
+purpose = "features"
+source_key = ["county", "eligible_observation_hour"]
+train_key = ["county", "selected_lagged_observation_hour"]
+preparation = "Resolve point-hour versions before aggregating to county-hour."
+
+[eligibility]
+issue_time = "11:00"
+issue_zone = "Europe/Tallinn"
+rule = "Use only observations and blocks available at issue time. Confirm the observation lag before joining."
+
+[revisions]
+status = "decision_pending"
+proposed_same_block_conflict = "quarantine_all_conflicting_rows"
+observed_conflicting_keys = 2
+observed_conflicting_rows = 4
+observed_conflict_block = 439

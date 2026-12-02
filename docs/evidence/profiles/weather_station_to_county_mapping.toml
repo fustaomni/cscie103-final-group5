@@ -1,0 +1,48 @@
+# docs/evidence/profiles/weather_station_to_county_mapping.toml
+# Aggregate observations from the complete manifest-matched CSV (C.3).
+contract = "source-profile/v1"
+source = "weather_station_to_county_mapping.csv"
+sha256 = "3369868b75594029fea40e4f7564adb7ae4208f55ad8cdf52fbe6735cb4a7757"
+profiled_on = "2026-12-02"
+tool = "Python csv"
+# Reproduce with pandas as pd and hashlib. key is the list in grain.key.
+queries = [
+  "csv_path = raw_dir / \"weather_station_to_county_mapping.csv\"",
+  "with csv_path.open(\"rb\") as stream: digest = hashlib.file_digest(stream, \"sha256\").hexdigest()",
+  "df = pd.read_csv(csv_path, dtype=str, keep_default_na=False)",
+  "list(df.columns)",
+  "len(df)",
+  "len(df[key].drop_duplicates())",
+  "int(df.duplicated(key).sum())",
+  "int((df.groupby(key, dropna=False).size() > 1).sum())",
+  "int(df[key].drop_duplicates().eq(\"\").any(axis=1).sum())",
+  "df.eq(\"\").sum().to_dict()",
+]
+header = [
+  "county_name",
+  "longitude",
+  "latitude",
+  "county",
+]
+
+[grain]
+key = ["latitude", "longitude"]
+rows = 112
+distinct_keys = 112
+duplicate_keys = 0
+duplicate_rows = 0
+keys_with_blanks = 0
+
+[nulls]
+county_name = 63
+longitude = 0
+latitude = 0
+county = 63
+
+[time.first]
+
+[time.last]
+
+[time.offset_rows]
+
+[time.clock_change_hours]
