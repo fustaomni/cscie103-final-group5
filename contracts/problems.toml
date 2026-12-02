@@ -4345,6 +4345,41 @@ title = "A pending manual check is never reported verified"
 severity = "error"
 
 [[problems]]
+code = "ERR_SECURITY_HOLD_ENTRY"
+title = "A failed probe revokes SELECT and records its reason and window"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_REMEDIATION"
+title = "Remediation is a pull request whose seven cases pass on prosumers_ci"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_REVERIFY"
+title = "Re-verification re-grants SELECT to the two probe principals only"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_FAILED_REVERIFY"
+title = "A failed re-verification revokes again and keeps the schedule paused"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_RESTORE"
+title = "Access is restored only by the bundle's grants and both users' rerun"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_REPLACEMENT"
+title = "A successful replacement job alone never restores access"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_TRANSITIONS"
+title = "Every transition is logged with its reason, operator and evidence"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_ELIGIBILITY"
 title = "Eligibility comes from the manifest's per-source silver version and feature cutoff"
 severity = "error"
