@@ -145,6 +145,7 @@ points = [
   { package = "runs.model_promotion", kind = "gate", name = "model promotion" },
   { package = "runs.scoring_binding", kind = "gate", name = "scoring binding" },
   { package = "runs.forecast_acceptance", kind = "gate", name = "forecast acceptance" },
+  { package = "runs.matched_evaluation", kind = "gate", name = "matched evaluation" },
   { package = "runs.release.promote", kind = "task", name = "release:promote" },
   { package = "runs.release_verify", kind = "task", name = "release:verify" },
   { package = "runs.repo_check", kind = "task", name = "repo:check" },

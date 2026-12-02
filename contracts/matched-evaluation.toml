@@ -1,0 +1,8 @@
+# contracts/matched-evaluation.toml
+# How a forecast is scored against its actual (E.18, ML-008),
+# judged by runs.matched_evaluation before any change merges.
+contract = "matched-evaluation/v1"
+grain = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+actuals_per_prediction = 1
+scored_on = "MATCHED"
+unmatched = "PENDING"
