@@ -1,0 +1,60 @@
+# contracts/sources/client.toml
+# Ordered source fields, staged-file profile and downstream join rules (C.4).
+contract = "source-contract/v1"
+source = "client.csv"
+grain = ["county", "is_business", "product_type", "date"]
+column_order = [
+  "product_type",
+  "county",
+  "eic_count",
+  "installed_capacity",
+  "is_business",
+  "date",
+  "data_block_id",
+]
+profile = "docs/evidence/profiles/client.toml"
+
+[columns.product_type]
+type = "INT"
+nullable = false
+
+[columns.county]
+type = "INT"
+nullable = false
+
+[columns.eic_count]
+type = "INT"
+nullable = false
+
+[columns.installed_capacity]
+type = "DOUBLE"
+nullable = false
+
+[columns.is_business]
+type = "INT"
+nullable = false
+allowed_values = [0, 1]
+
+[columns.date]
+type = "DATE"
+nullable = false
+
+[columns.data_block_id]
+type = "INT"
+nullable = false
+
+[time]
+column = "date"
+meaning = "client snapshot date"
+
+[join]
+cardinality = "many_to_one"
+missing_match = "keep_train_row"
+purpose = "features"
+source_key = ["county", "is_business", "product_type", "date"]
+train_key = ["county", "is_business", "product_type", "target_local_date_minus_two_days"]
+
+[eligibility]
+issue_time = "11:00"
+issue_zone = "Europe/Tallinn"
+rule = "Require the corresponding client block to be available at issue time."
