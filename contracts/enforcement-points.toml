@@ -139,6 +139,7 @@ points = [
   { package = "runs.staging_validation", kind = "gate", name = "staging validation" },
   { package = "runs.red_verify", kind = "task", name = "test:red" },
   { package = "runs.ref_lineage", kind = "task", name = "hook:ref-lineage" },
+  { package = "runs.integration_deadline", kind = "gate", name = "integration deadline" },
   { package = "runs.regional_matrix", kind = "gate", name = "regional matrix" },
   { package = "runs.report_grain", kind = "gate", name = "report grain" },
   { package = "runs.new_insight", kind = "gate", name = "new insight" },
