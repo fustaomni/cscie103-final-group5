@@ -101,6 +101,7 @@ points = [
   { package = "runs.onboarding", kind = "gate", name = "onboarding" },
   { package = "runs.group", kind = "gate", name = "group record" },
   { package = "runs.availability_cutoffs", kind = "gate", name = "availability cutoffs" },
+  { package = "runs.result_equivalence", kind = "gate", name = "result equivalence" },
   { package = "runs.dr_reconstruction", kind = "gate", name = "dr reconstruction" },
   { package = "runs.model_reconstruction", kind = "gate", name = "model reconstruction" },
   { package = "runs.parity", kind = "task", name = "plan:parity" },
