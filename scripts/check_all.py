@@ -822,6 +822,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # REPORT SNAPSHOT, ENFORCED (B.42, PUB-002): report_published holds one committed batch,
+    # verified before the commit, under one publication_id equal to its batch_id.
+    GateSpec(
+        name="report snapshot",
+        command=("uv", "run", "python", "scripts/report_snapshot.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="file identity",
         command=("uv", "run", "python", "scripts/file_identity.py"),
