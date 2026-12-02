@@ -1,0 +1,10 @@
+# contracts/report-snapshot.toml
+# PUB-002 (B.42): report_published is the current snapshot of one committed batch (timeline, page 8).
+contract = "report-snapshot/v1"
+holds = "LATEST_COMMITTED_BATCH"
+verified = "BEFORE_COMMIT"
+security_state = "RECORDED_APART"
+publication_id = "BATCH_ID"
+publications_per_snapshot = 1
+null_model_version_only_for = "NO_FORECAST"
+session_time_zone = "UTC"
