@@ -1,0 +1,14 @@
+# contracts/model-promotion.toml
+# ML-005 (E.15): the promotion contract (timeline, pages 13-14). A Challenger replaces the Champion
+# only if every check holds, judged on the validation period (the 4 weeks before test), never on
+# the test: the artifact loads, its output schema matches the predictions table, its MAE is finite,
+# its validation MAE is below the seasonal naive and at least 2 percent below the Champion's. The
+# 8-week test only reports the selected model. The Champion alias moves only through the promotion
+# task, and each decision is logged to ops_model_promotions.
+contract = "model-promotion/v1"
+judged_on = "VALIDATION"
+checks = ["artifact_loads", "output_schema_matches", "mae_finite", "beats_seasonal_naive", "beats_champion_margin"]
+margin_percent = 2
+test_role = "REPORT_ONLY"
+alias_mover = "PROMOTION_TASK"
+decision_log = "ops_model_promotions"

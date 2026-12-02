@@ -1,0 +1,31 @@
+# contracts/mutations/f22.toml
+# Every environment the bundle deploys to is declared (F.22): each half of the pair is reverted,
+# one mutant at a time, and each is killed by the proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "undeclared-target-ignored"
+file = "policies/runs/environment_portability/environment_portability.rego"
+before = 'not declared(name)'
+after = 'declared(name)'
+killers = ["tests/test_environment_portability.py::test_every_target_declares_its_catalog_and_identity"]
+
+[[mutants]]
+id = "literal-catalog-ignored"
+file = "policies/runs/environment_portability/environment_portability.rego"
+before = 'not startswith(found.value, "${var.catalog}")'
+after = 'startswith(found.value, "${var.catalog}")'
+killers = ["tests/test_environment_portability.py::test_a_resource_naming_an_undeclared_catalog_is_refused"]
+
+[[mutants]]
+id = "hardcoded-host-ignored"
+file = "policies/runs/environment_portability/environment_portability.rego"
+before = 'contains(found.value, "://")'
+after = 'contains(found.value, ":///")'
+killers = ["tests/test_environment_portability.py::test_a_hardcoded_workspace_host_is_refused"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/environment_portability.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_environment_portability.py::test_a_resource_naming_an_undeclared_catalog_is_refused"]

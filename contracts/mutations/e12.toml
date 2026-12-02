@@ -1,0 +1,66 @@
+# contracts/mutations/e12.toml
+# As-of feature snapshots from bronze are gated before merge (E.12): each half of the gate and each
+# rule of runs.as_of_features is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/as_of_features.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ml_002_pre.py::test_a_change_breaking_ml_002_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/as_of_features.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ml_002_pre.py::test_a_malformed_feature_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/as_of_features.py"),'
+after = 'command=("uv", "run", "python", "scripts/as_of_features_unwired.py"),'
+killers = ["tests/test_ml_002_pre.py::test_the_as_of_features_gate_runs_in_ci"]
+
+[[mutants]]
+id = "source-unchecked"
+file = "policies/runs/as_of_features/as_of_features.rego"
+before = 'm.source_layer != "APPEND_ONLY_BRONZE"'
+after = 'm.source_layer == "never"'
+killers = ["tests/test_ml_002_pre.py::test_a_change_breaking_ml_002_is_refused_before_merge"]
+
+[[mutants]]
+id = "eligible-unchecked"
+file = "policies/runs/as_of_features/as_of_features.rego"
+before = 'm.eligible_rows != "DATA_BLOCK_ID_LE_FEATURE_CUTOFF_BLOCK"'
+after = 'm.eligible_rows == "never"'
+killers = ["tests/test_ml_002_pre.py::test_each_ml_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "winner-unchecked"
+file = "policies/runs/as_of_features/as_of_features.rego"
+before = 'm.winner != "HIGHEST_ELIGIBLE_BLOCK_PER_KEY"'
+after = 'm.winner == "never"'
+killers = ["tests/test_ml_002_pre.py::test_each_ml_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "snapshot-unchecked"
+file = "policies/runs/as_of_features/as_of_features.rego"
+before = 'm.snapshot != "WRITTEN_ONCE_PER_BATCH_KEYED_BY_MANIFEST_ID"'
+after = 'm.snapshot == "never"'
+killers = ["tests/test_ml_002_pre.py::test_each_ml_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "silver-unchecked"
+file = "policies/runs/as_of_features/as_of_features.rego"
+before = 'm.silver_use != "GOLD_REPORTING_ONLY"'
+after = 'm.silver_use == "never"'
+killers = ["tests/test_ml_002_pre.py::test_each_ml_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "block-unchecked"
+file = "policies/runs/as_of_features/as_of_features.rego"
+before = 'm.block_check != "PER_SOURCE_NEVER_ASSUMED_EQUAL"'
+after = 'm.block_check == "never"'
+killers = ["tests/test_ml_002_pre.py::test_each_ml_002_rule_refuses_its_own_breach"]

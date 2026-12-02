@@ -1,0 +1,38 @@
+# contracts/mutations/f111.toml
+# pr dispatches the gate on a pull request's head only when no gate run is there (F.111): each
+# mutant dispatches beside a run, counts any workflow, loses the head, or dispatches elsewhere.
+
+[[mutants]]
+id = "run-ignored"
+file = "scripts/pr.py"
+before = '    while not _Runs.model_validate_json(gh_read("api", runs_path)).total_count:'
+after = '    while True:'
+killers = ["tests/test_pr_head_dispatch.py::test_a_head_with_a_run_is_not_dispatched"]
+
+[[mutants]]
+id = "head-unnamed"
+file = "scripts/pr.py"
+before = 'runs?head_sha={head.sha}"'
+after = 'runs"'
+killers = ["tests/test_pr_head_dispatch.py::test_the_dispatch_names_the_head_commit"]
+
+[[mutants]]
+id = "any-workflow-counts"
+file = "scripts/pr.py"
+before = 'actions/workflows/{GATE_WORKFLOW}/runs'
+after = 'actions/runs'
+killers = ["tests/test_pr_head_dispatch.py::test_a_head_with_no_run_is_dispatched_once"]
+
+[[mutants]]
+id = "dispatched-on-base"
+file = "scripts/pr.py"
+before = '"--ref", head.branch)'
+after = '"--ref", "develop")'
+killers = ["tests/test_pr_head_dispatch.py::test_a_head_with_no_run_is_dispatched_once"]
+
+[[mutants]]
+id = "dispatch-unreported"
+file = "scripts/pr.py"
+before = "dispatched the gate on {head.branch}\")\n            return True"
+after = "dispatched the gate on {head.branch}\")\n            return False"
+killers = ["tests/test_pr_head_dispatch.py::test_a_head_with_no_run_is_dispatched_once"]

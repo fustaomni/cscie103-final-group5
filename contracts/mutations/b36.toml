@@ -1,0 +1,87 @@
+# contracts/mutations/b36.toml
+# The canonical hourly fact grain is gated before merge (B.36): each half of the gate and each
+# rule of runs.canonical_grain is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/canonical_grain.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_gld_001_pre.py::test_a_change_breaking_gld_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/canonical_grain.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_gld_001_pre.py::test_a_malformed_grain_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/canonical_grain.py"),'
+after = 'command=("uv", "run", "python", "scripts/canonical_grain_unwired.py"),'
+killers = ["tests/test_gld_001_pre.py::test_the_canonical_grain_gate_runs_in_ci"]
+
+[[mutants]]
+id = "table-unchecked"
+file = "policies/runs/canonical_grain/canonical_grain.rego"
+before = 'm.fact_table != "fact_energy_hourly"'
+after = 'm.fact_table == "never"'
+killers = ["tests/test_gld_001_pre.py::test_each_gld_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "keys-unchecked"
+file = "policies/runs/canonical_grain/canonical_grain.rego"
+before = 'm.grain != ["county", "is_business", "product_type", "is_consumption", "datetime"]'
+after = 'm.grain == "never"'
+killers = ["tests/test_gld_001_pre.py::test_each_gld_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "unit-unchecked"
+file = "policies/runs/canonical_grain/canonical_grain.rego"
+before = 'm.grain_unit != "HOUR"'
+after = 'm.grain_unit == "never"'
+killers = ["tests/test_gld_001_pre.py::test_each_gld_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "fks-unchecked"
+file = "policies/runs/canonical_grain/canonical_grain.rego"
+before = 'm.foreign_keys != ["dim_county", "dim_product", "dim_date"]'
+after = 'm.foreign_keys == "never"'
+killers = ["tests/test_gld_001_pre.py::test_each_gld_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "constraints-unchecked"
+file = "policies/runs/canonical_grain/canonical_grain.rego"
+before = 'm.key_constraints != "INFORMATIONAL_PROVEN_BY_QUERY"'
+after = 'm.key_constraints == "never"'
+killers = ["tests/test_gld_001_pre.py::test_each_gld_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "duplicates-unchecked"
+file = "policies/runs/canonical_grain/canonical_grain.rego"
+before = 'm.duplicate_keys != "ZERO"'
+after = 'm.duplicate_keys == "never"'
+killers = ["tests/test_gld_001_pre.py::test_a_change_breaking_gld_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "orphans-unchecked"
+file = "policies/runs/canonical_grain/canonical_grain.rego"
+before = 'm.orphan_keys != "ZERO"'
+after = 'm.orphan_keys == "never"'
+killers = ["tests/test_gld_001_pre.py::test_each_gld_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "energy-unchecked"
+file = "policies/runs/canonical_grain/canonical_grain.rego"
+before = 'm.energy != "SUMMED_OVER_ELIGIBLE_SEGMENTS_AND_HOURS"'
+after = 'm.energy == "never"'
+killers = ["tests/test_gld_001_pre.py::test_each_gld_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "merge-unchecked"
+file = "policies/runs/canonical_grain/canonical_grain.rego"
+before = 'm.merge_target != "ONLY_GOLD_MERGE_TARGET"'
+after = 'm.merge_target == "never"'
+killers = ["tests/test_gld_001_pre.py::test_each_gld_001_rule_refuses_its_own_breach"]

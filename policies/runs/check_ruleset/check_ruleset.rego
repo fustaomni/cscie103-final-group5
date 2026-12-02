@@ -127,6 +127,19 @@ deny contains denial if {
 }
 
 # METADATA
+# title: A merge needs no approving review
+# custom:
+#   code: ERR_RULESET_REVIEW_REQUIRED
+deny contains denial if {
+	state.found
+	state.required_approvals > 0
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("%v approving review(s) required; the quality gate decides", [state.required_approvals]),
+	}
+}
+
+# METADATA
 # title: Nothing bypasses the ruleset
 # custom:
 #   code: ERR_RULESET_BYPASS_PRESENT

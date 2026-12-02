@@ -1,0 +1,24 @@
+# contracts/mutations/d14.toml
+# Access is granted only by declaration (D.14): each half of the pair is reverted, one mutant
+# at a time, and each is killed by the proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "undeclared-principal-ignored"
+file = "policies/runs/authorization_matrix/authorization_matrix.rego"
+before = 'not declared(grant.principal)'
+after = 'declared(grant.principal)'
+killers = ["tests/test_authorization_matrix.py::test_a_grant_no_role_declares_is_refused"]
+
+[[mutants]]
+id = "outside-row-ignored"
+file = "policies/runs/authorization_matrix/authorization_matrix.rego"
+before = 'not permitted(grant)'
+after = 'permitted(grant)'
+killers = ["tests/test_authorization_matrix.py::test_a_role_acting_outside_its_row_is_refused"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/authorization_matrix.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_authorization_matrix.py::test_a_grant_no_role_declares_is_refused"]

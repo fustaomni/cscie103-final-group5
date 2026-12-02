@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_REPRODUCIBILITY_TEST_ARTIFACTS.toml
+code = "ERR_MODEL_REPRODUCIBILITY_TEST_ARTIFACTS"
+title = "The test artifacts are validated before merge"
+severity = "error"

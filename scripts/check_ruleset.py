@@ -91,6 +91,8 @@ class _Parameters(_GitHub):
     required_status_checks: tuple[_Check, ...] = ()
     strict_required_status_checks_policy: bool | None = None
     allowed_merge_methods: tuple[str, ...] = ()
+    # THE REVIEW COUNT (A.12): a merge needs no approving review, so CI alone decides it.
+    required_approving_review_count: int | None = None
     # THE MERGE QUEUE'S METHOD (D.331): only MERGE keeps a queued pull request's commit ids.
     merge_method: str | None = None
 
@@ -188,6 +190,7 @@ class RulesetState(Contract):
     force_guard: ForceGuard
     queue_method: str | None
     declared_rule_types: tuple[str, ...]
+    required_approvals: int | None = None
 
 
 def _bypass_count(gh: Gh, name: str = RULESET_NAME) -> int | None:
@@ -299,6 +302,7 @@ def observe(gh: Gh) -> RulesetState:
     strict: bool | None = None
     methods: tuple[str, ...] = ()
     queue: str | None = None
+    approvals: int | None = None
     for rule in ruleset.rules:
         params = rule.parameters or _Parameters()
         if rule.type == "required_status_checks":
@@ -309,6 +313,7 @@ def observe(gh: Gh) -> RulesetState:
             )
         if rule.type == "pull_request":
             methods = params.allowed_merge_methods
+            approvals = params.required_approving_review_count
         if rule.type == "merge_queue":
             queue = params.merge_method
     return RulesetState(
@@ -324,6 +329,7 @@ def observe(gh: Gh) -> RulesetState:
         force_guard=guard,
         queue_method=queue,
         declared_rule_types=_declared(),
+        required_approvals=approvals,
     )
 
 

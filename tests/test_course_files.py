@@ -166,21 +166,42 @@ def test_no_manifest_says_nothing_was_checked(
 TEMPLATE_COURSE_FILES = (
     "case-studies",
     "tests/test_case_study_claims.py",
-    "contracts/mutations/e15.toml",
-    "contracts/mutations/e16.toml",
     "context/review-d168.toml",
 )
 TEMPLATE_README = "Coursework repository: assignments, case studies, and final project."
+# The template's course mutation specs are known by their text too (E.15): each mutates the case
+# study's proof, so a project step's own e15.toml or e16.toml is never mistaken for them.
+TEMPLATE_MUTATION_SPECS = ("contracts/mutations/e15.toml", "contracts/mutations/e16.toml")
+TEMPLATE_MUTATION_TEXT = "tests/test_case_study_claims.py"
+
+
+def _template_course_files(root: Path) -> list[str]:
+    """Each template course file under root: by path, or by its text where names collide."""
+    present = [path for path in TEMPLATE_COURSE_FILES if (root / path).exists()]
+    for path in TEMPLATE_MUTATION_SPECS:
+        spec = root / path
+        if spec.is_file() and TEMPLATE_MUTATION_TEXT in spec.read_text(encoding="utf-8"):
+            present.append(path)
+    readme = root / "README.md"
+    if readme.is_file() and TEMPLATE_README in readme.read_text(encoding="utf-8"):
+        present.append("README.md")
+    return present
 
 
 def test_no_template_course_file_remains() -> None:
     """A.3: none of the template repository's coursework is carried here, and none returns."""
-    root = Path(__file__).resolve().parent.parent
-    present = [path for path in TEMPLATE_COURSE_FILES if (root / path).exists()]
-    readme = root / "README.md"
-    if readme.is_file() and TEMPLATE_README in readme.read_text(encoding="utf-8"):
-        present.append("README.md")
+    present = _template_course_files(Path(__file__).resolve().parent.parent)
     assert present == [], present
+
+
+def test_a_project_mutation_spec_is_not_mistaken_for_the_templates(tmp_path: Path) -> None:
+    """E.15: the template's e15.toml is still refused; a project's own e15.toml is not."""
+    spec = tmp_path / "contracts" / "mutations" / "e15.toml"
+    spec.parent.mkdir(parents=True)
+    spec.write_text('test = "tests/test_ml_005_pre.py"\\n', encoding="utf-8")
+    assert _template_course_files(tmp_path) == []
+    spec.write_text(f'test = "{TEMPLATE_MUTATION_TEXT}"\\n', encoding="utf-8")
+    assert _template_course_files(tmp_path) == ["contracts/mutations/e15.toml"]
 
 
 def test_every_commit_runs_check_course_files_without_a_glob() -> None:

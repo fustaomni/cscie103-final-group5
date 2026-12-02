@@ -1,0 +1,23 @@
+# contracts/mutations/f115.toml
+# F.115: secrets:set is handed the terminal's stdin, and an empty value is refused before any store.
+
+[[mutants]]
+id = "stdin-not-read"
+file = "mise.toml"
+before = "# F.115: mise reads no stdin for a task unless raw is set, so the value never arrived.\nraw = true"
+after = "# F.115: mise reads no stdin for a task unless raw is set, so the value never arrived.\nraw = false"
+killers = ["tests/test_secrets_set.py::test_the_value_reaches_the_task_through_run"]
+
+[[mutants]]
+id = "entry-point-missing"
+file = "scripts/secrets_set.py"
+before = '    raise SystemExit(main())'
+after = '    pass'
+killers = ["tests/test_secrets_set_entry.py::test_the_script_refuses_an_empty_value_when_run_as_the_task_runs_it"]
+
+[[mutants]]
+id = "empty-value-admitted"
+file = "policies/runs/secrets_set/secrets_set.rego"
+before = "\trequest.value_chars == 0"
+after = "\trequest.value_chars == -1"
+killers = ["tests/test_secrets_set.py::test_an_empty_value_is_refused_and_nothing_is_stored"]

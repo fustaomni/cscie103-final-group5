@@ -1,0 +1,81 @@
+# contracts/mutations/f30.toml
+# The cross-source snapshot manifest is gated before merge (F.30): each half of the gate and each
+# rule of runs.snapshot_manifest is reverted, one mutant at a time, and each is killed by its
+# proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/snapshot_manifest.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_int_004_pre.py::test_a_change_breaking_int_004_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/snapshot_manifest.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_int_004_pre.py::test_a_malformed_manifest_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/snapshot_manifest.py"),'
+after = 'command=("uv", "run", "python", "scripts/snapshot_manifest_unwired.py"),'
+killers = ["tests/test_int_004_pre.py::test_the_snapshot_manifest_gate_runs_in_ci"]
+
+[[mutants]]
+id = "order-unchecked"
+file = "policies/runs/snapshot_manifest/snapshot_manifest.rego"
+before = 'm.order != required_order'
+after = 'm.order == "never"'
+killers = ["tests/test_int_004_pre.py::test_each_int_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "records-unchecked"
+file = "policies/runs/snapshot_manifest/snapshot_manifest.rego"
+before = 'm.records != required_records'
+after = 'm.records == "never"'
+killers = ["tests/test_int_004_pre.py::test_each_int_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "readers-unchecked"
+file = "policies/runs/snapshot_manifest/snapshot_manifest.rego"
+before = 'm.readers != required_readers'
+after = 'm.readers == "never"'
+killers = ["tests/test_int_004_pre.py::test_each_int_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "read-mode-unchecked"
+file = "policies/runs/snapshot_manifest/snapshot_manifest.rego"
+before = 'm.read_mode != "VERSION_AS_OF"'
+after = 'm.read_mode == "never"'
+killers = ["tests/test_int_004_pre.py::test_each_int_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "scope-unchecked"
+file = "policies/runs/snapshot_manifest/snapshot_manifest.rego"
+before = 'm.verify_scope != "ONE_MANIFEST"'
+after = 'm.verify_scope == "never"'
+killers = ["tests/test_int_004_pre.py::test_each_int_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "mismatch-unchecked"
+file = "policies/runs/snapshot_manifest/snapshot_manifest.rego"
+before = 'm.mismatch != "REJECTED"'
+after = 'm.mismatch == "never"'
+killers = ["tests/test_int_004_pre.py::test_each_int_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "foreign-unchecked"
+file = "policies/runs/snapshot_manifest/snapshot_manifest.rego"
+before = 'm.foreign_snapshot != "REJECTED"'
+after = 'm.foreign_snapshot == "never"'
+killers = ["tests/test_int_004_pre.py::test_each_int_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "stale-unchecked"
+file = "policies/runs/snapshot_manifest/snapshot_manifest.rego"
+before = 'm.stale_publish != "REJECTED"'
+after = 'm.stale_publish == "never"'
+killers = ["tests/test_int_004_pre.py::test_a_change_breaking_int_004_is_refused_before_merge"]

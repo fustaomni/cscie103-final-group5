@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_AS_OF_FEATURES_SNAPSHOT.toml
+code = "ERR_AS_OF_FEATURES_SNAPSHOT"
+title = "Each batch's feature snapshot is written once, keyed by manifest_id"
+severity = "error"

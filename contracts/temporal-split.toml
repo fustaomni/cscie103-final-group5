@@ -1,0 +1,16 @@
+# contracts/temporal-split.toml
+# ML-003 (E.13): the temporal split and baseline of the model contract (timeline, page 14). The
+# data is split by time and never shuffled; validation is the 4 weeks before test and test is the
+# final 8 weeks, untouched until the final run; the model is chosen on validation, never on test;
+# the baseline is seasonal naive from the latest eligible day, never a fixed previous day; MAE is
+# reported overall and by is_consumption, model and baseline side by side.
+contract = "temporal-split/v1"
+split = "BY_TIME"
+shuffle = "NEVER"
+validation_weeks = 4
+test_weeks = 8
+test_period = "UNTOUCHED_UNTIL_FINAL_RUN"
+selection = "ON_VALIDATION_ONLY"
+baseline = "SEASONAL_NAIVE_LATEST_ELIGIBLE_DAY"
+metric = "MAE"
+reported = "OVERALL_AND_BY_IS_CONSUMPTION_BESIDE_BASELINE"

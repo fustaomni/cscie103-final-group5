@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "timeline/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Deliverable": {
+        "additionalProperties": false,
+        "description": "One deliverable, its due date and the plan step that delivers it.",
+        "properties": {
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "due",
+          "step"
+        ],
+        "title": "Deliverable",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "timeline/v1: contracts/timeline.toml.",
+    "properties": {
+      "contract": {
+        "const": "timeline/v1",
+        "default": "timeline/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "deliverables": {
+        "items": {
+          "$ref": "#/$defs/Deliverable"
+        },
+        "title": "Deliverables",
+        "type": "array"
+      }
+    },
+    "required": [
+      "deliverables"
+    ],
+    "title": "Timeline",
+    "type": "object"
+  }
+}

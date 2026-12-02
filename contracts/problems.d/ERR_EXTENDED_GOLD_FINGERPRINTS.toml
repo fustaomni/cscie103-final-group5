@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_FINGERPRINTS.toml
+code = "ERR_EXTENDED_GOLD_FINGERPRINTS"
+title = "Existing tables' content fingerprints do not change"
+severity = "error"

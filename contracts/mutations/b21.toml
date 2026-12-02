@@ -1,0 +1,95 @@
+# contracts/mutations/b21.toml
+# Record identity, rescued data and keyed quarantine are gated before merge (B.21): each half of
+# the gate and each rule of runs.record_identity is reverted, one mutant at a time, and each is
+# killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/record_identity.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ing_004_pre.py::test_a_change_breaking_ing_004_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/record_identity.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ing_004_pre.py::test_a_malformed_identity_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/record_identity.py"),'
+after = 'command=("uv", "run", "python", "scripts/record_identity_unwired.py"),'
+killers = ["tests/test_ing_004_pre.py::test_the_record_identity_gate_runs_in_ci"]
+
+[[mutants]]
+id = "parts-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.identity_parts != required_parts'
+after = 'm.identity_parts == "never"'
+killers = ["tests/test_ing_004_pre.py::test_each_ing_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "written-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.identity_written_in != "BRONZE"'
+after = 'm.identity_written_in == "never"'
+killers = ["tests/test_ing_004_pre.py::test_each_ing_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "recomputed-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.recomputed_downstream != false'
+after = 'm.recomputed_downstream == "never"'
+killers = ["tests/test_ing_004_pre.py::test_each_ing_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "mode-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.parse_mode != "PERMISSIVE"'
+after = 'm.parse_mode == "never"'
+killers = ["tests/test_ing_004_pre.py::test_each_ing_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "rescue-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.rescue_column != "_rescued_data"'
+after = 'm.rescue_column == "never"'
+killers = ["tests/test_ing_004_pre.py::test_each_ing_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "rescued-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.rescued_batch != "RAISE_BEFORE_APPEND"'
+after = 'm.rescued_batch == "never"'
+killers = ["tests/test_ing_004_pre.py::test_each_ing_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "keys-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.quarantine_keys != required_keys'
+after = 'm.quarantine_keys == "never"'
+killers = ["tests/test_ing_004_pre.py::test_each_ing_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "write-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.quarantine_write != "MERGE_INSERT_WHEN_NOT_MATCHED"'
+after = 'm.quarantine_write == "never"'
+killers = ["tests/test_ing_004_pre.py::test_a_change_breaking_ing_004_is_refused_before_merge"]
+
+[[mutants]]
+id = "silver-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.silver_merge_key != "BUSINESS_KEY"'
+after = 'm.silver_merge_key == "never"'
+killers = ["tests/test_ing_004_pre.py::test_each_ing_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "txn-unchecked"
+file = "policies/runs/record_identity/record_identity.rego"
+before = 'm.uses_txn_app_id != false'
+after = 'm.uses_txn_app_id == "never"'
+killers = ["tests/test_ing_004_pre.py::test_each_ing_004_rule_refuses_its_own_breach"]

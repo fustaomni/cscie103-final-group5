@@ -1,0 +1,58 @@
+{
+  "ids": [
+    "run-coordination/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how jobs share the Free Edition compute quota.",
+    "properties": {
+      "contract": {
+        "const": "run-coordination/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "heavy_runs_end": {
+        "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+        "title": "Heavy Runs End",
+        "type": "string"
+      },
+      "job_task_limit": {
+        "title": "Job Task Limit",
+        "type": "integer"
+      },
+      "max_concurrent_runs": {
+        "title": "Max Concurrent Runs",
+        "type": "integer"
+      },
+      "priority": {
+        "minLength": 1,
+        "title": "Priority",
+        "type": "string"
+      },
+      "queueing": {
+        "minLength": 1,
+        "title": "Queueing",
+        "type": "string"
+      },
+      "statuses": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Statuses",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "job_task_limit",
+      "max_concurrent_runs",
+      "queueing",
+      "heavy_runs_end",
+      "statuses",
+      "priority"
+    ],
+    "title": "RunCoordination",
+    "type": "object"
+  }
+}

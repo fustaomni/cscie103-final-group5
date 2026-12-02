@@ -1,0 +1,16 @@
+# contracts/daily-completeness.toml
+# COV-002 (B.35): ops_daily_completeness holds one row per business_date with source_available_at,
+# the expected and received record counts, last_reconciled_at and status. Expected comes from the
+# FROZEN expected-coverage profile. Each missing slot is KNOWN_GAP, INACTIVE, LATE (before the
+# 2-day cutoff) or MISSING (after it). A day is PROVISIONAL until targets arrive, COMPLETE when
+# received equals expected, CORRECTED after a later correction, and FAILED when a slot is still
+# MISSING after the cutoff (timeline, page 8).
+contract = "daily-completeness/v1"
+grain = "BUSINESS_DATE"
+row_fields = ["source_available_at", "expected_record_count", "received_record_count", "last_reconciled_at", "status"]
+expected_from = "FROZEN_EXPECTED_COVERAGE"
+missing_slot_states = ["KNOWN_GAP", "INACTIVE", "LATE", "MISSING"]
+late_cutoff_days = 2
+statuses = ["PROVISIONAL", "COMPLETE", "CORRECTED", "FAILED"]
+complete_when = "RECEIVED_EQUALS_EXPECTED"
+failed_when = "MISSING_AFTER_CUTOFF"

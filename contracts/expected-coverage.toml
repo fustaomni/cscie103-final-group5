@@ -1,0 +1,16 @@
+# contracts/expected-coverage.toml
+# COV-001 (B.34): the expected coverage is a FROZEN, versioned profile (ops_expected_coverage),
+# built once from the training period and never recomputed from the day checked; a local day has
+# 23, 24 or 25 hours; each (unit, direction) row is effective-dated and is only appended or closed
+# with valid_to, through a reviewed contract PR; a unit outside the profile is reported and counted;
+# a profiled unit absent 7 days is flagged for review; recomputing every past day differs by 0 rows
+# (timeline, page 8).
+contract = "expected-coverage/v1"
+built_from = "TRAINING_PERIOD_ONCE"
+local_day_hours = [23, 24, 25]
+effective_dating = ["valid_from", "valid_to", "profile_version"]
+row_changes = ["APPEND", "CLOSE_WITH_VALID_TO"]
+change_path = "REVIEWED_CONTRACT_PR"
+unexpected_unit = "REPORTED_COUNTED"
+absent_review_days = 7
+recompute_diff_rows = 0

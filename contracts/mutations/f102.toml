@@ -1,0 +1,37 @@
+# contracts/mutations/f102.toml
+# F.102: every runs.* package names a held enforcement point, or the plan step that will wire it.
+
+[[mutants]]
+id = "undeclared-package-admitted"
+file = "policies/runs/enforcement_points/enforcement_points.rego"
+before = "not _declared(subject)"
+after = "false"
+killers = ["tests/test_enforcement_points.py::test_a_runs_package_without_a_declared_point_is_refused"]
+
+[[mutants]]
+id = "absent-task-admitted"
+file = "policies/runs/enforcement_points/enforcement_points.rego"
+before = "not point.name in input.enforcement_points.tasks"
+after = "false"
+killers = ["tests/test_enforcement_points.py::test_a_declared_point_the_repository_does_not_hold_is_refused"]
+
+[[mutants]]
+id = "absent-plan-step-admitted"
+file = "policies/runs/enforcement_points/enforcement_points.rego"
+before = "not point.name in input.enforcement_points.steps"
+after = "false"
+killers = ["tests/test_enforcement_points.py::test_a_planned_point_naming_no_plan_step_is_refused"]
+
+[[mutants]]
+id = "gates-never-observed"
+file = "scripts/enforcement_points.py"
+before = "        gates=_gates(root),"
+after = "        gates=(),"
+killers = ["tests/test_enforcement_points.py::test_a_package_with_a_held_point_passes"]
+
+[[mutants]]
+id = "plan-steps-never-observed"
+file = "scripts/enforcement_points.py"
+before = "        steps=_steps(root),"
+after = "        steps=(),"
+killers = ["tests/test_enforcement_points.py::test_a_planned_point_naming_a_registered_step_passes"]

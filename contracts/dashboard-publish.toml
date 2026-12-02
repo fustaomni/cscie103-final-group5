@@ -1,0 +1,9 @@
+# contracts/dashboard-publish.toml
+# BI-003 (D.27): how the dashboard is published -- individual data permissions, a viewer cache
+# of at most 24 hours, refreshed as the job, its freshness tile, and the users it is checked by.
+contract = "dashboard-publish/v1"
+data_permissions = "individual"
+cache_hours = 24
+refresh_identity = "job"
+tile_fields = ["publication_id", "published_at", "query_executed_at"]
+checked_users = ["harju_reader", "other_counties_reader"]

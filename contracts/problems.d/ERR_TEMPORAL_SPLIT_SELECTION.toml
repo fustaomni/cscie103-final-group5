@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPORAL_SPLIT_SELECTION.toml
+code = "ERR_TEMPORAL_SPLIT_SELECTION"
+title = "The model is chosen on validation, never on test"
+severity = "error"

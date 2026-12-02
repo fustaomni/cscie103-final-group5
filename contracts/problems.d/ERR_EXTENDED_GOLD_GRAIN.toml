@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_GRAIN.toml
+code = "ERR_EXTENDED_GOLD_GRAIN"
+title = "Its grain is county x hour"
+severity = "error"

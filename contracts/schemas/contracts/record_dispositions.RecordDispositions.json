@@ -1,0 +1,81 @@
+{
+  "ids": [
+    "record-dispositions/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how each record gets its one current disposition.",
+    "properties": {
+      "aggregates": {
+        "minLength": 1,
+        "title": "Aggregates",
+        "type": "string"
+      },
+      "bronze": {
+        "minLength": 1,
+        "title": "Bronze",
+        "type": "string"
+      },
+      "conflict_scope": {
+        "minLength": 1,
+        "title": "Conflict Scope",
+        "type": "string"
+      },
+      "conservation": {
+        "minLength": 1,
+        "title": "Conservation",
+        "type": "string"
+      },
+      "contract": {
+        "const": "record-dispositions/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "current": {
+        "minLength": 1,
+        "title": "Current",
+        "type": "string"
+      },
+      "dispositions": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Dispositions",
+        "type": "array"
+      },
+      "duplicate_winner": {
+        "minLength": 1,
+        "title": "Duplicate Winner",
+        "type": "string"
+      },
+      "precedence": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Precedence",
+        "type": "array"
+      },
+      "superseded": {
+        "minLength": 1,
+        "title": "Superseded",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "dispositions",
+      "precedence",
+      "current",
+      "conflict_scope",
+      "superseded",
+      "duplicate_winner",
+      "conservation",
+      "aggregates",
+      "bronze"
+    ],
+    "title": "RecordDispositions",
+    "type": "object"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "ids": [
+    "run-budget-check/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "JobBudget": {
+        "additionalProperties": false,
+        "description": "One job's timeout, duration warnings, alert paths and tasks as the bundle declares them.",
+        "properties": {
+          "email_on_failure": {
+            "title": "Email On Failure",
+            "type": "integer"
+          },
+          "email_on_warning": {
+            "title": "Email On Warning",
+            "type": "integer"
+          },
+          "job": {
+            "title": "Job",
+            "type": "string"
+          },
+          "slack_on_failure": {
+            "title": "Slack On Failure",
+            "type": "integer"
+          },
+          "slack_on_warning": {
+            "title": "Slack On Warning",
+            "type": "integer"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/$defs/TaskBudget"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "timeout_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout Seconds"
+          },
+          "warn_seconds": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Warn Seconds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "job",
+          "timeout_seconds",
+          "warn_seconds",
+          "email_on_failure",
+          "email_on_warning",
+          "slack_on_failure",
+          "slack_on_warning",
+          "tasks"
+        ],
+        "title": "JobBudget",
+        "type": "object"
+      },
+      "RunBudget": {
+        "additionalProperties": false,
+        "description": "run-budget/v1: contracts/run-budget.toml, the time budget every job and task keeps.",
+        "properties": {
+          "contract": {
+            "const": "run-budget/v1",
+            "default": "run-budget/v1",
+            "title": "Contract",
+            "type": "string"
+          },
+          "job_timeout_seconds": {
+            "title": "Job Timeout Seconds",
+            "type": "integer"
+          },
+          "max_retries": {
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "min_retry_interval_millis": {
+            "title": "Min Retry Interval Millis",
+            "type": "integer"
+          },
+          "task_timeout_seconds": {
+            "title": "Task Timeout Seconds",
+            "type": "integer"
+          },
+          "warn_seconds": {
+            "title": "Warn Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job_timeout_seconds",
+          "warn_seconds",
+          "task_timeout_seconds",
+          "max_retries",
+          "min_retry_interval_millis"
+        ],
+        "title": "RunBudget",
+        "type": "object"
+      },
+      "TaskBudget": {
+        "additionalProperties": false,
+        "description": "One task's timeout and retries as the job declares them.",
+        "properties": {
+          "max_retries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Retries"
+          },
+          "min_retry_interval_millis": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Retry Interval Millis"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "timeout_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout Seconds"
+          }
+        },
+        "required": [
+          "task",
+          "timeout_seconds",
+          "max_retries",
+          "min_retry_interval_millis"
+        ],
+        "title": "TaskBudget",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "run-budget-check/v1: the declared budget beside every job the bundle declares.",
+    "properties": {
+      "contract": {
+        "const": "run-budget-check/v1",
+        "default": "run-budget-check/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "$ref": "#/$defs/RunBudget"
+      },
+      "jobs": {
+        "items": {
+          "$ref": "#/$defs/JobBudget"
+        },
+        "title": "Jobs",
+        "type": "array"
+      }
+    },
+    "required": [
+      "declared",
+      "jobs"
+    ],
+    "title": "RunBudgetCheck",
+    "type": "object"
+  }
+}

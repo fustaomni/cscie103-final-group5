@@ -1,0 +1,52 @@
+# contracts/mutations/d17.toml
+# County row-filter precondition is gated before merge (D.17): each half of the gate and each
+# rule of runs.row_filter is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/row_filter.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_sec_002_pre.py::test_a_change_breaking_sec_002_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/row_filter.py"
+before = '        return _unjudged(f"{FILTER} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_sec_002_pre.py::test_a_malformed_row_filter_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/row_filter.py"),'
+after = 'command=("uv", "run", "python", "scripts/row_filter_unwired.py"),'
+killers = ["tests/test_sec_002_pre.py::test_the_row_filter_gate_runs_in_ci"]
+
+[[mutants]]
+id = "type-unchecked"
+file = "policies/runs/row_filter/row_filter.rego"
+before = 'f.parameter_type != f.column_type'
+after = 'f.parameter_type == f.column_type'
+killers = ["tests/test_sec_002_pre.py::test_each_sec_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "column-unchecked"
+file = "policies/runs/row_filter/row_filter.rego"
+before = 'f.column != "county"'
+after = 'f.column == "county"'
+killers = ["tests/test_sec_002_pre.py::test_each_sec_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "unfiltered-unchecked"
+file = "policies/runs/row_filter/row_filter.rego"
+before = 'not "report_published" in input.row_filter.tables'
+after = '"report_published" in input.row_filter.tables'
+killers = ["tests/test_sec_002_pre.py::test_each_sec_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "version-unchecked"
+file = "policies/runs/row_filter/row_filter.rego"
+before = 'f.digest != f.version'
+after = 'f.digest == f.version'
+killers = ["tests/test_sec_002_pre.py::test_a_change_breaking_sec_002_is_refused_before_merge"]

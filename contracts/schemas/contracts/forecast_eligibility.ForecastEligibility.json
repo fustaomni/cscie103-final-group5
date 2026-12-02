@@ -1,0 +1,81 @@
+{
+  "ids": [
+    "forecast-eligibility/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of when and from what a forecast may be made.",
+    "properties": {
+      "block_per_source": {
+        "minLength": 1,
+        "title": "Block Per Source",
+        "type": "string"
+      },
+      "contract": {
+        "const": "forecast-eligibility/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "day_d_plus_1": {
+        "minLength": 1,
+        "title": "Day D Plus 1",
+        "type": "string"
+      },
+      "feature_cutoff": {
+        "minLength": 1,
+        "title": "Feature Cutoff",
+        "type": "string"
+      },
+      "forecast_time": {
+        "minLength": 1,
+        "title": "Forecast Time",
+        "type": "string"
+      },
+      "grain": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Grain",
+        "type": "array"
+      },
+      "horizon": {
+        "minLength": 1,
+        "title": "Horizon",
+        "type": "string"
+      },
+      "horizon_hours": {
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 1,
+        "title": "Horizon Hours",
+        "type": "array"
+      },
+      "issued": {
+        "minLength": 1,
+        "title": "Issued",
+        "type": "string"
+      },
+      "late_feature": {
+        "minLength": 1,
+        "title": "Late Feature",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "forecast_time",
+      "issued",
+      "horizon",
+      "horizon_hours",
+      "grain",
+      "feature_cutoff",
+      "block_per_source",
+      "day_d_plus_1",
+      "late_feature"
+    ],
+    "title": "ForecastEligibility",
+    "type": "object"
+  }
+}

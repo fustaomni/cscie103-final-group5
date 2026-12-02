@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUBRIC_RUN_ID_INVENTED.toml
+code = "ERR_RUBRIC_RUN_ID_INVENTED"
+title = "A document never carries a run id"
+severity = "error"

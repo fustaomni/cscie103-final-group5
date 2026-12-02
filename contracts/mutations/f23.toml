@@ -1,0 +1,38 @@
+# contracts/mutations/f23.toml
+# Every rubric line is judged in a declared state (F.23): each rule of runs.rubric_acceptance
+# is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "state-unchecked"
+file = "policies/runs/rubric_acceptance/rubric_acceptance.rego"
+before = 'not state in declared.states'
+after = 'state == "never"'
+killers = ["tests/test_rubric_acceptance.py::test_a_line_in_an_undeclared_state_is_refused"]
+
+[[mutants]]
+id = "evidence-unchecked"
+file = "policies/runs/rubric_acceptance/rubric_acceptance.rego"
+before = 'not field in line.fields'
+after = 'field == "never"'
+killers = ["tests/test_rubric_acceptance.py::test_an_accepted_line_without_evidence_is_refused"]
+
+[[mutants]]
+id = "acceptance-assumed"
+file = "policies/runs/rubric_acceptance/rubric_acceptance.rego"
+before = "\t\tstate in line.states"
+after = "\t\tstate in declared.states"
+killers = ["tests/test_rubric_acceptance.py::test_a_line_not_yet_accepted_owes_no_evidence"]
+
+[[mutants]]
+id = "forbidden-unchecked"
+file = "policies/runs/rubric_acceptance/rubric_acceptance.rego"
+before = 'field in kinds[line.kind].forbids'
+after = 'field == "never"'
+killers = ["tests/test_rubric_acceptance.py::test_a_document_never_carries_a_run_id"]
+
+[[mutants]]
+id = "kind-unchecked"
+file = "policies/runs/rubric_acceptance/rubric_acceptance.rego"
+before = 'not kinds[line.kind]'
+after = 'line.kind == "never"'
+killers = ["tests/test_rubric_acceptance.py::test_an_undeclared_kind_is_refused"]

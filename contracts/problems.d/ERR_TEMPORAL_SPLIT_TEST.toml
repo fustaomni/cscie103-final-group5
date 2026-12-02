@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPORAL_SPLIT_TEST.toml
+code = "ERR_TEMPORAL_SPLIT_TEST"
+title = "Test is the final 8 weeks"
+severity = "error"

@@ -1,0 +1,45 @@
+{
+  "ids": [
+    "bundle-name-use/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "bundle-name-use/v1: one catalog_name or schema_name a bundle file sets.",
+    "properties": {
+      "contract": {
+        "const": "bundle-name-use/v1",
+        "default": "bundle-name-use/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "field": {
+        "enum": [
+          "catalog_name",
+          "schema_name"
+        ],
+        "title": "Field",
+        "type": "string"
+      },
+      "line": {
+        "title": "Line",
+        "type": "integer"
+      },
+      "path": {
+        "title": "Path",
+        "type": "string"
+      },
+      "value": {
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "line",
+      "field",
+      "value"
+    ],
+    "title": "NameUse",
+    "type": "object"
+  }
+}

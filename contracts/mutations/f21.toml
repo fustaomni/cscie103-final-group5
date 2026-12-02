@@ -1,0 +1,24 @@
+# contracts/mutations/f21.toml
+# The walking skeleton is gated before its run (F.21): each half of the pair is reverted, one
+# mutant at a time, and each is killed by the proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "dropped-check-ignored"
+file = "policies/runs/skeleton_gate/skeleton_gate.rego"
+before = 'not check.component in input.skeleton_gate.components'
+after = 'check.component in input.skeleton_gate.components'
+killers = ["tests/test_skeleton_gate.py::test_a_skeleton_missing_a_check_is_refused"]
+
+[[mutants]]
+id = "unregistered-contract-ignored"
+file = "policies/runs/skeleton_gate/skeleton_gate.rego"
+before = 'not check.governs in input.skeleton_gate.registered'
+after = 'check.governs in input.skeleton_gate.registered'
+killers = ["tests/test_skeleton_gate.py::test_a_check_naming_an_unregistered_contract_is_refused"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/skeleton_gate.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_skeleton_gate.py::test_a_skeleton_missing_a_check_is_refused"]

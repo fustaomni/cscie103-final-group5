@@ -1,0 +1,59 @@
+{
+  "ids": [
+    "model-promotion/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a Challenger replaces the Champion.",
+    "properties": {
+      "alias_mover": {
+        "minLength": 1,
+        "title": "Alias Mover",
+        "type": "string"
+      },
+      "checks": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Checks",
+        "type": "array"
+      },
+      "contract": {
+        "const": "model-promotion/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "decision_log": {
+        "minLength": 1,
+        "title": "Decision Log",
+        "type": "string"
+      },
+      "judged_on": {
+        "minLength": 1,
+        "title": "Judged On",
+        "type": "string"
+      },
+      "margin_percent": {
+        "title": "Margin Percent",
+        "type": "integer"
+      },
+      "test_role": {
+        "minLength": 1,
+        "title": "Test Role",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "judged_on",
+      "checks",
+      "margin_percent",
+      "test_role",
+      "alias_mover",
+      "decision_log"
+    ],
+    "title": "ModelPromotion",
+    "type": "object"
+  }
+}

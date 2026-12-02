@@ -1,0 +1,97 @@
+{
+  "ids": [
+    "definition-of-done/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "EvidencedEntry": {
+        "additionalProperties": false,
+        "description": "One done_when entry, and whether the ref holds its evidence.",
+        "properties": {
+          "entry": {
+            "title": "Entry",
+            "type": "string"
+          },
+          "evidenced": {
+            "title": "Evidenced",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entry",
+          "evidenced"
+        ],
+        "title": "EvidencedEntry",
+        "type": "object"
+      },
+      "OwnedStep": {
+        "additionalProperties": false,
+        "description": "One plan step with its owner, its backup and its entries.",
+        "properties": {
+          "backup": {
+            "title": "Backup",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/$defs/EvidencedEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "backup",
+          "done",
+          "entries"
+        ],
+        "title": "OwnedStep",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "definition-of-done/v1: the declared roles and every step judged against them.",
+    "properties": {
+      "contract": {
+        "const": "definition-of-done/v1",
+        "default": "definition-of-done/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "roles": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Roles",
+        "type": "array"
+      },
+      "steps": {
+        "items": {
+          "$ref": "#/$defs/OwnedStep"
+        },
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "roles",
+      "steps"
+    ],
+    "title": "DefinitionOfDone",
+    "type": "object"
+  }
+}

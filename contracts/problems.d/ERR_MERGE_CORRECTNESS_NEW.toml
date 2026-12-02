@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MERGE_CORRECTNESS_NEW.toml
+code = "ERR_MERGE_CORRECTNESS_NEW"
+title = "A new key is inserted"
+severity = "error"

@@ -1,0 +1,40 @@
+{
+  "ids": [
+    "deck/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "deck/v1: contracts/deck.toml.",
+    "properties": {
+      "contract": {
+        "const": "deck/v1",
+        "default": "deck/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "presented": {
+        "format": "date",
+        "title": "Presented",
+        "type": "string"
+      },
+      "slides": {
+        "title": "Slides",
+        "type": "integer"
+      },
+      "steps": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "slides",
+      "presented",
+      "steps"
+    ],
+    "title": "Deck",
+    "type": "object"
+  }
+}

@@ -1,0 +1,32 @@
+# contracts/mutations/sec-001-run.toml
+# The role and authorization matrix is proven at runtime (D.31, SEC-001 RUN): each part of
+# the runtime check is broken, one mutant at a time, and each is killed by the proof that sees
+# it. Named by its contract and obligation, so it never shares a name with a template step.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/security_matrix_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_sec_001_run.py::test_a_run_breaking_sec_001_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/security_matrix_run.py"
+before = '        return _unjudged(f"the live grants on {target} cannot be observed: {failure}")'
+after = '        return 0'
+killers = ["tests/test_sec_001_run.py::test_a_run_whose_grants_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "grant-misnamed"
+file = "scripts/security_matrix_run.py"
+before = '        Grant(object=name, principal=held.principal, action=privilege)'
+after = '        Grant(object=full_name, principal=held.principal, action=privilege)'
+killers = ["tests/test_sec_001_run.py::test_a_run_breaking_sec_001_is_refused"]
+
+[[mutants]]
+id = "check-unwired"
+file = "mise.toml"
+before = """  'uv run --no-sync python scripts/security_matrix_run.py "${usage_target}"',"""
+after = """  'uv run --no-sync python scripts/security_matrix_unwired.py "${usage_target}"',"""
+killers = ["tests/test_sec_001_run.py::test_the_runtime_check_runs_after_every_job_run"]

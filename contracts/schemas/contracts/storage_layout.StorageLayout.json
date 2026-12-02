@@ -1,0 +1,69 @@
+{
+  "ids": [
+    "storage-layout/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed storage layout and who may hold or reference it.",
+    "properties": {
+      "admitted_to": {
+        "minLength": 1,
+        "title": "Admitted To",
+        "type": "string"
+      },
+      "contract": {
+        "const": "storage-layout/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "holders": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Holders",
+        "type": "array"
+      },
+      "production_references": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Production References",
+        "type": "array"
+      },
+      "rejected_to": {
+        "minLength": 1,
+        "title": "Rejected To",
+        "type": "string"
+      },
+      "test_catalog": {
+        "minLength": 1,
+        "title": "Test Catalog",
+        "type": "string"
+      },
+      "volumes": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Volumes",
+        "type": "array"
+      },
+      "watched": {
+        "minLength": 1,
+        "title": "Watched",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "watched",
+      "admitted_to",
+      "rejected_to",
+      "volumes",
+      "holders",
+      "production_references",
+      "test_catalog"
+    ],
+    "title": "StorageLayout",
+    "type": "object"
+  }
+}

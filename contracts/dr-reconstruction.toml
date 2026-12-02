@@ -1,0 +1,15 @@
+# contracts/dr-reconstruction.toml
+# The latest disaster recovery reconstruction and the name its checks allow (F.37, OPS-006).
+# No reconstruction has yet matched production on every check, so it is called FUNCTIONAL.
+contract = "dr-reconstruction/v1"
+# Each namespace is named by its role; the catalog itself is spelled only in its one
+# declared slot, contracts/project-identity.toml (D.52).
+production = "production"
+rebuilt_into = "disaster_recovery"
+claimed = "FUNCTIONAL"
+
+[checks]
+source_manifest = false
+training_fingerprint = false
+layer_fingerprints = false
+gold_rule = false

@@ -1,0 +1,11 @@
+# contracts/candidate-listing.toml
+# The frozen candidate listing and admission completeness (B.19, ING-006; timeline page 19, H).
+contract = "candidate-listing/v1"
+listings_per_run = 1
+listing_time = "RUN_START"
+candidates = ["ADMITTED", "REJECTED", "ALIAS"]
+pending_recovery = "RECONCILED_SEPARATELY"
+late_arrivals = "POST_CUTOFF_NEXT_RUN"
+decision_binding = "CONTRACT_REVISION"
+migration = "REVALIDATION_ROW"
+publish_when_incomplete = false

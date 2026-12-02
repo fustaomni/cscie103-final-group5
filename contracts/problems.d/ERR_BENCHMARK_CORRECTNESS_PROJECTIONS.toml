@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BENCHMARK_CORRECTNESS_PROJECTIONS.toml
+code = "ERR_BENCHMARK_CORRECTNESS_PROJECTIONS"
+title = "Scale projections are labelled, never claimed"
+severity = "error"

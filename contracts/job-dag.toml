@@ -1,0 +1,83 @@
+# contracts/job-dag.toml
+# The daily job's declared DAG (F.26, INT-003): each task's upstream tasks and the tables it reads
+# and writes. resources/daily_job.yml must depend exactly as declared, and every read is written
+# by a task upstream of its reader.
+contract = "job-dag/v1"
+
+[[tasks]]
+task = "admit_files"
+upstream = []
+reads = []
+writes = ["bronze"]
+
+[[tasks]]
+task = "ingest_silver"
+upstream = ["admit_files"]
+reads = ["bronze"]
+writes = ["silver"]
+
+[[tasks]]
+task = "manifest"
+upstream = ["ingest_silver"]
+reads = ["silver"]
+writes = ["ops_manifest"]
+
+[[tasks]]
+task = "dispositions"
+upstream = ["manifest"]
+reads = ["silver", "ops_manifest"]
+writes = ["quarantine"]
+
+[[tasks]]
+task = "gold_merge"
+upstream = ["dispositions"]
+reads = ["silver"]
+writes = ["gold"]
+
+[[tasks]]
+task = "features"
+upstream = ["gold_merge"]
+reads = ["gold"]
+writes = ["features"]
+
+[[tasks]]
+task = "score"
+upstream = ["features"]
+reads = ["features"]
+writes = ["predictions"]
+
+[[tasks]]
+task = "report_staging"
+upstream = ["score"]
+reads = ["gold", "predictions"]
+writes = ["report_staging"]
+
+[[tasks]]
+task = "verify"
+upstream = ["report_staging"]
+reads = ["report_staging"]
+writes = ["verification"]
+
+[[tasks]]
+task = "publish"
+upstream = ["verify"]
+reads = ["report_staging", "verification"]
+writes = ["report_published"]
+
+[[tasks]]
+task = "probe"
+upstream = ["publish"]
+reads = ["report_published"]
+writes = ["probe_results"]
+
+[[tasks]]
+task = "reconcile"
+upstream = ["probe"]
+reads = ["report_published", "probe_results"]
+writes = ["reconciliation"]
+
+[[tasks]]
+task = "refresh"
+upstream = ["reconcile"]
+reads = ["report_published"]
+writes = []

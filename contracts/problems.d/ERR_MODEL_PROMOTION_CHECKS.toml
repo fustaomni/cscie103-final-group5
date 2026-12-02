@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_PROMOTION_CHECKS.toml
+code = "ERR_MODEL_PROMOTION_CHECKS"
+title = "A Challenger passes every check before it replaces the Champion"
+severity = "error"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BATCH_OUTCOMES_SECURITY.toml
+code = "ERR_BATCH_OUTCOMES_SECURITY"
+title = "Security is auto-verified, manual-verified, incomplete or on hold"
+severity = "error"

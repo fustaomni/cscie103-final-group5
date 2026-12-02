@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BENCHMARK_CORRECTNESS_EXACT.toml
+code = "ERR_BENCHMARK_CORRECTNESS_EXACT"
+title = "Keys, multiplicities, integers and decimals compare exactly"
+severity = "error"

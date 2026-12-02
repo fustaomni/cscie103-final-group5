@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRICE_POLICY_GAS.toml
+code = "ERR_PRICE_POLICY_GAS"
+title = "A gas price is taken on its own day, never by fact-row count"
+severity = "error"

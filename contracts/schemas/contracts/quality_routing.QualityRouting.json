@@ -1,0 +1,71 @@
+{
+  "ids": [
+    "quality-routing/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how quality rules route and what backs them up.",
+    "properties": {
+      "contract": {
+        "const": "quality-routing/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "dispositions_per_rule": {
+        "title": "Dispositions Per Rule",
+        "type": "integer"
+      },
+      "escaped_row": {
+        "minLength": 1,
+        "title": "Escaped Row",
+        "type": "string"
+      },
+      "gold_backstop": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Gold Backstop",
+        "type": "array"
+      },
+      "quarantine_point": {
+        "minLength": 1,
+        "title": "Quarantine Point",
+        "type": "string"
+      },
+      "recorded": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Recorded",
+        "type": "array"
+      },
+      "reject_file_point": {
+        "minLength": 1,
+        "title": "Reject File Point",
+        "type": "string"
+      },
+      "silver_backstop": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Silver Backstop",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "dispositions_per_rule",
+      "reject_file_point",
+      "quarantine_point",
+      "silver_backstop",
+      "gold_backstop",
+      "escaped_row",
+      "recorded"
+    ],
+    "title": "QualityRouting",
+    "type": "object"
+  }
+}

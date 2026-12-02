@@ -1,0 +1,22 @@
+# contracts/environments.toml
+# Every target the bundle deploys to (F.22, INT-006): its catalog, schema prefix and deploying
+# identity, so a resource can only reach a workspace, catalog or path through declared variables.
+contract = "environments/v1"
+
+[[targets]]
+target = "dev"
+catalog = "${var.catalog}"
+schema_prefix = "dev_${workspace.current_user.short_name}_"
+identity = "the deploying developer, by the default CLI profile"
+
+[[targets]]
+target = "fixture"
+catalog = "${var.catalog}"
+schema_prefix = ""
+identity = "none: the fixture target is resolved for capture and never deployed"
+
+[[targets]]
+target = "prod"
+catalog = "${var.catalog}"
+schema_prefix = ""
+identity = "the CI service principal named by run_as"

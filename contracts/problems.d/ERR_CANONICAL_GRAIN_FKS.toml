@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CANONICAL_GRAIN_FKS.toml
+code = "ERR_CANONICAL_GRAIN_FKS"
+title = "The fact keys to dim_county, dim_product and dim_date"
+severity = "error"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPORAL_SPLIT_BASELINE.toml
+code = "ERR_TEMPORAL_SPLIT_BASELINE"
+title = "The baseline is seasonal naive from the latest eligible day"
+severity = "error"

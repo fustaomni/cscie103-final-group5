@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUBRIC_STATES_INCOMPLETE.toml
+code = "ERR_RUBRIC_STATES_INCOMPLETE"
+title = "The six rubric states are declared"
+severity = "error"

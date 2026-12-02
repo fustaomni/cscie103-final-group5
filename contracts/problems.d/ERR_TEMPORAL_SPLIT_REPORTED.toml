@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPORAL_SPLIT_REPORTED.toml
+code = "ERR_TEMPORAL_SPLIT_REPORTED"
+title = "MAE is reported overall and by is_consumption beside the baseline"
+severity = "error"

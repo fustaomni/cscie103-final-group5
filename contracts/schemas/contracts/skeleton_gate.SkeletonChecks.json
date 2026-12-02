@@ -1,0 +1,51 @@
+{
+  "ids": [
+    "skeleton-checks/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Governed": {
+        "additionalProperties": false,
+        "description": "One skeleton check and the registry contract that governs it.",
+        "properties": {
+          "component": {
+            "title": "Component",
+            "type": "string"
+          },
+          "governs": {
+            "title": "Governs",
+            "type": "string"
+          }
+        },
+        "required": [
+          "component",
+          "governs"
+        ],
+        "title": "Governed",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "skeleton-checks/v1: contracts/skeleton-gate.toml.",
+    "properties": {
+      "checks": {
+        "items": {
+          "$ref": "#/$defs/Governed"
+        },
+        "title": "Checks",
+        "type": "array"
+      },
+      "contract": {
+        "const": "skeleton-checks/v1",
+        "default": "skeleton-checks/v1",
+        "title": "Contract",
+        "type": "string"
+      }
+    },
+    "required": [
+      "checks"
+    ],
+    "title": "SkeletonChecks",
+    "type": "object"
+  }
+}

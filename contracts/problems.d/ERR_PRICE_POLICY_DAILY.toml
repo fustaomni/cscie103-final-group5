@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRICE_POLICY_DAILY.toml
+code = "ERR_PRICE_POLICY_DAILY"
+title = "A daily price averages one price per hour of the day"
+severity = "error"

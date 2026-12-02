@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPORAL_SPLIT_VALIDATION.toml
+code = "ERR_TEMPORAL_SPLIT_VALIDATION"
+title = "Validation is the 4 weeks before test"
+severity = "error"

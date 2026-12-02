@@ -1,0 +1,66 @@
+{
+  "ids": [
+    "schema-migration/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a schema change reaches silver without breaking a run.",
+    "properties": {
+      "business_state": {
+        "minLength": 1,
+        "title": "Business State",
+        "type": "string"
+      },
+      "change": {
+        "minLength": 1,
+        "title": "Change",
+        "type": "string"
+      },
+      "checkpoint": {
+        "minLength": 1,
+        "title": "Checkpoint",
+        "type": "string"
+      },
+      "contract": {
+        "const": "schema-migration/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "crash_point": {
+        "minLength": 1,
+        "title": "Crash Point",
+        "type": "string"
+      },
+      "nullability": {
+        "minLength": 1,
+        "title": "Nullability",
+        "type": "string"
+      },
+      "old_reader": {
+        "minLength": 1,
+        "title": "Old Reader",
+        "type": "string"
+      },
+      "reruns": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Reruns",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "change",
+      "nullability",
+      "crash_point",
+      "old_reader",
+      "checkpoint",
+      "business_state",
+      "reruns"
+    ],
+    "title": "SchemaMigration",
+    "type": "object"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "ids": [
+    "onboarding/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Onboarded": {
+        "additionalProperties": false,
+        "description": "One role's machine, as its nix:contract run left it.",
+        "properties": {
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "platform",
+          "outcome",
+          "run_id"
+        ],
+        "title": "Onboarded",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "onboarding/v1: every role recorded onboarded.",
+    "properties": {
+      "contract": {
+        "const": "onboarding/v1",
+        "default": "onboarding/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "records": {
+        "items": {
+          "$ref": "#/$defs/Onboarded"
+        },
+        "title": "Records",
+        "type": "array"
+      }
+    },
+    "required": [
+      "records"
+    ],
+    "title": "Onboarding",
+    "type": "object"
+  }
+}

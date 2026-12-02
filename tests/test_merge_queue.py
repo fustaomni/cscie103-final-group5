@@ -65,6 +65,7 @@ def test_a_queue_protected_base_is_enqueued_not_merged_directly(
     monkeypatch.setattr(pr, "observe_queue", lambda number: target)
     monkeypatch.setattr(pr, "enqueue", enqueued.append)
     monkeypatch.setattr(pr, "dispatch_queue_gate", lambda number, base: False)
+    monkeypatch.setattr(pr, "dispatch_head_gate", lambda number=None: False)
     monkeypatch.setattr(pr, "execute_merge", never)
     monkeypatch.setattr(pr, "await_queued_merge", lambda number: landed)
     result = pr.merge_when_green()
@@ -95,6 +96,7 @@ def test_a_pull_request_already_queued_is_awaited_not_enqueued_again(
     monkeypatch.setattr(pr, "observe_queue", lambda number: target)
     monkeypatch.setattr(pr, "enqueue", refused)
     monkeypatch.setattr(pr, "dispatch_queue_gate", lambda number, base: False)
+    monkeypatch.setattr(pr, "dispatch_head_gate", lambda number=None: False)
     monkeypatch.setattr(pr, "await_queued_merge", lambda number: landed)
     result = pr.merge_when_green()
     assert result is not None and result.merged and result.sha == MERGED, result

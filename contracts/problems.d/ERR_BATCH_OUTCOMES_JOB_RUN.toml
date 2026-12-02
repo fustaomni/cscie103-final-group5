@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BATCH_OUTCOMES_JOB_RUN.toml
+code = "ERR_BATCH_OUTCOMES_JOB_RUN"
+title = "A job run is SUCCEEDED, FAILED or TIMED_OUT"
+severity = "error"

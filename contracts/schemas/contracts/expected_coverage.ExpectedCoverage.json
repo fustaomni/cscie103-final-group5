@@ -1,0 +1,76 @@
+{
+  "ids": [
+    "expected-coverage/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the frozen expected-coverage profile.",
+    "properties": {
+      "absent_review_days": {
+        "title": "Absent Review Days",
+        "type": "integer"
+      },
+      "built_from": {
+        "minLength": 1,
+        "title": "Built From",
+        "type": "string"
+      },
+      "change_path": {
+        "minLength": 1,
+        "title": "Change Path",
+        "type": "string"
+      },
+      "contract": {
+        "const": "expected-coverage/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "effective_dating": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Effective Dating",
+        "type": "array"
+      },
+      "local_day_hours": {
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 1,
+        "title": "Local Day Hours",
+        "type": "array"
+      },
+      "recompute_diff_rows": {
+        "title": "Recompute Diff Rows",
+        "type": "integer"
+      },
+      "row_changes": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Row Changes",
+        "type": "array"
+      },
+      "unexpected_unit": {
+        "minLength": 1,
+        "title": "Unexpected Unit",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "built_from",
+      "local_day_hours",
+      "effective_dating",
+      "row_changes",
+      "change_path",
+      "unexpected_unit",
+      "absent_review_days",
+      "recompute_diff_rows"
+    ],
+    "title": "ExpectedCoverage",
+    "type": "object"
+  }
+}

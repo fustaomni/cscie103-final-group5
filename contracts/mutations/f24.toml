@@ -1,0 +1,24 @@
+# contracts/mutations/f24.toml
+# After the freeze only a declared exception changes the release (F.24): each rule of the pair is
+# reverted, one mutant at a time, and each is killed by the proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "undeclared-change-ignored"
+file = "policies/runs/freeze_exception/freeze_exception.rego"
+before = 'not declared(path)'
+after = 'declared(path)'
+killers = ["tests/test_freeze_exception.py::test_a_change_after_the_freeze_without_an_exception_is_refused"]
+
+[[mutants]]
+id = "expiry-ignored"
+file = "policies/runs/freeze_exception/freeze_exception.rego"
+before = 'exception.expires >= input.freeze_exception.today'
+after = 'exception.expires != ""'
+killers = ["tests/test_freeze_exception.py::test_an_expired_freeze_exception_is_refused"]
+
+[[mutants]]
+id = "rebuilt-artifact-ignored"
+file = "policies/runs/freeze_exception/freeze_exception.rego"
+before = 'input.freeze_exception.release_digest != input.freeze_exception.frozen_digest'
+after = 'input.freeze_exception.release_digest == ""'
+killers = ["tests/test_freeze_exception.py::test_a_release_artifact_with_another_digest_is_refused"]

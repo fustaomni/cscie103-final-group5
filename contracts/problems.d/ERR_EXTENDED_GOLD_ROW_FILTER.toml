@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_ROW_FILTER.toml
+code = "ERR_EXTENDED_GOLD_ROW_FILTER"
+title = "It keeps the same county row filter"
+severity = "error"

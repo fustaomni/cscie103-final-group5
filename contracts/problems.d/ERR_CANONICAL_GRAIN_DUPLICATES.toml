@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CANONICAL_GRAIN_DUPLICATES.toml
+code = "ERR_CANONICAL_GRAIN_DUPLICATES"
+title = "The fact holds zero duplicate grain keys"
+severity = "error"

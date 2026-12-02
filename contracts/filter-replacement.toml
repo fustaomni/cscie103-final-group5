@@ -1,0 +1,18 @@
+# contracts/filter-replacement.toml
+# SEC-010 (D.25): the last replacement of the row-filter function -- its owner before and after,
+# whether grants were re-applied, the tables it filters, the tests rerun and each user's rows.
+contract = "filter-replacement/v1"
+function = "county_filter"
+owner_before = "sp_daily_pipeline"
+owner_after = "sp_daily_pipeline"
+grants_reapplied = true
+tables = ["report_published", "consumption_silver", "consumption_gold"]
+reran = ["a", "b", "c", "k", "l"]
+
+[rows_before]
+harju_reader = 10
+other_counties_reader = 20
+
+[rows_after]
+harju_reader = 10
+other_counties_reader = 20

@@ -1,0 +1,109 @@
+{
+  "ids": [
+    "security-rubric/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Properties": {
+        "additionalProperties": false,
+        "description": "The six rubric properties, each UNCOLLECTED, VERIFIED or FALSE.",
+        "properties": {
+          "authorized_rows": {
+            "minLength": 1,
+            "title": "Authorized Rows",
+            "type": "string"
+          },
+          "dashboard": {
+            "minLength": 1,
+            "title": "Dashboard",
+            "type": "string"
+          },
+          "groups_exist": {
+            "minLength": 1,
+            "title": "Groups Exist",
+            "type": "string"
+          },
+          "membership": {
+            "minLength": 1,
+            "title": "Membership",
+            "type": "string"
+          },
+          "nothing_else": {
+            "minLength": 1,
+            "title": "Nothing Else",
+            "type": "string"
+          },
+          "privileges": {
+            "minLength": 1,
+            "title": "Privileges",
+            "type": "string"
+          }
+        },
+        "required": [
+          "groups_exist",
+          "membership",
+          "privileges",
+          "authorized_rows",
+          "nothing_else",
+          "dashboard"
+        ],
+        "title": "Properties",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "The committed rubric: its claimed verdict, the groups, the users and the properties.",
+    "properties": {
+      "claimed": {
+        "minLength": 1,
+        "title": "Claimed",
+        "type": "string"
+      },
+      "contract": {
+        "const": "security-rubric/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "grantees": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Grantees",
+        "type": "array"
+      },
+      "group_kind": {
+        "minLength": 1,
+        "title": "Group Kind",
+        "type": "string"
+      },
+      "member_groups": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Member Groups",
+        "type": "array"
+      },
+      "properties": {
+        "$ref": "#/$defs/Properties"
+      },
+      "tested_users": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Tested Users",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "claimed",
+      "group_kind",
+      "grantees",
+      "member_groups",
+      "tested_users",
+      "properties"
+    ],
+    "title": "SecurityRubric",
+    "type": "object"
+  }
+}

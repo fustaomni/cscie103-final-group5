@@ -1,0 +1,59 @@
+# contracts/mutations/f39.toml
+# Recovery objectives are gated before merge (F.39): each half of the gate and each rule of
+# runs.recovery_objectives is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/recovery_objectives.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ops_008_pre.py::test_a_change_breaking_ops_008_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/recovery_objectives.py"
+before = '        return _unjudged(f"{OBJECTIVES} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ops_008_pre.py::test_a_malformed_recovery_objective_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/recovery_objectives.py"),'
+after = 'command=("uv", "run", "python", "scripts/recovery_objectives_unwired.py"),'
+killers = ["tests/test_ops_008_pre.py::test_the_recovery_objectives_gate_runs_in_ci"]
+
+[[mutants]]
+id = "rto-unchecked"
+file = "policies/runs/recovery_objectives/recovery_objectives.rego"
+before = 'r.rto_hours > 4'
+after = 'r.rto_hours == "never"'
+killers = ["tests/test_ops_008_pre.py::test_a_change_breaking_ops_008_is_refused_before_merge"]
+
+[[mutants]]
+id = "rpo-unchecked"
+file = "policies/runs/recovery_objectives/recovery_objectives.rego"
+before = 'r.rpo_hours > 24'
+after = 'r.rpo_hours == "never"'
+killers = ["tests/test_ops_008_pre.py::test_each_ops_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "steps-unchecked"
+file = "policies/runs/recovery_objectives/recovery_objectives.rego"
+before = 'not s in r.steps'
+after = 's == "never"'
+killers = ["tests/test_ops_008_pre.py::test_each_ops_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "timed-unchecked"
+file = "policies/runs/recovery_objectives/recovery_objectives.rego"
+before = 'r.timed_separately == false'
+after = 'r.timed_separately == "never"'
+killers = ["tests/test_ops_008_pre.py::test_each_ops_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "partial-unchecked"
+file = "policies/runs/recovery_objectives/recovery_objectives.rego"
+before = 'r.partial_label != "PARTIAL RECOVERY"'
+after = 'r.partial_label == "never"'
+killers = ["tests/test_ops_008_pre.py::test_each_ops_008_rule_refuses_its_own_breach"]

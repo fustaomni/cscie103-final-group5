@@ -1,0 +1,6 @@
+# contracts/source-evidence.toml
+# SRC-010 (C.18): the sources admitted to the seven-source run, and the links each one needs.
+# A source joins sources only once its row in docs/evidence/sources.csv has every link.
+contract = "source-evidence/v1"
+sources = []
+links = ["profile", "contract", "joins", "availability", "tests"]

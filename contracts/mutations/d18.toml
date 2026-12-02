@@ -1,0 +1,66 @@
+# contracts/mutations/d18.toml
+# The secure first publication is gated before merge (D.18): each half of the gate and each rule
+# of runs.first_publication is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/first_publication.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_sec_003_pre.py::test_a_change_breaking_sec_003_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/first_publication.py"
+before = '        return _unjudged(f"{BOOTSTRAP} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_sec_003_pre.py::test_a_malformed_bootstrap_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/first_publication.py"),'
+after = 'command=("uv", "run", "python", "scripts/first_publication_unwired.py"),'
+killers = ["tests/test_sec_003_pre.py::test_the_first_publication_gate_runs_in_ci"]
+
+[[mutants]]
+id = "create-unchecked"
+file = "policies/runs/first_publication/first_publication.rego"
+before = 'p.table_created != "EMPTY_WITH_FILTER"'
+after = 'p.table_created == "never"'
+killers = ["tests/test_sec_003_pre.py::test_each_sec_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "checks-unchecked"
+file = "policies/runs/first_publication/first_publication.rego"
+before = 'p.binding_checks != required_checks'
+after = 'p.binding_checks == "never"'
+killers = ["tests/test_sec_003_pre.py::test_each_sec_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "binding-unchecked"
+file = "policies/runs/first_publication/first_publication.rego"
+before = 'p.binding_failure != "FAIL_BEFORE_GRANT"'
+after = 'p.binding_failure == "never"'
+killers = ["tests/test_sec_003_pre.py::test_a_change_breaking_sec_003_is_refused_before_merge"]
+
+[[mutants]]
+id = "probe-unchecked"
+file = "policies/runs/first_publication/first_publication.rego"
+before = 'p.probe_rows_after_grant != 0'
+after = 'p.probe_rows_after_grant == -1'
+killers = ["tests/test_sec_003_pre.py::test_each_sec_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "initial-unchecked"
+file = "policies/runs/first_publication/first_publication.rego"
+before = 'p.initial_state != "NOT_PROBED"'
+after = 'p.initial_state == "never"'
+killers = ["tests/test_sec_003_pre.py::test_each_sec_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "states-unchecked"
+file = "policies/runs/first_publication/first_publication.rego"
+before = 'p.security_states != required_states'
+after = 'p.security_states == "never"'
+killers = ["tests/test_sec_003_pre.py::test_each_sec_003_rule_refuses_its_own_breach"]

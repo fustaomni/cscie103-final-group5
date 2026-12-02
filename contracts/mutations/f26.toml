@@ -1,0 +1,24 @@
+# contracts/mutations/f26.toml
+# The job runs the declared DAG (F.26): each half of the pair is reverted, one mutant at a time,
+# and each is killed by the proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "dependency-drift-ignored"
+file = "policies/runs/job_dag/job_dag.rego"
+before = '!= declared_upstream(job_task.task)'
+after = '== declared_upstream(job_task.task)'
+killers = ["tests/test_job_dag.py::test_a_dependency_the_dag_does_not_declare_is_refused"]
+
+[[mutants]]
+id = "unsourced-read-ignored"
+file = "policies/runs/job_dag/job_dag.rego"
+before = 'not written_upstream(listed.task, table)'
+after = 'written_upstream(listed.task, table)'
+killers = ["tests/test_job_dag.py::test_a_task_reading_a_table_no_upstream_writes_is_refused"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/job_dag.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_job_dag.py::test_a_dependency_the_dag_does_not_declare_is_refused"]

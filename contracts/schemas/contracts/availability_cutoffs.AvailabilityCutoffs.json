@@ -1,0 +1,78 @@
+{
+  "ids": [
+    "availability-cutoffs/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of each batch's source-time and availability cutoffs.",
+    "properties": {
+      "admission": {
+        "minLength": 1,
+        "title": "Admission",
+        "type": "string"
+      },
+      "arrival_time": {
+        "minLength": 1,
+        "title": "Arrival Time",
+        "type": "string"
+      },
+      "contract": {
+        "const": "availability-cutoffs/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "corrections": {
+        "minLength": 1,
+        "title": "Corrections",
+        "type": "string"
+      },
+      "cutoffs": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Cutoffs",
+        "type": "array"
+      },
+      "eligibility": {
+        "minLength": 1,
+        "title": "Eligibility",
+        "type": "string"
+      },
+      "feature_rule": {
+        "minLength": 1,
+        "title": "Feature Rule",
+        "type": "string"
+      },
+      "features": {
+        "minLength": 1,
+        "title": "Features",
+        "type": "string"
+      },
+      "gold_read": {
+        "minLength": 1,
+        "title": "Gold Read",
+        "type": "string"
+      },
+      "reporting_filter": {
+        "minLength": 1,
+        "title": "Reporting Filter",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "cutoffs",
+      "features",
+      "feature_rule",
+      "arrival_time",
+      "gold_read",
+      "reporting_filter",
+      "corrections",
+      "admission",
+      "eligibility"
+    ],
+    "title": "AvailabilityCutoffs",
+    "type": "object"
+  }
+}

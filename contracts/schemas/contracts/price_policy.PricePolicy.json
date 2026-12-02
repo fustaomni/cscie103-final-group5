@@ -1,0 +1,51 @@
+{
+  "ids": [
+    "price-policy/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how gold aggregates prices.",
+    "properties": {
+      "across_segments": {
+        "minLength": 1,
+        "title": "Across Segments",
+        "type": "string"
+      },
+      "contract": {
+        "const": "price-policy/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "daily_electricity_price": {
+        "minLength": 1,
+        "title": "Daily Electricity Price",
+        "type": "string"
+      },
+      "doubled_segments": {
+        "minLength": 1,
+        "title": "Doubled Segments",
+        "type": "string"
+      },
+      "gas_price": {
+        "minLength": 1,
+        "title": "Gas Price",
+        "type": "string"
+      },
+      "hourly_electricity_price": {
+        "minLength": 1,
+        "title": "Hourly Electricity Price",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "hourly_electricity_price",
+      "across_segments",
+      "daily_electricity_price",
+      "gas_price",
+      "doubled_segments"
+    ],
+    "title": "PricePolicy",
+    "type": "object"
+  }
+}

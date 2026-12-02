@@ -1,0 +1,17 @@
+# contracts/gold-robustness.toml
+# GLD-005 (B.40): gold robustness and replays, proofs 1-4, 7, 8 and 9 (timeline, page 8): a re-run
+# of day N gives the same row counts; day N+1 adds only new rows; duplicate input rows are dropped
+# on the business key; a changed replay updates gold with no duplicate keys; the gold MERGE run
+# twice leaves gold unchanged; mergeSchema is off on every write and an undeclared new column
+# fails bronze; two corrections for one key replayed in either file order give identical silver;
+# a same-block tie with different values goes to silver_quarantine.
+contract = "gold-robustness/v1"
+rerun_same_day = "SAME_ROW_COUNTS"
+next_day = "ONLY_NEW_ROWS"
+duplicate_input = "DROPPED_ON_BUSINESS_KEY"
+changed_replay = "UPDATES_WITHOUT_DUPLICATE_KEYS"
+merge_twice = "UNCHANGED"
+merge_schema = "OFF"
+undeclared_column = "BRONZE_FAILS"
+correction_order = "IDENTICAL_SILVER"
+same_block_tie = "QUARANTINED"

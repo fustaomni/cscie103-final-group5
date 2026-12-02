@@ -225,6 +225,8 @@ jobs:
           # the way a username does. Only the secret is sensitive.
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          # THE NAMES DENYLIST (A.25), held only as this secret; the names gate fails closed without it.
+          TEAM_NAMES_DENYLIST: ${{ secrets.TEAM_NAMES_DENYLIST }}
           # EXPLICIT AUTH TYPE, BECAUSE THE BUNDLE FORCES A PROFILE LOOKUP.
           #
           # databricks.yml sets a `host` mapping, and setting host INSTRUCTS the

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPORAL_SPLIT_BY_TIME.toml
+code = "ERR_TEMPORAL_SPLIT_BY_TIME"
+title = "The data is split by time"
+severity = "error"

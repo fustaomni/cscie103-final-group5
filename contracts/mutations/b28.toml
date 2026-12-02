@@ -1,0 +1,66 @@
+# contracts/mutations/b28.toml
+# Incremental streams are gated before merge (B.28): each half of the gate and each rule of
+# runs.incremental_streams is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/incremental_streams.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_slv_004_pre.py::test_a_change_breaking_slv_004_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/incremental_streams.py"
+before = '        return _unjudged(f"{STREAMS} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_slv_004_pre.py::test_a_malformed_stream_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/incremental_streams.py"),'
+after = 'command=("uv", "run", "python", "scripts/incremental_streams_unwired.py"),'
+killers = ["tests/test_slv_004_pre.py::test_the_incremental_streams_gate_runs_in_ci"]
+
+[[mutants]]
+id = "trigger-unchecked"
+file = "policies/runs/incremental_streams/incremental_streams.rego"
+before = 's.trigger != "availableNow"'
+after = 's.trigger == "never"'
+killers = ["tests/test_slv_004_pre.py::test_each_slv_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "count-unchecked"
+file = "policies/runs/incremental_streams/incremental_streams.rego"
+before = 's.streams != 7'
+after = 's.streams == -1'
+killers = ["tests/test_slv_004_pre.py::test_each_slv_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "checkpoint-unchecked"
+file = "policies/runs/incremental_streams/incremental_streams.rego"
+before = 's.checkpoint != "PER_SOURCE"'
+after = 's.checkpoint == "never"'
+killers = ["tests/test_slv_004_pre.py::test_each_slv_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "write-unchecked"
+file = "policies/runs/incremental_streams/incremental_streams.rego"
+before = 's.write_mode != "MERGE_FOREACH_BATCH"'
+after = 's.write_mode == "never"'
+killers = ["tests/test_slv_004_pre.py::test_a_change_breaking_slv_004_is_refused_before_merge"]
+
+[[mutants]]
+id = "watermark-unchecked"
+file = "policies/runs/incremental_streams/incremental_streams.rego"
+before = 's.watermark != "NONE"'
+after = 's.watermark == "never"'
+killers = ["tests/test_slv_004_pre.py::test_each_slv_004_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "proofs-unchecked"
+file = "policies/runs/incremental_streams/incremental_streams.rego"
+before = 's.proofs != required_proofs'
+after = 's.proofs == "never"'
+killers = ["tests/test_slv_004_pre.py::test_each_slv_004_rule_refuses_its_own_breach"]

@@ -1,0 +1,24 @@
+# contracts/mutations/a23.toml
+# A role's machine runs the project toolchain (A.23): each half of the pair is reverted, one
+# mutant at a time, and each is killed by the proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "unsatisfied-run-ignored"
+file = "policies/runs/onboarding/onboarding.rego"
+before = 'record.outcome != "satisfied"'
+after = 'record.outcome == "never"'
+killers = ["tests/test_onboarding.py::test_a_role_onboarded_without_a_passing_nix_contract_run_is_refused"]
+
+[[mutants]]
+id = "missing-run-ignored"
+file = "policies/runs/onboarding/onboarding.rego"
+before = 'record[field] == ""'
+after = 'record[field] == "never"'
+killers = ["tests/test_onboarding.py::test_every_onboarding_record_names_its_platform_and_run"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/onboarding.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_onboarding.py::test_a_role_onboarded_without_a_passing_nix_contract_run_is_refused"]

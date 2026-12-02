@@ -1,0 +1,80 @@
+{
+  "ids": [
+    "rubric-states/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "EvidenceKind": {
+        "additionalProperties": false,
+        "description": "One evidence kind, the fields it requires and the fields it forbids.",
+        "properties": {
+          "forbids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Forbids",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requires",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "requires",
+          "forbids"
+        ],
+        "title": "EvidenceKind",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "rubric-states/v1: contracts/rubric-states.toml.",
+    "properties": {
+      "complete": {
+        "title": "Complete",
+        "type": "string"
+      },
+      "contract": {
+        "const": "rubric-states/v1",
+        "default": "rubric-states/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "evidence": {
+        "items": {
+          "$ref": "#/$defs/EvidenceKind"
+        },
+        "title": "Evidence",
+        "type": "array"
+      },
+      "pending": {
+        "title": "Pending",
+        "type": "string"
+      },
+      "states": {
+        "items": {
+          "type": "string"
+        },
+        "title": "States",
+        "type": "array"
+      }
+    },
+    "required": [
+      "states",
+      "complete",
+      "pending",
+      "evidence"
+    ],
+    "title": "RubricStates",
+    "type": "object"
+  }
+}

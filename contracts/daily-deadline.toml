@@ -1,0 +1,9 @@
+# contracts/daily-deadline.toml
+# OPS-003 (F.33): the daily job publishes by 11 PM ET on its scheduled date. Published by then is
+# ON_TIME, later is LATE, not before the next scheduled run is MISSED, and a run that times out
+# before publishing is TIMED_OUT; the job's timeout must end by the deadline (timeline, page 9).
+contract = "daily-deadline/v1"
+job = "prosumers_daily"
+deadline = "23:00"
+timezone_id = "America/New_York"
+statuses = ["ON_TIME", "LATE", "MISSED", "TIMED_OUT"]

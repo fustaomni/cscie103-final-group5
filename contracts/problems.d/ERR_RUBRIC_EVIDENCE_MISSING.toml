@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUBRIC_EVIDENCE_MISSING.toml
+code = "ERR_RUBRIC_EVIDENCE_MISSING"
+title = "An accepted line carries every field its evidence kind requires"
+severity = "error"

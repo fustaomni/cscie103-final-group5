@@ -1,0 +1,13 @@
+# contracts/incremental-streams.toml
+# SLV-004 (B.28): bronze reaches silver by incremental streams. All seven Enefit sources stream with
+# trigger(availableNow=True), each with its own checkpoint in a Volume, writing by MERGE on the
+# business key in foreachBatch, so the stream is stateless and carries no event-time watermark;
+# five proofs show it: the initial run, a rerun adding 0 rows, a new batch adding only its rows, a
+# correction, and a failure after the MERGE replayed without loss or duplicates (timeline, page 7).
+contract = "incremental-streams/v1"
+trigger = "availableNow"
+streams = 7
+checkpoint = "PER_SOURCE"
+write_mode = "MERGE_FOREACH_BATCH"
+watermark = "NONE"
+proofs = ["initial", "rerun_adds_zero", "new_batch_only", "correction", "failure_replay"]

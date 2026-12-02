@@ -1,0 +1,80 @@
+# contracts/mutations/b35.toml
+# The daily completeness state is gated before merge (B.35): each half of the gate and each rule of
+# runs.daily_completeness is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/daily_completeness.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_cov_002_pre.py::test_a_change_breaking_cov_002_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/daily_completeness.py"
+before = '        return _unjudged(f"{COMPLETENESS} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_cov_002_pre.py::test_a_malformed_completeness_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/daily_completeness.py"),'
+after = 'command=("uv", "run", "python", "scripts/daily_completeness_unwired.py"),'
+killers = ["tests/test_cov_002_pre.py::test_the_daily_completeness_gate_runs_in_ci"]
+
+[[mutants]]
+id = "grain-unchecked"
+file = "policies/runs/daily_completeness/daily_completeness.rego"
+before = 'd.grain != "BUSINESS_DATE"'
+after = 'd.grain == "never"'
+killers = ["tests/test_cov_002_pre.py::test_each_cov_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "fields-unchecked"
+file = "policies/runs/daily_completeness/daily_completeness.rego"
+before = 'd.row_fields != required_fields'
+after = 'd.row_fields == "never"'
+killers = ["tests/test_cov_002_pre.py::test_each_cov_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "expected-unchecked"
+file = "policies/runs/daily_completeness/daily_completeness.rego"
+before = 'd.expected_from != "FROZEN_EXPECTED_COVERAGE"'
+after = 'd.expected_from == "never"'
+killers = ["tests/test_cov_002_pre.py::test_each_cov_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "slots-unchecked"
+file = "policies/runs/daily_completeness/daily_completeness.rego"
+before = 'd.missing_slot_states != required_slots'
+after = 'd.missing_slot_states == "never"'
+killers = ["tests/test_cov_002_pre.py::test_each_cov_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "cutoff-unchecked"
+file = "policies/runs/daily_completeness/daily_completeness.rego"
+before = 'd.late_cutoff_days != 2'
+after = 'd.late_cutoff_days == -1'
+killers = ["tests/test_cov_002_pre.py::test_each_cov_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "statuses-unchecked"
+file = "policies/runs/daily_completeness/daily_completeness.rego"
+before = 'd.statuses != required_statuses'
+after = 'd.statuses == "never"'
+killers = ["tests/test_cov_002_pre.py::test_each_cov_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "complete-unchecked"
+file = "policies/runs/daily_completeness/daily_completeness.rego"
+before = 'd.complete_when != "RECEIVED_EQUALS_EXPECTED"'
+after = 'd.complete_when == "never"'
+killers = ["tests/test_cov_002_pre.py::test_a_change_breaking_cov_002_is_refused_before_merge"]
+
+[[mutants]]
+id = "failed-unchecked"
+file = "policies/runs/daily_completeness/daily_completeness.rego"
+before = 'd.failed_when != "MISSING_AFTER_CUTOFF"'
+after = 'd.failed_when == "never"'
+killers = ["tests/test_cov_002_pre.py::test_each_cov_002_rule_refuses_its_own_breach"]

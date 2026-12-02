@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "current-state-conservation/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how every source_record_id is conserved.",
+    "properties": {
+      "aggregates": {
+        "minLength": 1,
+        "title": "Aggregates",
+        "type": "string"
+      },
+      "checked": {
+        "minLength": 1,
+        "title": "Checked",
+        "type": "string"
+      },
+      "contract": {
+        "const": "current-state-conservation/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "dispositions_per_id": {
+        "minLength": 1,
+        "title": "Dispositions Per Id",
+        "type": "string"
+      },
+      "identities": {
+        "minLength": 1,
+        "title": "Identities",
+        "type": "string"
+      },
+      "quarantined": {
+        "minLength": 1,
+        "title": "Quarantined",
+        "type": "string"
+      },
+      "tolerance": {
+        "minLength": 1,
+        "title": "Tolerance",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "identities",
+      "dispositions_per_id",
+      "aggregates",
+      "quarantined",
+      "checked",
+      "tolerance"
+    ],
+    "title": "CurrentStateConservation",
+    "type": "object"
+  }
+}

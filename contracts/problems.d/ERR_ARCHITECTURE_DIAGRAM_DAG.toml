@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_ARCHITECTURE_DIAGRAM_DAG.toml
+code = "ERR_ARCHITECTURE_DIAGRAM_DAG"
+title = "The Job DAG is shown with its failure path"
+severity = "error"

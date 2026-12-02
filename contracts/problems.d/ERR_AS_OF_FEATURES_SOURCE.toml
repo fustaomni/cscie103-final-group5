@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_AS_OF_FEATURES_SOURCE.toml
+code = "ERR_AS_OF_FEATURES_SOURCE"
+title = "Historical features are rebuilt from append-only bronze"
+severity = "error"

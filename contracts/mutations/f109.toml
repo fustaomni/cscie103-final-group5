@@ -1,0 +1,24 @@
+# contracts/mutations/f109.toml
+# Freeze exceptions are enforced before merge (F.109): each half of the gate is reverted, one
+# mutant at a time, and each is killed. runs.freeze_exception's rules are mutated by F.24's file.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/freeze_exception.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_freeze_exception_gate.py::test_a_change_breaking_gov_004_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/freeze_exception.py"
+before = '        return _unjudged(f"{EXCEPTIONS} or {CANDIDATE} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_freeze_exception_gate.py::test_a_malformed_exceptions_file_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/freeze_exception.py"),'
+after = 'command=("uv", "run", "python", "scripts/freeze_exception_unwired.py"),'
+killers = ["tests/test_freeze_exception_gate.py::test_the_freeze_exception_gate_runs_in_ci"]

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BENCHMARK_CORRECTNESS_COPIES.toml
+code = "ERR_BENCHMARK_CORRECTNESS_COPIES"
+title = "Each layout copy is fingerprint-equal to its source"
+severity = "error"

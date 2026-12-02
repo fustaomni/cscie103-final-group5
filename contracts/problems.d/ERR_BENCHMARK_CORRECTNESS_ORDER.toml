@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BENCHMARK_CORRECTNESS_ORDER.toml
+code = "ERR_BENCHMARK_CORRECTNESS_ORDER"
+title = "Correctness is gated before any timing"
+severity = "error"

@@ -6,6 +6,10 @@ Ported from cs1090a-recsys A.71 and A.19 at 771684dd.
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
 from contract_registry import ROOT, contract_findings, decision_findings, sources, stale_exceptions
 
 ONE = 'class A(Contract):\n    contract: Literal["probe/v1"] = "probe/v1"\n'
@@ -18,6 +22,77 @@ ROLLED = "from plan_models import Decision\n\n\nclass R(Contract):\n    decision
 PROPER = (
     "from spine import Decision\n\n\nclass S(Contract):\n    decision: Decision | None = None\n"
 )
+
+
+REGISTRY_ROLES = (
+    '[[roles]]\nid = "data-engineer"\nduty = "builds the ingestion layers"\n\n'
+    '[[roles]]\nid = "platform-engineer"\nduty = "keeps the hub and its gates"\n'
+)
+TRIPS = 'owner = "data-engineer"\nbackup = "platform-engineer"\n'
+
+
+def _registry_repo(
+    tmp_path: Path,
+    *,
+    family: str = "ingestion",
+    approver: str = "platform-engineer",
+    body: str = TRIPS,
+) -> Path:
+    """A repository whose one contract was approved at TRIPS' bytes (D.611)."""
+    import hashlib
+
+    root = tmp_path / "repo"
+    (root / "contracts" / "ingestion").mkdir(parents=True)
+    (root / "contracts" / "roles.toml").write_text(REGISTRY_ROLES, encoding="utf-8")
+    (root / "contracts" / "ingestion" / "trips.toml").write_text(body, encoding="utf-8")
+    approved = hashlib.sha256(TRIPS.encode("utf-8")).hexdigest()
+    registry = (
+        '[[families]]\nid = "ingestion"\npath = "contracts/ingestion"\n\n'
+        '[[contracts]]\nid = "trips/v1"\n'
+        f'family = "{family}"\npath = "contracts/ingestion/trips.toml"\n'
+        f'author = "data-engineer"\napprover = "{approver}"\n'
+        f'state = "approved"\napproved_sha256 = "{approved}"\n'
+    )
+    (root / "contracts" / "registry.toml").write_text(registry, encoding="utf-8")
+    return root
+
+
+def _refusal(root: Path, capsys: pytest.CaptureFixture[str]) -> tuple[int, str]:
+    import json
+
+    import check_contract_registry
+
+    code = check_contract_registry.main([], root=root)
+    said = json.loads(capsys.readouterr().out or "{}").get("message", "")
+    return code, str(said)
+
+
+def test_a_contract_outside_a_declared_family_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A contract names a family the registry declares, or it is no governed asset (D.611)."""
+    code, said = _refusal(_registry_repo(tmp_path, family="payments"), capsys)
+    assert code == 2, said
+    assert "trips/v1 names family 'payments', which is not declared" in said
+
+
+def test_an_edit_after_approval_returns_the_contract_to_draft(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Approval binds the bytes: one edit after it and the approval no longer holds (D.611)."""
+    edited = TRIPS + 'grain = "trip"\n'
+    code, said = _refusal(_registry_repo(tmp_path, body=edited), capsys)
+    assert code == 2, said
+    assert "trips/v1 changed after its approval, so it is a draft again" in said
+
+
+def test_an_author_role_cannot_approve_its_own_contract(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The role that wrote a contract never approves it: separation of duties (D.611)."""
+    code, said = _refusal(_registry_repo(tmp_path, approver="data-engineer"), capsys)
+    assert code == 2, said
+    assert "trips/v1 is approved by its own author role, data-engineer" in said
 
 
 def test_a_second_model_with_a_registered_contract_id_is_refused() -> None:

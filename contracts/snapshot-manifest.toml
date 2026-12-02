@@ -1,0 +1,14 @@
+# contracts/snapshot-manifest.toml
+# INT-004 (F.30): one cross-source snapshot manifest per batch. The manifest task runs after
+# ingest_silver and records the bronze, silver and quarantine versions; dispositions, gold_merge
+# and features read only those versions with VERSION AS OF; the verifier checks one manifest per
+# batch; a version mismatch, a foreign snapshot or a stale publish is rejected (timeline, page 18).
+contract = "snapshot-manifest/v1"
+order = ["ingest_silver", "manifest", "dispositions", "gold_merge"]
+records = ["bronze", "silver", "quarantine"]
+readers = ["dispositions", "gold_merge", "features"]
+read_mode = "VERSION_AS_OF"
+verify_scope = "ONE_MANIFEST"
+mismatch = "REJECTED"
+foreign_snapshot = "REJECTED"
+stale_publish = "REJECTED"

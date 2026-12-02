@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GOLD_ROBUSTNESS_DUPLICATE.toml
+code = "ERR_GOLD_ROBUSTNESS_DUPLICATE"
+title = "Duplicate input rows are dropped on the business key"
+severity = "error"

@@ -154,6 +154,18 @@
         "title": "Refs",
         "type": "array"
       },
+      "required_approvals": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Required Approvals"
+      },
       "required_checks": {
         "items": {
           "$ref": "#/$defs/RequiredCheck"

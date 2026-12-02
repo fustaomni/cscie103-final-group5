@@ -1,0 +1,66 @@
+{
+  "ids": [
+    "architecture-diagram/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of what the architecture diagram shows and how it is checked.",
+    "properties": {
+      "contract": {
+        "const": "architecture-diagram/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "drawn_from": {
+        "minLength": 1,
+        "title": "Drawn From",
+        "type": "string"
+      },
+      "erd": {
+        "minLength": 1,
+        "title": "Erd",
+        "type": "string"
+      },
+      "flow": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Flow",
+        "type": "array"
+      },
+      "job_dag": {
+        "minLength": 1,
+        "title": "Job Dag",
+        "type": "string"
+      },
+      "lineage_check": {
+        "minLength": 1,
+        "title": "Lineage Check",
+        "type": "string"
+      },
+      "numbers": {
+        "minLength": 1,
+        "title": "Numbers",
+        "type": "string"
+      },
+      "reader_test": {
+        "minLength": 1,
+        "title": "Reader Test",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "flow",
+      "drawn_from",
+      "job_dag",
+      "erd",
+      "numbers",
+      "lineage_check",
+      "reader_test"
+    ],
+    "title": "ArchitectureDiagram",
+    "type": "object"
+  }
+}

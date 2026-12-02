@@ -1,0 +1,12 @@
+# contracts/current-state-conservation.toml
+# SLV-008 (B.31): per payload, distinct source_record_ids equal the sum over dispositions, and
+# every id holds exactly one disposition, never zero and never two. Quarantined records count
+# as a disposition. Aggregates (county-hour weather, gold sums) reconcile through contributing
+# ids, never raw row counts, with zero tolerance (timeline, section C).
+contract = "current-state-conservation/v1"
+identities = "DISTINCT_IDS_EQUAL_DISPOSITION_SUM"
+dispositions_per_id = "EXACTLY_ONE"
+aggregates = "THROUGH_CONTRIBUTING_IDS"
+quarantined = "COUNTED_AS_A_DISPOSITION"
+checked = "PER_PAYLOAD"
+tolerance = "ZERO"

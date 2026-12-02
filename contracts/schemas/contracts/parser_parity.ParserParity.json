@@ -1,0 +1,63 @@
+{
+  "ids": [
+    "parser-parity/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed parity record of the two parsers.",
+    "properties": {
+      "cases": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Cases",
+        "type": "array"
+      },
+      "compared_by": {
+        "minLength": 1,
+        "title": "Compared By",
+        "type": "string"
+      },
+      "contract": {
+        "const": "parser-parity/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "dialect": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "title": "Dialect",
+        "type": "object"
+      },
+      "differences": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Differences",
+        "type": "array"
+      },
+      "typed": {
+        "title": "Typed",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contract",
+      "compared_by",
+      "typed",
+      "cases",
+      "differences",
+      "dialect"
+    ],
+    "title": "ParserParity",
+    "type": "object"
+  }
+}

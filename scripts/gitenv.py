@@ -46,6 +46,18 @@ import os
 import subprocess
 from collections.abc import Mapping
 
+# GIT WAITS FOR A HELD REFERENCE LOCK (F.113, the platform's D.651). Worktrees share one common
+# directory, so a prune in one and a fetch in another update the same refs; git retries a ref lock
+# 100 ms and packed-refs 1 s by default, then fails with "cannot lock ref". Set as environment pairs
+# AFTER the scrub (GIT_CONFIG_COUNT is a routing variable git lists); a caller's own -c still wins.
+LOCK_WAIT = {
+    "GIT_CONFIG_COUNT": "2",
+    "GIT_CONFIG_KEY_0": "core.filesRefLockTimeout",
+    "GIT_CONFIG_VALUE_0": "10000",
+    "GIT_CONFIG_KEY_1": "core.packedRefsTimeout",
+    "GIT_CONFIG_VALUE_1": "10000",
+}
+
 
 def routing_overrides_present() -> dict[str, str]:
     """Which routing variables are set right now, for diagnostics.
@@ -112,5 +124,5 @@ def git(
         check=False,
         cwd=cwd,
         # SET AFTER THE SCRUB, AS index IS (D.488): what one call adds, never routing.
-        env={**scrubbed_env(index), **(extra_env or {})},
+        env={**scrubbed_env(index), **LOCK_WAIT, **(extra_env or {})},
     )

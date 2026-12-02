@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_REPRODUCIBILITY_LABELS.toml
+code = "ERR_MODEL_REPRODUCIBILITY_LABELS"
+title = "A recreated run is labelled EXACT or LINEAGE_ONLY"
+severity = "error"

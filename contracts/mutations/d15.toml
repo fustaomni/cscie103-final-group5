@@ -1,0 +1,24 @@
+# contracts/mutations/d15.toml
+# Each county-scoped reader sees exactly its rows (D.15): each half of the pair is reverted, one
+# mutant at a time, and each is killed by the proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "undeclared-case-ignored"
+file = "policies/runs/regional_matrix/regional_matrix.rego"
+before = 'not declared(id)'
+after = 'declared(id)'
+killers = ["tests/test_regional_matrix.py::test_a_security_change_leaving_a_case_undeclared_is_refused"]
+
+[[mutants]]
+id = "rowless-case-ignored"
+file = "policies/runs/regional_matrix/regional_matrix.rego"
+before = 'listed.expected_rows == ""'
+after = 'listed.expected_rows == "never"'
+killers = ["tests/test_regional_matrix.py::test_a_case_without_its_expected_rows_is_refused"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/regional_matrix.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_regional_matrix.py::test_a_security_change_leaving_a_case_undeclared_is_refused"]

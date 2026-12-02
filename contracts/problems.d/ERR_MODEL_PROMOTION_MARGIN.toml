@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_PROMOTION_MARGIN.toml
+code = "ERR_MODEL_PROMOTION_MARGIN"
+title = "A Challenger beats the Champion by at least 2 percent"
+severity = "error"

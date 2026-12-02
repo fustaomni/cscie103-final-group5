@@ -1,12 +1,12 @@
 {
   "ids": [
-    "repository-settings-state/v1"
+    "repository-settings-state/v2"
   ],
   "json_schema": {
     "$defs": {
       "MergeSettings": {
         "additionalProperties": false,
-        "description": "The five merge settings the repository must hold, strictly typed.",
+        "description": "The merge settings and the default branch the repository must hold, strictly typed.",
         "properties": {
           "allow_auto_merge": {
             "title": "Allow Auto Merge",
@@ -24,6 +24,10 @@
             "title": "Allow Squash Merge",
             "type": "boolean"
           },
+          "default_branch": {
+            "title": "Default Branch",
+            "type": "string"
+          },
           "delete_branch_on_merge": {
             "title": "Delete Branch On Merge",
             "type": "boolean"
@@ -34,18 +38,19 @@
           "allow_merge_commit",
           "allow_squash_merge",
           "allow_rebase_merge",
-          "delete_branch_on_merge"
+          "delete_branch_on_merge",
+          "default_branch"
         ],
         "title": "MergeSettings",
         "type": "object"
       }
     },
     "additionalProperties": false,
-    "description": "repository-settings-state/v1: the declared settings and what GitHub reported.",
+    "description": "repository-settings-state/v2: the declared settings and what GitHub reported.",
     "properties": {
       "contract": {
-        "const": "repository-settings-state/v1",
-        "default": "repository-settings-state/v1",
+        "const": "repository-settings-state/v2",
+        "default": "repository-settings-state/v2",
         "title": "Contract",
         "type": "string"
       },
@@ -57,6 +62,9 @@
           "anyOf": [
             {
               "type": "boolean"
+            },
+            {
+              "type": "string"
             },
             {
               "type": "null"

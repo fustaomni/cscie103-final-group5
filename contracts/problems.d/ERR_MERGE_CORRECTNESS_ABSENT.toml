@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MERGE_CORRECTNESS_ABSENT.toml
+code = "ERR_MERGE_CORRECTNESS_ABSENT"
+title = "A key the source no longer holds is deleted"
+severity = "error"

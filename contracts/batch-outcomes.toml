@@ -1,0 +1,14 @@
+# contracts/batch-outcomes.toml
+# REL-001 (F.41): every batch reports six separate outcomes, each with its own closed set of
+# values. They are never folded into one "success", and a published batch never implies that
+# security passed.
+contract = "batch-outcomes/v1"
+outcomes = ["data_correctness", "publication", "security", "refresh", "job_run", "rubric"]
+data_correctness = ["PASSED", "FAILED"]
+publication = ["PUBLISHED", "REJECTED"]
+security = ["AUTO_VERIFIED", "MANUAL_VERIFIED", "INCOMPLETE", "HOLD"]
+refresh = ["REFRESHED", "STALE", "FAILED"]
+job_run = ["SUCCEEDED", "FAILED", "TIMED_OUT"]
+rubric = ["COMPLETE", "PARTIAL", "NOT_MET", "PENDING"]
+combined = "NEVER_ONE_SUCCESS"
+published_implies_security = "NEVER"

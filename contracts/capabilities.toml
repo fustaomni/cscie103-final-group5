@@ -220,6 +220,12 @@ implementation = "scripts/config_policy.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "check:contract-registry"
+version = "1.0.0"
+implementation = "scripts/check_contract_registry.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "check:course-files"
 version = "1.0.0"
 implementation = "scripts/check_course_files.py"
@@ -706,6 +712,12 @@ implementation = "scripts/merge_state.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "readme:render"
+version = "1.0.0"
+implementation = "scripts/readme_render.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "release"
 version = "1.0.0"
 implementation = "scripts/release.py"
@@ -757,6 +769,18 @@ emits = "command-outcome/v1"
 task = "run"
 version = "1.0.0"
 implementation = "scripts/run_task.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run:detach"
+version = "1.0.0"
+implementation = "scripts/run_detach.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run:watch"
+version = "1.0.0"
+implementation = "scripts/run_watch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]

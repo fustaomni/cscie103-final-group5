@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "correction-winner/v2"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how one identity's as-of winner is chosen.",
+    "properties": {
+      "apply": {
+        "minLength": 1,
+        "title": "Apply",
+        "type": "string"
+      },
+      "as_of": {
+        "minLength": 1,
+        "title": "As Of",
+        "type": "string"
+      },
+      "contract": {
+        "const": "correction-winner/v2",
+        "title": "Contract",
+        "type": "string"
+      },
+      "correction": {
+        "minLength": 1,
+        "title": "Correction",
+        "type": "string"
+      },
+      "late_rows": {
+        "minLength": 1,
+        "title": "Late Rows",
+        "type": "string"
+      },
+      "same_block": {
+        "minLength": 1,
+        "title": "Same Block",
+        "type": "string"
+      },
+      "winner": {
+        "minLength": 1,
+        "title": "Winner",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "winner",
+      "same_block",
+      "late_rows",
+      "correction",
+      "as_of",
+      "apply"
+    ],
+    "title": "CorrectionWinner",
+    "type": "object"
+  }
+}
