@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_SCORING_BINDING_WRITE.toml
+code = "ERR_SCORING_BINDING_WRITE"
+title = "Forecasts are merged on the grain, never overwritten"
+severity = "error"

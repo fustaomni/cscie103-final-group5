@@ -1,0 +1,9 @@
+# contracts/scoring-binding.toml
+# How the daily batch-scoring task binds each forecast to its model (E.16, ML-006),
+# judged by runs.scoring_binding before any change merges.
+contract = "scoring-binding/v1"
+model_alias = "Champion"
+grain = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+lineage = ["batch_id", "model_version", "run_id"]
+write_mode = "MERGE"
+rejected_log = "ops_rejected_forecasts"
