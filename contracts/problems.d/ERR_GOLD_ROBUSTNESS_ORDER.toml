@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GOLD_ROBUSTNESS_ORDER.toml
+code = "ERR_GOLD_ROBUSTNESS_ORDER"
+title = "Two corrections replayed in either file order give identical silver"
+severity = "error"

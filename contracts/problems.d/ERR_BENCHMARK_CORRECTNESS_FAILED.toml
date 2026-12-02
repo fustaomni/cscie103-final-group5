@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BENCHMARK_CORRECTNESS_FAILED.toml
+code = "ERR_BENCHMARK_CORRECTNESS_FAILED"
+title = "A layout whose result differs is failed and never ranked"
+severity = "error"

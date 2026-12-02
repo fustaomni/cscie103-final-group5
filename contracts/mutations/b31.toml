@@ -1,0 +1,66 @@
+# contracts/mutations/b31.toml
+# Current-state conservation is gated before merge (B.31): each half of the gate and each rule of
+# runs.current_state_conservation is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/current_state_conservation.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_slv_008_pre.py::test_a_change_breaking_slv_008_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/current_state_conservation.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_slv_008_pre.py::test_a_malformed_conservation_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/current_state_conservation.py"),'
+after = 'command=("uv", "run", "python", "scripts/current_state_conservation_unwired.py"),'
+killers = ["tests/test_slv_008_pre.py::test_the_current_state_conservation_gate_runs_in_ci"]
+
+[[mutants]]
+id = "identities-unchecked"
+file = "policies/runs/current_state_conservation/current_state_conservation.rego"
+before = 'm.identities != "DISTINCT_IDS_EQUAL_DISPOSITION_SUM"'
+after = 'm.identities == "never"'
+killers = ["tests/test_slv_008_pre.py::test_a_change_breaking_slv_008_is_refused_before_merge"]
+
+[[mutants]]
+id = "one-each-unchecked"
+file = "policies/runs/current_state_conservation/current_state_conservation.rego"
+before = 'm.dispositions_per_id != "EXACTLY_ONE"'
+after = 'm.dispositions_per_id == "never"'
+killers = ["tests/test_slv_008_pre.py::test_each_slv_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "aggregates-unchecked"
+file = "policies/runs/current_state_conservation/current_state_conservation.rego"
+before = 'm.aggregates != "THROUGH_CONTRIBUTING_IDS"'
+after = 'm.aggregates == "never"'
+killers = ["tests/test_slv_008_pre.py::test_each_slv_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "quarantined-unchecked"
+file = "policies/runs/current_state_conservation/current_state_conservation.rego"
+before = 'm.quarantined != "COUNTED_AS_A_DISPOSITION"'
+after = 'm.quarantined == "never"'
+killers = ["tests/test_slv_008_pre.py::test_each_slv_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "per-payload-unchecked"
+file = "policies/runs/current_state_conservation/current_state_conservation.rego"
+before = 'm.checked != "PER_PAYLOAD"'
+after = 'm.checked == "never"'
+killers = ["tests/test_slv_008_pre.py::test_each_slv_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "tolerance-unchecked"
+file = "policies/runs/current_state_conservation/current_state_conservation.rego"
+before = 'm.tolerance != "ZERO"'
+after = 'm.tolerance == "never"'
+killers = ["tests/test_slv_008_pre.py::test_each_slv_008_rule_refuses_its_own_breach"]

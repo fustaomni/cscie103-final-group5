@@ -1,0 +1,45 @@
+{
+  "ids": [
+    "trigger-timing/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of when, where and how often the job may run.",
+    "properties": {
+      "contract": {
+        "const": "trigger-timing/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "job": {
+        "minLength": 1,
+        "title": "Job",
+        "type": "string"
+      },
+      "max_concurrent_runs": {
+        "minimum": 1,
+        "title": "Max Concurrent Runs",
+        "type": "integer"
+      },
+      "quartz_cron_expression": {
+        "minLength": 1,
+        "title": "Quartz Cron Expression",
+        "type": "string"
+      },
+      "timezone_id": {
+        "minLength": 1,
+        "title": "Timezone Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "job",
+      "quartz_cron_expression",
+      "timezone_id",
+      "max_concurrent_runs"
+    ],
+    "title": "TriggerTiming",
+    "type": "object"
+  }
+}

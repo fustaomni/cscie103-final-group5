@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MERGE_CORRECTNESS_EQUAL.toml
+code = "ERR_MERGE_CORRECTNESS_EQUAL"
+title = "An equal total is left untouched"
+severity = "error"
