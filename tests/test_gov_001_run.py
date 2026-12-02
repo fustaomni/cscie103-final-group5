@@ -53,12 +53,12 @@ def test_a_run_breaking_gov_001_is_refused(
     """F.47: the tree as merged runs; code ahead of its agreed schema stops the run."""
     code, said = _ran(_tree(tmp_path / "kept"), capsys)
     assert code == 0, said
-    assert said.get("code") == "contracts_held", said
+    assert said.get("code") == "contracts_gated", said
     broken = _tree(tmp_path / "broken")
     _ahead_of_its_schema(broken)
     code, said = _ran(broken, capsys)
     assert code != 0, said
-    assert said.get("code") != "contracts_held", said
+    assert said.get("code") != "contracts_gated", said
 
 
 @pytest.mark.parametrize("failure", ["absent", "not-toml"])

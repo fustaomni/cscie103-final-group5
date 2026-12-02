@@ -3,9 +3,9 @@
 # is broken, one mutant at a time, and each is killed by the proof that sees it.
 
 [[mutants]]
-id = "refusal-passed"
+id = "gate-bypassed"
 file = "scripts/contracts_gate_run.py"
-before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+before = '        return contracts_gate.main([], root=root)'
 after = '        return 0'
 killers = ["tests/test_gov_001_run.py::test_a_run_breaking_gov_001_is_refused"]
 
@@ -19,6 +19,6 @@ killers = ["tests/test_gov_001_run.py::test_a_run_whose_tree_cannot_be_observed_
 [[mutants]]
 id = "wrong-tree-observed"
 file = "scripts/contracts_gate_run.py"
-before = '        observed = observe(root)'
-after = '        observed = observe(ROOT)'
+before = '        return contracts_gate.main([], root=root)'
+after = '        return contracts_gate.main([], root=ROOT)'
 killers = ["tests/test_gov_001_run.py::test_a_run_breaking_gov_001_is_refused"]
