@@ -4275,6 +4275,41 @@ title = "A failed refresh leaves the batch PUBLISHED and REFRESH_INCOMPLETE"
 severity = "error"
 
 [[problems]]
+code = "ERR_PROBE_IDENTITY_TIMING"
+title = "The probe runs right after the publish commit, before reconcile_run"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_PRINCIPAL"
+title = "Each region's probe runs as its own service principal"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_QUERY"
+title = "Both probes run the same publication_id, county, COUNT(*) query"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_ISOLATION"
+title = "The Harju probe sees only Harju and the other probe only the rest"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_COUNTS"
+title = "Each probe's counts equal the staged counts for its group"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_FAILURE"
+title = "A failed probe revokes SELECT from both groups and records SECURITY_HOLD"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_MANUAL"
+title = "A pending manual check is never reported verified"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_ELIGIBILITY"
 title = "Eligibility comes from the manifest's per-source silver version and feature cutoff"
 severity = "error"
