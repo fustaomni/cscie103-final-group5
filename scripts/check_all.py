@@ -348,6 +348,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # THE FIRST ACCEPTED FORECAST IS KEPT (E.17, ML-007): runs.forecast_acceptance.
+    GateSpec(
+        name="forecast acceptance",
+        command=("uv", "run", "python", "scripts/forecast_acceptance.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # A CHALLENGER WINS ONLY ON VALIDATION EVIDENCE (E.15, ML-005): runs.model_promotion.
     GateSpec(
         name="model promotion",
