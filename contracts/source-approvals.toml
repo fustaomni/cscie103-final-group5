@@ -5,9 +5,9 @@ contract = "source-approvals/v2"
 
 [[approvals]]
 source = "train"
-profile = ""
-schema_hash = ""
-state = "UNPROFILED"
+profile = "docs/evidence/profiles/train.toml"
+schema_hash = "4b3b430196285ba013b1aa7640449b136ef6885e4a46230feabbe4831ca43a22"
+state = "APPROVED"
 
 [[approvals]]
 source = "client"
