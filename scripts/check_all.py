@@ -374,6 +374,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # THE COORDINATOR AND EVERY ROLE ARE RECORDED (G.4): runs.group over contracts/group.toml.
+    GateSpec(
+        name="group record",
+        command=("uv", "run", "python", "scripts/group_record.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # RECORD IDENTITY, ENFORCED (B.21, ING-004): one id per record from bronze on, rescued data
     # stops its batch, a violation is one keyed row. Offline and quick; CI runs it too.
     GateSpec(
