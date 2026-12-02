@@ -1,0 +1,69 @@
+{
+  "ids": [
+    "merge-correctness/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how gold is reconciled with silver.",
+    "properties": {
+      "changed_total": {
+        "minLength": 1,
+        "title": "Changed Total",
+        "type": "string"
+      },
+      "contract": {
+        "const": "merge-correctness/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "equal_total": {
+        "minLength": 1,
+        "title": "Equal Total",
+        "type": "string"
+      },
+      "merge_on": {
+        "minLength": 1,
+        "title": "Merge On",
+        "type": "string"
+      },
+      "new_key": {
+        "minLength": 1,
+        "title": "New Key",
+        "type": "string"
+      },
+      "not_matched_by_source": {
+        "minLength": 1,
+        "title": "Not Matched By Source",
+        "type": "string"
+      },
+      "retry": {
+        "minLength": 1,
+        "title": "Retry",
+        "type": "string"
+      },
+      "snapshot": {
+        "minLength": 1,
+        "title": "Snapshot",
+        "type": "string"
+      },
+      "source": {
+        "minLength": 1,
+        "title": "Source",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "source",
+      "snapshot",
+      "merge_on",
+      "changed_total",
+      "equal_total",
+      "new_key",
+      "not_matched_by_source",
+      "retry"
+    ],
+    "title": "MergeCorrectness",
+    "type": "object"
+  }
+}

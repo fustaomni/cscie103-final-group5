@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MERGE_CORRECTNESS_CHANGED.toml
+code = "ERR_MERGE_CORRECTNESS_CHANGED"
+title = "A changed total is updated"
+severity = "error"

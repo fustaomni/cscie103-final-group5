@@ -1,0 +1,30 @@
+# contracts/registry.toml
+# Every data contract is a governed asset (D.611): it lives in a declared family, names the role
+# that wrote it and the role that approved it, and its approval holds only at the sha256 of the
+# bytes approved. One edit after approval makes it a draft again, and the author never approves.
+# Families follow the lakehouse layers and the role that owns each; no contract is approved yet.
+
+# Bronze: each source's source-to-target contract, landed append-only.
+[[families]]
+id = "ingestion"
+path = "contracts/data/ingestion"
+
+# Silver: conformed tables, their grain, joins and cardinality.
+[[families]]
+id = "conformed"
+path = "contracts/data/conformed"
+
+# Gold: the shapes analysts read and every published report.
+[[families]]
+id = "serving"
+path = "contracts/data/serving"
+
+# Features a model reads and the predictions it writes.
+[[families]]
+id = "predictions"
+path = "contracts/data/predictions"
+
+# Security and the walking skeleton every layer runs on.
+[[families]]
+id = "platform"
+path = "contracts/data/platform"

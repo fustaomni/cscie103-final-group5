@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_PROMOTION_LOG.toml
+code = "ERR_MODEL_PROMOTION_LOG"
+title = "Each promotion decision is logged"
+severity = "error"
