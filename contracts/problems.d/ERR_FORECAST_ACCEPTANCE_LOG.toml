@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_FORECAST_ACCEPTANCE_LOG.toml
+code = "ERR_FORECAST_ACCEPTANCE_LOG"
+title = "A later forecast for an accepted key is logged, not written"
+severity = "error"

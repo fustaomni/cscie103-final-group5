@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPORT_GRAIN_PUBLICATION.toml
+code = "ERR_REPORT_GRAIN_PUBLICATION"
+title = "A snapshot holds exactly one publication_id"
+severity = "error"
