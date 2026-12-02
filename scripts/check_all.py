@@ -348,6 +348,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # EVERY ACTUAL AND EVERY FORECAST IS REPORTED (B.41, PUB-001): runs.report_grain.
+    GateSpec(
+        name="report grain",
+        command=("uv", "run", "python", "scripts/report_grain.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # THE FIRST ACCEPTED FORECAST IS KEPT (E.17, ML-007): runs.forecast_acceptance.
     GateSpec(
         name="forecast acceptance",
