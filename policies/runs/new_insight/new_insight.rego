@@ -49,12 +49,12 @@ deny contains denial if {
 #   code: ERR_NEW_INSIGHT_REPRODUCED
 deny contains denial if {
 	v := input.new_insight
-	some needed in {"saved_query", "batch_id"}
-	not needed in v.reproduced_by
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": "the insight is reproduced from its saved query and batch_id",
 	}
+	some needed in {"saved_query", "batch_id"}
+	not needed in v.reproduced_by
 }
 
 # METADATA
