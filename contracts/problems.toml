@@ -3970,6 +3970,41 @@ title = "Validation runs inside the task's 60 min timeout"
 severity = "error"
 
 [[problems]]
+code = "ERR_REPORT_SNAPSHOT_COUNT"
+title = "A snapshot holds exactly one publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_HOLDS"
+title = "The report holds only the latest committed batch"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_MODEL_VERSION"
+title = "A NULL origin_model_version marks only a NO_FORECAST row"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_PUBLICATION"
+title = "Each snapshot's publication_id equals its batch_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_SECURITY"
+title = "The snapshot's security state is recorded apart from it"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_TIME_ZONE"
+title = "The session time zone is UTC"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_VERIFIED"
+title = "The snapshot is verified before it is committed"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_ADMISSION"
 title = "Admission is per source, never one global cutoff"
 severity = "error"

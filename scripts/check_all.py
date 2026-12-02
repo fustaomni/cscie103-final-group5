@@ -341,6 +341,34 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # ONE FORECAST PER TARGET HOUR, BOUND TO THE CHAMPION (E.16, ML-006): runs.scoring_binding.
+    GateSpec(
+        name="scoring binding",
+        command=("uv", "run", "python", "scripts/scoring_binding.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # EVERY ACTUAL AND EVERY FORECAST IS REPORTED (B.41, PUB-001): runs.report_grain.
+    GateSpec(
+        name="report grain",
+        command=("uv", "run", "python", "scripts/report_grain.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE FIRST ACCEPTED FORECAST IS KEPT (E.17, ML-007): runs.forecast_acceptance.
+    GateSpec(
+        name="forecast acceptance",
+        command=("uv", "run", "python", "scripts/forecast_acceptance.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # ONLY MATCHED PAIRS ARE SCORED (E.18, ML-008): runs.matched_evaluation.
+    GateSpec(
+        name="matched evaluation",
+        command=("uv", "run", "python", "scripts/matched_evaluation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # A CHALLENGER WINS ONLY ON VALIDATION EVIDENCE (E.15, ML-005): runs.model_promotion.
     GateSpec(
         name="model promotion",
@@ -364,6 +392,13 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="onboarding",
         command=("uv", "run", "python", "scripts/onboarding.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE COORDINATOR AND EVERY ROLE ARE RECORDED (G.4): runs.group over contracts/group.toml.
+    GateSpec(
+        name="group record",
+        command=("uv", "run", "python", "scripts/group_record.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -784,6 +819,14 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="admission validation",
         command=("uv", "run", "python", "scripts/admission_validation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # REPORT SNAPSHOT, ENFORCED (B.42, PUB-002): report_published holds one committed batch,
+    # verified before the commit, under one publication_id equal to its batch_id.
+    GateSpec(
+        name="report snapshot",
+        command=("uv", "run", "python", "scripts/report_snapshot.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
