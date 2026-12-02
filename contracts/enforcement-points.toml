@@ -134,6 +134,7 @@ points = [
   { package = "runs.pull", kind = "task", name = "pull" },
   { package = "runs.push_lineage", kind = "task", name = "hook:fast-forward" },
   { package = "runs.rebase_abandon", kind = "task", name = "rebase:abandon" },
+  { package = "runs.staging_validation", kind = "gate", name = "staging validation" },
   { package = "runs.red_verify", kind = "task", name = "test:red" },
   { package = "runs.ref_lineage", kind = "task", name = "hook:ref-lineage" },
   { package = "runs.regional_matrix", kind = "gate", name = "regional matrix" },
