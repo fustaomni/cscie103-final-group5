@@ -1,0 +1,24 @@
+# contracts/mutations/b59.toml
+# The source lifecycle holds where the run executes (B.59, ING-010 RUN): each part of the
+# runtime check is broken, one mutant at a time, and each is killed by the proof that sees it.
+
+[[mutants]]
+id = "refusal-exits-zero"
+file = "scripts/source_lifecycle_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ing_010_run.py::test_a_run_breaking_ing_010_is_refused"]
+
+[[mutants]]
+id = "unread-exits-zero"
+file = "scripts/source_lifecycle_run.py"
+before = '    return enforce(announce(COMMAND, decision, "lifecycle_unobserved", reasons(rejected), {}))'
+after = '    return 0'
+killers = ["tests/test_ing_010_run.py::test_a_run_whose_source_lifecycle_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "unread-escapes"
+file = "scripts/source_lifecycle_run.py"
+before = 'UNOBSERVED: tuple[type[Exception], ...] = (OSError, ValueError, KeyError)'
+after = 'UNOBSERVED: tuple[type[Exception], ...] = ()'
+killers = ["tests/test_ing_010_run.py::test_a_run_whose_source_lifecycle_cannot_be_observed_fails_closed"]

@@ -37,6 +37,7 @@ SHOWN = json.dumps(
         "allow_squash_merge": False,
         "allow_rebase_merge": False,
         "delete_branch_on_merge": True,
+        "default_branch": "main",
     }
 )
 

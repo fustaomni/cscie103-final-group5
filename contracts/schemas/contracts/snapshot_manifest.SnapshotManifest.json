@@ -1,0 +1,78 @@
+{
+  "ids": [
+    "snapshot-manifest/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how one batch reads every source at one snapshot.",
+    "properties": {
+      "contract": {
+        "const": "snapshot-manifest/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "foreign_snapshot": {
+        "minLength": 1,
+        "title": "Foreign Snapshot",
+        "type": "string"
+      },
+      "mismatch": {
+        "minLength": 1,
+        "title": "Mismatch",
+        "type": "string"
+      },
+      "order": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Order",
+        "type": "array"
+      },
+      "read_mode": {
+        "minLength": 1,
+        "title": "Read Mode",
+        "type": "string"
+      },
+      "readers": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Readers",
+        "type": "array"
+      },
+      "records": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Records",
+        "type": "array"
+      },
+      "stale_publish": {
+        "minLength": 1,
+        "title": "Stale Publish",
+        "type": "string"
+      },
+      "verify_scope": {
+        "minLength": 1,
+        "title": "Verify Scope",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "order",
+      "records",
+      "readers",
+      "read_mode",
+      "verify_scope",
+      "mismatch",
+      "foreign_snapshot",
+      "stale_publish"
+    ],
+    "title": "SnapshotManifest",
+    "type": "object"
+  }
+}

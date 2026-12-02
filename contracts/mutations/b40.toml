@@ -1,0 +1,87 @@
+# contracts/mutations/b40.toml
+# Gold robustness and replays is gated before merge (B.40): each half of the gate and each rule
+# of runs.gold_robustness is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/gold_robustness.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_gld_005_pre.py::test_a_change_breaking_gld_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/gold_robustness.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_gld_005_pre.py::test_a_malformed_robustness_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/gold_robustness.py"),'
+after = 'command=("uv", "run", "python", "scripts/gold_robustness_unwired.py"),'
+killers = ["tests/test_gld_005_pre.py::test_the_gold_robustness_gate_runs_in_ci"]
+
+[[mutants]]
+id = "rerun-unchecked"
+file = "policies/runs/gold_robustness/gold_robustness.rego"
+before = 'm.rerun_same_day != "SAME_ROW_COUNTS"'
+after = 'm.rerun_same_day == "never"'
+killers = ["tests/test_gld_005_pre.py::test_each_gld_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "next-day-unchecked"
+file = "policies/runs/gold_robustness/gold_robustness.rego"
+before = 'm.next_day != "ONLY_NEW_ROWS"'
+after = 'm.next_day == "never"'
+killers = ["tests/test_gld_005_pre.py::test_each_gld_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "duplicate-unchecked"
+file = "policies/runs/gold_robustness/gold_robustness.rego"
+before = 'm.duplicate_input != "DROPPED_ON_BUSINESS_KEY"'
+after = 'm.duplicate_input == "never"'
+killers = ["tests/test_gld_005_pre.py::test_a_change_breaking_gld_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "changed-unchecked"
+file = "policies/runs/gold_robustness/gold_robustness.rego"
+before = 'm.changed_replay != "UPDATES_WITHOUT_DUPLICATE_KEYS"'
+after = 'm.changed_replay == "never"'
+killers = ["tests/test_gld_005_pre.py::test_each_gld_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "twice-unchecked"
+file = "policies/runs/gold_robustness/gold_robustness.rego"
+before = 'm.merge_twice != "UNCHANGED"'
+after = 'm.merge_twice == "never"'
+killers = ["tests/test_gld_005_pre.py::test_each_gld_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "schema-unchecked"
+file = "policies/runs/gold_robustness/gold_robustness.rego"
+before = 'm.merge_schema != "OFF"'
+after = 'm.merge_schema == "never"'
+killers = ["tests/test_gld_005_pre.py::test_each_gld_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "column-unchecked"
+file = "policies/runs/gold_robustness/gold_robustness.rego"
+before = 'm.undeclared_column != "BRONZE_FAILS"'
+after = 'm.undeclared_column == "never"'
+killers = ["tests/test_gld_005_pre.py::test_each_gld_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "order-unchecked"
+file = "policies/runs/gold_robustness/gold_robustness.rego"
+before = 'm.correction_order != "IDENTICAL_SILVER"'
+after = 'm.correction_order == "never"'
+killers = ["tests/test_gld_005_pre.py::test_each_gld_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "tie-unchecked"
+file = "policies/runs/gold_robustness/gold_robustness.rego"
+before = 'm.same_block_tie != "QUARANTINED"'
+after = 'm.same_block_tie == "never"'
+killers = ["tests/test_gld_005_pre.py::test_each_gld_005_rule_refuses_its_own_breach"]

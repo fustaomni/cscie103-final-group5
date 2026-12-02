@@ -20,6 +20,7 @@ from typing import ClassVar, Literal
 
 from command_outcome import announce
 from contract_base import Contract, Reading, from_document
+from gitenv import git
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -98,12 +99,13 @@ class ReadmeRules(Contract):
 
 
 class ReadmeCheck(Contract):
-    """readme-check/v1: the committed README's digest beside its fresh render's."""
+    """readme-check/v2: the committed README's digest beside its fresh render's."""
 
-    CONTRACT_ID: ClassVar[str] = "readme-check/v1"
-    contract: Literal["readme-check/v1"] = "readme-check/v1"
+    CONTRACT_ID: ClassVar[str] = "readme-check/v2"
+    contract: Literal["readme-check/v2"] = "readme-check/v2"
     committed: str | None
     rendered: str
+    hand_written: tuple[str, ...]
 
 
 class _Point(Reading):
@@ -207,11 +209,26 @@ def _digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def split_listing(output: str) -> tuple[str, ...]:
+    """Each path a NUL-terminated `git ls-files -z` listing names (F.114)."""
+    return tuple(name for name in output.split("\0") if name)
+
+
+def _hand_written(root: Path) -> tuple[str, ...]:
+    """Every tracked Markdown file but README.md: each is hand-written prose (F.114)."""
+    listed = git("ls-files", "-z", "--", "*.md", cwd=root)
+    if listed.returncode != 0:
+        raise OSError(f"git ls-files: {listed.stderr.strip()}")
+    names = split_listing(listed.stdout)
+    return tuple(sorted(name for name in names if name != README))
+
+
 def observe(root: Path = ROOT) -> ReadmeCheck:
     """The committed README's digest beside its fresh render's, validated at the boundary."""
     target = root / README
     committed = _digest(target.read_text(encoding="utf-8")) if target.is_file() else None
-    return ReadmeCheck(committed=committed, rendered=_digest(render(root)))
+    rendered = _digest(render(root))
+    return ReadmeCheck(committed=committed, rendered=rendered, hand_written=_hand_written(root))
 
 
 def _unjudged(reason: str) -> int:

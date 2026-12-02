@@ -1,0 +1,53 @@
+{
+  "ids": [
+    "recovery-objectives/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed recovery objectives and the steps a full recovery rebuilds.",
+    "properties": {
+      "contract": {
+        "const": "recovery-objectives/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "partial_label": {
+        "minLength": 1,
+        "title": "Partial Label",
+        "type": "string"
+      },
+      "rpo_hours": {
+        "minimum": 1,
+        "title": "Rpo Hours",
+        "type": "integer"
+      },
+      "rto_hours": {
+        "minimum": 1,
+        "title": "Rto Hours",
+        "type": "integer"
+      },
+      "steps": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Steps",
+        "type": "array"
+      },
+      "timed_separately": {
+        "title": "Timed Separately",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contract",
+      "rpo_hours",
+      "rto_hours",
+      "steps",
+      "timed_separately",
+      "partial_label"
+    ],
+    "title": "RecoveryObjectives",
+    "type": "object"
+  }
+}
