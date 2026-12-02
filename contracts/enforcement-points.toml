@@ -136,6 +136,7 @@ points = [
   { package = "runs.rebase_abandon", kind = "task", name = "rebase:abandon" },
   { package = "runs.red_verify", kind = "task", name = "test:red" },
   { package = "runs.ref_lineage", kind = "task", name = "hook:ref-lineage" },
+  { package = "runs.integration_deadline", kind = "gate", name = "integration deadline" },
   { package = "runs.regional_matrix", kind = "gate", name = "regional matrix" },
   { package = "runs.report_grain", kind = "gate", name = "report grain" },
   { package = "runs.report_snapshot", kind = "gate", name = "report snapshot" },

@@ -3980,6 +3980,36 @@ title = "The report holds only the latest committed batch"
 severity = "error"
 
 [[problems]]
+code = "ERR_INTEGRATION_DEADLINE_TIME"
+title = "The integration gate closes at 19:00"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_ZONE"
+title = "The integration gate is kept in America/New_York time"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_ARTIFACTS"
+title = "Every required artifact is named before the gate"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_RECORD"
+title = "Each run record stores its commit, model version and query hashes"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_CUTOFF"
+title = "Every artifact predates the run that uses it"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_LATE"
+title = "An artifact that arrives late is first used by the next run"
+severity = "error"
+
+[[problems]]
 code = "ERR_REPORT_SNAPSHOT_MODEL_VERSION"
 title = "A NULL origin_model_version marks only a NO_FORECAST row"
 severity = "error"
