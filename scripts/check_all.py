@@ -355,6 +355,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # ONLY MATCHED PAIRS ARE SCORED (E.18, ML-008): runs.matched_evaluation.
+    GateSpec(
+        name="matched evaluation",
+        command=("uv", "run", "python", "scripts/matched_evaluation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # A CHALLENGER WINS ONLY ON VALIDATION EVIDENCE (E.15, ML-005): runs.model_promotion.
     GateSpec(
         name="model promotion",
