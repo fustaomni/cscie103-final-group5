@@ -78,6 +78,6 @@ def test_every_deploy_first_judges_its_range() -> None:
     """F.48: wired, not just written: bundle:deploy's first step is this gate, on its target."""
     tasks = tomllib.loads((weakening.ROOT / "mise.toml").read_text(encoding="utf-8"))["tasks"]
     steps = tasks["bundle:deploy"]["run"]
-    assert isinstance(steps, list) and len(steps) == 2, steps
+    assert isinstance(steps, list) and len(steps) == 3, steps
     assert steps[0].endswith('scripts/weakening.py "${usage_target}"'), steps
-    assert "scripts/bundle.py deploy" in steps[1], steps
+    assert "scripts/bundle.py deploy" in steps[2], steps
