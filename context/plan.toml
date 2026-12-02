@@ -4483,7 +4483,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.117"
-title = "README.md shows collaborators the plan's live status from the code: after every merge to develop a refresh records the observed merged pull requests in a committed observation and renders README.md from context/plan.toml through plan:status's own decision, landing it as a README-only pull request through the merge queue; the readme gate re-renders from the committed plan and observation and refuses any difference; and the repository settings declare develop the default branch so GitHub shows that README (owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "README.md shows collaborators the plan's live status from the code: after every merge to develop a refresh records the observed merged pull requests in a committed observation and renders README.md from context/plan.toml through plan:status's own decision, landing it as a README-only pull request through the merge queue; the readme gate re-renders from the committed plan and observation and refuses any difference; and the repository settings declare main the default branch, verified against GitHub, so GitHub shows the README each release promotes to main (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 depends_on = ["F.114"]
 because = { "F.114" = "the generated README and its drift gate, which this step extends with the plan's live status" }
