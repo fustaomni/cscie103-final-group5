@@ -830,6 +830,14 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # DASHBOARD DATASETS, ENFORCED (D.19, BI-001): every dataset reads only report_published
+    # through saved, parameterized SQL, and the dashboard has exactly six named charts.
+    GateSpec(
+        name="dashboard datasets",
+        command=("uv", "run", "python", "scripts/dashboard_datasets.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="file identity",
         command=("uv", "run", "python", "scripts/file_identity.py"),
