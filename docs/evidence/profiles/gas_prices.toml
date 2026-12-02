@@ -1,0 +1,44 @@
+# docs/evidence/profiles/gas_prices.toml
+# Aggregate observations from the complete manifest-matched CSV (C.3).
+contract = "source-profile/v1"
+source = "gas_prices.csv"
+sha256 = "157ff6421c45e8e5e4ddbb5851e88cc3712556dccf3dff38e8856e7536d21df7"
+profiled_on = "2026-12-02"
+tool = "Python csv"
+query = "python scripts/profile_source_csv.py <raw-directory>/gas_prices.csv"
+header = [
+  "forecast_date",
+  "lowest_price_per_mwh",
+  "highest_price_per_mwh",
+  "origin_date",
+  "data_block_id",
+]
+
+[grain]
+key = ["forecast_date"]
+rows = 637
+distinct_keys = 637
+duplicate_keys = 0
+duplicate_rows = 0
+keys_with_blanks = 0
+
+[nulls]
+forecast_date = 0
+lowest_price_per_mwh = 0
+highest_price_per_mwh = 0
+origin_date = 0
+data_block_id = 0
+
+[time.first]
+forecast_date = "2021-09-01"
+origin_date = "2021-08-31"
+
+[time.last]
+forecast_date = "2023-05-30"
+origin_date = "2023-05-29"
+
+[time.offset_rows]
+forecast_date = 0
+origin_date = 0
+
+[time.clock_change_hours]

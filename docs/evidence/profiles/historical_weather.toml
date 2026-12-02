@@ -1,0 +1,71 @@
+# docs/evidence/profiles/historical_weather.toml
+# Aggregate observations from the complete manifest-matched CSV (C.3).
+contract = "source-profile/v1"
+source = "historical_weather.csv"
+sha256 = "41fc36cc45758b8e0c4bbffaa632d456c29011e2bdb78007a2fb88e53cd75284"
+profiled_on = "2026-12-02"
+tool = "Python csv"
+query = "python scripts/profile_source_csv.py <raw-directory>/historical_weather.csv"
+header = [
+  "datetime",
+  "temperature",
+  "dewpoint",
+  "rain",
+  "snowfall",
+  "surface_pressure",
+  "cloudcover_total",
+  "cloudcover_low",
+  "cloudcover_mid",
+  "cloudcover_high",
+  "windspeed_10m",
+  "winddirection_10m",
+  "shortwave_radiation",
+  "direct_solar_radiation",
+  "diffuse_radiation",
+  "latitude",
+  "longitude",
+  "data_block_id",
+]
+
+[grain]
+key = ["latitude", "longitude", "datetime"]
+rows = 1710802
+distinct_keys = 1710800
+duplicate_keys = 2
+duplicate_rows = 2
+keys_with_blanks = 0
+
+[nulls]
+datetime = 0
+temperature = 0
+dewpoint = 0
+rain = 0
+snowfall = 0
+surface_pressure = 0
+cloudcover_total = 0
+cloudcover_low = 0
+cloudcover_mid = 0
+cloudcover_high = 0
+windspeed_10m = 0
+winddirection_10m = 0
+shortwave_radiation = 0
+direct_solar_radiation = 0
+diffuse_radiation = 0
+latitude = 0
+longitude = 0
+data_block_id = 0
+
+[time.first]
+datetime = "2021-09-01 00:00:00"
+
+[time.last]
+datetime = "2023-05-30 10:00:00"
+
+[time.offset_rows]
+datetime = 0
+
+[time.clock_change_hours]
+2021-10-31 = 24
+2022-03-27 = 24
+2022-10-30 = 24
+2023-03-26 = 24

@@ -1,0 +1,46 @@
+# docs/evidence/profiles/electricity_prices.toml
+# Aggregate observations from the complete manifest-matched CSV (C.3).
+contract = "source-profile/v1"
+source = "electricity_prices.csv"
+sha256 = "0f4179ece0fedebff9916c3f1221f79d9777c6b1487d67fc52867669fa76038b"
+profiled_on = "2026-12-02"
+tool = "Python csv"
+query = "python scripts/profile_source_csv.py <raw-directory>/electricity_prices.csv"
+header = [
+  "forecast_date",
+  "euros_per_mwh",
+  "origin_date",
+  "data_block_id",
+]
+
+[grain]
+key = ["forecast_date"]
+rows = 15286
+distinct_keys = 15286
+duplicate_keys = 0
+duplicate_rows = 0
+keys_with_blanks = 0
+
+[nulls]
+forecast_date = 0
+euros_per_mwh = 0
+origin_date = 0
+data_block_id = 0
+
+[time.first]
+forecast_date = "2021-09-01 00:00:00"
+origin_date = "2021-08-31 00:00:00"
+
+[time.last]
+forecast_date = "2023-05-30 23:00:00"
+origin_date = "2023-05-29 23:00:00"
+
+[time.offset_rows]
+forecast_date = 0
+origin_date = 0
+
+[time.clock_change_hours]
+2021-10-31 = 24
+2022-03-27 = 23
+2022-10-30 = 24
+2023-03-26 = 23

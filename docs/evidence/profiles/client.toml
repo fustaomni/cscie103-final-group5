@@ -1,0 +1,45 @@
+# docs/evidence/profiles/client.toml
+# Aggregate observations from the complete manifest-matched CSV (C.3).
+contract = "source-profile/v1"
+source = "client.csv"
+sha256 = "308945ae886d68b13eb506626f6665f1364c8c7bd0637ff5fb4672fee6f19fd7"
+profiled_on = "2026-12-02"
+tool = "Python csv"
+query = "python scripts/profile_source_csv.py <raw-directory>/client.csv"
+header = [
+  "product_type",
+  "county",
+  "eic_count",
+  "installed_capacity",
+  "is_business",
+  "date",
+  "data_block_id",
+]
+
+[grain]
+key = ["county", "is_business", "product_type", "date"]
+rows = 41919
+distinct_keys = 41919
+duplicate_keys = 0
+duplicate_rows = 0
+keys_with_blanks = 0
+
+[nulls]
+product_type = 0
+county = 0
+eic_count = 0
+installed_capacity = 0
+is_business = 0
+date = 0
+data_block_id = 0
+
+[time.first]
+date = "2021-09-01"
+
+[time.last]
+date = "2023-05-29"
+
+[time.offset_rows]
+date = 0
+
+[time.clock_change_hours]
