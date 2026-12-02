@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_SCORING_BINDING_LINEAGE.toml
+code = "ERR_SCORING_BINDING_LINEAGE"
+title = "Every forecast row carries its batch, model version and run"
+severity = "error"
