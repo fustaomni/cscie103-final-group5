@@ -129,7 +129,7 @@ def test_each_of_the_other_six_sources_has_an_observed_profile() -> None:
         profile = tomllib.loads(path.read_text(encoding="utf-8"))
         assert profile["source"] == filename
         assert profile["sha256"] == entry["sha256"]
-        assert profile["query"].endswith(f"/{filename}")
+        assert nonempty(profile["queries"])[0] == f'csv_path = raw_dir / "{filename}"'
         header = nonempty(profile["header"])
         assert len(set(header)) == len(header)
         grain = profile["grain"]
