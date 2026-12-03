@@ -316,6 +316,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="grader handoff",
+        command=("uv", "run", "python", "scripts/grader_handoff.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="contracts gate",
         command=("uv", "run", "python", "scripts/contracts_gate.py"),
         runs_in_hooks=False,
@@ -380,6 +386,12 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="temporal split",
         command=("uv", "run", "python", "scripts/temporal_split.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="obligation plan",
+        command=("uv", "run", "python", "scripts/obligation_plan.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -520,6 +532,18 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # IDENTITY SMOKE, ENFORCED (D.65): INT-007's pair asked of the committed identities, so an
     # identity with no probe, or one beyond the matrix, cannot merge. CI runs it too.
+    GateSpec(
+        name="refresh verdict",
+        command=("uv", "run", "python", "scripts/refresh_verdict.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="viewer ids",
+        command=("uv", "run", "python", "scripts/viewer_ids.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="identity smoke",
         command=("uv", "run", "python", "scripts/identity_smoke.py"),
@@ -908,8 +932,32 @@ GATES: tuple[GateSpec, ...] = (
     # DAILY DEADLINE, ENFORCED (step, F.33): the daily job's timeout ends by its 11 PM ET
     # publication deadline, and every run status the deadline names is declared (OPS-003).
     GateSpec(
+        name="security hold",
+        command=("uv", "run", "python", "scripts/security_hold.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="probe identity",
+        command=("uv", "run", "python", "scripts/probe_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="publish ledger",
         command=("uv", "run", "python", "scripts/publish_ledger.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="query commitment",
+        command=("uv", "run", "python", "scripts/query_commitment.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="shared evidence",
+        command=("uv", "run", "python", "scripts/shared_evidence.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
