@@ -38,3 +38,23 @@ def admit(staged: StagedFile, *, loaded_at: datetime) -> tuple[BronzeRow, ...]:
         )
         for row in staged.rows
     )
+
+
+# APPEND-ONLY, TWICE OVER (B.13). The table property makes Delta itself reject an UPDATE or a
+# DELETE on bronze, and refused() turns away the same rewrites before one is ever sent. A source
+# correction therefore arrives as a new bronze row, and silver resolves which row wins.
+APPEND_ONLY: Mapping[str, str] = {"delta.appendOnly": "true"}
+REWRITES: frozenset[str] = frozenset({"UPDATE", "DELETE", "MERGE", "TRUNCATE"})
+
+
+class AppendOnlyError(ValueError):
+    """A statement that would rewrite bronze rather than append to it."""
+
+
+def refused(statement: str) -> str:
+    """The statement unchanged when it only appends; a rewrite of bronze raises."""
+    words = statement.split()
+    verb = words[0].upper() if words else ""
+    if verb in REWRITES:
+        raise AppendOnlyError(f"bronze is append-only: {verb} is refused")
+    return statement
