@@ -18,7 +18,7 @@ from pathlib import Path
 from command_outcome import announce
 from contracts_gate import ENTRYPOINT, POLICY, ROOT, SUBJECT, ContractsGate, observe
 from release_verdict import ReleaseVerdict, record, verified
-from spine import decide, enforce, evaluate, reasons, refusal_code, schema_verdict
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 COMMAND = "contracts:release"
 OBLIGATION = "GOV-001 REL"
@@ -26,6 +26,12 @@ POLICY_PACKAGE = "runs.contracts_gate"
 POINT = "contracts:gate"
 PROOF = "tests/test_gov_001_run.py::test_a_run_breaking_gov_001_is_refused"
 UNOBSERVED: tuple[type[Exception], ...] = (OSError, ValueError, KeyError)
+
+
+def judge(observed: ContractsGate) -> tuple[Decision, str]:
+    """runs.contracts_gate's decision over the governed layers a release ships."""
+    found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
+    return decide(found), reasons(found)
 
 
 def _unjudged(reason: str) -> int:
@@ -41,11 +47,10 @@ def main(tag: str, *, root: Path = ROOT) -> int:
         observed = observe(root)
     except UNOBSERVED as failure:
         return _unjudged(f"the release of {tag} cannot be verified: {failure}")
-    found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
-    decision = decide(found)
+    decision, why = judge(observed)
     if decision.action != "proceed":
         code = refusal_code(decision, "contracts_release_refused")
-        return enforce(announce(COMMAND, decision, code, reasons(found), {}))
+        return enforce(announce(COMMAND, decision, code, why, {}))
     verdict = ReleaseVerdict(
         tag=tag,
         commit=released.evidence.commit,

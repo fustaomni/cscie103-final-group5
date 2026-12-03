@@ -5,7 +5,7 @@
 [[mutants]]
 id = "refusal-passed"
 file = "scripts/contracts_gate_rel.py"
-before = '        return enforce(announce(COMMAND, decision, code, reasons(found), {}))'
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
 after = '        return 0'
 killers = ["tests/test_gov_001_rel.py::test_a_release_without_the_gov_001_verdict_is_refused"]
 
