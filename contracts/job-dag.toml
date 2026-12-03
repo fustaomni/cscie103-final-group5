@@ -14,7 +14,7 @@ writes = ["bronze"]
 task = "ingest_silver"
 upstream = ["admit_files"]
 reads = ["bronze"]
-writes = ["silver"]
+writes = ["silver", "quarantine"]
 
 [[tasks]]
 task = "manifest"
@@ -23,20 +23,32 @@ reads = ["silver"]
 writes = ["ops_manifest"]
 
 [[tasks]]
-task = "dispositions"
+task = "quality"
 upstream = ["manifest"]
-reads = ["silver", "ops_manifest"]
-writes = ["quarantine"]
+reads = ["silver", "quarantine"]
+writes = ["ops_daily_completeness"]
 
 [[tasks]]
 task = "gold_merge"
-upstream = ["dispositions"]
+upstream = ["quality"]
 reads = ["silver"]
 writes = ["gold"]
 
 [[tasks]]
-task = "features"
+task = "secure_gold"
 upstream = ["gold_merge"]
+reads = ["gold"]
+writes = ["reader_access"]
+
+[[tasks]]
+task = "gold_energy_price"
+upstream = ["secure_gold"]
+reads = ["gold"]
+writes = ["gold_energy_price_hourly"]
+
+[[tasks]]
+task = "features"
+upstream = ["gold_energy_price"]
 reads = ["gold"]
 writes = ["features"]
 
@@ -65,15 +77,9 @@ reads = ["report_staging", "verification"]
 writes = ["report_published"]
 
 [[tasks]]
-task = "probe"
+task = "reconcile"
 upstream = ["publish"]
 reads = ["report_published"]
-writes = ["probe_results"]
-
-[[tasks]]
-task = "reconcile"
-upstream = ["probe"]
-reads = ["report_published", "probe_results"]
 writes = ["reconciliation"]
 
 [[tasks]]
