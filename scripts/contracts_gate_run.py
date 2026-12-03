@@ -13,10 +13,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import contracts_gate
 from command_outcome import announce
-from contracts_gate import LAYERS, SUBJECT, ContractsGate
-from spine import decide, enforce, reasons, schema_verdict
+from contracts_gate import ENTRYPOINT, LAYERS, POLICY, SUBJECT, ContractsGate, observe
+from spine import decide, enforce, evaluate, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMAND = "contracts-gate:run"
@@ -30,11 +29,18 @@ def _unjudged(reason: str) -> int:
 
 
 def main(target: str = "dev", *, root: Path = ROOT) -> int:
-    """The runtime check (F.47): the tree a run executes, through the contracts gate itself."""
+    """The runtime check (F.47): the tree a run executes, judged by runs.contracts_gate."""
     try:
-        return contracts_gate.main([], root=root)
+        observed = ContractsGate(layers=observe(root).layers)
     except UNOBSERVED as failure:
         return _unjudged(f"{LAYERS} cannot be observed for {target}: {failure}")
+    found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
+    decision = decide(found)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "contracts_refused")
+        return enforce(announce(COMMAND, decision, code, reasons(found), {}))
+    message = f"{len(observed.layers)} layer(s) on {target}, no code ahead of its schema"
+    return enforce(announce(COMMAND, decision, "contracts_gated", message, {}))
 
 
 if __name__ == "__main__":
