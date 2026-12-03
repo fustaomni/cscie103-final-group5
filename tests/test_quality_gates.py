@@ -5,7 +5,6 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -14,7 +13,7 @@ from prosumers_pipeline.quality import gates
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "contracts" / "schemas" / "silver.toml"
 WHEN = datetime(2026, 12, 1, tzinfo=UTC)
-GOOD: dict[str, Any] = {
+GOOD: dict[str, object] = {
     "county": 0,
     "is_business": 0,
     "product_type": 1,
