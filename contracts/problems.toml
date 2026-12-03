@@ -4275,6 +4275,46 @@ title = "The shared file's schema differs from the allowlist by nothing"
 severity = "error"
 
 [[problems]]
+code = "ERR_QUERY_COMMITMENT_CAPTURE"
+title = "Each security query runs through the Statement Execution API as the test user"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_RECORD"
+title = "The canonical record is written at once to the restricted Volume"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_FIELDS"
+title = "The record names the statement, executor, warehouse, publication, policy and rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_ROWS"
+title = "Result rows are in a fixed order and typed JSON, each carrying its publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_HASH"
+title = "The commitment is SHA-256 of the salt and the canonical record"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_SHARED"
+title = "The shared level holds only the commitment"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_REVIEW"
+title = "The reviewer recomputes the commitment and matches the statement in query history"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_SUPPLIED"
+title = "An arbitrary supplied hash is never accepted"
+severity = "error"
+
+[[problems]]
 code = "ERR_PUBLISH_LEDGER_AUTHORITY"
 title = "The ledger holds at most one authoritative row per publication_id"
 severity = "error"

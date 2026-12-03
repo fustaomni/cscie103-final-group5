@@ -926,6 +926,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="query commitment",
+        command=("uv", "run", "python", "scripts/query_commitment.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="shared evidence",
         command=("uv", "run", "python", "scripts/shared_evidence.py"),
         runs_in_hooks=False,
