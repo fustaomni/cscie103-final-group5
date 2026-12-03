@@ -1,0 +1,10 @@
+# contracts/roles.toml
+# The six team roles a plan step's owner and backup must name (F.20, GOV-003).
+roles = [
+  { id = "data-engineer-platform", title = "orchestration, robustness and release" },
+  { id = "data-engineer-ingestion", title = "ingestion and the data layers" },
+  { id = "data-architect", title = "data architecture and the source contracts" },
+  { id = "bi-analyst", title = "BI, dashboard and security" },
+  { id = "data-scientist-model", title = "model training and the model card" },
+  { id = "data-scientist-scoring", title = "baseline, promotion and batch scoring" },
+]

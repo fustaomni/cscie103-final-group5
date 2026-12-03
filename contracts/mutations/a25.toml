@@ -1,0 +1,37 @@
+# contracts/mutations/a25.toml
+# A.25: no tracked file names a team member, and CI without the denylist fails closed.
+
+[[mutants]]
+id = "member-named-admitted"
+file = "policies/runs/no_names/no_names.rego"
+before = "some finding in input.no_names.findings"
+after = "some finding in input.no_names.findings; false"
+killers = ["tests/test_no_names.py::test_a_tracked_file_naming_a_member_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "absent-denylist-admitted"
+file = "policies/runs/no_names/no_names.rego"
+before = "not input.no_names.denylist"
+after = "false"
+killers = ["tests/test_no_names.py::test_an_absent_denylist_fails_closed"]
+
+[[mutants]]
+id = "findings-never-observed"
+file = "scripts/no_names.py"
+before = "        findings=_findings(root, names),"
+after = "        findings=(),"
+killers = ["tests/test_no_names.py::test_a_tracked_file_naming_a_member_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "ci-never-observed"
+file = "scripts/no_names.py"
+before = '        ci=environ.get("CI") == "true",'
+after = "        ci=False,"
+killers = ["tests/test_no_names.py::test_an_absent_denylist_fails_closed"]
+
+[[mutants]]
+id = "local-denylist-never-read"
+file = "scripts/no_names.py"
+before = "    if not text.strip() and (root / LOCAL).is_file():"
+after = "    if False:"
+killers = ["tests/test_no_names.py::test_a_tracked_file_naming_a_member_is_refused_by_the_gate"]

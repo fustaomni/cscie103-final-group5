@@ -841,6 +841,18 @@ description = "Observe every worktree and long-lived branch as typed evidence, a
 # EVIDENCE AS DATA: repository-state/v1, verdicts as booleans, never console prose.
 run = "uv run --no-sync python scripts/repo_report.py"
 
+[tasks."run:detach"]
+description = "Start a declared task in its own session, judged by runs.run_detach, and report its id"
+# F.104 (the platform's D.428, D.701): the launch is judged before it starts and recorded.
+raw_args = true
+run = "uv run --no-sync python scripts/run_detach.py"
+
+[tasks."run:watch"]
+description = "Read a detached run back by its id, judged by runs.run_watch: running, or its exit code"
+# F.104 (the platform's D.428, D.701): an id run:detach never reported is refused.
+raw_args = true
+run = "uv run --no-sync python scripts/run_watch.py"
+
 [tasks."runs:verify"]
 description = "Verify the run ledger's hash chain is intact, and record the run"
 # A BROKEN CHAIN IS REFUSED AND NOT APPENDED TO, so the break stays visible.
@@ -952,8 +964,11 @@ arg "[target]" default="dev" help="Bundle target: dev, or prod from main"
 # D.91: runs.bundle_task judges first -- a declared target, every required variable valued.
 # F.48: before that, every weakening the deploy carries since its target's release base is
 # judged by runs.test_weakening; each step stops the task on failure, so nothing deploys.
+# F.63: then runs.freeze_exception judges the release candidate, so a frozen release changes
+# only by a declared, unexpired exception whose artifact digests match.
 run = [
   'uv run --no-sync python scripts/weakening.py "${usage_target}"',
+  'uv run --no-sync python scripts/freeze_exception.py',
   'uv run --no-sync python scripts/bundle.py deploy "${usage_target}"',
 ]
 
@@ -966,9 +981,12 @@ arg "<job>" help="Job key in the bundle, e.g. assignment_02_etl"
 arg "[target]" default="dev" help="Bundle target"
 '''
 # D.91: judged by runs.bundle_task before the job starts, as bundle:deploy is.
+# C.20: first, the staged sources are judged by runs.source_approval, so a run over an
+# unapproved or unstaged source never starts.
 # D.31: only once the job succeeded, the live grants are judged by runs.authorization_matrix;
 # each step stops the task on failure, so a run whose grants drifted fails here.
 run = [
+  'uv run --no-sync python scripts/source_approval_run.py "${usage_target}"',
   'uv run --no-sync python scripts/bundle.py run "${usage_job?}" "${usage_target}"',
   'uv run --no-sync python scripts/security_matrix_run.py "${usage_target}"',
 ]
@@ -1348,6 +1366,8 @@ description = "Store a repository secret the project declares, its value read fr
 # D.526: the name must be one contracts/secrets.toml declares, judged by policies/runs/secrets_set;
 # the value arrives on stdin, never as an argument, and nothing printed carries it.
 raw_args = true
+# F.115: mise reads no stdin for a task unless raw is set, so the value never arrived.
+raw = true
 run = "uv run --no-sync python scripts/secrets_set.py"
 
 # --- Repository configuration -------------------------------------------------

@@ -1,0 +1,56 @@
+{
+  "ids": [
+    "report-grain/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how report_published joins and labels its rows.",
+    "properties": {
+      "contract": {
+        "const": "report-grain/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "error_on": {
+        "minLength": 1,
+        "title": "Error On",
+        "type": "string"
+      },
+      "join": {
+        "minLength": 1,
+        "title": "Join",
+        "type": "string"
+      },
+      "key": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Key",
+        "type": "array"
+      },
+      "publications_per_snapshot": {
+        "title": "Publications Per Snapshot",
+        "type": "integer"
+      },
+      "statuses": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Statuses",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "join",
+      "key",
+      "statuses",
+      "error_on",
+      "publications_per_snapshot"
+    ],
+    "title": "ReportGrain",
+    "type": "object"
+  }
+}

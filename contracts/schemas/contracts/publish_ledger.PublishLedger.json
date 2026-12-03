@@ -1,0 +1,63 @@
+{
+  "ids": [
+    "publish-ledger/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the publish ledger and its fault recovery.",
+    "properties": {
+      "authority": {
+        "minLength": 1,
+        "title": "Authority",
+        "type": "string"
+      },
+      "contract": {
+        "const": "publish-ledger/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "failed_probe": {
+        "minLength": 1,
+        "title": "Failed Probe",
+        "type": "string"
+      },
+      "failed_refresh": {
+        "minLength": 1,
+        "title": "Failed Refresh",
+        "type": "string"
+      },
+      "first_state": {
+        "minLength": 1,
+        "title": "First State",
+        "type": "string"
+      },
+      "missing_row": {
+        "minLength": 1,
+        "title": "Missing Row",
+        "type": "string"
+      },
+      "republish": {
+        "minLength": 1,
+        "title": "Republish",
+        "type": "string"
+      },
+      "unprobed": {
+        "minLength": 1,
+        "title": "Unprobed",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "authority",
+      "first_state",
+      "missing_row",
+      "unprobed",
+      "republish",
+      "failed_probe",
+      "failed_refresh"
+    ],
+    "title": "PublishLedger",
+    "type": "object"
+  }
+}

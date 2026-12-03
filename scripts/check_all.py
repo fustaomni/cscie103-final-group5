@@ -125,6 +125,13 @@ class GateReport(Contract):
 # Databricks auth, or it is slow enough that including it would train people to
 # bypass the hook. Both make a gate that belongs in CI, where a bypass is caught.
 GATES: tuple[GateSpec, ...] = (
+    # DONE MEANS OWNED AND EVIDENCED (F.116, GOV-003): runs.definition_of_done over the plan.
+    GateSpec(
+        name="definition of done",
+        command=("uv", "run", "python", "scripts/definition_of_done.py"),
+        runs_in_hooks=False,
+        timeout_seconds=300.0,
+    ),
     # MATERIAL JOINS, ENFORCED (C.19, SRC-008): every material join keeps its declared type,
     # unmatched policy and row rule. CI judges the real declaration; canaries run in the test gate.
     GateSpec(
@@ -247,10 +254,247 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # SOURCE APPROVAL, ENFORCED (F.103): C.16's pair asked of every path this branch changes, so
     # ingestion code for an unapproved source cannot merge. Offline and quick; CI runs it too.
+    # EXPECTED COVERAGE, ENFORCED (step, B.34): a frozen, versioned profile built once from the
+    # training period, changed only by a reviewed PR, recomputing the past to 0 rows (COV-001).
+    # SNAPSHOT MANIFEST, ENFORCED (F.30, INT-004): one manifest per batch, read by version; a
+    # stale snapshot is never published. Offline and quick; CI runs it too.
+    GateSpec(
+        name="course submission",
+        command=("uv", "run", "python", "scripts/course_submission.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="snapshot manifest",
+        command=("uv", "run", "python", "scripts/snapshot_manifest.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="availability cutoffs",
+        command=("uv", "run", "python", "scripts/availability_cutoffs.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="as-of features",
+        command=("uv", "run", "python", "scripts/as_of_features.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="forecast eligibility",
+        command=("uv", "run", "python", "scripts/forecast_eligibility.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # ADMISSION COMPLETENESS, ENFORCED (B.33, ING-008): one frozen listing per run; an
+    # admission-incomplete batch is never published. Offline and quick; CI runs it too.
+    GateSpec(
+        name="admission completeness",
+        command=("uv", "run", "python", "scripts/admission_completeness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="numbered materialization",
+        command=("uv", "run", "python", "scripts/numbered_materialization.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE PLATFORM'S GATES, PORTED (F.104): each declared held in contracts/enforcement-points.toml.
+    GateSpec(
+        name="git spawns",
+        command=("uv", "run", "python", "scripts/git_spawn_audit.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="lineage audit",
+        command=("uv", "run", "python", "scripts/lineage_audit.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="contracts gate",
+        command=("uv", "run", "python", "scripts/contracts_gate.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="bundle names",
+        command=("uv", "run", "python", "scripts/bundle_names.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # EVERY RUBRIC LINE IS JUDGED IN A DECLARED STATE (F.118, GOV-005): runs.rubric_acceptance.
+    GateSpec(
+        name="rubric acceptance",
+        command=("uv", "run", "python", "scripts/rubric_acceptance.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # A REGISTERED RUN IS REPRODUCIBLE (E.14, ML-004): runs.model_reproducibility.
+    GateSpec(
+        name="model reproducibility",
+        command=("uv", "run", "python", "scripts/model_reproducibility.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # ONE FORECAST PER TARGET HOUR, BOUND TO THE CHAMPION (E.16, ML-006): runs.scoring_binding.
+    GateSpec(
+        name="scoring binding",
+        command=("uv", "run", "python", "scripts/scoring_binding.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # EVERY ACTUAL AND EVERY FORECAST IS REPORTED (B.41, PUB-001): runs.report_grain.
+    GateSpec(
+        name="report grain",
+        command=("uv", "run", "python", "scripts/report_grain.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE FIRST ACCEPTED FORECAST IS KEPT (E.17, ML-007): runs.forecast_acceptance.
+    GateSpec(
+        name="forecast acceptance",
+        command=("uv", "run", "python", "scripts/forecast_acceptance.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # ONLY MATCHED PAIRS ARE SCORED (E.18, ML-008): runs.matched_evaluation.
+    GateSpec(
+        name="matched evaluation",
+        command=("uv", "run", "python", "scripts/matched_evaluation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # A CHALLENGER WINS ONLY ON VALIDATION EVIDENCE (E.15, ML-005): runs.model_promotion.
+    GateSpec(
+        name="model promotion",
+        command=("uv", "run", "python", "scripts/model_promotion.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # SPLIT BY TIME, BEATEN BY A SEASONAL NAIVE BASELINE (E.13, ML-003): runs.temporal_split.
+    GateSpec(
+        name="temporal split",
+        command=("uv", "run", "python", "scripts/temporal_split.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="load-bearing order",
+        command=("uv", "run", "python", "scripts/load_bearing_order.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="onboarding",
+        command=("uv", "run", "python", "scripts/onboarding.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE COORDINATOR AND EVERY ROLE ARE RECORDED (G.4): runs.group over contracts/group.toml.
+    GateSpec(
+        name="group record",
+        command=("uv", "run", "python", "scripts/group_record.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # RECORD IDENTITY, ENFORCED (B.21, ING-004): one id per record from bronze on, rescued data
+    # stops its batch, a violation is one keyed row. Offline and quick; CI runs it too.
+    GateSpec(
+        name="record identity",
+        command=("uv", "run", "python", "scripts/record_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # VIOLATION QUARANTINE, ENFORCED (B.26, SLV-002): one keyed violation row per record and
+    # rule; a replay changes nothing. Offline and quick; CI runs it too.
+    GateSpec(
+        name="violation quarantine",
+        command=("uv", "run", "python", "scripts/violation_quarantine.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="record dispositions",
+        command=("uv", "run", "python", "scripts/record_dispositions.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="correction winner",
+        command=("uv", "run", "python", "scripts/correction_winner.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="architecture diagram",
+        command=("uv", "run", "python", "scripts/architecture_diagram.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="canonical grain",
+        command=("uv", "run", "python", "scripts/canonical_grain.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="merge correctness",
+        command=("uv", "run", "python", "scripts/merge_correctness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # THE EXTENDED PRODUCT ADDS A TABLE, NEVER ALTERS ONE (B.39, GLD-004): runs.extended_gold.
+    GateSpec(
+        name="extended gold",
+        command=("uv", "run", "python", "scripts/extended_gold.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # PRICES ARE NON-ADDITIVE (B.38, GLD-003): runs.price_policy over contracts/price-policy.toml.
+    GateSpec(
+        name="price policy",
+        command=("uv", "run", "python", "scripts/price_policy.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # QUALITY ROUTING, ENFORCED (B.25, SLV-001): one disposition per rule, a backstop that fails
+    # the job on an escaped row. Offline and quick; CI runs it too.
+    GateSpec(
+        name="quality routing",
+        command=("uv", "run", "python", "scripts/quality_routing.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="expected coverage",
+        command=("uv", "run", "python", "scripts/expected_coverage.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="source approval",
         command=("uv", "run", "python", "scripts/source_approval_gate.py"),
         runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    # NO MEMBER NAMED (A.25): every tracked file asked of runs.no_names against a denylist held
+    # only as a CI secret and an untracked local file; CI without the denylist fails closed.
+    GateSpec(
+        name="names",
+        command=("uv", "run", "python", "scripts/no_names.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    # GOLD SURVIVES RE-RUNS AND REPLAYS (B.40, GLD-005): runs.gold_robustness over its declaration.
+    GateSpec(
+        name="gold robustness",
+        command=("uv", "run", "python", "scripts/gold_robustness.py"),
+        runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
     GateSpec(
@@ -291,6 +535,12 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # ENVIRONMENT PORTABILITY, ENFORCED (F.105): INT-006's pair asked of the bundle, so an
     # undeclared target or a hardcoded host or path cannot merge. CI runs it too.
+    GateSpec(
+        name="daily completeness",
+        command=("uv", "run", "python", "scripts/daily_completeness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="environment portability",
         command=("uv", "run", "python", "scripts/environment_portability.py"),
@@ -334,6 +584,14 @@ GATES: tuple[GateSpec, ...] = (
     # SECURITY RUBRIC, ENFORCED (step, D.22): the rubric claims the verdict its six properties
     # give, over the tested groups and two users. CI judges the real declaration; its canaries
     # run in the test gate.
+    # FIRST PUBLICATION, ENFORCED (step, D.18): report_published is created empty with its filter
+    # bound, checked before any grant, probed at 0 rows, and starts NOT_PROBED (SEC-003).
+    GateSpec(
+        name="first publication",
+        command=("uv", "run", "python", "scripts/first_publication.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="security rubric",
         command=("uv", "run", "python", "scripts/security_rubric.py"),
@@ -362,6 +620,14 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="dashboard publish",
         command=("uv", "run", "python", "scripts/dashboard_publish.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # RUN COORDINATION, ENFORCED (step, F.34): 1 concurrent run per job plus queueing, heavy runs
+    # by 20:30 ET, DELAYED and QUOTA_BLOCKED reported, priority never preemption (INT-008).
+    GateSpec(
+        name="run coordination",
+        command=("uv", "run", "python", "scripts/run_coordination.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -424,6 +690,38 @@ GATES: tuple[GateSpec, ...] = (
     # STORAGE LAYOUT, ENFORCED (step, B.24): staging, monitored and checkpoint paths are exclusive
     # to the pipeline and tests use the CI catalog. CI judges the real declaration; its canaries
     # run in the test gate.
+    # INCREMENTAL STREAMS, ENFORCED (step, B.28): seven availableNow streams, one checkpoint each,
+    # writing by MERGE in foreachBatch, proven five ways (SLV-004).
+    GateSpec(
+        name="incremental streams",
+        command=("uv", "run", "python", "scripts/incremental_streams.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="stream offsets",
+        command=("uv", "run", "python", "scripts/stream_offsets.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="benchmark correctness",
+        command=("uv", "run", "python", "scripts/benchmark_correctness.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="current state conservation",
+        command=("uv", "run", "python", "scripts/current_state_conservation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="batch outcomes",
+        command=("uv", "run", "python", "scripts/batch_outcomes.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="storage layout",
         command=("uv", "run", "python", "scripts/storage_layout.py"),
@@ -441,6 +739,12 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="schema migration",
         command=("uv", "run", "python", "scripts/schema_migration.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="freeze exception",
+        command=("uv", "run", "python", "scripts/freeze_exception.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -513,8 +817,64 @@ GATES: tuple[GateSpec, ...] = (
     # FILE IDENTITY, ENFORCED (step, B.17): a payload is content-addressed, an alias adds no
     # rows, changed bytes at a known path are rejected, and nothing is overwritten (ING-001).
     GateSpec(
+        name="admission validation",
+        command=("uv", "run", "python", "scripts/admission_validation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # REPORT SNAPSHOT, ENFORCED (B.42, PUB-002): report_published holds one committed batch,
+    # verified before the commit, under one publication_id equal to its batch_id.
+    GateSpec(
+        name="report snapshot",
+        command=("uv", "run", "python", "scripts/report_snapshot.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # STAGING VALIDATION, ENFORCED (B.43, PUB-003): a staging attempt is published only on an
+    # all-true verdict row bound to its manifest, fingerprints and security hash.
+    GateSpec(
+        name="staging validation",
+        command=("uv", "run", "python", "scripts/staging_validation.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # DASHBOARD DATASETS, ENFORCED (D.19, BI-001): every dataset reads only report_published
+    # through saved, parameterized SQL, and the dashboard has exactly six named charts.
+    GateSpec(
+        name="dashboard datasets",
+        command=("uv", "run", "python", "scripts/dashboard_datasets.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # ROW STATUSES, ENFORCED (D.26, BI-002): every report_published row is MATCHED,
+    # PENDING_ACTUAL or NO_FORECAST, and its error is computed only on MATCHED rows.
+    GateSpec(
+        name="row statuses",
+        command=("uv", "run", "python", "scripts/row_statuses.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="integration deadline",
+        command=("uv", "run", "python", "scripts/integration_deadline.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="file identity",
         command=("uv", "run", "python", "scripts/file_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="new insight",
+        command=("uv", "run", "python", "scripts/new_insight.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="idempotency",
+        command=("uv", "run", "python", "scripts/idempotency.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -525,6 +885,20 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=600.0,
         concurrent=True,
     ),
+    # SOURCE LIFECYCLE, ENFORCED (step, B.16): every Enefit source holds one approval record,
+    # and APPROVED carries its committed profile and approved schema hash (ING-010).
+    GateSpec(
+        name="result equivalence",
+        command=("uv", "run", "python", "scripts/result_equivalence.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="source lifecycle",
+        command=("uv", "run", "python", "scripts/source_lifecycle.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # NETWORK + DATABRICKS AUTH. Excluded from hooks deliberately: a pre-commit
     # that needs a live workspace blocks legitimate offline work, and a local
     # commit cannot invalidate server-side state anyway. More importantly, a hook
@@ -533,6 +907,36 @@ GATES: tuple[GateSpec, ...] = (
     # Needs the bundle, so it needs the network.
     # DAILY DEADLINE, ENFORCED (step, F.33): the daily job's timeout ends by its 11 PM ET
     # publication deadline, and every run status the deadline names is declared (OPS-003).
+    GateSpec(
+        name="security hold",
+        command=("uv", "run", "python", "scripts/security_hold.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="probe identity",
+        command=("uv", "run", "python", "scripts/probe_identity.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="publish ledger",
+        command=("uv", "run", "python", "scripts/publish_ledger.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="shared evidence",
+        command=("uv", "run", "python", "scripts/shared_evidence.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="atomic publish",
+        command=("uv", "run", "python", "scripts/atomic_publish.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="daily deadline",
         command=("uv", "run", "python", "scripts/daily_deadline.py"),
@@ -561,6 +965,14 @@ GATES: tuple[GateSpec, ...] = (
         command=("uv", "run", "python", "scripts/update_fixtures.py", "--check"),
         runs_in_hooks=False,
         timeout_seconds=600.0,
+    ),
+    # RECOVERY OBJECTIVES, ENFORCED (step, F.39): RPO one daily batch, RTO 4 hours from an empty
+    # namespace, every step timed, a skipped or reused step labelled PARTIAL RECOVERY (OPS-008).
+    GateSpec(
+        name="recovery objectives",
+        command=("uv", "run", "python", "scripts/recovery_objectives.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
     ),
     # The integration-marked tests, deselected from the hermetic `test` gate.
     GateSpec(
@@ -669,6 +1081,18 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # ROW FILTER, ENFORCED (D.17, SEC-002): the published report keeps its approved county row
     # filter. CI judges the real declaration; its canaries run in the test gate.
+    GateSpec(
+        name="rollback distinction",
+        command=("uv", "run", "python", "scripts/rollback_distinction.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="candidate listing",
+        command=("uv", "run", "python", "scripts/candidate_listing.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="row filter",
         command=("uv", "run", "python", "scripts/row_filter.py"),

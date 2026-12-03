@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MERGE_CORRECTNESS_KEY.toml
+code = "ERR_MERGE_CORRECTNESS_KEY"
+title = "The MERGE matches on the grain"
+severity = "error"

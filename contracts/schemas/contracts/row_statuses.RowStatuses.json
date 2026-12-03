@@ -1,0 +1,68 @@
+{
+  "ids": [
+    "row-statuses/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how every report_published row is statused and scored.",
+    "properties": {
+      "actuals_kept": {
+        "minLength": 1,
+        "title": "Actuals Kept",
+        "type": "string"
+      },
+      "checked_as": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Checked As",
+        "type": "array"
+      },
+      "contract": {
+        "const": "row-statuses/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "duplicate_grain_keys": {
+        "title": "Duplicate Grain Keys",
+        "type": "integer"
+      },
+      "energy_totals": {
+        "minLength": 1,
+        "title": "Energy Totals",
+        "type": "string"
+      },
+      "error_on": {
+        "minLength": 1,
+        "title": "Error On",
+        "type": "string"
+      },
+      "predictions_kept": {
+        "minLength": 1,
+        "title": "Predictions Kept",
+        "type": "string"
+      },
+      "statuses": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Statuses",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "statuses",
+      "error_on",
+      "duplicate_grain_keys",
+      "predictions_kept",
+      "actuals_kept",
+      "energy_totals",
+      "checked_as"
+    ],
+    "title": "RowStatuses",
+    "type": "object"
+  }
+}
