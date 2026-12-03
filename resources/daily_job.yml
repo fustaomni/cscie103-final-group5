@@ -56,19 +56,8 @@ resources:
             environment_version: ${var.environment_version}
             dependencies:
               - ../dist/*.whl
-      # THE DAILY DAG (F.2): fourteen stages in series, each on an entry point of the wheel; a
-      # stage that is one layer's whole work runs that layer's job entry point. secure_gold (C3)
-      # runs before any row is written to the two reader tables, and gold_energy_price (B.10)
-      # is the one task the extension adds.
-      #
-      # EVERY TASK IS TOLD ITS CATALOG AND SCHEMA. Databricks documents that a job's
-      # parameters are pushed down to every task that takes keyword arguments, and a Python
-      # wheel task with named_parameters takes them: catalog and schema then arrive as
-      # --catalog=... and --schema=..., which prosumers_pipeline.runtime reads. This job has
-      # not run yet. If the push-down did not happen, the first task would stop at once on
-      # the missing --catalog. No task writes either name. run_id names the run in the
-      # fact's lineage. admit_files is also told its manifests: one argument, several paths
-      # separated by commas.
+      # THE DAILY DAG (F.2): thirteen stages in the timeline's order, each on an entry point of
+      # the wheel; a stage that is one layer's whole work runs that layer's job entry point.
       tasks:
         - task_key: admit_files
           environment_key: pipeline
@@ -78,9 +67,6 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: bronze
-            named_parameters:
-              run_id: "{{job.run_id}}"
-              manifest: ${workspace.file_path}/contracts/source-manifest.toml
         - task_key: ingest_silver
           depends_on:
             - task_key: admit_files
@@ -91,8 +77,6 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: silver
-            named_parameters:
-              run_id: "{{job.run_id}}"
         - task_key: manifest
           depends_on:
             - task_key: ingest_silver
@@ -103,9 +87,7 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: manifest
-            named_parameters:
-              run_id: "{{job.run_id}}"
-        - task_key: quality
+        - task_key: dispositions
           depends_on:
             - task_key: manifest
           environment_key: pipeline
@@ -115,11 +97,9 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: quality
-            named_parameters:
-              run_id: "{{job.run_id}}"
         - task_key: gold_merge
           depends_on:
-            - task_key: quality
+            - task_key: dispositions
           environment_key: pipeline
           timeout_seconds: 3600
           max_retries: 1
@@ -127,9 +107,7 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: gold
-            named_parameters:
-              run_id: "{{job.run_id}}"
-        - task_key: secure_gold
+        - task_key: features
           depends_on:
             - task_key: gold_merge
           environment_key: pipeline
@@ -138,33 +116,7 @@ resources:
           min_retry_interval_millis: 300000
           python_wheel_task:
             package_name: ${bundle.name}
-            entry_point: secure_gold
-            named_parameters:
-              run_id: "{{job.run_id}}"
-        - task_key: gold_energy_price
-          depends_on:
-            - task_key: secure_gold
-          environment_key: pipeline
-          timeout_seconds: 3600
-          max_retries: 1
-          min_retry_interval_millis: 300000
-          python_wheel_task:
-            package_name: ${bundle.name}
-            entry_point: gold_energy_price
-            named_parameters:
-              run_id: "{{job.run_id}}"
-        - task_key: features
-          depends_on:
-            - task_key: gold_energy_price
-          environment_key: pipeline
-          timeout_seconds: 3600
-          max_retries: 1
-          min_retry_interval_millis: 300000
-          python_wheel_task:
-            package_name: ${bundle.name}
             entry_point: features
-            named_parameters:
-              run_id: "{{job.run_id}}"
         - task_key: score
           depends_on:
             - task_key: features
@@ -175,8 +127,6 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: scoring
-            named_parameters:
-              run_id: "{{job.run_id}}"
         - task_key: report_staging
           depends_on:
             - task_key: score
@@ -187,8 +137,6 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: report_staging
-            named_parameters:
-              run_id: "{{job.run_id}}"
         - task_key: verify
           depends_on:
             - task_key: report_staging
@@ -199,8 +147,6 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: verify
-            named_parameters:
-              run_id: "{{job.run_id}}"
         - task_key: publish
           depends_on:
             - task_key: verify
@@ -211,9 +157,7 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: publish
-            named_parameters:
-              run_id: "{{job.run_id}}"
-        - task_key: reconcile
+        - task_key: probe
           depends_on:
             - task_key: publish
           environment_key: pipeline
@@ -222,9 +166,17 @@ resources:
           min_retry_interval_millis: 300000
           python_wheel_task:
             package_name: ${bundle.name}
+            entry_point: probe
+        - task_key: reconcile
+          depends_on:
+            - task_key: probe
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
             entry_point: reconcile
-            named_parameters:
-              run_id: "{{job.run_id}}"
         - task_key: refresh
           depends_on:
             - task_key: reconcile
@@ -235,5 +187,3 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: refresh
-            named_parameters:
-              run_id: "{{job.run_id}}"

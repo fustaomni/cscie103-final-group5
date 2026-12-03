@@ -1,5 +1,7 @@
 # src/prosumers_pipeline/quality/job.py
-"""The daily job's quality task: the join checks, the quarantine count, daily completeness.
+"""The quality entry point: the join checks, the quarantine count, daily completeness.
+
+The daily job's dispositions task runs this entry point (resources/daily_job.yml).
 
 The task reads the latest silver. Reading the versions the batch manifest records for the
 run (the run consistency gate, PDF p.18 section D) is not built here: it comes with the

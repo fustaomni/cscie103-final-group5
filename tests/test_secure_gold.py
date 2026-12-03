@@ -1,5 +1,5 @@
 # tests/test_secure_gold.py
-"""Check the statements of the secure_gold task and its comparison of the grants (C3).
+"""Check the statements of the secure_gold entry point and its comparison of the grants (C3).
 
 Row filters and grants exist only in Unity Catalog, so these tests check what the task would
 issue, in which order, and how it judges the grants it reads back; no statement reaches a

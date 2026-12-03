@@ -1,11 +1,14 @@
 # src/prosumers_pipeline/runtime.py
-"""What every task of the daily job reads before it does its work.
+"""What every entry point of the pipeline reads before it does its work.
 
-Databricks documents that a Python wheel task receives its parameters as keyword arguments,
-and that a job's parameters are pushed down to such a task: the job's catalog and schema then
-arrive as --catalog=... and --schema=... (resources/daily_job.yml). The job has not run yet.
-Nothing in the package writes a catalog or a schema name: every table name and every volume
-path is built here from those two values.
+Each entry point takes its catalog and schema as --catalog=... and --schema=.... Nothing in
+the package writes a catalog or a schema name: every table name and every volume path is
+built here from those two values.
+
+resources/daily_job.yml declares catalog and schema as parameters of the job and gives its
+tasks no parameters of their own. Whether a task started that way receives the two values
+has not been run. The parameters of each task, and the checkpoints volume the two streams
+write to, are not declared in resources/ yet: that wiring is a later change.
 
 The three group names are parameters as well. Their defaults are the plan's account groups.
 A run that passes other names is a stand-in run: the same statements, issued for other groups.

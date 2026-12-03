@@ -29,8 +29,6 @@ HELD: Answer = {
     "c.dev_x_prosumers": [{"principal": "readers", "privileges": ["USE_SCHEMA", "SELECT"]}],
     "c.dev_x_prosumers.raw": [{"principal": "readers", "privileges": ["READ_VOLUME"]}],
     "c.dev_x_prosumers.audit": [{"principal": "readers", "privileges": ["READ_VOLUME"]}],
-    # The checkpoints volume carries no grant: only the job's own identity reads and writes it.
-    "c.dev_x_prosumers.checkpoints": [],
 }
 INTRUDER: dict[str, object] = {"principal": "account users", "privileges": ["SELECT"]}
 

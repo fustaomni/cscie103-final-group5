@@ -1,8 +1,11 @@
 # src/prosumers_pipeline/gold/secure.py
-"""Reader access: the row filter, its binding and the per-table grants, in one job task (C3).
+"""Reader access: the row filter, its binding and the per-table grants, in one entry point (C3).
 
-secure_gold runs right after gold_merge has created the tables and filled dim_county, and
-before any row is written to the two reader tables. Its statements, in this order:
+No task of the daily job runs secure_gold yet: contracts/job-dag.toml declares thirteen tasks
+and this is not one of them. It is written to run right after gold_merge has created the
+tables and filled dim_county, and before any row is written to the two reader tables. Until
+it has run in a schema, verify stops there, because no row filter is bound to
+report_published. Its statements, in this order:
 
 1. CREATE OR REPLACE the filter function.
 2. Bind it to report_published and to gold_energy_price_hourly on the column county.
@@ -12,8 +15,8 @@ Then it reads every privilege the two reader groups hold on the tables and views
 schema, granted on the object or inherited, and stops on a grant that is missing from the two
 reader tables or present anywhere else.
 
-Every statement can be repeated, so the task runs every day. It never revokes and never drops
-the function. It stops at its first refused statement: Spark raises, and the task ends there.
+Every statement can be repeated, so it can run every day. It never revokes and never drops
+the function. It stops at its first refused statement: Spark raises, and the run ends there.
 
 The three group names are parameters (runtime.Groups). With the defaults they are the plan's
 account groups. A stand-in run passes other names and issues the same statements for them.
@@ -177,7 +180,7 @@ def secure_gold(spark: SparkSession, names: Names, groups: Groups) -> GrantFindi
 
 
 def main() -> None:
-    """The secure_gold task of the daily job."""
+    """The secure_gold entry point. No task of the daily job runs it yet."""
     spark, known = session(), settings()
     secure_gold(spark, known.names, known.groups)
     log(f"reader access is as Table 11 describes for {known.groups.readers}")

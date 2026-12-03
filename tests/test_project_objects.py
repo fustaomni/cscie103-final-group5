@@ -29,13 +29,12 @@ class _Bundle(Reading):
 
 
 def test_resources_are_named_for_the_project() -> None:
-    """The schema and its raw, audit and checkpoints volumes are keyed by the schema name."""
+    """The schema and its raw and audit volumes are keyed by the project's schema name."""
     schema = load(ROOT).default_schema
     text = RESOURCES.read_text(encoding="utf-8")
     declared = from_document(_Bundle, yaml.safe_load(text)).resources
     assert set(declared.schemas) == {schema}, declared.schemas
-    expected = {f"{schema}_raw", f"{schema}_audit", f"{schema}_checkpoints"}
-    assert set(declared.volumes) == expected, declared.volumes
+    assert set(declared.volumes) == {f"{schema}_raw", f"{schema}_audit"}, declared.volumes
     assert "assignment_01" not in text, RESOURCES
 
 

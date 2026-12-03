@@ -123,7 +123,10 @@ def check_totals(spark: SparkSession, names: Names) -> None:
 
 
 def main() -> None:
-    """The gold_energy_price task of the daily job: the MERGE, then the total check."""
+    """The gold_energy_price entry point: the MERGE, then the total check.
+
+    No task of the daily job runs it yet; B.10 adds that one task in its own pull request.
+    """
     spark, known = session(), settings()
     counts = merge_extension(spark, known.names)
     check_totals(spark, known.names)
