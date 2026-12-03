@@ -68,7 +68,10 @@ class MergeCounts:
 
     @property
     def unchanged(self) -> bool:
-        """True when the MERGE wrote nothing."""
+        """True when the MERGE inserted, updated and deleted no row.
+
+        Delta can still rewrite data files and commit a new table version on such a run.
+        """
         return (self.inserted, self.updated, self.deleted) == (0, 0, 0)
 
 

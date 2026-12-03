@@ -55,7 +55,7 @@ def _fact(spark: SparkSession, names: Names) -> list[tuple[object, ...]]:
 
 
 def test_an_unchanged_rerun_merges_zero_inserts_and_zero_updates(spark: SparkSession) -> None:
-    """Check the first MERGE's rows and prices, then that a rerun writes nothing."""
+    """Check the first MERGE's rows and prices, then that a rerun changes no row."""
     with lakehouse.schema(spark) as names:
         lakehouse.prepare_gold(spark, names)
         _train(spark, names, [lakehouse.train_row(n, 10.0 + n) for n in range(3)])

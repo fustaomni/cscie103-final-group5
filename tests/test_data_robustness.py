@@ -75,7 +75,7 @@ def test_every_data_layer_proof_holds_with_counts_before_and_after(
         loaded = _run(spark, names, tmp_path)
         assert (loaded[TRAIN.silver], loaded[FACT], loaded[EXTENSION]) == (3, 3, 3), loaded
 
-        # Proof 1: a rerun of day N changes no count and writes nothing to gold.
+        # Proof 1: a rerun of day N changes no count and no row of gold.
         rerun = _run(spark, names, tmp_path)
         assert rerun == loaded | {"fact_writes": 0, "extension_writes": 0}, rerun
 

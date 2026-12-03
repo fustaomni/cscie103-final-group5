@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS fact_energy_hourly (
   source_row_count INT COMMENT 'Silver train rows summed into the row. Expected: 1.',
   max_data_block_id INT COMMENT 'Highest data_block_id among those rows.',
   origin_manifest_id STRING COMMENT 'Manifest of the run that last wrote the row.',
-  row_hash BIGINT COMMENT 'Hash of the measures. MERGE updates a matched row only when the hashes differ.'
+  row_hash BIGINT COMMENT 'Hash of the measures. MERGE updates a matched row when this hash or max_data_block_id differs.'
 )
 USING DELTA
 COMMENT 'Actual hourly energy per segment and direction, with hourly electricity and daily gas prices.';

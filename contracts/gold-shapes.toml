@@ -101,7 +101,7 @@ name = "row_hash"
 type = "BIGINT"
 role = "audit"
 basis = "plan"
-definition = "Hash of the measure columns. The MERGE updates a matched row only when the incoming and stored hashes differ."
+definition = "Hash of the measure columns. The MERGE updates a matched row when its row_hash or its max_data_block_id differs from the incoming row's."
 
 [[fact.measures]]
 name = "energy_kwh"
