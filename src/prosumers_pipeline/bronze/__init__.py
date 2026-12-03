@@ -77,8 +77,8 @@ def _conforms(raw: Mapping[str, str], columns: Mapping[str, str]) -> bool:
     return known and all(_parses(raw.get(name, ""), kind) for name, kind in columns.items())
 
 
-def ingest(source: SourceFile, *, loaded_at: datetime) -> tuple[str, tuple[BronzeRow, ...]]:
-    """The source's bronze table and its rows, each with its lineage; a malformed row is rescued."""
+def ingest(source: SourceFile, *, when: datetime) -> tuple[str, tuple[BronzeRow, ...]]:
+    """The source's bronze table and rows, each loaded at `when`; a malformed row is rescued."""
     table = table_for(source.staged.path)
     rows: list[BronzeRow] = []
     for raw in source.staged.rows:
@@ -88,7 +88,7 @@ def ingest(source: SourceFile, *, loaded_at: datetime) -> tuple[str, tuple[Bronz
                 values={} if malformed else dict(raw),
                 source_file=source.staged.path,
                 source_modified_at=source.staged.modified_at,
-                loaded_at=loaded_at,
+                loaded_at=when,
                 source_sha256=source.sha256,
                 rescued_data=dict(raw) if malformed else None,
             )

@@ -33,7 +33,7 @@ def test_every_source_lands_in_its_own_bronze_table_with_its_lineage() -> None:
     """B.3: each of the seven sources lands in its own table; each row names file, digest, load."""
     tables: set[str] = set()
     for name in nonempty(tuple(bronze.SOURCES)):
-        table, rows = bronze.ingest(_source(name, ROWS), loaded_at=LOADED)
+        table, rows = bronze.ingest(_source(name, ROWS), when=LOADED)
         tables.add(table)
         expected = (f"/Volumes/catalog/schema/raw/{name}", f"sha-of-{name}", LOADED)
         for row in nonempty(rows):
@@ -43,16 +43,16 @@ def test_every_source_lands_in_its_own_bronze_table_with_its_lineage() -> None:
 
 def test_bronze_rows_equal_the_admitted_file_rows_per_source() -> None:
     """B.3: for every source, the bronze rows are exactly as many as the admitted file holds."""
-    for count, name in enumerate(nonempty(tuple(bronze.SOURCES)), start=1):
+    for count, name in nonempty(tuple(enumerate(bronze.SOURCES, start=1))):
         staged = tuple({"row_id": str(index)} for index in range(count))
-        _, rows = bronze.ingest(_source(name, staged), loaded_at=LOADED)
+        _, rows = bronze.ingest(_source(name, staged), when=LOADED)
         assert len(rows) == count, name
 
 
 def test_a_malformed_row_is_kept_in_rescued_data_with_its_file_metadata() -> None:
     """B.3: a row off its declared types is kept whole in rescued_data, with its file lineage."""
     bad = {"row_id": "not-a-number"}
-    _, rows = bronze.ingest(_source("train.csv", (*ROWS, bad)), loaded_at=LOADED)
+    _, rows = bronze.ingest(_source("train.csv", (*ROWS, bad)), when=LOADED)
     assert len(rows) == len(ROWS) + 1, rows
     (kept,) = [row for row in rows if row.rescued_data is not None]
     assert kept.rescued_data == bad, kept
