@@ -4240,6 +4240,46 @@ title = "A retry of the same publication is a no-op"
 severity = "error"
 
 [[problems]]
+code = "ERR_VIEWER_IDS_MERGED"
+title = "The four batch IDs are kept apart and never merged"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_HELD"
+title = "While a batch is held nothing is served"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_QUERYABLE"
+title = "Under a security hold nothing is currently queryable"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_CURRENCY"
+title = "Viewer currency is judged against the currently queryable batch"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_UNAVAILABLE"
+title = "No queryable batch shows UNAVAILABLE, never current or verified"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_HOLD"
+title = "Any security hold fails security acceptance whatever a cache shows"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_EVIDENCE"
+title = "Viewer evidence is the schedule run history and the session publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_ROLLBACK"
+title = "A rollback is a new publication with its own verification"
+severity = "error"
+
+[[problems]]
 code = "ERR_SHARED_EVIDENCE_ALLOWLIST"
 title = "The exporter writes only the allowlisted fields"
 severity = "error"
@@ -4257,6 +4297,51 @@ severity = "error"
 [[problems]]
 code = "ERR_SHARED_EVIDENCE_COUNTY"
 title = "No county identifier or value reaches the shared level"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_LEVELS"
+title = "Evidence has two levels, shared and restricted"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_LOCATION"
+title = "The shared level lives in repo docs/evidence/ with no login"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_SHARED"
+title = "The shared level holds only allowlisted rows and salted commitments"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_RESTRICTED"
+title = "Each user's per-county result sits in a Volume readable only by that user's group"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_COUNTY"
+title = "No per-county value enters the repo"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_EXPORT"
+title = "Each export lists generated_by, executed_as, classification and readers, reviewed"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_TRACE"
+title = "A teammate who did not write the evaluator traces it from the shared level alone"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_HOLD"
+title = "The security-hold trace shows PUBLISHED and SECURITY_HOLD, never VERIFIED"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_OUTCOME"
+title = "A batch outcome is six separate fields, never one SUCCESS"
 severity = "error"
 
 [[problems]]
