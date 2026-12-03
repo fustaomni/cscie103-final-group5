@@ -3,8 +3,8 @@
 
 The fact holds one silver train row per key, with the hour's electricity price and the day's
 gas prices. The MERGE inserts a new key, updates a key whose row_hash (a hash of its
-measures) changed, and deletes a key the run's silver no longer has. An unchanged rerun
-therefore inserts 0, updates 0 and deletes 0.
+measures) or whose highest block changed, and deletes a key the run's silver no longer has.
+An unchanged rerun therefore inserts 0, updates 0 and deletes 0.
 
 The fact is not an aggregate: silver has one row per fact key, so SUM(target) adds exactly
 one row. A SUM would hide a duplicate, so the MERGE first proves silver holds one row per key.
@@ -158,9 +158,11 @@ def fact_rows(spark: SparkSession, names: Names, manifest_id: str) -> DataFrame:
 def merge_fact(spark: SparkSession, names: Names, manifest_id: str) -> MergeCounts:
     """Bring the fact to what silver holds now, and report what the MERGE wrote.
 
-    A matched row is updated only when its row_hash differs, so a higher block that leaves
-    the measures unchanged does not rewrite the row: max_data_block_id is the highest block
-    as of the row's last write.
+    A matched row is updated when its row_hash or its max_data_block_id differs. A higher
+    block that leaves the measures unchanged therefore still moves the row's block, so
+    max_data_block_id is the highest block among the silver rows summed into the row, as
+    gold-shapes.toml defines it. A row whose measures and block are both unchanged is left
+    as it is.
     """
     fact = names.table(FACT)
     before = last_version(spark, fact)
@@ -173,7 +175,10 @@ def merge_fact(spark: SparkSession, names: Names, manifest_id: str) -> MergeCoun
             " AND ".join(f"f.{name} = s.{name}" for name in KEY),
         )
         .whenMatchedUpdate(
-            condition="NOT (f.row_hash <=> s.row_hash)",
+            condition=(
+                "NOT (f.row_hash <=> s.row_hash) "
+                "OR NOT (f.max_data_block_id <=> s.max_data_block_id)"
+            ),
             set={name: f"s.{name}" for name in changed},
         )
         .whenNotMatchedInsert(values={name: f"s.{name}" for name in FACT_COLUMNS})

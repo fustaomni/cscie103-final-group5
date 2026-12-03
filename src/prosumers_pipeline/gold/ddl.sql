@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS fact_energy_hourly (
   gas_price_low_eur_mwh DOUBLE COMMENT 'Lowest gas price of the day, EUR/MWh. NULL where the source has no price.',
   gas_price_high_eur_mwh DOUBLE COMMENT 'Highest gas price of the day, EUR/MWh. NULL where the source has no price.',
   source_row_count INT COMMENT 'Silver train rows summed into the row. Expected: 1.',
-  max_data_block_id INT COMMENT 'Highest data_block_id among those rows, as of the last write of this row.',
+  max_data_block_id INT COMMENT 'Highest data_block_id among those rows.',
   origin_manifest_id STRING COMMENT 'Manifest of the run that last wrote the row.',
   row_hash BIGINT COMMENT 'Hash of the measures. MERGE updates a matched row only when the hashes differ.'
 )

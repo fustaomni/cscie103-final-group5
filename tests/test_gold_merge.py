@@ -101,15 +101,18 @@ def test_a_correction_updates_the_total_and_a_retry_changes_nothing(spark: Spark
             (3, 50.0, 1, "m2"),
         ]
         assert merge_fact(spark, names, "m4").unchanged
-        # A higher block that leaves the measures as they were does not rewrite the row.
-        _train(spark, names, [corrected | {BLOCK: 3}, record_b])
-        assert merge_fact(spark, names, "m5").unchanged
-        assert _fact(spark, names)[0][5:] == (2, "m3")
+        # A higher block that leaves the measures as they were still moves the row's block:
+        # the column is the highest block among the rows summed (gold-shapes.toml).
+        raised = corrected | {BLOCK: 3}
+        _train(spark, names, [raised, record_b])
+        assert merge_fact(spark, names, "m5") == MergeCounts(0, 1, 0)
+        assert _fact(spark, names)[0][5:] == (3, "m5")
+        assert merge_fact(spark, names, "m5 again").unchanged
         # A key silver no longer has leaves the fact.
-        _train(spark, names, [corrected])
+        _train(spark, names, [raised])
         assert merge_fact(spark, names, "m6") == MergeCounts(0, 0, 1)
         # Two silver rows for one key would be summed into one fact row: the MERGE stops.
-        lakehouse.insert(spark, names.table(TRAIN.silver), [corrected | {"row_id": 99}])
+        lakehouse.insert(spark, names.table(TRAIN.silver), [raised | {"row_id": 99}])
         with pytest.raises(DuplicateKeyError, match="silver_train"):
             merge_fact(spark, names, "m7")
 
