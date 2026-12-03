@@ -1,0 +1,59 @@
+{
+  "ids": [
+    "atomic-publish/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how report_published changes and is retried.",
+    "properties": {
+      "commit": {
+        "minLength": 1,
+        "title": "Commit",
+        "type": "string"
+      },
+      "contract": {
+        "const": "atomic-publish/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "fallback": {
+        "minLength": 1,
+        "title": "Fallback",
+        "type": "string"
+      },
+      "forbidden": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Forbidden",
+        "type": "array"
+      },
+      "primary": {
+        "minLength": 1,
+        "title": "Primary",
+        "type": "string"
+      },
+      "recheck": {
+        "minLength": 1,
+        "title": "Recheck",
+        "type": "string"
+      },
+      "retry": {
+        "minLength": 1,
+        "title": "Retry",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "commit",
+      "recheck",
+      "primary",
+      "fallback",
+      "forbidden",
+      "retry"
+    ],
+    "title": "AtomicPublish",
+    "type": "object"
+  }
+}

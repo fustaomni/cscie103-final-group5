@@ -3980,6 +3980,36 @@ title = "The report holds only the latest committed batch"
 severity = "error"
 
 [[problems]]
+code = "ERR_INTEGRATION_DEADLINE_TIME"
+title = "The integration gate closes at 19:00"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_ZONE"
+title = "The integration gate is kept in America/New_York time"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_ARTIFACTS"
+title = "Every required artifact is named before the gate"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_RECORD"
+title = "Each run record stores its commit, model version and query hashes"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_CUTOFF"
+title = "Every artifact predates the run that uses it"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_LATE"
+title = "An artifact that arrives late is first used by the next run"
+severity = "error"
+
+[[problems]]
 code = "ERR_REPORT_SNAPSHOT_MODEL_VERSION"
 title = "A NULL origin_model_version marks only a NO_FORECAST row"
 severity = "error"
@@ -3987,6 +4017,36 @@ severity = "error"
 [[problems]]
 code = "ERR_REPORT_SNAPSHOT_PUBLICATION"
 title = "Each snapshot's publication_id equals its batch_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_STATISTIC"
+title = "The insight is a within-hour Spearman correlation"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_FRAMING"
+title = "The insight is framed as descriptive, never causal"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_INTERVAL"
+title = "Its interval is a 95% day-block bootstrap"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_REPRODUCED"
+title = "The insight is reproduced from its saved query and batch_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_EXTENSION"
+title = "The extension is the next-day imbalance risk"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_GOLD_TABLES"
+title = "The extension adds exactly one gold table"
 severity = "error"
 
 [[problems]]
@@ -4115,8 +4175,333 @@ title = "Corrections to old dates still land in gold"
 severity = "error"
 
 [[problems]]
+code = "ERR_RESULT_EQUIVALENCE_PROOF"
+title = "Equality is proven by EXCEPT ALL in both directions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_COLUMNS"
+title = "The proof compares key, values, status and lineage"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_METADATA"
+title = "Metadata is checked apart from the business columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_FINGERPRINT"
+title = "The fingerprint is a diagnostic, never the proof"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_NULLS"
+title = "The fingerprint keeps nulls"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_ZONE"
+title = "The fingerprint reads time in UTC"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_DECLARED"
 title = "Each batch manifest declares feature_cutoff_block and reporting_cutoff_block"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_COMMIT"
+title = "The report is published in one atomic Delta commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_RECHECK"
+title = "A re-check just before the commit finds every bound input unchanged"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_PRIMARY"
+title = "The primary publish is CREATE OR REPLACE TABLE AS SELECT"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_FALLBACK"
+title = "The fallback is a MERGE on the grain key"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_FORBIDDEN"
+title = "A publish never drops then creates, and never removes the filter"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_RETRY"
+title = "A retry of the same publication is a no-op"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_MERGED"
+title = "The four batch IDs are kept apart and never merged"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_HELD"
+title = "While a batch is held nothing is served"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_QUERYABLE"
+title = "Under a security hold nothing is currently queryable"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_CURRENCY"
+title = "Viewer currency is judged against the currently queryable batch"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_UNAVAILABLE"
+title = "No queryable batch shows UNAVAILABLE, never current or verified"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_HOLD"
+title = "Any security hold fails security acceptance whatever a cache shows"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_EVIDENCE"
+title = "Viewer evidence is the schedule run history and the session publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_ROLLBACK"
+title = "A rollback is a new publication with its own verification"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_ALLOWLIST"
+title = "The exporter writes only the allowlisted fields"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_OTHER_FIELDS"
+title = "Every field outside the allowlist is dropped"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_RAW_PROBE"
+title = "Raw probe rows and per-county counts stay at the restricted level"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_COUNTY"
+title = "No county identifier or value reaches the shared level"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_LEVELS"
+title = "Evidence has two levels, shared and restricted"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_LOCATION"
+title = "The shared level lives in repo docs/evidence/ with no login"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_SHARED"
+title = "The shared level holds only allowlisted rows and salted commitments"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_RESTRICTED"
+title = "Each user's per-county result sits in a Volume readable only by that user's group"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_COUNTY"
+title = "No per-county value enters the repo"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_EXPORT"
+title = "Each export lists generated_by, executed_as, classification and readers, reviewed"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_TRACE"
+title = "A teammate who did not write the evaluator traces it from the shared level alone"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_HOLD"
+title = "The security-hold trace shows PUBLISHED and SECURITY_HOLD, never VERIFIED"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_OUTCOME"
+title = "A batch outcome is six separate fields, never one SUCCESS"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_COMMITMENT"
+title = "Each result is shared as a salted SHA-256 commitment"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_RECOMPUTE"
+title = "An authorized reviewer recomputes the commitment from its statement_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_SCHEMA"
+title = "The shared file's schema differs from the allowlist by nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_CAPTURE"
+title = "Each security query runs through the Statement Execution API as the test user"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_RECORD"
+title = "The canonical record is written at once to the restricted Volume"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_FIELDS"
+title = "The record names the statement, executor, warehouse, publication, policy and rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_ROWS"
+title = "Result rows are in a fixed order and typed JSON, each carrying its publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_HASH"
+title = "The commitment is SHA-256 of the salt and the canonical record"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_SHARED"
+title = "The shared level holds only the commitment"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_REVIEW"
+title = "The reviewer recomputes the commitment and matches the statement in query history"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_SUPPLIED"
+title = "An arbitrary supplied hash is never accepted"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_AUTHORITY"
+title = "The ledger holds at most one authoritative row per publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_FIRST_STATE"
+title = "The publish task writes PUBLISHED and NOT_PROBED right after the commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_MISSING_ROW"
+title = "The next run inserts a ledger row a crash left missing"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_UNPROBED"
+title = "A NOT_PROBED batch is probed before any new work"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_REPUBLISH"
+title = "A published batch is never published again"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_PROBE"
+title = "A failed probe leaves the batch PUBLISHED on SECURITY_HOLD"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_REFRESH"
+title = "A failed refresh leaves the batch PUBLISHED and REFRESH_INCOMPLETE"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_TIMING"
+title = "The probe runs right after the publish commit, before reconcile_run"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_PRINCIPAL"
+title = "Each region's probe runs as its own service principal"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_QUERY"
+title = "Both probes run the same publication_id, county, COUNT(*) query"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_ISOLATION"
+title = "The Harju probe sees only Harju and the other probe only the rest"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_COUNTS"
+title = "Each probe's counts equal the staged counts for its group"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_FAILURE"
+title = "A failed probe revokes SELECT from both groups and records SECURITY_HOLD"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_MANUAL"
+title = "A pending manual check is never reported verified"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_ENTRY"
+title = "A failed probe revokes SELECT and records its reason and window"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_REMEDIATION"
+title = "Remediation is a pull request whose seven cases pass on prosumers_ci"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_REVERIFY"
+title = "Re-verification re-grants SELECT to the two probe principals only"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_FAILED_REVERIFY"
+title = "A failed re-verification revokes again and keeps the schedule paused"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_RESTORE"
+title = "Access is restored only by the bundle's grants and both users' rerun"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_REPLACEMENT"
+title = "A successful replacement job alone never restores access"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_TRANSITIONS"
+title = "Every transition is logged with its reason, operator and evidence"
 severity = "error"
 
 [[problems]]

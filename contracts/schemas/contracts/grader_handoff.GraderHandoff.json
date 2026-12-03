@@ -1,0 +1,75 @@
+{
+  "ids": [
+    "grader-handoff/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the grader evidence handoff.",
+    "properties": {
+      "batch_outcome": {
+        "minLength": 1,
+        "title": "Batch Outcome",
+        "type": "string"
+      },
+      "contract": {
+        "const": "grader-handoff/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "county_values": {
+        "minLength": 1,
+        "title": "County Values",
+        "type": "string"
+      },
+      "export_listing": {
+        "minLength": 1,
+        "title": "Export Listing",
+        "type": "string"
+      },
+      "hold_trace": {
+        "minLength": 1,
+        "title": "Hold Trace",
+        "type": "string"
+      },
+      "independent_trace": {
+        "minLength": 1,
+        "title": "Independent Trace",
+        "type": "string"
+      },
+      "levels": {
+        "minLength": 1,
+        "title": "Levels",
+        "type": "string"
+      },
+      "restricted_level": {
+        "minLength": 1,
+        "title": "Restricted Level",
+        "type": "string"
+      },
+      "shared_contents": {
+        "minLength": 1,
+        "title": "Shared Contents",
+        "type": "string"
+      },
+      "shared_location": {
+        "minLength": 1,
+        "title": "Shared Location",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "levels",
+      "shared_location",
+      "shared_contents",
+      "restricted_level",
+      "county_values",
+      "export_listing",
+      "independent_trace",
+      "hold_trace",
+      "batch_outcome"
+    ],
+    "title": "GraderHandoff",
+    "type": "object"
+  }
+}

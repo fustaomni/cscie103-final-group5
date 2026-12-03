@@ -1,0 +1,59 @@
+{
+  "ids": [
+    "result-equivalence/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a published result is proven equal.",
+    "properties": {
+      "compared_columns": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Compared Columns",
+        "type": "array"
+      },
+      "contract": {
+        "const": "result-equivalence/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "fingerprint": {
+        "minLength": 1,
+        "title": "Fingerprint",
+        "type": "string"
+      },
+      "fingerprint_nulls": {
+        "minLength": 1,
+        "title": "Fingerprint Nulls",
+        "type": "string"
+      },
+      "fingerprint_zone": {
+        "minLength": 1,
+        "title": "Fingerprint Zone",
+        "type": "string"
+      },
+      "metadata": {
+        "minLength": 1,
+        "title": "Metadata",
+        "type": "string"
+      },
+      "proof": {
+        "minLength": 1,
+        "title": "Proof",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "proof",
+      "compared_columns",
+      "metadata",
+      "fingerprint",
+      "fingerprint_nulls",
+      "fingerprint_zone"
+    ],
+    "title": "ResultEquivalence",
+    "type": "object"
+  }
+}
