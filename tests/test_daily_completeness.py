@@ -12,6 +12,10 @@ from prosumers_pipeline.gold.tables import COMPLETENESS
 from prosumers_pipeline.quality.completeness import COMPLETE, INCOMPLETE, write_completeness
 from prosumers_pipeline.sources import TRAIN
 
+# These tests start a local Spark session and write Delta tables, which takes minutes. The
+# default run leaves them out, as it leaves out the integration tests: uv run pytest -m spark
+pytestmark = pytest.mark.spark
+
 
 @pytest.fixture(scope="module")
 def spark() -> SparkSession:

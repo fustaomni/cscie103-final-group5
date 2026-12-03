@@ -25,6 +25,10 @@ from prosumers_pipeline.gold.tables import EXTENSION, GOLD_TABLES
 from prosumers_pipeline.runtime import Names
 from prosumers_pipeline.sources import BLOCK, ELECTRICITY_PRICES, TRAIN
 
+# These tests start a local Spark session and write Delta tables, which takes minutes. The
+# default run leaves them out, as it leaves out the integration tests: uv run pytest -m spark
+pytestmark = pytest.mark.spark
+
 
 @pytest.fixture(scope="module")
 def spark() -> SparkSession:

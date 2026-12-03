@@ -48,6 +48,10 @@ from prosumers_pipeline.sources import (
     Source,
 )
 
+# These tests start a local Spark session and write Delta tables, which takes minutes. The
+# default run leaves them out, as it leaves out the integration tests: uv run pytest -m spark
+pytestmark = pytest.mark.spark
+
 # The columns of train.csv, in the file's order.
 HEADER = (
     "county",

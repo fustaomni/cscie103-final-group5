@@ -42,6 +42,10 @@ from prosumers_pipeline.gold.tables import (
 from prosumers_pipeline.runtime import Names
 from prosumers_pipeline.sources import TRAIN
 
+# These tests start a local Spark session and write Delta tables, which takes minutes. The
+# default run leaves them out, as it leaves out the integration tests: uv run pytest -m spark
+pytestmark = pytest.mark.spark
+
 # The forecast day: the day after the last day of made-up actuals.
 FORECAST_HOUR = 24 + 5
 

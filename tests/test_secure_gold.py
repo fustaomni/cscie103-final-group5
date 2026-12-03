@@ -36,6 +36,10 @@ from prosumers_pipeline.gold.tables import (
 )
 from prosumers_pipeline.runtime import Groups, Names, settings
 
+# These tests start a local Spark session and write Delta tables, which takes minutes. The
+# default run leaves them out, as it leaves out the integration tests: uv run pytest -m spark
+pytestmark = pytest.mark.spark
+
 NAMES = Names("cscie103_final_group5", "prosumers")
 PLAN_GROUPS = Groups()
 STAND_INS = Groups("zz_standin_harju", "zz_standin_other", "zz_standin_operators")

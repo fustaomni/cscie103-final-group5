@@ -210,6 +210,7 @@ testpaths = ["tests"]
 # MARKERS ARE REGISTERED, AND UNREGISTERED ONES ARE AN ERROR.
 markers = [
   "integration: requires network and Databricks credentials; excluded from the default run",
+  "spark: runs a local Spark session with Delta tables, minutes per file; excluded from the default run, run with -m spark",
   "acceptance: drives the real gateway in a sandboxed copy of this repository, faults at the OS boundary",
 ]
 
@@ -225,7 +226,7 @@ markers = [
 # -m not integration the default run is HERMETIC: `test` sits in check:offline
 #                    behind the pre-push hook, and a hook needing credentials is
 #                    a hook people bypass. CI runs the integration gate.
-addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not integration"]
+addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not integration and not spark"]
 
 # An xfail that PASSES is a failure. Otherwise a fixed bug leaves its xfail in
 # place forever and the suite reports success for a test asserting nothing.

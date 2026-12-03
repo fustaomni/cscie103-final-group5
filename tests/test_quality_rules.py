@@ -19,6 +19,10 @@ from prosumers_pipeline.runtime import Names
 from prosumers_pipeline.silver.delta_stream import run_silver_stream
 from prosumers_pipeline.sources import CORRUPT, QUARANTINE, SOURCE_FILE_SHA256, TRAIN
 
+# These tests start a local Spark session and write Delta tables, which takes minutes. The
+# default run leaves them out, as it leaves out the integration tests: uv run pytest -m spark
+pytestmark = pytest.mark.spark
+
 # One row per rule that is applied to a single row.
 BROKEN = {
     "malformed_row": {CORRUPT: "0,0,1,5.0,1"},

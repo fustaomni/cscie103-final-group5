@@ -18,6 +18,10 @@ from prosumers_pipeline.quality import joins
 from prosumers_pipeline.quality.joins import JoinCheckError, check_joins
 from prosumers_pipeline.sources import ELECTRICITY_PRICES, GAS_PRICES, TRAIN
 
+# These tests start a local Spark session and write Delta tables, which takes minutes. The
+# default run leaves them out, as it leaves out the integration tests: uv run pytest -m spark
+pytestmark = pytest.mark.spark
+
 # The hour the Estonian clock skips in spring 2022, counted from the first made-up hour.
 SPRING_GAP = int((datetime(2022, 3, 27, 3) - lakehouse.FIRST_HOUR).total_seconds() // 3600)
 
