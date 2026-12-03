@@ -80,6 +80,7 @@ points = [
   { package = "runs.idempotency", kind = "gate", name = "idempotency" },
   { package = "runs.identity_smoke", kind = "gate", name = "identity smoke" },
   { package = "runs.viewer_ids", kind = "gate", name = "viewer ids" },
+  { package = "runs.refresh_verdict", kind = "gate", name = "refresh verdict" },
   { package = "runs.readme", kind = "gate", name = "readme" },
   { package = "runs.refresh_runs", kind = "gate", name = "refresh runs" },
   { package = "runs.dashboard_publish", kind = "gate", name = "dashboard publish" },

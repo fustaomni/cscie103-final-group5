@@ -527,6 +527,12 @@ GATES: tuple[GateSpec, ...] = (
     # IDENTITY SMOKE, ENFORCED (D.65): INT-007's pair asked of the committed identities, so an
     # identity with no probe, or one beyond the matrix, cannot merge. CI runs it too.
     GateSpec(
+        name="refresh verdict",
+        command=("uv", "run", "python", "scripts/refresh_verdict.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="viewer ids",
         command=("uv", "run", "python", "scripts/viewer_ids.py"),
         runs_in_hooks=False,
