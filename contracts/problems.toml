@@ -4280,6 +4280,36 @@ title = "A rollback is a new publication with its own verification"
 severity = "error"
 
 [[problems]]
+code = "ERR_REFRESH_VERDICT_FOLDED"
+title = "Daily refresh and recovery are two verdicts, never folded"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_ON_TIME"
+title = "On time means both viewers are fresh by the 11:30 PM refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_CATCH_UP"
+title = "A late viewer is recovered only by a successful 06:30 catch-up"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_ATTEMPT"
+title = "A schedule is only an attempt, never evidence of a refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_REWRITTEN"
+title = "published_at and the deadlines are never rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_ACCEPTANCE"
+title = "The BI item passes only with data, security and refresh on three unattended runs"
+severity = "error"
+
+[[problems]]
 code = "ERR_SHARED_EVIDENCE_ALLOWLIST"
 title = "The exporter writes only the allowlisted fields"
 severity = "error"
