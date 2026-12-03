@@ -63,6 +63,6 @@ deny contains denial if {
 	some n in input.obligation_plan.strays
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("the mapping names obligation %d, which the order does not hold", [n]),
+		"message": $"the mapping names obligation {n}, which the order does not hold",
 	}
 }
