@@ -1,0 +1,66 @@
+# contracts/mutations/d30.toml
+# The daily refresh and recovery verdicts are gated before merge (D.30): each half of the gate
+# and each rule of runs.refresh_verdict is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/refresh_verdict.py"),'
+after = 'command=("uv", "run", "python", "scripts/refresh_verdict_unwired.py"),'
+killers = ["tests/test_bi_006_pre.py::test_the_refresh_verdict_gate_runs_in_ci"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/refresh_verdict.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_bi_006_pre.py::test_a_change_breaking_bi_006_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/refresh_verdict.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_bi_006_pre.py::test_a_malformed_refresh_verdict_declaration_fails_closed"]
+
+[[mutants]]
+id = "folded-unchecked"
+file = "policies/runs/refresh_verdict/refresh_verdict.rego"
+before = 'v.verdicts != "DAILY_REFRESH_AND_RECOVERY_NEVER_FOLDED"'
+after = 'v.verdicts == "never"'
+killers = ["tests/test_bi_006_pre.py::test_each_bi_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "on-time-unchecked"
+file = "policies/runs/refresh_verdict/refresh_verdict.rego"
+before = 'v.on_time != "BOTH_VIEWERS_FRESH_BY_THE_2330_REFRESH"'
+after = 'v.on_time == "never"'
+killers = ["tests/test_bi_006_pre.py::test_each_bi_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "catch-up-unchecked"
+file = "policies/runs/refresh_verdict/refresh_verdict.rego"
+before = 'v.late_recovery != "ONLY_AFTER_A_SUCCESSFUL_0630_CATCH_UP"'
+after = 'v.late_recovery == "never"'
+killers = ["tests/test_bi_006_pre.py::test_each_bi_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "attempt-unchecked"
+file = "policies/runs/refresh_verdict/refresh_verdict.rego"
+before = 'v.schedule != "AN_ATTEMPT_NOT_EVIDENCE"'
+after = 'v.schedule == "never"'
+killers = ["tests/test_bi_006_pre.py::test_each_bi_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "rewritten-unchecked"
+file = "policies/runs/refresh_verdict/refresh_verdict.rego"
+before = 'v.timestamps != "NEVER_REWRITTEN"'
+after = 'v.timestamps == "never"'
+killers = ["tests/test_bi_006_pre.py::test_a_change_breaking_bi_006_is_refused_before_merge"]
+
+[[mutants]]
+id = "acceptance-unchecked"
+file = "policies/runs/refresh_verdict/refresh_verdict.rego"
+before = 'v.acceptance != "DATA_SECURITY_AND_REFRESH_ON_THREE_UNATTENDED_RUNS"'
+after = 'v.acceptance == "never"'
+killers = ["tests/test_bi_006_pre.py::test_each_bi_006_rule_refuses_its_own_breach"]

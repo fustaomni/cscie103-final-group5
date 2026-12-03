@@ -1,0 +1,38 @@
+# contracts/mutations/f76.toml
+# GOV-003 is verified for release (F.76): each half of the release check and of the shared
+# release verdict is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/definition_of_done_rel.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_gov_003_rel.py::test_a_release_without_the_gov_003_verdict_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/definition_of_done_rel.py"
+before = '        return _unjudged(f"the release of {tag} cannot be verified: {failure}")'
+after = '        return 0'
+killers = ["tests/test_gov_003_rel.py::test_a_release_with_no_verified_record_fails_closed"]
+
+[[mutants]]
+id = "commit-unbound"
+file = "scripts/definition_of_done_rel.py"
+before = '        commit=released.evidence.commit,'
+after = '        commit="unknown",'
+killers = ["tests/test_gov_003_rel.py::test_a_release_holding_gov_003_records_its_verdict"]
+
+[[mutants]]
+id = "unverified-accepted"
+file = "scripts/release_verdict.py"
+before = '    if not record.verified:'
+after = '    if False:'
+killers = ["tests/test_gov_003_rel.py::test_a_release_with_no_verified_record_fails_closed"]
+
+[[mutants]]
+id = "verdict-unwritten"
+file = "scripts/release_verdict.py"
+before = '    target.write_text(verdict.model_dump_json(indent=2) + "\n", encoding="utf-8")'
+after = '    target.touch()'
+killers = ["tests/test_gov_003_rel.py::test_a_release_holding_gov_003_records_its_verdict"]

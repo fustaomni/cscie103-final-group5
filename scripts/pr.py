@@ -1014,9 +1014,12 @@ def merge_when_green(number: int | None = None) -> MergeResult | None:
     there with HTTP 405, and the outcome observed is the merge commit the queue lands.
     """
     if not wait_for_checks_to_register(time.monotonic() + CHECKS_APPEAR_TIMEOUT, *_named(number)):
-        raise SystemExit(f"no checks registered within {CHECKS_APPEAR_TIMEOUT}s")
-    # AN APP'S CHECK IS NOT THE GATE (F.111): a head with no gate run gets one dispatched.
-    dispatch_head_gate(number)
+        # A DROPPED EVENT REGISTERS NOTHING (F.123): a head with no check at all is the one most
+        # in need of the gate, so it is dispatched there at once rather than given up on.
+        dispatch_head_gate(number, grace=0.0)
+    else:
+        # AN APP'S CHECK IS NOT THE GATE (F.111): a head with no gate run gets one dispatched.
+        dispatch_head_gate(number)
 
     observed = wait_for_checks(time.monotonic() + CHECKS_COMPLETE_TIMEOUT, *_named(number))
     if observed.is_terminal:

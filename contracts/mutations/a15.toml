@@ -1,0 +1,24 @@
+# contracts/mutations/a15.toml
+# Bronze admits a staged file as rows that carry their lineage (A.15): each half of the
+# pipeline code is broken, one mutant at a time, and each is killed by the proof that sees it.
+
+[[mutants]]
+id = "lineage-dropped"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = '            source_file=staged.path,'
+after = '            source_file="",'
+killers = ["tests/test_bronze.py::test_every_admitted_row_carries_its_source_file_and_load_time"]
+
+[[mutants]]
+id = "load-time-dropped"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = '            loaded_at=loaded_at,'
+after = '            loaded_at=staged.modified_at,'
+killers = ["tests/test_bronze.py::test_every_admitted_row_carries_its_source_file_and_load_time"]
+
+[[mutants]]
+id = "row-duplicated"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = '        for row in staged.rows'
+after = '        for row in (*staged.rows, *staged.rows[:1])'
+killers = ["tests/test_bronze.py::test_the_row_count_equals_the_admitted_file_rows"]
