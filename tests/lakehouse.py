@@ -23,7 +23,7 @@ from pathlib import Path
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as fn
 
-from prosumers_pipeline.bronze.ingest import create_bronze, sha256_of
+from prosumers_pipeline.bronze.stream import create_bronze, sha256_of
 from prosumers_pipeline.gold.fact import write_dimensions
 from prosumers_pipeline.gold.tables import create_gold, create_predictions
 from prosumers_pipeline.runtime import Names

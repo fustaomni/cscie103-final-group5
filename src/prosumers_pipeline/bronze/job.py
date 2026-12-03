@@ -3,12 +3,12 @@
 
 Each source has its own landing folder, its own bronze table and its own checkpoint. A file
 that brings rows is checked against the manifests the task is given before anything of its
-batch is appended (bronze/ingest.py).
+batch is appended (bronze/stream.py).
 """
 
 from __future__ import annotations
 
-from prosumers_pipeline.bronze.ingest import listed_files, run_bronze_stream
+from prosumers_pipeline.bronze.stream import listed_files, run_bronze_stream
 from prosumers_pipeline.runtime import log, session, settings
 from prosumers_pipeline.sources import SOURCES
 

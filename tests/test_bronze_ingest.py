@@ -26,7 +26,7 @@ from pyspark.sql import SparkSession
 
 from nonvacuous import nonempty
 from prosumers_pipeline import sources
-from prosumers_pipeline.bronze.ingest import (
+from prosumers_pipeline.bronze.stream import (
     LINEAGE,
     RefusedFileError,
     admit,

@@ -1,4 +1,4 @@
-# src/prosumers_pipeline/bronze/ingest.py
+# src/prosumers_pipeline/bronze/stream.py
 """Bronze: one row per line of a source file, as text, with the file's identity (A.15, B.3).
 
 admit() reads one staged CSV and adds its lineage (A.15). The bronze stream (B.3) does the
