@@ -253,8 +253,8 @@ branch = "feature/bronze-seven"
 done_when = [
   { kind = "proof", test = "tests/test_bronze.py::test_every_source_lands_in_its_own_bronze_table_with_its_lineage" },
   { kind = "proof", test = "tests/test_bronze.py::test_bronze_rows_equal_the_admitted_file_rows_per_source" },
-  { kind = "proof", test = "tests/test_bronze.py::test_a_malformed_row_keeps_its_raw_line_and_file_metadata" },
-  { kind = "proof", test = "tests/test_bronze.py::test_a_file_whose_header_differs_is_refused" },
+  { kind = "proof", test = "tests/test_bronze_ingest.py::test_a_malformed_row_keeps_its_raw_line_and_file_metadata" },
+  { kind = "proof", test = "tests/test_bronze_ingest.py::test_a_file_whose_header_differs_is_refused" },
 ]
 [[steps]]
 id = "B.4"

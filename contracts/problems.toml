@@ -4240,6 +4240,76 @@ title = "A retry of the same publication is a no-op"
 severity = "error"
 
 [[problems]]
+code = "ERR_VIEWER_IDS_MERGED"
+title = "The four batch IDs are kept apart and never merged"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_HELD"
+title = "While a batch is held nothing is served"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_QUERYABLE"
+title = "Under a security hold nothing is currently queryable"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_CURRENCY"
+title = "Viewer currency is judged against the currently queryable batch"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_UNAVAILABLE"
+title = "No queryable batch shows UNAVAILABLE, never current or verified"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_HOLD"
+title = "Any security hold fails security acceptance whatever a cache shows"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_EVIDENCE"
+title = "Viewer evidence is the schedule run history and the session publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_ROLLBACK"
+title = "A rollback is a new publication with its own verification"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_FOLDED"
+title = "Daily refresh and recovery are two verdicts, never folded"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_ON_TIME"
+title = "On time means both viewers are fresh by the 11:30 PM refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_CATCH_UP"
+title = "A late viewer is recovered only by a successful 06:30 catch-up"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_ATTEMPT"
+title = "A schedule is only an attempt, never evidence of a refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_REWRITTEN"
+title = "published_at and the deadlines are never rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_ACCEPTANCE"
+title = "The BI item passes only with data, security and refresh on three unattended runs"
+severity = "error"
+
+[[problems]]
 code = "ERR_SHARED_EVIDENCE_ALLOWLIST"
 title = "The exporter writes only the allowlisted fields"
 severity = "error"
@@ -4260,6 +4330,51 @@ title = "No county identifier or value reaches the shared level"
 severity = "error"
 
 [[problems]]
+code = "ERR_GRADER_HANDOFF_LEVELS"
+title = "Evidence has two levels, shared and restricted"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_LOCATION"
+title = "The shared level lives in repo docs/evidence/ with no login"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_SHARED"
+title = "The shared level holds only allowlisted rows and salted commitments"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_RESTRICTED"
+title = "Each user's per-county result sits in a Volume readable only by that user's group"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_COUNTY"
+title = "No per-county value enters the repo"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_EXPORT"
+title = "Each export lists generated_by, executed_as, classification and readers, reviewed"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_TRACE"
+title = "A teammate who did not write the evaluator traces it from the shared level alone"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_HOLD"
+title = "The security-hold trace shows PUBLISHED and SECURITY_HOLD, never VERIFIED"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_OUTCOME"
+title = "A batch outcome is six separate fields, never one SUCCESS"
+severity = "error"
+
+[[problems]]
 code = "ERR_SHARED_EVIDENCE_COMMITMENT"
 title = "Each result is shared as a salted SHA-256 commitment"
 severity = "error"
@@ -4272,6 +4387,46 @@ severity = "error"
 [[problems]]
 code = "ERR_SHARED_EVIDENCE_SCHEMA"
 title = "The shared file's schema differs from the allowlist by nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_CAPTURE"
+title = "Each security query runs through the Statement Execution API as the test user"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_RECORD"
+title = "The canonical record is written at once to the restricted Volume"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_FIELDS"
+title = "The record names the statement, executor, warehouse, publication, policy and rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_ROWS"
+title = "Result rows are in a fixed order and typed JSON, each carrying its publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_HASH"
+title = "The commitment is SHA-256 of the salt and the canonical record"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_SHARED"
+title = "The shared level holds only the commitment"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_REVIEW"
+title = "The reviewer recomputes the commitment and matches the statement in query history"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_SUPPLIED"
+title = "An arbitrary supplied hash is never accepted"
 severity = "error"
 
 [[problems]]
