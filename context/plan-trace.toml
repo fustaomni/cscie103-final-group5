@@ -59,6 +59,7 @@ candidates = [
   { source = "TEAM", ref = "2026-12-01 parallel worktree:refresh refused: cannot lock ref refs/remotes/origin/develop is at X but expected Y", text = "Three worktree refreshes run in parallel failed when two fetches updated origin/develop at once and git's compare-and-swap refused the loser; run one after another they passed, and F.113 waits only on held lock files", maps_to = ["F.120"] },
   { source = "TEAM", ref = "2026-12-02 load-bearing tally and contract scope", text = "The team asks that the count of obligations meeting all six checks come from code, and that pipeline code naming no contract be refused before merge by the existing GOV-001 gate", maps_to = ["F.121", "F.122"] },
   { source = "TEAM", ref = "2026-12-02 pull requests left ungated by a dropped event", text = "The team asks that a pull request whose pull_request event is dropped still gets its gate run on its head, with no manual step", maps_to = ["F.123"] },
+  { source = "TEAM", ref = "2026-12-02 plan holds coding steps only", text = "plan:status counted presentation, deck, meeting log, rating emails, design documents, access checks by each member and workspace invitations as steps beside code, so 35 steps stood in progress that no pipeline change could ever complete and the plan's state could not be decided by code alone. Plan steps are for coding: non-coding deliverables are retired as decisions with their reason, and a gate refuses a live step whose completion needs a person.", maps_to = ["F.124"] },
 ]
 
 [[sources]]
