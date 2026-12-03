@@ -63,7 +63,9 @@ def _recorded_everywhere(role: str) -> None:
     for system in observed.systems:
         cited = [r for r in observed.records if r.role == role and r.platform == system]
         assert cited, (role, system)
-        assert all(r.outcome == "satisfied" and r.run_id.isdigit() for r in cited), cited
+        for record in nonempty(cited):
+            assert record.outcome == "satisfied", record
+            assert record.run_id.isdigit(), record
     decision, said = onboarding.judge(observed)
     assert decision.action == "proceed", said
 

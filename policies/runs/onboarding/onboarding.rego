@@ -12,7 +12,7 @@ deny contains denial if {
 	some role in input.onboarding.roles
 	some system in input.onboarding.systems
 	not is_recorded(role, system)
-	said := sprintf("%s is not recorded onboarded on %s", [role, system])
+	said := $"{role} is not recorded onboarded on {system}"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
 
@@ -28,11 +28,6 @@ deny contains denial if {
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
 
-is_recorded(role, system) if {
-	some record in input.onboarding.records
-	record.role == role
-	record.platform == system
-}
 
 # METADATA
 # title: A role is recorded onboarded only by a satisfied nix:contract run
@@ -55,4 +50,10 @@ deny contains denial if {
 	record[field] == ""
 	said := sprintf("%s is recorded onboarded without its %s", [record.role, field])
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
+}
+
+is_recorded(role, system) if {
+	some record in input.onboarding.records
+	record.role == role
+	record.platform == system
 }

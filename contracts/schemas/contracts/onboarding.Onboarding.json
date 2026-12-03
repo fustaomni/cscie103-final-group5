@@ -50,6 +50,22 @@
         },
         "title": "Records",
         "type": "array"
+      },
+      "roles": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Roles",
+        "type": "array"
+      },
+      "systems": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Systems",
+        "type": "array"
       }
     },
     "required": [
