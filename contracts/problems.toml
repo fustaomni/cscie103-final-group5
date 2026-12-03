@@ -4260,6 +4260,51 @@ title = "No county identifier or value reaches the shared level"
 severity = "error"
 
 [[problems]]
+code = "ERR_GRADER_HANDOFF_LEVELS"
+title = "Evidence has two levels, shared and restricted"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_LOCATION"
+title = "The shared level lives in repo docs/evidence/ with no login"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_SHARED"
+title = "The shared level holds only allowlisted rows and salted commitments"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_RESTRICTED"
+title = "Each user's per-county result sits in a Volume readable only by that user's group"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_COUNTY"
+title = "No per-county value enters the repo"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_EXPORT"
+title = "Each export lists generated_by, executed_as, classification and readers, reviewed"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_TRACE"
+title = "A teammate who did not write the evaluator traces it from the shared level alone"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_HOLD"
+title = "The security-hold trace shows PUBLISHED and SECURITY_HOLD, never VERIFIED"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_OUTCOME"
+title = "A batch outcome is six separate fields, never one SUCCESS"
+severity = "error"
+
+[[problems]]
 code = "ERR_SHARED_EVIDENCE_COMMITMENT"
 title = "Each result is shared as a salted SHA-256 commitment"
 severity = "error"
