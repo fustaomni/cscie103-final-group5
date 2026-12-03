@@ -1,5 +1,8 @@
 # src/prosumers_pipeline/quality/completeness.py
-"""ops_daily_completeness: one row per local date that has rows (B.6, simplified by A1).
+"""ops_daily_completeness: one row per local date that has rows (B.6, in a simpler form).
+
+The plan's B.6 asks for four statuses, PROVISIONAL, COMPLETE, CORRECTED and FAILED. This
+module writes two, COMPLETE and INCOMPLETE, so it does not complete B.6.
 
 For each date: the number of (segment, direction, hour) slots expected, the number that carry
 a target, and a status. Expected is 24 times the number of segment and direction pairs that

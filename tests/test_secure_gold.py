@@ -1,5 +1,5 @@
 # tests/test_secure_gold.py
-"""Check the statements of the secure_gold entry point and its comparison of the grants (C3).
+"""Check the statements of the secure_gold entry point and its comparison of the grants.
 
 Row filters and grants exist only in Unity Catalog, so these tests check what the task would
 issue, in which order, and how it judges the grants it reads back; no statement reaches a
@@ -86,7 +86,7 @@ def test_the_filter_shows_harju_to_one_group_and_the_rest_to_the_other() -> None
 
 
 def test_the_grant_check_finds_a_missing_grant_and_a_grant_anywhere_else() -> None:
-    """Check the comparison with Table 11: clean, missing, on the fact, on a view, inherited."""
+    """Check the comparison of the grants: clean, missing, on the fact, on a view, inherited."""
     expected = [
         (group, table, "SELECT") for group in PLAN_GROUPS.readers for table in READER_TABLES
     ]
@@ -98,7 +98,7 @@ def test_the_grant_check_finds_a_missing_grant_and_a_grant_anywhere_else() -> No
         extra = (PLAN_GROUPS.harju, elsewhere, "SELECT")
         found = compare_grants([*expected, extra], PLAN_GROUPS)
         assert (found.missing, found.extra, found.clean) == ((), (extra,), False), found
-    # MODIFY on a reader table is a grant Table 11 does not give.
+    # MODIFY on a reader table is a grant a reader is not meant to hold.
     modify = (PLAN_GROUPS.other, REPORT_PUBLISHED, "MODIFY")
     assert compare_grants([*expected, modify], PLAN_GROUPS).extra == (modify,)
     assert EXTENSION in READER_TABLES and REPORT_PUBLISHED in READER_TABLES

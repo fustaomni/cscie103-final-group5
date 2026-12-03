@@ -1,5 +1,5 @@
 # src/prosumers_pipeline/gold/secure.py
-"""Reader access: the row filter, its binding and the per-table grants, in one entry point (C3).
+"""Reader access: the row filter, its binding and the per-table grants, in one entry point.
 
 No task of the daily job runs secure_gold yet: contracts/job-dag.toml declares thirteen tasks
 and this is not one of them. It is written to run right after gold_merge has created the
@@ -38,7 +38,7 @@ FILTER_COLUMN = "county"
 
 
 class SecureGoldError(Exception):
-    """secure_gold cannot leave the reader tables in the state Table 11 describes."""
+    """secure_gold cannot leave the reader groups with SELECT on the two reader tables only."""
 
 
 @dataclass(frozen=True)
@@ -121,7 +121,7 @@ def statements(names: Names, groups: Groups, harju_county: int) -> tuple[str, ..
 
 
 def compare_grants(held: Iterable[tuple[str, str, str]], groups: Groups) -> GrantFindings:
-    """Compare the privileges the reader groups hold with Table 11.
+    """Compare the privileges the reader groups hold with the intended grants.
 
     held lists (group, table or view, privilege) for every privilege a reader group holds in
     the schema. Each group must hold SELECT on the two reader tables and nothing else.
@@ -158,7 +158,7 @@ def held_grants(spark: SparkSession, names: Names, groups: Groups) -> list[tuple
 
 
 def secure_gold(spark: SparkSession, names: Names, groups: Groups) -> GrantFindings:
-    """Issue the task's statements, then check the reader groups' grants against Table 11.
+    """Issue the task's statements, then check the reader groups' grants against the intended ones.
 
     The run's own identity must be an operator from the first run: a MERGE into a filtered
     table acts only on the rows its writer can see, so a writer outside the operators group
@@ -173,7 +173,7 @@ def secure_gold(spark: SparkSession, names: Names, groups: Groups) -> GrantFindi
     findings = compare_grants(held_grants(spark, names, groups), groups)
     if not findings.clean:
         raise SecureGoldError(
-            f"reader grants differ from Table 11: missing {findings.missing}, "
+            f"reader grants differ from the intended ones: missing {findings.missing}, "
             f"extra {findings.extra}"
         )
     return findings
@@ -183,4 +183,4 @@ def main() -> None:
     """The secure_gold entry point. No task of the daily job runs it yet."""
     spark, known = session(), settings()
     secure_gold(spark, known.names, known.groups)
-    log(f"reader access is as Table 11 describes for {known.groups.readers}")
+    log(f"reader access is as intended for {known.groups.readers}: the two reader tables only")

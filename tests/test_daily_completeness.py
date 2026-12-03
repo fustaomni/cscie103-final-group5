@@ -1,5 +1,5 @@
 # tests/test_daily_completeness.py
-"""Check ops_daily_completeness: one row per date that has rows (B.6, simplified by A1)."""
+"""Check ops_daily_completeness: one row per date that has rows (B.6, in a simpler form)."""
 
 from __future__ import annotations
 

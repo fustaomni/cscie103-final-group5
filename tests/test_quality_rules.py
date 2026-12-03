@@ -19,7 +19,7 @@ from prosumers_pipeline.runtime import Names
 from prosumers_pipeline.silver.delta_stream import run_silver_stream
 from prosumers_pipeline.sources import CORRUPT, QUARANTINE, SOURCE_FILE_SHA256, TRAIN
 
-# One row per rule of Table 8 that is applied to a single row, in the table's order.
+# One row per rule that is applied to a single row.
 BROKEN = {
     "malformed_row": {CORRUPT: "0,0,1,5.0,1"},
     "key_not_readable": {"county": "north"},

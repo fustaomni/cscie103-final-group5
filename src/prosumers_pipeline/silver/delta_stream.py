@@ -341,8 +341,8 @@ def reset_silver(
     gone.
 
     The tables stay, with their constraints. The rebuilt quarantine follows the new split of
-    bronze into batches, so its rows can differ from the old ones as Section 6 of the plan
-    describes; the keys in conflict, and their blocks, are the same.
+    bronze into batches, so its rows can differ from the old ones; the keys in conflict, and
+    their blocks, are the same.
     """
     folder = Path(checkpoint)
     if already_removed:

@@ -4,9 +4,9 @@
 One declaration per source is read by bronze (the file's ordered columns, for the header
 check), by the silver stream (the casts, the key, the rules) and by the tests.
 
-The types and keys of the six sources other than train are the ones the amended plan's
-Table 9 states from the files. Their source contracts (C.4) are not merged; when one lands,
-its declaration here follows it.
+The types and keys of the six sources other than train are declared here. Their source
+contracts (C.4) are in contracts/sources/. This module has not been compared with them line
+by line; where the two disagree, the contract is right and this module is to be corrected.
 """
 
 from __future__ import annotations

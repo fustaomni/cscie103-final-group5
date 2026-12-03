@@ -3,7 +3,7 @@
 
 One test runs the proofs in order on train, from bronze through silver into the fact and the
 extension, and records the row counts of every layer before and after each proof.
-Proof 8, the schema change, is dropped by amendment A1.
+Proof 8, the schema change with a full rerun, is not covered here.
 """
 
 from __future__ import annotations

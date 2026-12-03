@@ -25,7 +25,7 @@ EXTENSION = "gold_energy_price_hourly"
 PREDICTIONS = "predictions"
 COMPLETENESS = "ops_daily_completeness"
 GOLD_TABLES = (FACT, DIM_COUNTY, DIM_PRODUCT_TYPE, DIM_DATE, REPORT_PUBLISHED, EXTENSION)
-# The two tables a reader may query (Table 11 of the amended plan).
+# The two tables a reader may query.
 READER_TABLES = (EXTENSION, REPORT_PUBLISHED)
 
 # The version of contracts/gold-shapes.toml this code writes. report_published records the

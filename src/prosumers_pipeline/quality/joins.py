@@ -27,7 +27,8 @@ from prosumers_pipeline.gold.extension import within_tolerance
 from prosumers_pipeline.runtime import Names
 from prosumers_pipeline.sources import ELECTRICITY_PRICES, GAS_PRICES, TRAIN
 
-# The counts on the full load of the 7 files (amended plan, Section 6).
+# The counts on the full load of the 7 files. The run in the dev schema on 2026-12-02 gave
+# the same three numbers.
 FULL_LOAD_TRAIN_ROWS = 2_018_352
 FULL_LOAD_WITHOUT_PRICE = 3_378
 FULL_LOAD_WITHOUT_GAS = 3_120
