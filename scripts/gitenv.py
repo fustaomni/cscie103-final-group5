@@ -46,6 +46,18 @@ import os
 import subprocess
 from collections.abc import Mapping
 
+# GIT WAITS FOR A HELD REFERENCE LOCK (F.113, the platform's D.651). Worktrees share one common
+# directory, so a prune in one and a fetch in another update the same refs; git retries a ref lock
+# 100 ms and packed-refs 1 s by default, then fails with "cannot lock ref". Set as environment pairs
+# AFTER the scrub (GIT_CONFIG_COUNT is a routing variable git lists); a caller's own -c still wins.
+LOCK_WAIT = {
+    "GIT_CONFIG_COUNT": "2",
+    "GIT_CONFIG_KEY_0": "core.filesRefLockTimeout",
+    "GIT_CONFIG_VALUE_0": "10000",
+    "GIT_CONFIG_KEY_1": "core.packedRefsTimeout",
+    "GIT_CONFIG_VALUE_1": "10000",
+}
+
 
 def routing_overrides_present() -> dict[str, str]:
     """Which routing variables are set right now, for diagnostics.
@@ -95,6 +107,18 @@ def scrubbed_env(
     return environment
 
 
+# A FETCH THAT LOSES THE REF RACE IS RETRIED ONCE (F.120). Worktrees share remote-tracking
+# refs, so another worktree's fetch can move one between this fetch's read and its
+# compare-and-swap, which git refuses as "is at X but expected Y". A second fetch reads the
+# moved ref and applies; any other failure is returned as git gave it.
+RACE_SIGNS = ("but expected",)
+
+
+def lost_ref_race(done: subprocess.CompletedProcess[str]) -> bool:
+    """Whether git refused a ref update because another process moved the ref first."""
+    return done.returncode != 0 and any(sign in done.stderr for sign in RACE_SIGNS)
+
+
 def git(
     *args: str,
     cwd: str | os.PathLike[str] | None = None,
@@ -105,6 +129,18 @@ def git(
 
     index, when given, is a temporary index file for this one call (D.241).
     """
+    done = _once(args, cwd, index, extra_env)
+    if args[:1] == ("fetch",) and lost_ref_race(done):
+        done = _once(args, cwd, index, extra_env)
+    return done
+
+
+def _once(
+    args: tuple[str, ...],
+    cwd: str | os.PathLike[str] | None,
+    index: str | os.PathLike[str] | None,
+    extra_env: Mapping[str, str] | None,
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", *args],
         capture_output=True,
@@ -112,5 +148,5 @@ def git(
         check=False,
         cwd=cwd,
         # SET AFTER THE SCRUB, AS index IS (D.488): what one call adds, never routing.
-        env={**scrubbed_env(index), **(extra_env or {})},
+        env={**scrubbed_env(index), **LOCK_WAIT, **(extra_env or {})},
     )

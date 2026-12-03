@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRICE_POLICY_HOURLY.toml
+code = "ERR_PRICE_POLICY_HOURLY"
+title = "An hourly electricity price is one value per hour"
+severity = "error"

@@ -1,0 +1,17 @@
+# contracts/test-exceptions.toml
+# Every test a pull request weakens on purpose (F.19, GOV-002): its kind and target, the reason,
+# the plan step that approves it and the date the exception lapses. None is declared.
+contract = "test-exceptions/v1"
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f117.toml#default-branch-not-develop"
+reason = "The default branch is main, so the develop mutant no longer describes a reachable state"
+step = "F.117"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f117.toml#default-branch-not-develop<-tests/test_repo_check.py::test_the_default_branch_is_declared_and_verified"
+reason = "Its killer goes with it, since the mutant it killed was retired"
+step = "F.117"
+expires = "2026-12-31"

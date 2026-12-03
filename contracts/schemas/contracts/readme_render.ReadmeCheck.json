@@ -1,0 +1,46 @@
+{
+  "ids": [
+    "readme-check/v2"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "readme-check/v2: the committed README's digest beside its fresh render's.",
+    "properties": {
+      "committed": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Committed"
+      },
+      "contract": {
+        "const": "readme-check/v2",
+        "default": "readme-check/v2",
+        "title": "Contract",
+        "type": "string"
+      },
+      "hand_written": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Hand Written",
+        "type": "array"
+      },
+      "rendered": {
+        "title": "Rendered",
+        "type": "string"
+      }
+    },
+    "required": [
+      "committed",
+      "rendered",
+      "hand_written"
+    ],
+    "title": "ReadmeCheck",
+    "type": "object"
+  }
+}

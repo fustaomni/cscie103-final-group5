@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_AS_OF_FEATURES_WINNER.toml
+code = "ERR_AS_OF_FEATURES_WINNER"
+title = "The winner per key is the highest eligible block"
+severity = "error"

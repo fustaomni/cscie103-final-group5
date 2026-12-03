@@ -1,0 +1,61 @@
+{
+  "ids": [
+    "environments/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Target": {
+        "additionalProperties": false,
+        "description": "One deploy target: its catalog, schema prefix and deploying identity.",
+        "properties": {
+          "catalog": {
+            "title": "Catalog",
+            "type": "string"
+          },
+          "identity": {
+            "title": "Identity",
+            "type": "string"
+          },
+          "schema_prefix": {
+            "title": "Schema Prefix",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "catalog",
+          "schema_prefix",
+          "identity"
+        ],
+        "title": "Target",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "environments/v1: contracts/environments.toml.",
+    "properties": {
+      "contract": {
+        "const": "environments/v1",
+        "default": "environments/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "targets": {
+        "items": {
+          "$ref": "#/$defs/Target"
+        },
+        "title": "Targets",
+        "type": "array"
+      }
+    },
+    "required": [
+      "targets"
+    ],
+    "title": "Environments",
+    "type": "object"
+  }
+}

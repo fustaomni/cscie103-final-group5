@@ -1,0 +1,94 @@
+{
+  "ids": [
+    "load-bearing-order-evidence/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "PrerequisiteEvidence": {
+        "additionalProperties": false,
+        "description": "One obligation a step needs, and the step that first schedules it, if any.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "scheduled_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled At"
+          }
+        },
+        "required": [
+          "key",
+          "scheduled_at"
+        ],
+        "title": "PrerequisiteEvidence",
+        "type": "object"
+      },
+      "StepEvidence": {
+        "additionalProperties": false,
+        "description": "One scheduled step as observed, with each of its prerequisites.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "prerequisites": {
+            "items": {
+              "$ref": "#/$defs/PrerequisiteEvidence"
+            },
+            "title": "Prerequisites",
+            "type": "array"
+          }
+        },
+        "required": [
+          "n",
+          "key",
+          "prerequisites"
+        ],
+        "title": "StepEvidence",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "load-bearing-order-evidence/v1: every contract and every step as scheduled.",
+    "properties": {
+      "contract": {
+        "const": "load-bearing-order-evidence/v1",
+        "default": "load-bearing-order-evidence/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "contracts": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Contracts",
+        "type": "array"
+      },
+      "steps": {
+        "items": {
+          "$ref": "#/$defs/StepEvidence"
+        },
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contracts",
+      "steps"
+    ],
+    "title": "LoadBearingOrder",
+    "type": "object"
+  }
+}

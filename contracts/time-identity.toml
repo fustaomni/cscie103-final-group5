@@ -1,0 +1,22 @@
+# contracts/time-identity.toml
+# SRC-009 (C.17): source hours are Europe/Tallinn local time, converted once to UTC at silver.
+# Each clock-change day in the data's range is declared with the local hours it has.
+contract = "time-identity/v1"
+zone = "Europe/Tallinn"
+ambiguous = "flag"
+
+[[days]]
+date = "2021-10-31"
+hours = 25
+
+[[days]]
+date = "2022-03-27"
+hours = 23
+
+[[days]]
+date = "2022-10-30"
+hours = 25
+
+[[days]]
+date = "2023-03-26"
+hours = 23

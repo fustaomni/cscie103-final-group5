@@ -1,0 +1,11 @@
+# contracts/retry-recovery.toml
+# OPS-004 (F.35): a failure is injected before and after every write; a repaired run ends equal to
+# a clean run; COMPLETE follows the writes; a retry compares checksums and counts, not the state row.
+contract = "retry-recovery/v1"
+writes = ["bronze", "silver", "gold", "predictions", "run_record"]
+injected_before = ["bronze", "silver", "gold", "predictions", "run_record"]
+injected_after = ["bronze", "silver", "gold", "predictions", "run_record"]
+ends_equal_clean_run = true
+complete_before_writes = false
+retry_compares = ["staged_checksum", "final_checksum", "bronze_count"]
+retry_trusts_state_row = false

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPORT_GRAIN_JOIN.toml
+code = "ERR_REPORT_GRAIN_JOIN"
+title = "report_published is the full outer join of the fact and the predictions"
+severity = "error"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BENCHMARK_CORRECTNESS_TOLERANCE.toml
+code = "ERR_BENCHMARK_CORRECTNESS_TOLERANCE"
+title = "Doubles compare within a declared relative tolerance"
+severity = "error"
