@@ -1,0 +1,31 @@
+# contracts/mutations/b4.toml
+# Silver advances incrementally and replays safely (B.4): the version guard, the checkpoint and
+# the kept silver are each reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "winner-by-arrival"
+file = "src/prosumers_pipeline/silver/stream.py"
+before = '    return held is None or incoming[VERSION] > held[VERSION]'
+after = '    return True'
+killers = ["tests/test_silver_stream.py::test_a_late_older_block_never_overwrites_a_newer_one"]
+
+[[mutants]]
+id = "checkpoint-unadvanced"
+file = "src/prosumers_pipeline/silver/stream.py"
+before = '    stream.offset += len(batch)'
+after = '    stream.offset += 0'
+killers = ["tests/test_silver_stream.py::test_a_rerun_with_no_new_input_leaves_silver_unchanged"]
+
+[[mutants]]
+id = "batch-from-start"
+file = "src/prosumers_pipeline/silver/stream.py"
+before = '    batch = tuple(bronze[stream.offset :])'
+after = '    batch = tuple(bronze)'
+killers = ["tests/test_silver_stream.py::test_a_rerun_with_no_new_input_leaves_silver_unchanged"]
+
+[[mutants]]
+id = "earlier-silver-dropped"
+file = "src/prosumers_pipeline/silver/stream.py"
+before = '    merged = dict(silver)'
+after = '    merged: dict[Key, Row] = {}'
+killers = ["tests/test_silver_stream.py::test_a_new_batch_merges_only_its_rows_and_keeps_the_rest"]
