@@ -4531,6 +4531,41 @@ done_when = [
   { kind = "proof", test = "tests/test_gitenv.py::test_a_fetch_that_loses_the_ref_race_is_retried_once" },
   { kind = "proof", test = "tests/test_gitenv.py::test_a_fetch_failing_for_another_reason_is_not_retried" },
 ]
+[[steps]]
+id = "F.121"
+title = "load-bearing:tally counts each obligation as done from plan:status's own decision over the obligation-to-step mapping, per family and per stage, so the count of obligations meeting all six checks is read from the code and never tallied by hand (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.27"]
+because = { "F.27" = "the obligation-to-step mapping the tally counts from" }
+branch = "feature/load-bearing-tally"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f121.toml" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_the_tally_counts_each_obligation_from_the_plan_status_decision" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_an_obligation_with_no_step_is_refused" },
+]
+[[steps]]
+id = "F.122"
+title = "Code with no contract is refused before it merges: the existing contract-before-code gate also requires every step touching src or resources to name its contracts and depend on their pre-merge steps, extending that gate rather than adding a second one (owner data-engineer-platform, backup data-architect)"
+thread = "F"
+depends_on = ["F.27"]
+because = { "F.27" = "the obligation-to-step mapping that names each contract's pre-merge step" }
+branch = "feature/contract-before-code-scope"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f122.toml" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_a_step_touching_src_without_its_contracts_is_refused" },
+  { kind = "proof", test = "tests/test_contract_before_code.py::test_a_step_touching_src_before_its_pre_merge_steps_is_refused" },
+]
+[[steps]]
+id = "F.123"
+title = "pr dispatches the gate on a pull request's head when no check at all registers within the grace, instead of exiting before the F.111 dispatch is reached, so a dropped pull_request event never leaves a pull request ungated (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.111"]
+because = { "F.111" = "the head-gate dispatch this step makes reachable when no check registers" }
+branch = "feature/pr-no-checks-dispatch"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f123.toml" },
+  { kind = "proof", test = "tests/test_pr_no_checks.py::test_a_head_with_no_check_at_all_gets_the_gate_dispatched" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

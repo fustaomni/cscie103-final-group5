@@ -1,0 +1,61 @@
+{
+  "ids": [
+    "integration-deadline/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the integration gate and what each run may use.",
+    "properties": {
+      "artifact_cutoff": {
+        "minLength": 1,
+        "title": "Artifact Cutoff",
+        "type": "string"
+      },
+      "contract": {
+        "const": "integration-deadline/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "gate_time": {
+        "minLength": 1,
+        "title": "Gate Time",
+        "type": "string"
+      },
+      "gate_zone": {
+        "minLength": 1,
+        "title": "Gate Zone",
+        "type": "string"
+      },
+      "late_artifact_used": {
+        "minLength": 1,
+        "title": "Late Artifact Used",
+        "type": "string"
+      },
+      "required_artifacts": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Required Artifacts",
+        "type": "array"
+      },
+      "run_record_stores": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Run Record Stores",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "gate_time",
+      "gate_zone",
+      "required_artifacts",
+      "run_record_stores",
+      "artifact_cutoff",
+      "late_artifact_used"
+    ],
+    "title": "IntegrationDeadline",
+    "type": "object"
+  }
+}
