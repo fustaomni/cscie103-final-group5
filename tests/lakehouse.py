@@ -27,7 +27,7 @@ from prosumers_pipeline.bronze.stream import create_bronze, sha256_of
 from prosumers_pipeline.gold.fact import write_dimensions
 from prosumers_pipeline.gold.tables import create_gold, create_predictions
 from prosumers_pipeline.runtime import Names
-from prosumers_pipeline.silver.stream import create_quarantine, create_silver
+from prosumers_pipeline.silver.delta_stream import create_quarantine, create_silver
 from prosumers_pipeline.sources import (
     BLOCK,
     CORRUPT,

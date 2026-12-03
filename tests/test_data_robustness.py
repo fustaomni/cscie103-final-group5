@@ -19,7 +19,7 @@ from prosumers_pipeline.gold.extension import check_totals, merge_extension
 from prosumers_pipeline.gold.fact import merge_fact
 from prosumers_pipeline.gold.tables import EXTENSION, FACT
 from prosumers_pipeline.runtime import Names
-from prosumers_pipeline.silver.stream import run_silver_stream
+from prosumers_pipeline.silver.delta_stream import run_silver_stream
 from prosumers_pipeline.sources import QUARANTINE, TRAIN
 
 Counts = dict[str, int]

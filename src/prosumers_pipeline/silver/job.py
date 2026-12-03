@@ -8,7 +8,7 @@ table for the seven sources.
 from __future__ import annotations
 
 from prosumers_pipeline.runtime import log, session, settings
-from prosumers_pipeline.silver.stream import run_silver_stream
+from prosumers_pipeline.silver.delta_stream import run_silver_stream
 from prosumers_pipeline.sources import QUARANTINE, SOURCES
 
 
