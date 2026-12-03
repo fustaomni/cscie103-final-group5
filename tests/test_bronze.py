@@ -35,3 +35,21 @@ def test_the_row_count_equals_the_admitted_file_rows() -> None:
     assert hasattr(bronze, "admit"), "bronze admits nothing yet"
     staged = bronze.StagedFile(path=PATH, modified_at=MODIFIED, rows=ROWS)
     assert len(bronze.admit(staged, loaded_at=LOADED)) == len(ROWS)
+
+
+def _refusal(statement: str) -> str:
+    try:
+        bronze.refused(statement)
+    except bronze.AppendOnlyError as refusal:
+        return str(refusal)
+    return ""
+
+
+def test_bronze_refuses_an_update_or_delete() -> None:
+    """B.13: bronze is declared append-only, and an UPDATE or DELETE on it is refused."""
+    assert bronze.APPEND_ONLY == {"delta.appendOnly": "true"}, bronze.APPEND_ONLY
+    assert "append-only" in _refusal("UPDATE bronze_train SET target = 0")
+    assert "append-only" in _refusal("  delete FROM bronze_train WHERE row_id = 0")
+    kept = "INSERT INTO bronze_train SELECT * FROM staged"
+    assert _refusal(kept) == "", kept
+    assert bronze.refused(kept) == kept
