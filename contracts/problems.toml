@@ -4240,6 +4240,31 @@ title = "A retry of the same publication is a no-op"
 severity = "error"
 
 [[problems]]
+code = "ERR_OBLIGATION_PLAN_EMPTY"
+title = "The load-bearing order holds obligations to plan"
+severity = "error"
+
+[[problems]]
+code = "ERR_OBLIGATION_PLAN_UNPLANNED"
+title = "Every obligation is named by a plan step"
+severity = "error"
+
+[[problems]]
+code = "ERR_OBLIGATION_PLAN_ABSENT"
+title = "Every mapped step is a step the plan holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_OBLIGATION_PLAN_MISLABELED"
+title = "A mapped step whose title names an obligation names this one"
+severity = "error"
+
+[[problems]]
+code = "ERR_OBLIGATION_PLAN_STRAY"
+title = "The mapping names only obligations the order holds"
+severity = "error"
+
+[[problems]]
 code = "ERR_VIEWER_IDS_MERGED"
 title = "The four batch IDs are kept apart and never merged"
 severity = "error"
