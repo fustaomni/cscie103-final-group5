@@ -316,6 +316,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="grader handoff",
+        command=("uv", "run", "python", "scripts/grader_handoff.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="contracts gate",
         command=("uv", "run", "python", "scripts/contracts_gate.py"),
         runs_in_hooks=False,
