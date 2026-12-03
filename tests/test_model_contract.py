@@ -5,19 +5,18 @@ from __future__ import annotations
 
 import tomllib
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _read(name: str) -> dict[str, Any]:
-    return tomllib.loads((ROOT / "contracts" / name).read_text(encoding="utf-8"))
+def _text(name: str) -> str:
+    return (ROOT / "contracts" / name).read_text(encoding="utf-8")
 
 
 def test_no_feature_is_later_than_the_forecast_time() -> None:
     """E.8: every feature reads blocks at or before the forecast's block, at its 11:00 cutoff."""
-    model = _read("model.toml")
-    eligibility = _read("forecast-eligibility.toml")
+    model = tomllib.loads(_text("model.toml"))
+    eligibility = tomllib.loads(_text("forecast-eligibility.toml"))
     late = [feature["name"] for feature in model["features"] if feature["block_offset"] > 0]
     assert model["features"], "the model declares no feature"
     assert late == [], late
@@ -28,9 +27,9 @@ def test_no_feature_is_later_than_the_forecast_time() -> None:
 
 def test_the_model_agrees_with_the_split_and_reproducibility_contracts() -> None:
     """E.8: the split, baseline and carried run identity are the ones ML-003 and ML-004 hold."""
-    model = _read("model.toml")
-    split = _read("temporal-split.toml")
-    logged = set(_read("model-reproducibility.toml")["logged"])
+    model = tomllib.loads(_text("model.toml"))
+    split = tomllib.loads(_text("temporal-split.toml"))
+    logged = set(tomllib.loads(_text("model-reproducibility.toml"))["logged"])
     assert model["split"] == split["split"]
     assert model["validation_weeks"] == split["validation_weeks"]
     assert model["test_weeks"] == split["test_weeks"]
