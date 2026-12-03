@@ -28,7 +28,6 @@ deny contains denial if {
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
 
-
 # METADATA
 # title: A role is recorded onboarded only by a satisfied nix:contract run
 # custom:

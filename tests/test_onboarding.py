@@ -60,7 +60,7 @@ def _recorded_everywhere(role: str) -> None:
     """The role holds a satisfied CI record on every system, and the whole team proceeds."""
     observed = onboarding.observe()
     assert observed.systems, observed
-    for system in observed.systems:
+    for system in nonempty(observed.systems):
         cited = [r for r in observed.records if r.role == role and r.platform == system]
         assert cited, (role, system)
         for record in nonempty(cited):
