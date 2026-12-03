@@ -1,0 +1,52 @@
+# contracts/mutations/b14.toml
+# Ingestion states hold (B.14): the content alias, each disposition rule and the id-collision
+# refusal are reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "alias-dropped"
+file = "src/prosumers_pipeline/bronze/states.py"
+before = '            states.aliases[path] = sha'
+after = '            pass'
+killers = ["tests/test_ingestion_states.py::test_identical_bytes_at_two_paths_are_one_payload_and_an_alias"]
+
+[[mutants]]
+id = "alias-made-payload"
+file = "src/prosumers_pipeline/bronze/states.py"
+before = '        if sha in states.payloads:'
+after = '        if False:'
+killers = ["tests/test_ingestion_states.py::test_identical_bytes_at_two_paths_are_one_payload_and_an_alias"]
+
+[[mutants]]
+id = "quarantine-skipped"
+file = "src/prosumers_pipeline/bronze/states.py"
+before = '    if not record.passes_rules:'
+after = '    if False:'
+killers = ["tests/test_ingestion_states.py::test_every_bronze_record_has_exactly_one_current_disposition"]
+
+[[mutants]]
+id = "conflict-unchecked"
+file = "src/prosumers_pipeline/bronze/states.py"
+before = '    if len({peer.values for peer in peers}) > 1:'
+after = '    if False:'
+killers = ["tests/test_ingestion_states.py::test_every_bronze_record_has_exactly_one_current_disposition"]
+
+[[mutants]]
+id = "duplicate-unpicked"
+file = "src/prosumers_pipeline/bronze/states.py"
+before = '    if record.record_id != min(peer.record_id for peer in peers):'
+after = '    if False:'
+killers = ["tests/test_ingestion_states.py::test_every_bronze_record_has_exactly_one_current_disposition"]
+
+[[mutants]]
+id = "superseded-unchecked"
+file = "src/prosumers_pipeline/bronze/states.py"
+before = '    if record.data_block_id < latest[record.business_key]:'
+after = '    if False:'
+killers = ["tests/test_ingestion_states.py::test_every_bronze_record_has_exactly_one_current_disposition"]
+
+[[mutants]]
+id = "id-collision-accepted"
+file = "src/prosumers_pipeline/bronze/states.py"
+before = '    if len(set(ids)) != len(ids):'
+after = '    if False:'
+killers = ["tests/test_ingestion_states.py::test_a_record_id_seen_twice_is_refused"]
