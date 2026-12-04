@@ -4188,6 +4188,18 @@ done_when = [
   { kind = "proof", test = "tests/test_coding_plan.py::test_a_live_step_whose_completion_needs_a_person_is_refused" },
   { kind = "proof", test = "tests/test_coding_plan.py::test_every_live_step_is_decided_by_a_proof_or_a_task" },
 ]
+[[steps]]
+id = "F.131"
+title = "The project is brought to template commit 23f4a7a2794fb0ede92ff1c97ec2e039e3bd06f9 by template:update, so a worktree is cut only for a branch a plan step names (runs.worktree_request) and a dispatched gate's mirror posts the quality gate status only when the workflow it ran is the base branch's own (D.712): a branch can no longer weaken ci.yml and have its own dispatch satisfy the required status on develop and main"
+thread = "F"
+depends_on = []
+branch = "feature/template-sync"
+done_when = [
+  { kind = "path", path = "policies/runs/worktree_request/worktree_request.rego" },
+  { kind = "path", path = "contracts/mutations/d712.toml" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_whose_workflow_differs_from_the_base_posts_no_success" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
