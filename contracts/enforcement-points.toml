@@ -92,6 +92,7 @@ points = [
   { package = "runs.lineage", kind = "gate", name = "lineage audit" },
   { package = "runs.load_bearing_order", kind = "gate", name = "load-bearing order" },
   { package = "runs.obligation_plan", kind = "gate", name = "obligation plan" },
+  { package = "runs.load_bearing_tally", kind = "gate", name = "load bearing tally" },
   { package = "runs.machine_mode", kind = "task", name = "machine:mode" },
   { package = "runs.machine_trust", kind = "task", name = "machine:trust" },
   { package = "runs.material_joins", kind = "gate", name = "material joins" },

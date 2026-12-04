@@ -36,3 +36,10 @@ file = "scripts/load_bearing_tally.py"
 before = '        return _unjudged(reason)'
 after = '        return 0'
 killers = ["tests/test_load_bearing_tally.py::test_a_tally_whose_plan_status_cannot_be_read_fails_closed"]
+
+[[mutants]]
+id = "gate-dropped"
+file = "scripts/check_all.py"
+before = '        command=("uv", "run", "python", "scripts/load_bearing_tally.py"),'
+after = '        command=("uv", "run", "python", "scripts/load_bearing_tally_off.py"),'
+killers = ["tests/test_load_bearing_tally_gate.py::test_the_load_bearing_tally_gate_runs_in_ci"]
