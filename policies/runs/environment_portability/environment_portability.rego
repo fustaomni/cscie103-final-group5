@@ -58,3 +58,15 @@ deny contains denial if {
 	said := $"{found.file} hardcodes the path {found.value}"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
+
+# METADATA
+# title: No target deploys the bundle's schema into a schema the bundle did not create
+# custom:
+#   code: ERR_ENV_SCHEMA_FOREIGN
+deny contains denial if {
+	some target in input.environment_portability.declared
+	name := concat("", [target.schema_prefix, input.environment_portability.schema_name])
+	name in input.environment_portability.foreign_schemas
+	said := $"target {target.target} deploys schema {name}, which the bundle did not create"
+	denial := {"code": rego.metadata.rule().custom.code, "message": said}
+}
