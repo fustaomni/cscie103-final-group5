@@ -1,0 +1,38 @@
+# contracts/mutations/f121.toml
+# The load-bearing tally is counted from plan:status's own decision (F.121): the count, each
+# deny rule and each half of the gate are reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "count-claimed"
+file = "scripts/load_bearing_tally.py"
+before = '    done = sum(1 for obligation in obligations if _counted(obligation))'
+after = '    done = len(obligations)'
+killers = ["tests/test_load_bearing_tally.py::test_the_tally_counts_each_obligation_from_the_plan_status_decision"]
+
+[[mutants]]
+id = "unplanned-allowed"
+file = "policies/runs/load_bearing_tally/load_bearing_tally.rego"
+before = '	count(o.steps) == 0'
+after = '	count(o.steps) < 0'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_with_no_step_is_refused"]
+
+[[mutants]]
+id = "undecided-allowed"
+file = "policies/runs/load_bearing_tally/load_bearing_tally.rego"
+before = '	count(o.states) != count(o.steps)'
+after = '	count(o.states) < 0'
+killers = ["tests/test_load_bearing_tally.py::test_a_step_plan_status_did_not_decide_is_refused"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/load_bearing_tally.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_with_no_step_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/load_bearing_tally.py"
+before = '        return _unjudged(reason)'
+after = '        return 0'
+killers = ["tests/test_load_bearing_tally.py::test_a_tally_whose_plan_status_cannot_be_read_fails_closed"]
