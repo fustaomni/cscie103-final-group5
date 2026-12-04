@@ -3715,6 +3715,11 @@ title = "A resource reaches a workspace or volume path only through a variable"
 severity = "error"
 
 [[problems]]
+code = "ERR_ENV_SCHEMA_FOREIGN"
+title = "No target deploys the bundle's schema into a schema the bundle did not create"
+severity = "error"
+
+[[problems]]
 code = "ERR_FREEZE_ARTIFACT_REBUILT"
 title = "The released artifact is the one built at the freeze"
 severity = "error"
