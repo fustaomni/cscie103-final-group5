@@ -1,0 +1,24 @@
+# contracts/mutations/c35.toml
+# SRC-004 is verified for release (C.35): the obligation it records under, the refusal and the
+# fail-closed read are each reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "obligation-misnamed"
+file = "scripts/source_approval_rel.py"
+before = '    "gas_prices": "SRC-004",'
+after = '    "gas_prices": "SRC-000",'
+killers = ["tests/test_src_004_rel.py::test_a_release_holding_src_004_records_its_verdict"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/source_approval_rel.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_src_004_rel.py::test_a_release_without_the_src_004_verdict_is_refused"]
+
+[[mutants]]
+id = "unverified-passed"
+file = "scripts/source_approval_rel.py"
+before = '        return _unjudged(f"the release of {source} in {tag} cannot be verified: {failure}")'
+after = '        return 0'
+killers = ["tests/test_src_004_rel.py::test_a_release_with_no_verified_record_fails_closed"]
