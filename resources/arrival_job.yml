@@ -18,7 +18,7 @@ resources:
       trigger:
         pause_status: PAUSED
         file_arrival:
-          url: /Volumes/${var.catalog}/${resources.schemas.prosumers.name}/${resources.volumes.prosumers_raw.name}/
+          url: /Volumes/${var.catalog}/${var.schema_prefix}${var.schema}/${resources.volumes.prosumers_raw.name}/
           wait_after_last_change_seconds: 300
           min_time_between_triggers_seconds: 600
       tasks:

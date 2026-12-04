@@ -46,7 +46,7 @@
         "trigger": {
           "file_arrival": {
             "min_time_between_triggers_seconds": 600,
-            "url": "/Volumes/cscie103_final_group5/${resources.schemas.prosumers.name}/${resources.volumes.prosumers_raw.name}/",
+            "url": "/Volumes/cscie103_final_group5/prosumers/${resources.volumes.prosumers_raw.name}/",
             "wait_after_last_change_seconds": 300
           },
           "pause_status": "PAUSED"
