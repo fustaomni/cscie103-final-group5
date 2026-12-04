@@ -15,3 +15,10 @@ target = "contracts/mutations/f117.toml#default-branch-not-develop<-tests/test_r
 reason = "Its killer goes with it, since the mutant it killed was retired"
 step = "F.117"
 expires = "2026-12-31"
+
+[[exceptions]]
+kind = "changed_fixture"
+target = "tests/fixtures/bundle-resolved-fixture-target.json"
+reason = "The thread B wiring pull request changes resources/, so the resolved bundle fixture is captured again by fixtures:update, never edited by hand"
+step = "B.4"
+expires = "2026-12-08"
