@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_SCORING_BINDING_GRAIN.toml
+code = "ERR_SCORING_BINDING_GRAIN"
+title = "One forecast per target hour on the full grain"
+severity = "error"

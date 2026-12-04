@@ -1,0 +1,75 @@
+{
+  "ids": [
+    "gold-robustness/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how gold behaves under re-runs and replays.",
+    "properties": {
+      "changed_replay": {
+        "minLength": 1,
+        "title": "Changed Replay",
+        "type": "string"
+      },
+      "contract": {
+        "const": "gold-robustness/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "correction_order": {
+        "minLength": 1,
+        "title": "Correction Order",
+        "type": "string"
+      },
+      "duplicate_input": {
+        "minLength": 1,
+        "title": "Duplicate Input",
+        "type": "string"
+      },
+      "merge_schema": {
+        "minLength": 1,
+        "title": "Merge Schema",
+        "type": "string"
+      },
+      "merge_twice": {
+        "minLength": 1,
+        "title": "Merge Twice",
+        "type": "string"
+      },
+      "next_day": {
+        "minLength": 1,
+        "title": "Next Day",
+        "type": "string"
+      },
+      "rerun_same_day": {
+        "minLength": 1,
+        "title": "Rerun Same Day",
+        "type": "string"
+      },
+      "same_block_tie": {
+        "minLength": 1,
+        "title": "Same Block Tie",
+        "type": "string"
+      },
+      "undeclared_column": {
+        "minLength": 1,
+        "title": "Undeclared Column",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "rerun_same_day",
+      "next_day",
+      "duplicate_input",
+      "changed_replay",
+      "merge_twice",
+      "merge_schema",
+      "undeclared_column",
+      "correction_order",
+      "same_block_tie"
+    ],
+    "title": "GoldRobustness",
+    "type": "object"
+  }
+}

@@ -1,0 +1,13 @@
+# contracts/mutations/f63.toml
+# A frozen release changes only by a declared exception, proven where a deploy runs (F.63,
+# GOV-004 RUN): the deploy's freeze step is unwired, and both proofs kill the mutant.
+
+[[mutants]]
+id = "deploy-freeze-unwired"
+file = "mise.toml"
+before = """  'uv run --no-sync python scripts/freeze_exception.py',"""
+after = """  'uv run --no-sync python scripts/freeze_exception_unwired.py',"""
+killers = [
+  "tests/test_gov_004_run.py::test_a_run_breaking_gov_004_is_refused",
+  "tests/test_gov_004_run.py::test_every_deploy_judges_the_freeze_before_it_ships",
+]

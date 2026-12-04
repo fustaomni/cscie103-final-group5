@@ -1,0 +1,16 @@
+# contracts/course-submission.toml
+# REL-005 (F.45): the deck is at most 20 slides (title + 19), presented in 15 minutes with 5
+# minutes of Q&A; all six members present live, and anyone absent has a recorded segment played
+# in their place. The Canvas submission completes before its deadline, a non-author opens each
+# export outside the workspace, each member emails their own ratings, and the group information
+# form is filed from the meeting log (timeline, pages 15 and 16).
+contract = "course-submission/v1"
+slides_max = 20
+present_minutes = 15
+qa_minutes = 5
+presenters = "ALL_SIX_LIVE"
+absent_member = "RECORDED_SEGMENT_PLAYED"
+submission = "CANVAS_BEFORE_DEADLINE"
+export_check = "NON_AUTHOR_OPENS_OUTSIDE_WORKSPACE"
+ratings = "EACH_MEMBER_EMAILS_OWN"
+group_form = "FILED_FROM_MEETING_LOG"

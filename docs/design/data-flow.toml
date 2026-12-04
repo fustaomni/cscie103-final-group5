@@ -1,0 +1,143 @@
+# C.12 data-flow evidence from the Group 5 Databricks workspace.
+# Diagram source and render are in this directory.
+checked_on_jst = 2026-12-03
+source = "data-flow.d2"
+diagram = "data-flow.svg"
+render_command = "d2 --layout elk --theme 0 --pad 28 --elk-nodeNodeBetweenLayers 28 --elk-edgeNodeBetweenLayers 14 --elk-padding '[top=38,left=22,bottom=22,right=22]' docs/design/data-flow.d2 docs/design/data-flow.svg"
+
+[workspace]
+id = "7474656358771425"
+project_identity = "../../contracts/project-identity.toml"
+pipeline_schema = "dev_amm1587_prosumers"
+dashboard_schema = "bi_scratch"
+volumes = ["raw", "checkpoints", "audit"]
+
+[job]
+id = "151163670799764"
+name = "[dev amm1587] prosumers-daily"
+path = "/jobs/151163670799764?o=7474656358771425"
+schedule = "21:00 America/New_York"
+schedule_state = "PAUSED"
+dependency_condition = "ALL_SUCCESS"
+task_order = [
+  "admit_files", "ingest_silver", "manifest", "quality", "gold_merge",
+  "secure_gold", "gold_energy_price", "features", "score", "report_staging",
+  "verify", "publish", "reconcile", "refresh",
+]
+tasks_without_a_successful_run = ["manifest", "features", "score", "reconcile", "refresh"]
+
+[job.latest_success]
+run_id = "964876200416610"
+task_run_id = "159529915779318"
+path = "/?o=7474656358771425#job/151163670799764/run/964876200416610"
+trigger = "ONE_TIME"
+started_at = 2026-12-02T19:07:33.702+09:00
+finished_at = 2026-12-02T19:08:07.015+09:00
+elapsed_ms = 33313
+successful_tasks = ["publish"]
+disabled_tasks = 13
+
+# One task executed in each manual run. Duration is for the run as a whole.
+[[job.successful_runs]]
+task = "admit_files"
+run_id = "489455817789733"
+elapsed_ms = 170582
+[[job.successful_runs]]
+task = "ingest_silver"
+run_id = "915345405252410"
+elapsed_ms = 1104837
+[[job.successful_runs]]
+task = "quality"
+run_id = "553551586554465"
+elapsed_ms = 75787
+[[job.successful_runs]]
+task = "gold_merge"
+run_id = "789048537407582"
+elapsed_ms = 77094
+[[job.successful_runs]]
+task = "secure_gold"
+run_id = "814696897758388"
+elapsed_ms = 36968
+[[job.successful_runs]]
+task = "gold_energy_price"
+run_id = "731641519902202"
+elapsed_ms = 39242
+[[job.successful_runs]]
+task = "report_staging"
+run_id = "818459889855065"
+elapsed_ms = 42551
+[[job.successful_runs]]
+task = "verify"
+run_id = "682683606604234"
+elapsed_ms = 45204
+[[job.successful_runs]]
+task = "publish"
+run_id = "964876200416610"
+elapsed_ms = 33313
+
+[lineage]
+bronze_sources = [
+  "train", "client", "electricity_prices", "gas_prices", "forecast_weather",
+  "historical_weather", "weather_station_to_county_mapping",
+]
+bronze_source_evidence = "Unity Catalog traces raw/landing/<source>/ into bronze_<source> for all seven sources."
+silver_task_dependency = "ingest_silver depends on admit_files. Unity Catalog returned the job for Silver without a named upstream table or file."
+gold_upstream = ["silver_train", "silver_electricity_prices", "silver_gas_prices"]
+rollup_upstream = ["fact_energy_hourly", "dim_county"]
+staging_upstream = ["fact_energy_hourly", "dim_county", "dim_product_type", "predictions"]
+publication_upstream = ["report_staging"]
+forecast_handoff_url = "https://cscie103fall2-nnh7691.slack.com/archives/C0CHH6T2PAB/p1796251238290219"
+forecast_handoff = "The dev predictions table was empty and returned no upstream table or notebook."
+
+[observed_row_counts]
+bronze_train = 2018352
+silver_train = 2018352
+silver_quarantine = 4
+fact_energy_hourly = 2018352
+dim_county = 16
+dim_product_type = 4
+dim_date = 639
+predictions = 0
+report_staging = 2018352
+
+[gold_keys]
+fact = "fact_energy_hourly"
+primary_key = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
+foreign_keys = { county = "dim_county.county", product_type = "dim_product_type.product_type", local_date = "dim_date.local_date" }
+price_rollup_key = ["county", "is_consumption", "hour_local"]
+
+[publication]
+id = "13c07474-0a4f-4153-9362-e7578f1f4d1a"
+staged_status = "NO_FORECAST"
+rows_with_forecast = 0
+report_delta_version = 1
+report_rows_written = 2018352
+report_commit_at = 2026-12-02T19:08:03.168+09:00
+price_rollup_delta_version = 1
+price_rollup_rows_inserted = 489984
+price_rollup_rows_updated = 0
+price_rollup_rows_deleted = 0
+filter_function = "county_reader_filter"
+filtered_tables = ["report_published", "gold_energy_price_hourly"]
+write_count_evidence = "Delta history records the writes. SELECT returned zero visible rows on both filtered tables for the executing account, which belonged to neither reader group."
+
+[dashboard]
+id = "01f1ed20e1e5199580f3c9efddffefdc"
+name = "Group 5 final test dashboard"
+draft_path = "/dashboardsv3/01f1ed20e1e5199580f3c9efddffefdc/draft?o=7474656358771425"
+published_revision_found = false
+dataset_counts = { "bi_scratch.report_published" = 5, "bi_scratch.gold_energy_price_hourly" = 2 }
+lineage = "Unity Catalog links both scratch tables to this dashboard. The corresponding dev tables returned no downstream dashboard."
+
+[sql_receipts]
+dev_counts = "01f1eeab-43e2-1f6d-86e9-c8c02e099531"
+staged_status_and_group_membership = "01f1eeab-61ea-1c30-b09c-2bf69fdb7aeb"
+report_delta_history = "01f1eeab-61eb-1c39-8790-439d8dbb2e46"
+price_rollup_delta_history = "01f1eeab-655f-174e-9510-359705b64bb0"
+
+[designed_failure_paths]
+source_url = "https://cscie103fall2-nnh7691.slack.com/archives/C0CHH6T2PAB/p1795199044370169"
+pre_commit_failure = "Keep the prior verified publication visible. Alert and repair before publishing."
+post_commit_probe_failure = "Record SECURITY_HOLD, restrict affected reader access and hold refresh until the security check succeeds."
+dashboard_refresh_failure = "Keep the committed publication, record REFRESH_INCOMPLETE and retry the refresh."
+verification = "The deployed secure_gold task runs before staging and publication. Failure and repair behaviour awaits a fault or repair run."

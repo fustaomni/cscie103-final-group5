@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
     runs-on: ${{ matrix.os }}
     # Building the flake toolchain from a cold store is the long part; bounded well under
     # GitHub's six-hour default so a wedged download fails instead of holding a runner.
@@ -43,3 +43,7 @@ jobs:
       - uses: DeterminateSystems/determinate-nix-action@021c8a1bd3570eb21f5c20a054812b0c4d9ca614 # as ci.yml pins it
       - name: run the one-command setup
         run: sh script/bootstrap.sh </dev/null
+      # A.26: setup never runs nix:contract, so each leg proves the contract on its own system.
+      # The run id and attempt of this job are the evidence the onboarding record cites.
+      - name: prove the toolchain contract on this system
+        run: nix develop --command mise run nix:contract

@@ -1,0 +1,17 @@
+# contracts/stream-offsets.toml
+# SLV-006 (B.30): each bronze > silver stream runs with trigger availableNow and applies every
+# batch with MERGE in foreachBatch, so it is stateless and declares no event-time watermark. Its
+# offsets (reservoirVersion) are recorded and explained against DESCRIBE HISTORY, never forced to
+# one version; OPTIMIZE can rewrite files and yield an empty batch, which is tolerated (data commit
+# + OPTIMIZE, rerun, silver correct). Each source has its own checkpoint, and the streaming source
+# is append-only (timeline, page 7).
+contract = "stream-offsets/v1"
+trigger = "AVAILABLE_NOW"
+write = "MERGE_IN_FOREACH_BATCH"
+state = "STATELESS"
+watermark = "NONE"
+offsets = "RECORDED_AGAINST_DESCRIBE_HISTORY"
+version = "NEVER_FORCED"
+optimize = "EMPTY_BATCH_TOLERATED"
+checkpoint = "ONE_PER_SOURCE"
+source = "APPEND_ONLY"

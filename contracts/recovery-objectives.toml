@@ -1,0 +1,19 @@
+# contracts/recovery-objectives.toml
+# OPS-008 (F.39): RPO is at most one daily batch of data lost (a 24 h gap); RTO is 4 h from an
+# empty namespace to the dashboard opening with data. Each step is timed separately, and a step
+# skipped or reused from the old workspace labels the result PARTIAL RECOVERY (timeline, p. 11).
+contract = "recovery-objectives/v1"
+rpo_hours = 24
+rto_hours = 4
+steps = [
+  "kaggle_download",
+  "schemas_grants_row_filters",
+  "bronze_to_gold",
+  "model_retrain_register",
+  "champion_alias",
+  "scoring",
+  "jobs",
+  "dashboard_publish_schedule",
+]
+timed_separately = true
+partial_label = "PARTIAL RECOVERY"

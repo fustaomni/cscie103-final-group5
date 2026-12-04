@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "as-of-features/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how historical features are rebuilt.",
+    "properties": {
+      "block_check": {
+        "minLength": 1,
+        "title": "Block Check",
+        "type": "string"
+      },
+      "contract": {
+        "const": "as-of-features/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "eligible_rows": {
+        "minLength": 1,
+        "title": "Eligible Rows",
+        "type": "string"
+      },
+      "silver_use": {
+        "minLength": 1,
+        "title": "Silver Use",
+        "type": "string"
+      },
+      "snapshot": {
+        "minLength": 1,
+        "title": "Snapshot",
+        "type": "string"
+      },
+      "source_layer": {
+        "minLength": 1,
+        "title": "Source Layer",
+        "type": "string"
+      },
+      "winner": {
+        "minLength": 1,
+        "title": "Winner",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "source_layer",
+      "eligible_rows",
+      "winner",
+      "snapshot",
+      "silver_use",
+      "block_check"
+    ],
+    "title": "AsOfFeatures",
+    "type": "object"
+  }
+}

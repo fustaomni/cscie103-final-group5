@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_AS_OF_FEATURES_SILVER.toml
+code = "ERR_AS_OF_FEATURES_SILVER"
+title = "Silver feeds only gold reporting, never features"
+severity = "error"

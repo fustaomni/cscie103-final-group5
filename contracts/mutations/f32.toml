@@ -1,0 +1,66 @@
+# contracts/mutations/f32.toml
+# The integration deadline is gated before merge (F.32): each half of the gate and each rule
+# of runs.integration_deadline is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/integration_deadline.py"),'
+after = 'command=("uv", "run", "python", "scripts/integration_deadline_unwired.py"),'
+killers = ["tests/test_int_009_pre.py::test_the_integration_deadline_gate_runs_in_ci"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/integration_deadline.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_int_009_pre.py::test_a_change_breaking_int_009_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/integration_deadline.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_int_009_pre.py::test_a_malformed_integration_deadline_fails_closed"]
+
+[[mutants]]
+id = "time-unchecked"
+file = "policies/runs/integration_deadline/integration_deadline.rego"
+before = 'v.gate_time != "19:00"'
+after = 'v.gate_time == "never"'
+killers = ["tests/test_int_009_pre.py::test_a_change_breaking_int_009_is_refused_before_merge"]
+
+[[mutants]]
+id = "zone-unchecked"
+file = "policies/runs/integration_deadline/integration_deadline.rego"
+before = 'v.gate_zone != "America/New_York"'
+after = 'v.gate_zone == "never"'
+killers = ["tests/test_int_009_pre.py::test_each_int_009_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "artifacts-unchecked"
+file = "policies/runs/integration_deadline/integration_deadline.rego"
+before = 'not needed in v.required_artifacts'
+after = 'needed == "never"'
+killers = ["tests/test_int_009_pre.py::test_each_int_009_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "record-unchecked"
+file = "policies/runs/integration_deadline/integration_deadline.rego"
+before = 'not kept in v.run_record_stores'
+after = 'kept == "never"'
+killers = ["tests/test_int_009_pre.py::test_each_int_009_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "cutoff-unchecked"
+file = "policies/runs/integration_deadline/integration_deadline.rego"
+before = 'v.artifact_cutoff != "BEFORE_STARTED_AT"'
+after = 'v.artifact_cutoff == "never"'
+killers = ["tests/test_int_009_pre.py::test_each_int_009_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "late-unchecked"
+file = "policies/runs/integration_deadline/integration_deadline.rego"
+before = 'v.late_artifact_used != "NEXT_RUN"'
+after = 'v.late_artifact_used == "never"'
+killers = ["tests/test_int_009_pre.py::test_each_int_009_rule_refuses_its_own_breach"]

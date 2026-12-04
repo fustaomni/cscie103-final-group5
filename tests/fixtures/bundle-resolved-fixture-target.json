@@ -59,6 +59,9 @@
         },
         "edit_mode": "UI_LOCKED",
         "email_notifications": {
+          "on_duration_warning_threshold_exceeded": [
+            "fixture-user@example.invalid"
+          ],
           "on_failure": [
             "fixture-user@example.invalid"
           ]
@@ -113,29 +116,13 @@
               "entry_point": "bronze",
               "package_name": "cscie103-final-group5"
             },
-            "task_key": "bronze",
+            "task_key": "admit_files",
             "timeout_seconds": 3600
           },
           {
             "depends_on": [
               {
-                "task_key": "quality"
-              }
-            ],
-            "environment_key": "pipeline",
-            "max_retries": 1,
-            "min_retry_interval_millis": 300000,
-            "python_wheel_task": {
-              "entry_point": "gold",
-              "package_name": "cscie103-final-group5"
-            },
-            "task_key": "gold",
-            "timeout_seconds": 3600
-          },
-          {
-            "depends_on": [
-              {
-                "task_key": "silver"
+                "task_key": "manifest"
               }
             ],
             "environment_key": "pipeline",
@@ -145,29 +132,45 @@
               "entry_point": "quality",
               "package_name": "cscie103-final-group5"
             },
-            "task_key": "quality",
+            "task_key": "dispositions",
             "timeout_seconds": 3600
           },
           {
             "depends_on": [
               {
-                "task_key": "gold"
+                "task_key": "gold_merge"
               }
             ],
             "environment_key": "pipeline",
             "max_retries": 1,
             "min_retry_interval_millis": 300000,
             "python_wheel_task": {
-              "entry_point": "scoring",
+              "entry_point": "features",
               "package_name": "cscie103-final-group5"
             },
-            "task_key": "scoring",
+            "task_key": "features",
             "timeout_seconds": 3600
           },
           {
             "depends_on": [
               {
-                "task_key": "bronze"
+                "task_key": "dispositions"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "gold",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "gold_merge",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "admit_files"
               }
             ],
             "environment_key": "pipeline",
@@ -177,11 +180,151 @@
               "entry_point": "silver",
               "package_name": "cscie103-final-group5"
             },
-            "task_key": "silver",
+            "task_key": "ingest_silver",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "ingest_silver"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "manifest",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "manifest",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "publish"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "probe",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "probe",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "verify"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "publish",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "publish",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "probe"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "reconcile",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "reconcile",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "reconcile"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "refresh",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "refresh",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "score"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "report_staging",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "report_staging",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "features"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "scoring",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "score",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
+                "task_key": "report_staging"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "verify",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "verify",
             "timeout_seconds": 3600
           }
         ],
-        "timeout_seconds": 7200
+        "timeout_seconds": 7200,
+        "webhook_notifications": {
+          "on_duration_warning_threshold_exceeded": [
+            {
+              "id": "fixture-slack-destination"
+            }
+          ],
+          "on_failure": [
+            {
+              "id": "fixture-slack-destination"
+            }
+          ]
+        }
       }
     },
     "schemas": {
@@ -311,6 +454,11 @@
       "default": "",
       "description": "What the CLI prepends in this target. Consumers -- job parameters, notebook widgets -- build the effective name as prosumers so nothing hardcodes a name that development mode is going to rewrite.",
       "value": ""
+    },
+    "slack_destination_id": {
+      "default": "fixture-slack-destination",
+      "description": "The workspace notification destination, a Slack channel, that job failure and slow-run alerts reach beside email (F.3). Jobs reference destinations by id, never by webhook URL. NO DEFAULT: each target supplies its own, a placeholder for fixture capture and the real id via BUNDLE_VAR_slack_destination_id when deploying.",
+      "value": "fixture-slack-destination"
     }
   },
   "workspace": {

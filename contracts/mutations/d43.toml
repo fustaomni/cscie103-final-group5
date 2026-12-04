@@ -1,0 +1,31 @@
+# contracts/mutations/d43.toml
+# The dashboard publish holds where the run executes (D.43, BI-003 RUN):
+# each part of the runtime check is broken, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-exits-zero"
+file = "scripts/dashboard_publish_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_bi_003_run.py::test_a_run_breaking_bi_003_is_refused"]
+
+[[mutants]]
+id = "unread-exits-zero"
+file = "scripts/dashboard_publish_run.py"
+before = '        return _unjudged(f"the dashboard publish for {target} cannot be observed: {failure}")'
+after = '        return 0'
+killers = ["tests/test_bi_003_run.py::test_a_run_whose_dashboard_publish_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "unread-escapes"
+file = "scripts/dashboard_publish_run.py"
+before = 'UNOBSERVED: tuple[type[Exception], ...] = (OSError, ValueError, KeyError)'
+after = 'UNOBSERVED: tuple[type[Exception], ...] = (OSError,)'
+killers = ["tests/test_bi_003_run.py::test_a_run_whose_dashboard_publish_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "judgment-skipped"
+file = "scripts/dashboard_publish_run.py"
+before = '    if decision.action != "proceed":'
+after = '    if False:'
+killers = ["tests/test_bi_003_run.py::test_a_run_breaking_bi_003_is_refused"]

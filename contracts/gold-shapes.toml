@@ -1,26 +1,37 @@
 # contracts/gold-shapes.toml
-# Shape of the gold fact fact_energy_hourly (B.1): its grain, MERGE key, columns, measures
+# Shape of the gold fact table fact_energy_hourly (B.1): its grain, MERGE key, columns, measures
 # with their aggregation rules, and the two tables that share its grain.
 #
 # Each entry names its basis. "plan" means the group plan states it. "profile" means it was
-# observed in the Kaggle source files. "proposed" means it is in neither and needs approval.
-# A column the plan fixes can still carry a `proposed` note, when its type or its conversion
-# is a proposal. Each such column is named by an [[undecided]] entry.
-# The [[undecided]] entries list what is still open and which role decides it. Question
-# numbers refer to Group5_Gold_Contract.md, posted in the group Slack channel on 2026-11-20.
-contract = "gold-shapes/v1"
-status = "proposed"
+# observed in the Kaggle source files. "team" means the group decided it and the plan does
+# not state it. A measure also names the basis of its aggregation rule, which can differ from
+# the basis of the column: the gas price columns come from the source file, their rule from
+# the plan.
+#
+# The shape was agreed in the group Slack channel on 2026-11-24 by the BI analyst, the data
+# architect and the ingestion data engineer. The [[decided]] entries record each decision and
+# the role that made it. Question numbers refer to Group5_Gold_Contract.md, posted in that
+# channel on 2026-11-20.
+#
+# v3 (2026-11-30) adds [[extensions]] with the shape of gold_energy_price_hourly (B.10), which
+# the BI analyst accepted in the group Slack channel on 2026-11-27 (plan update proposal,
+# items A2 and A3; recorded under [[decided]]) and the data architect accepted the same day.
+# v3 first also narrowed the definition of max_data_block_id. That narrowing was not approved
+# (2026-12-02, recorded under [[decided]]), so the definition agreed on 2026-11-24 stands, the
+# MERGE follows it, no point is open, and the status is "agreed".
+contract = "gold-shapes/v3"
+status = "agreed"
 
 [fact]
 name = "fact_energy_hourly"
 # Silver tables the fact is built from.
 sources = ["train", "electricity_prices", "gas_prices"]
 # One row per county x is_business x product_type x is_consumption x hour.
-grain = ["county", "is_business", "product_type", "is_consumption", "hour_utc"]
+grain = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
 # The MERGE key equals the grain.
-merge_key = ["county", "is_business", "product_type", "is_consumption", "hour_utc"]
-hour = "hour_utc"
-not_null = ["county", "is_business", "product_type", "is_consumption", "hour_utc"]
+merge_key = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
+hour = "hour_local"
+not_null = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
 
 [[fact.columns]]
 name = "county"
@@ -35,7 +46,6 @@ type = "BOOLEAN"
 role = "key"
 basis = "plan"
 definition = "true for a business prosumer, false for a household."
-proposed = "BOOLEAN storage. The source stores 0 and 1 integers."
 
 [[fact.columns]]
 name = "product_type"
@@ -50,22 +60,13 @@ type = "BOOLEAN"
 role = "key"
 basis = "plan"
 definition = "true for consumption, false for production."
-proposed = "BOOLEAN storage. The source stores 0 and 1 integers."
-
-[[fact.columns]]
-name = "hour_utc"
-type = "TIMESTAMP_NTZ"
-role = "key"
-basis = "plan"
-definition = "Start of the observation hour."
-proposed = "TIMESTAMP_NTZ, cast from the source datetime without a time-zone conversion. The plan converts to UTC with Europe/Tallinn. train has 24 hourly slots on every clock-change day."
 
 [[fact.columns]]
 name = "hour_local"
 type = "TIMESTAMP_NTZ"
-role = "attribute"
-basis = "proposed"
-definition = "Same value as hour_utc, kept for chart axes."
+role = "key"
+basis = "team"
+definition = "Start of the observation hour as labelled in the source, with no time-zone conversion."
 
 [[fact.columns]]
 name = "local_date"
@@ -78,14 +79,14 @@ definition = "Calendar date of the hour."
 name = "source_row_count"
 type = "INT"
 role = "audit"
-basis = "proposed"
+basis = "team"
 definition = "Number of silver train rows summed into the row. Expected value: 1."
 
 [[fact.columns]]
 name = "max_data_block_id"
 type = "INT"
 role = "lineage"
-basis = "proposed"
+basis = "team"
 definition = "Highest data_block_id among the silver train rows summed into the row."
 
 [[fact.columns]]
@@ -100,7 +101,7 @@ name = "row_hash"
 type = "BIGINT"
 role = "audit"
 basis = "plan"
-definition = "Hash of the measure columns. The MERGE updates a matched row only when it differs."
+definition = "Hash of the measure columns. The MERGE updates a matched row when its row_hash or its max_data_block_id differs from the incoming row's."
 
 [[fact.measures]]
 name = "energy_kwh"
@@ -109,7 +110,8 @@ unit = "kWh"
 additive = true
 aggregation = "sum"
 basis = "plan"
-rule = "SUM over segments and hours, one direction at a time."
+rule_basis = "plan"
+rule = "SUM over segments and hours, one direction at a time. NULL where the source target is missing."
 
 [[fact.measures]]
 name = "electricity_price_eur_mwh"
@@ -118,6 +120,7 @@ unit = "EUR/MWh"
 additive = false
 aggregation = "one_per_hour"
 basis = "plan"
+rule_basis = "plan"
 rule = "One value per hour. Never summed or averaged across segment rows. A daily price takes one price per hour of the day, then the AVG over those hours. Two hours with the same price both count."
 
 [[fact.measures]]
@@ -127,6 +130,7 @@ unit = "EUR/MWh"
 additive = false
 aggregation = "one_per_day"
 basis = "profile"
+rule_basis = "plan"
 rule = "One value per day. Never weighted by the number of fact rows."
 
 [[fact.measures]]
@@ -136,12 +140,80 @@ unit = "EUR/MWh"
 additive = false
 aggregation = "one_per_day"
 basis = "profile"
+rule_basis = "plan"
 rule = "One value per day. Never weighted by the number of fact rows."
 
 [[fact.derived]]
 name = "net_energy_kwh"
 stored = false
 rule = "Consumption minus production, computed in the query. Never a SUM over both directions."
+
+# A table built from the fact for a new use (B.10): chart 5, energy against price.
+[[extensions]]
+name = "gold_energy_price_hourly"
+source = "fact_energy_hourly"
+basis = "team"
+purpose = "Energy against the hourly electricity price per county, direction and hour, for chart 5."
+# One row per county x is_consumption x hour: the fact's segments of a county-hour, summed.
+grain = ["county", "is_consumption", "hour_local"]
+merge_key = ["county", "is_consumption", "hour_local"]
+hour = "hour_local"
+not_null = ["county", "is_consumption", "hour_local"]
+
+[[extensions.columns]]
+name = "county"
+type = "INT"
+role = "key"
+basis = "plan"
+definition = "County ID."
+
+[[extensions.columns]]
+name = "is_consumption"
+type = "BOOLEAN"
+role = "key"
+basis = "plan"
+definition = "true for consumption, false for production."
+
+[[extensions.columns]]
+name = "hour_local"
+type = "TIMESTAMP_NTZ"
+role = "key"
+basis = "team"
+definition = "Start of the observation hour as labelled in the source, with no time-zone conversion."
+
+[[extensions.columns]]
+name = "local_date"
+type = "DATE"
+role = "attribute"
+basis = "plan"
+definition = "Calendar date of the hour."
+
+[[extensions.columns]]
+name = "county_name"
+type = "STRING"
+role = "attribute"
+basis = "team"
+definition = "County name, copied from dim_county so that chart 5 needs no second lookup."
+
+[[extensions.measures]]
+name = "energy_kwh"
+type = "DOUBLE"
+unit = "kWh"
+additive = true
+aggregation = "sum"
+basis = "plan"
+rule_basis = "plan"
+rule = "SUM of the fact's energy_kwh over the segments of the county, direction and hour. NULL where every segment is NULL."
+
+[[extensions.measures]]
+name = "electricity_price_eur_mwh"
+type = "DOUBLE"
+unit = "EUR/MWh"
+additive = false
+aggregation = "one_per_hour"
+basis = "plan"
+rule_basis = "plan"
+rule = "The hour's one price, taken from the fact. Never summed or averaged across the segments."
 
 [[shares_grain]]
 name = "predictions"
@@ -150,41 +222,61 @@ key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
 
 [[shares_grain]]
 name = "report_published"
-hour = "hour_utc"
-key = ["county", "is_business", "product_type", "is_consumption", "hour_utc"]
+hour = "hour_local"
+key = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
 
-[[undecided]]
+[[decided]]
+ref = "Slack, group channel, reply to the thread B status of 2026-12-02"
+decided_by = "data-engineer-platform"
+on = "2026-12-02"
+affects = ["max_data_block_id"]
+decision = "The narrower wording proposed on 2026-11-30 was not approved. The definition agreed on 2026-11-24 stands."
+
+[[decided]]
 ref = "Group5_Gold_Contract.md, question 1"
-decides = "bi-analyst"
+decided_by = "bi-analyst"
+on = "2026-11-24"
 affects = ["is_consumption", "energy_kwh"]
-question = "Keep direction as a key, or publish consumption and production as two columns?"
+decision = "Direction remains part of the key, so consumption and production occupy separate rows. Net energy is computed in the query."
 
-[[undecided]]
+[[decided]]
 ref = "Group5_Gold_Contract.md, question 4"
-decides = "bi-analyst"
+decided_by = "bi-analyst"
+on = "2026-11-24"
 affects = ["gas_price_low_eur_mwh", "gas_price_high_eur_mwh"]
-question = "Show the daily low and high gas price, or one of them?"
+decision = "Both the daily low and the daily high gas price are kept."
 
-[[undecided]]
+[[decided]]
 ref = "Group5_Gold_Contract.md, question 6"
-decides = "bi-analyst"
+decided_by = "bi-analyst"
+on = "2026-11-24"
 affects = ["hour_local"]
-question = "Use the local Estonian hour on every chart axis?"
+decision = "Chart axes use the source hour as labelled, with no UTC conversion."
 
-[[undecided]]
+[[decided]]
 ref = "Group5_Gold_Contract.md, question 10"
-decides = "data-architect"
-affects = ["hour_utc", "hour_local", "local_date"]
-question = "The plan converts the source datetime to UTC. train has 24 hourly slots on every clock-change day, so the proposal is to cast without a conversion. If accepted, hour_utc needs a name that does not say UTC."
+decided_by = "data-architect"
+on = "2026-11-24"
+affects = ["hour_local", "local_date"]
+decision = "The hour key is hour_local: the source datetime cast without a time-zone conversion."
 
-[[undecided]]
+[[decided]]
 ref = "Group5_Gold_Contract.md, Section 2"
-decides = "bi-analyst"
+decided_by = "bi-analyst"
+on = "2026-11-24"
 affects = ["is_business", "is_consumption"]
-question = "Store both flags as BOOLEAN, or keep the source's 0 and 1 integers?"
+decision = "Both flags are stored as BOOLEAN."
 
-[[undecided]]
-ref = "Slack thread on the train contract (C.2), 2026-11-23"
-decides = "data-architect"
+[[decided]]
+ref = "Slack thread on the gold schema, 2026-11-24"
+decided_by = "data-architect"
+on = "2026-11-24"
 affects = ["energy_kwh"]
-question = "train has 528 rows with no target, all at 03:00 on four clock-change dates. Proposal: keep and flag them at silver and leave energy_kwh NULL in gold."
+decision = "The 528 source rows with no target are kept, with energy_kwh NULL in gold."
+
+[[decided]]
+ref = "Slack, plan update proposal, items A2 and A3, 2026-11-27"
+decided_by = "bi-analyst"
+on = "2026-11-27"
+affects = ["energy_kwh", "electricity_price_eur_mwh"]
+decision = "Chart 5 reads gold_energy_price_hourly, one row per county, direction and local hour, with the county name on the row."
