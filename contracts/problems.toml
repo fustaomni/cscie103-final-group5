@@ -4265,6 +4265,26 @@ title = "The mapping names only obligations the order holds"
 severity = "error"
 
 [[problems]]
+code = "ERR_LOAD_BEARING_TALLY_EMPTY"
+title = "The load-bearing order holds obligations to count"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_UNPLANNED"
+title = "Every obligation is named by a plan step"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_UNDECIDED"
+title = "plan:status decided every mapped step"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_MISCOUNTED"
+title = "The tally is the count the policy makes"
+severity = "error"
+
+[[problems]]
 code = "ERR_VIEWER_IDS_MERGED"
 title = "The four batch IDs are kept apart and never merged"
 severity = "error"

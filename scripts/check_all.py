@@ -390,6 +390,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     GateSpec(
+        name="load bearing tally",
+        command=("uv", "run", "python", "scripts/load_bearing_tally.py"),
+        runs_in_hooks=False,
+        timeout_seconds=300.0,
+    ),
+    GateSpec(
         name="obligation plan",
         command=("uv", "run", "python", "scripts/obligation_plan.py"),
         runs_in_hooks=False,
