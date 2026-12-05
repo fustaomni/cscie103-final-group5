@@ -1,0 +1,54 @@
+{
+  "ids": [
+    "obligation-plan/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Mapped": {
+        "additionalProperties": false,
+        "description": "One mapping row: a numbered obligation and the step that delivers it.",
+        "properties": {
+          "n": {
+            "minimum": 1,
+            "title": "N",
+            "type": "integer"
+          },
+          "step": {
+            "minLength": 1,
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "n",
+          "step"
+        ],
+        "title": "Mapped",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "The committed obligation-to-step mapping.",
+    "properties": {
+      "contract": {
+        "const": "obligation-plan/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "obligations": {
+        "items": {
+          "$ref": "#/$defs/Mapped"
+        },
+        "minItems": 1,
+        "title": "Obligations",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "obligations"
+    ],
+    "title": "ObligationPlan",
+    "type": "object"
+  }
+}

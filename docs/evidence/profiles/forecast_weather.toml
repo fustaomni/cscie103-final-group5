@@ -1,0 +1,93 @@
+# docs/evidence/profiles/forecast_weather.toml
+# Aggregate observations from the complete manifest-matched CSV (C.3).
+contract = "source-profile/v1"
+source = "forecast_weather.csv"
+sha256 = "6b521b187ea0a4c812c94490cca90bbf8560281022b09c404a2e41989c8c76cc"
+profiled_on = "2026-12-02"
+tool = "Python csv"
+# Reproduce with pandas as pd and hashlib. key is the list in grain.key.
+queries = [
+  "csv_path = raw_dir / \"forecast_weather.csv\"",
+  "with csv_path.open(\"rb\") as stream: digest = hashlib.file_digest(stream, \"sha256\").hexdigest()",
+  "df = pd.read_csv(csv_path, dtype=str, keep_default_na=False)",
+  "list(df.columns)",
+  "len(df)",
+  "len(df[key].drop_duplicates())",
+  "int(df.duplicated(key).sum())",
+  "int((df.groupby(key, dropna=False).size() > 1).sum())",
+  "int(df[key].drop_duplicates().eq(\"\").any(axis=1).sum())",
+  "df.eq(\"\").sum().to_dict()",
+  "time_columns = ['forecast_datetime', 'origin_datetime']",
+  "{name: df.loc[df[name].ne(\"\"), name].min() for name in time_columns}",
+  "{name: df.loc[df[name].ne(\"\"), name].max() for name in time_columns}",
+  "{name: int(df[name].str.contains(r\"(?:Z|[+-][0-9]{2}:[0-9]{2})$\").sum()) for name in time_columns}",
+  "days = ['2021-10-31', '2022-03-27', '2022-10-30', '2023-03-26']",
+  "wall = df[time_columns[0]].str",
+  "{day: wall.slice(11, 13)[wall.slice(0, 10).eq(day)].nunique() for day in days}",
+]
+header = [
+  "latitude",
+  "longitude",
+  "origin_datetime",
+  "hours_ahead",
+  "temperature",
+  "dewpoint",
+  "cloudcover_high",
+  "cloudcover_low",
+  "cloudcover_mid",
+  "cloudcover_total",
+  "10_metre_u_wind_component",
+  "10_metre_v_wind_component",
+  "data_block_id",
+  "forecast_datetime",
+  "direct_solar_radiation",
+  "surface_solar_radiation_downwards",
+  "snowfall",
+  "total_precipitation",
+]
+
+[grain]
+key = ["latitude", "longitude", "origin_datetime", "hours_ahead"]
+rows = 3424512
+distinct_keys = 3424512
+duplicate_keys = 0
+duplicate_rows = 0
+keys_with_blanks = 0
+
+[nulls]
+latitude = 0
+longitude = 0
+origin_datetime = 0
+hours_ahead = 0
+temperature = 0
+dewpoint = 0
+cloudcover_high = 0
+cloudcover_low = 0
+cloudcover_mid = 0
+cloudcover_total = 0
+10_metre_u_wind_component = 0
+10_metre_v_wind_component = 0
+data_block_id = 0
+forecast_datetime = 0
+direct_solar_radiation = 0
+surface_solar_radiation_downwards = 2
+snowfall = 0
+total_precipitation = 0
+
+[time.first]
+forecast_datetime = "2021-09-01 03:00:00"
+origin_datetime = "2021-09-01 02:00:00"
+
+[time.last]
+forecast_datetime = "2023-06-01 02:00:00"
+origin_datetime = "2023-05-30 02:00:00"
+
+[time.offset_rows]
+forecast_datetime = 0
+origin_datetime = 0
+
+[time.clock_change_hours]
+2021-10-31 = 24
+2022-03-27 = 23
+2022-10-30 = 24
+2023-03-26 = 23

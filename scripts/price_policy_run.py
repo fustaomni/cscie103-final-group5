@@ -1,0 +1,45 @@
+# scripts/price_policy_run.py
+"""GLD-003 is proven where the run executes (B.71, GLD-003 RUN).
+
+OBSERVATION, CONTRACT, POLICY, ENFORCEMENT, PROOF. The observation is the committed price policy
+the gold fact aggregates prices by. price-policy/v1 validates it at the boundary, and
+runs.price_policy, the policy the merge gate asks, decides it again before the gold build runs.
+A declaration that cannot be read refuses: nothing unread passes.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from command_outcome import announce
+from price_policy import SUBJECT, PricePolicy, judge, observe
+from spine import decide, enforce, reasons, refusal_code, schema_verdict
+
+ROOT = Path(__file__).resolve().parent.parent
+COMMAND = "price-policy:run"
+UNOBSERVED: tuple[type[Exception], ...] = (OSError, ValueError, KeyError)
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, PricePolicy, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "price_unobserved", reasons(rejected), {}))
+
+
+def main(target: str = "dev", *, root: Path = ROOT) -> int:
+    """The runtime check (B.71): the price policy the gold fact on this target is built by."""
+    try:
+        observed = observe(root)
+    except UNOBSERVED as failure:
+        return _unjudged(f"the price declaration cannot be read on {target}: {failure}")
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "price_run_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = f"every price in the gold fact on {target} is non-additive"
+    return enforce(announce(COMMAND, decision, "price_run_held", message, {}))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(*sys.argv[1:2]))
