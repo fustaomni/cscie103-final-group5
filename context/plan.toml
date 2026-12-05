@@ -38,9 +38,9 @@ done_when = [
   { kind = "proof", test = "tests/test_ci_state.py::test_a_repository_workflow_run_on_the_head_proceeds" },
   { kind = "proof", test = "tests/test_ci_state.py::test_no_repository_workflow_run_is_refused_as_a_dropped_trigger" },
   { kind = "proof", test = "tests/test_ci_dispatch.py::test_a_dropped_trigger_is_dispatched_and_its_run_seen" },
-  { kind = "proof", test = "tests/test_ci_mirror.py::test_a_dispatched_gate_posts_its_verdict_as_a_commit_status" },
-  { kind = "proof", test = "tests/test_ci_mirror.py::test_only_a_successful_gate_posts_success" },
-  { kind = "proof", test = "tests/test_ci_mirror.py::test_the_verdict_is_posted_only_for_a_dispatch" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_whose_workflow_differs_from_the_base_posts_no_success" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_the_verdict_is_posted_only_for_a_dispatch" },
 ]
 [[steps]]
 id = "A.3"
@@ -4190,7 +4190,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.131"
-title = "The project is brought to template commit 23f4a7a2794fb0ede92ff1c97ec2e039e3bd06f9 by template:update, so a worktree is cut only for a branch a plan step names (runs.worktree_request) and a dispatched gate's mirror posts the quality gate status only when the workflow it ran is the base branch's own (D.712): a branch can no longer weaken ci.yml and have its own dispatch satisfy the required status on develop and main"
+title = "The hub's plan-first worktree gate and D.712 are ported into the project, so a worktree is cut only for a branch a plan step names (runs.worktree_request) and every gate dispatch runs the base branch's own ci.yml for the head commit, whose mirror posts the quality gate status only when the workflow it ran is the base's (D.712): a branch can no longer weaken ci.yml and have its own dispatch satisfy the required status on develop and main"
 thread = "F"
 depends_on = []
 branch = "feature/template-sync"
