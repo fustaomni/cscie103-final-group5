@@ -1,0 +1,17 @@
+# contracts/mutations/f70.toml
+# REL-002 is proven where the run executes (F.70): its mutants let a refused declaration pass,
+# or let one the run cannot read pass unjudged.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/grader_handoff_run.py"
+before = 'if decision.action != "proceed":'
+after = "if False:"
+killers = ["tests/test_rel_002_run.py::test_a_run_breaking_rel_002_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/grader_handoff_run.py"
+before = 'return _unjudged(f"the grader handoff declaration cannot be read on {target}: {failure}")'
+after = "return 0"
+killers = ["tests/test_rel_002_run.py::test_a_run_whose_declaration_cannot_be_observed_fails_closed"]
