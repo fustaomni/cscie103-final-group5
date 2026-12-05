@@ -1,0 +1,17 @@
+# contracts/mutations/f126.toml
+# The plan holds only coding work whose state code decides (F.126): each half of the rule is
+# reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "nothing-undecided"
+file = "scripts/coding_plan.py"
+before = '        if not any(isinstance(entry, DECIDED_BY_CODE) for entry in step.done_when)'
+after = '        if False'
+killers = ["tests/test_coding_plan.py::test_a_live_step_whose_completion_needs_a_person_is_refused"]
+
+[[mutants]]
+id = "any-evidence-decides"
+file = "scripts/coding_plan.py"
+before = 'DECIDED_BY_CODE = (ProofEvidence, TaskEvidence)'
+after = 'DECIDED_BY_CODE = (ProofEvidence, TaskEvidence, object)'
+killers = ["tests/test_coding_plan.py::test_a_live_step_whose_completion_needs_a_person_is_refused"]
