@@ -1660,6 +1660,10 @@ description = "Outline a Python file's definitions from its syntax tree, inside 
 # the read is judged by runs.source_outline before anything is shown.
 run = "uv run --no-sync python scripts/source_outline.py"
 
+[tasks."load-bearing:tally"]
+description = "Count the obligations done and meeting Checks 1-5, refusing any held obligation failing one"
+run = "uv run --no-sync python scripts/load_bearing_tally.py"
+
 [tasks."mutation:check"]
 description = "Fail unless every named killer kills its mutant, one killer at a time"
 usage = "arg \"<spec>\" help=\"TOML spec: [[mutants]] with id, file, before, after and killers\""
