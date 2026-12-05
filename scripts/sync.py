@@ -78,13 +78,34 @@ def updates(state: RepositoryState) -> tuple[Update, ...]:
     return tuple(planned)
 
 
-def run(*args: str) -> None:
-    result = git(*args, cwd=ROOT)
+def run(*args: str, cwd: Path = ROOT) -> None:
+    result = git(*args, cwd=cwd)
     if result.returncode != 0:
         print(result.stderr.strip(), file=sys.stderr)
         raise SystemExit(f"git {' '.join(args)} failed")
     if result.stdout.strip():
         print(result.stdout.strip())
+
+
+# EXPLICIT, NOT CONFIGURED (F.133). `git pull` merges whatever the branch's tracking
+# configuration names, so a checkout whose develop has no upstream, or names a ref the fetch
+# did not bring in, failed sync with "no such ref was fetched". sync names both halves: the
+# remote branch it fetches and the remote-tracking ref it fast-forwards to. --ff-only keeps
+# the rule that sync never forces: a diverged develop is refused, as before.
+CATCH_UP: tuple[tuple[str, ...], ...] = (
+    (
+        "fetch",
+        "origin",
+        f"+refs/heads/{INTEGRATION_BRANCH}:refs/remotes/origin/{INTEGRATION_BRANCH}",
+    ),
+    ("merge", "--ff-only", f"origin/{INTEGRATION_BRANCH}"),
+)
+
+
+def catch_up(repo: Path) -> None:
+    """Fast-forward repo's develop to the remote's, whatever its tracking says (F.133)."""
+    for argv in CATCH_UP:
+        run(*argv, cwd=repo)
 
 
 def _trust(path: Path) -> machine_trust.TrustDecision:
@@ -122,7 +143,7 @@ def main() -> int:
         run("switch", INTEGRATION_BRANCH)
 
     before = git("rev-parse", "HEAD", cwd=ROOT).stdout.strip()
-    run("pull", "--ff-only")
+    catch_up(ROOT)
     run("remote", "prune", "origin")
 
     # THE ENVIRONMENT FOLLOWS THE LOCK (D.38): a pull that changed uv.lock installs it.
