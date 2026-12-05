@@ -4283,6 +4283,17 @@ done_when = [
 ]
 because = { "C.22" = "client.csv reaches a run only when approved", "C.23" = "electricity_prices reaches a run only when approved", "C.24" = "gas_prices reaches a run only when approved", "C.25" = "forecast_weather reaches a run only when approved", "C.26" = "historical_weather reaches a run only when approved", "C.27" = "the station-to-county mapping reaches a run only when approved", "F.48" = "every deploy first judges its range for weakened tests", "F.63" = "every deploy judges the freeze before it ships" }
 [[steps]]
+id = "F.133"
+title = "sync catches develop up by an explicit fetch and fast-forward, not by pull: scripts/sync.py fetches +refs/heads/develop into refs/remotes/origin/develop and merges --ff-only from it, so a checkout whose develop names no upstream, or whose fetch did not bring in the configured ref, is brought current instead of failing with no such ref was fetched, and a diverged develop is still refused, never forced (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.113"]
+because = { "F.113" = "the gitenv git calls sync makes" }
+branch = "feature/sync-explicit-fetch"
+done_when = [
+  { kind = "proof", test = "tests/test_sync_catch_up.py::test_a_develop_with_no_upstream_is_fast_forwarded_to_the_remote" },
+  { kind = "proof", test = "tests/test_sync_catch_up.py::test_a_develop_that_diverged_is_refused_never_forced" },
+]
+[[steps]]
 id = "F.134"
 title = "The gate accepts a dispatched head before any caller requires it: .github/workflows/ci.yml declares an optional head input on workflow_dispatch, checks out inputs.head or the run's own commit, and posts the mirrored verdict to the same commit, so today's pr, which dispatches on the head ref with no input, keeps working, and F.131's dispatch from the base with -f head= is accepted instead of refused with HTTP 422 (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
