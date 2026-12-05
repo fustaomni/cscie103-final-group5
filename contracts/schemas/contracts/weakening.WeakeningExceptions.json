@@ -1,0 +1,71 @@
+{
+  "ids": [
+    "test-exceptions/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "WeakeningException": {
+        "additionalProperties": false,
+        "description": "One weakening declared on purpose: what, why, the approving step and when it lapses.",
+        "properties": {
+          "expires": {
+            "format": "date",
+            "title": "Expires",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "removed_proof",
+              "new_skip",
+              "removed_mutant",
+              "changed_fixture"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "reason",
+          "step",
+          "expires"
+        ],
+        "title": "WeakeningException",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "test-exceptions/v1: contracts/test-exceptions.toml.",
+    "properties": {
+      "contract": {
+        "const": "test-exceptions/v1",
+        "default": "test-exceptions/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "exceptions": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/WeakeningException"
+        },
+        "title": "Exceptions",
+        "type": "array"
+      }
+    },
+    "title": "WeakeningExceptions",
+    "type": "object"
+  }
+}

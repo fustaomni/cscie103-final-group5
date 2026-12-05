@@ -1,0 +1,17 @@
+# contracts/mutations/f69.toml
+# REL-001 is proven where the run executes (F.69): each half of the run check is reverted, one
+# mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/batch_outcomes_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_rel_001_run.py::test_a_run_breaking_rel_001_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/batch_outcomes_run.py"
+before = '        return _unjudged(f"the outcomes declaration cannot be read on {target}: {failure}")'
+after = '        return 0'
+killers = ["tests/test_rel_001_run.py::test_a_run_whose_declaration_cannot_be_observed_fails_closed"]

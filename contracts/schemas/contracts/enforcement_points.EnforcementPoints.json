@@ -1,0 +1,95 @@
+{
+  "ids": [
+    "enforcement-points-audit/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Point": {
+        "additionalProperties": false,
+        "description": "One declared enforcement point: the task or gate that consults a runs package.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "task",
+              "gate",
+              "planned"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "package": {
+            "pattern": "^runs(\\.\\w+)+$",
+            "title": "Package",
+            "type": "string"
+          }
+        },
+        "required": [
+          "package",
+          "kind",
+          "name"
+        ],
+        "title": "Point",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "enforcement-points-audit/v1: the packages, the declared points and what the repo holds.",
+    "properties": {
+      "contract": {
+        "const": "enforcement-points-audit/v1",
+        "default": "enforcement-points-audit/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "gates": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Gates",
+        "type": "array"
+      },
+      "packages": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Packages",
+        "type": "array"
+      },
+      "points": {
+        "items": {
+          "$ref": "#/$defs/Point"
+        },
+        "title": "Points",
+        "type": "array"
+      },
+      "steps": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Steps",
+        "type": "array"
+      },
+      "tasks": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Tasks",
+        "type": "array"
+      }
+    },
+    "required": [
+      "packages",
+      "points",
+      "tasks",
+      "gates",
+      "steps"
+    ],
+    "title": "EnforcementPoints",
+    "type": "object"
+  }
+}

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_GRANTS.toml
+code = "ERR_EXTENDED_GOLD_GRANTS"
+title = "It keeps the same two group grants"
+severity = "error"

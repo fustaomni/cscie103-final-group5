@@ -1,0 +1,41 @@
+# contracts/skeleton-gate.toml
+# The registry contract that governs each walking-skeleton check (F.21, INT-001). Each component
+# is a check contracts/skeleton-acceptance.toml declares; each governs names an id
+# contracts/load-bearing-order.toml registers.
+contract = "skeleton-checks/v1"
+
+[[checks]]
+component = "Data"
+governs = "SRC-001"
+
+[[checks]]
+component = "Bronze"
+governs = "ING-005"
+
+[[checks]]
+component = "Silver"
+governs = "SLV-001"
+
+[[checks]]
+component = "Gold"
+governs = "GLD-002"
+
+[[checks]]
+component = "MLflow"
+governs = "ML-003"
+
+[[checks]]
+component = "Predictions"
+governs = "ML-006"
+
+[[checks]]
+component = "Dashboard"
+governs = "BI-001"
+
+[[checks]]
+component = "Deployment"
+governs = "INT-006"
+
+[[checks]]
+component = "Integration"
+governs = "INT-002"

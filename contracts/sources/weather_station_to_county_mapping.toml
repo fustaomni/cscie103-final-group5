@@ -1,0 +1,46 @@
+# contracts/sources/weather_station_to_county_mapping.toml
+# Ordered source fields, staged-file profile and downstream join rules (C.4).
+contract = "source-contract/v1"
+source = "weather_station_to_county_mapping.csv"
+grain = ["latitude", "longitude"]
+column_order = [
+  "county_name",
+  "longitude",
+  "latitude",
+  "county",
+]
+profile = "docs/evidence/profiles/weather_station_to_county_mapping.toml"
+
+[columns.county_name]
+type = "STRING"
+nullable = true
+
+[columns.longitude]
+type = "DOUBLE"
+nullable = false
+
+[columns.latitude]
+type = "DOUBLE"
+nullable = false
+
+[columns.county]
+type = "INT"
+nullable = true
+parse = "exact_integral_decimal_within_int_range"
+
+[time]
+meaning = "static mapping"
+version = "source-manifest digest"
+
+[join]
+cardinality = "many_to_one"
+missing_match = "retain_unmapped_point_and_exclude_from_county_aggregate"
+purpose = "weather_features"
+source_key = ["latitude_1dp", "longitude_1dp"]
+weather_key = ["latitude_1dp", "longitude_1dp"]
+preparation = "Normalise both coordinates to one decimal place and require unique mapping keys."
+
+[eligibility]
+issue_time = "11:00"
+issue_zone = "Europe/Tallinn"
+rule = "Use the manifest-pinned mapping. Apply the issue-time gate to the weather records before building features."

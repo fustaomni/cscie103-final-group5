@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GOLD_ROBUSTNESS_RERUN.toml
+code = "ERR_GOLD_ROBUSTNESS_RERUN"
+title = "A re-run of day N gives the same row counts"
+severity = "error"

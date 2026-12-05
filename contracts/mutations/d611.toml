@@ -1,0 +1,40 @@
+# contracts/mutations/d611.toml
+# A contract is a governed asset (D.611): each half of the pair is reverted, one mutant at a time,
+# and each mutant is killed by the one proof that sees the behaviour it removes.
+# Adapted from the hub, which swaps in check:roles: that task is not declared here, so the two
+# wiring mutants swap in check:course-files, a task both hooks already run.
+
+[[mutants]]
+id = "family-rule-blind"
+file = "policies/contracts/registry/registry.rego"
+before = 'not entry.family in input.registry.families'
+after = 'entry.family == "never declared"'
+killers = ["tests/test_contract_registry.py::test_a_contract_outside_a_declared_family_is_refused"]
+
+[[mutants]]
+id = "bytes-unread"
+file = "scripts/check_contract_registry.py"
+before = '        digest = hashlib.sha256((root / entry.path).read_bytes()).hexdigest()'
+after = '        digest = entry.approved_sha256 or ""'
+killers = ["tests/test_contract_registry.py::test_an_edit_after_approval_returns_the_contract_to_draft"]
+
+[[mutants]]
+id = "self-approval-allowed"
+file = "policies/contracts/registry/registry.rego"
+before = 'entry.approver == entry.author'
+after = 'entry.approver == "nobody"'
+killers = ["tests/test_contract_registry.py::test_an_author_role_cannot_approve_its_own_contract"]
+
+[[mutants]]
+id = "hook-job-dropped"
+file = "lefthook.yml"
+before = 'run: mise run check:contract-registry'
+after = 'run: mise run check:course-files'
+killers = ["tests/test_contract_registry_wiring.py::test_every_commit_runs_check_contract_registry_without_a_glob"]
+
+[[mutants]]
+id = "gate-dropped"
+file = "scripts/check_all.py"
+before = 'command=("mise", "run", "check:contract-registry"),'
+after = 'command=("mise", "run", "check:course-files"),'
+killers = ["tests/test_contract_registry_wiring.py::test_every_push_and_ci_run_check_contract_registry"]

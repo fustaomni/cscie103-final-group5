@@ -1,0 +1,146 @@
+{
+  "ids": [
+    "contract-before-code/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Approval": {
+        "additionalProperties": false,
+        "description": "The pull request that approved a contract, and the head its required checks passed on.",
+        "properties": {
+          "checks_passed": {
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          },
+          "merged": {
+            "title": "Merged",
+            "type": "boolean"
+          },
+          "passed_head": {
+            "title": "Passed Head",
+            "type": "string"
+          },
+          "pr": {
+            "title": "Pr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pr",
+          "merged",
+          "checks_passed",
+          "head",
+          "passed_head"
+        ],
+        "title": "Approval",
+        "type": "object"
+      },
+      "GovernedStep": {
+        "additionalProperties": false,
+        "description": "One plan step the range names, with the contract that governs it.",
+        "properties": {
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Approval"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "approved_in_range": {
+            "title": "Approved In Range",
+            "type": "boolean"
+          },
+          "contract": {
+            "title": "Contract",
+            "type": "string"
+          },
+          "contracts_named": {
+            "default": true,
+            "title": "Contracts Named",
+            "type": "boolean"
+          },
+          "pre_merge_open": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Pre Merge Open",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "approved"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "touches_code": {
+            "default": false,
+            "title": "Touches Code",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "step",
+          "contract",
+          "state",
+          "approved_in_range"
+        ],
+        "title": "GovernedStep",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "contract-before-code/v1: a pull request's governed steps, seen at its merge-base.",
+    "properties": {
+      "base": {
+        "title": "Base",
+        "type": "string"
+      },
+      "contract": {
+        "const": "contract-before-code/v1",
+        "default": "contract-before-code/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "policy_ref": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Policy Ref"
+      },
+      "steps": {
+        "items": {
+          "$ref": "#/$defs/GovernedStep"
+        },
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "base",
+      "steps"
+    ],
+    "title": "ContractBeforeCode",
+    "type": "object"
+  }
+}

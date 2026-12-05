@@ -1,0 +1,102 @@
+{
+  "ids": [
+    "contract-registry/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Governed": {
+        "additionalProperties": false,
+        "description": "One contract as observed: its declaration and the digest of its bytes now.",
+        "properties": {
+          "actual_sha256": {
+            "title": "Actual Sha256",
+            "type": "string"
+          },
+          "approved_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Sha256"
+          },
+          "approver": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "approved"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "author",
+          "approver",
+          "state",
+          "approved_sha256",
+          "actual_sha256"
+        ],
+        "title": "Governed",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "contract-registry/v1: the declared families and every contract with its current digest.",
+    "properties": {
+      "contract": {
+        "const": "contract-registry/v1",
+        "default": "contract-registry/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "contracts": {
+        "items": {
+          "$ref": "#/$defs/Governed"
+        },
+        "title": "Contracts",
+        "type": "array"
+      },
+      "families": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Families",
+        "type": "array"
+      }
+    },
+    "required": [
+      "families",
+      "contracts"
+    ],
+    "title": "RegistryObservation",
+    "type": "object"
+  }
+}

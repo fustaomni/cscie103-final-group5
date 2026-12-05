@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BENCHMARK_CORRECTNESS_CACHE.toml
+code = "ERR_BENCHMARK_CORRECTNESS_CACHE"
+title = "The result cache is off"
+severity = "error"

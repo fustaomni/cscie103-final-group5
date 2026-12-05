@@ -1,0 +1,80 @@
+# contracts/mutations/b19.toml
+# The frozen candidate listing is gated before merge (B.19): each half of the gate and each rule
+# of runs.candidate_listing is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/candidate_listing.py"),'
+after = 'command=("uv", "run", "python", "scripts/candidate_listing_unwired.py"),'
+killers = ["tests/test_ing_006_pre.py::test_the_candidate_listing_gate_runs_in_ci"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/candidate_listing.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ing_006_pre.py::test_a_change_breaking_ing_006_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/candidate_listing.py"
+before = '        return _unjudged(f"{LISTING} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ing_006_pre.py::test_a_malformed_candidate_listing_fails_closed"]
+
+[[mutants]]
+id = "listings-unchecked"
+file = "policies/runs/candidate_listing/candidate_listing.rego"
+before = 'l.listings_per_run != 1'
+after = 'l.listings_per_run == -1'
+killers = ["tests/test_ing_006_pre.py::test_each_ing_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "time-unchecked"
+file = "policies/runs/candidate_listing/candidate_listing.rego"
+before = 'l.listing_time != "RUN_START"'
+after = 'l.listing_time == "never"'
+killers = ["tests/test_ing_006_pre.py::test_each_ing_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "candidates-unchecked"
+file = "policies/runs/candidate_listing/candidate_listing.rego"
+before = 'not part in l.candidates'
+after = 'part == "never"'
+killers = ["tests/test_ing_006_pre.py::test_each_ing_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "pending-unchecked"
+file = "policies/runs/candidate_listing/candidate_listing.rego"
+before = 'l.pending_recovery != "RECONCILED_SEPARATELY"'
+after = 'l.pending_recovery == "never"'
+killers = ["tests/test_ing_006_pre.py::test_each_ing_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "late-unchecked"
+file = "policies/runs/candidate_listing/candidate_listing.rego"
+before = 'l.late_arrivals != "POST_CUTOFF_NEXT_RUN"'
+after = 'l.late_arrivals == "never"'
+killers = ["tests/test_ing_006_pre.py::test_each_ing_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "binding-unchecked"
+file = "policies/runs/candidate_listing/candidate_listing.rego"
+before = 'l.decision_binding != "CONTRACT_REVISION"'
+after = 'l.decision_binding == "never"'
+killers = ["tests/test_ing_006_pre.py::test_each_ing_006_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "migration-unchecked"
+file = "policies/runs/candidate_listing/candidate_listing.rego"
+before = 'l.migration != "REVALIDATION_ROW"'
+after = 'l.migration == "never"'
+killers = ["tests/test_ing_006_pre.py::test_a_change_breaking_ing_006_is_refused_before_merge"]
+
+[[mutants]]
+id = "incomplete-unchecked"
+file = "policies/runs/candidate_listing/candidate_listing.rego"
+before = 'l.publish_when_incomplete'
+after = 'l.publish_when_incomplete == "never"'
+killers = ["tests/test_ing_006_pre.py::test_each_ing_006_rule_refuses_its_own_breach"]

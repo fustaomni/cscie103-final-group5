@@ -1,0 +1,15 @@
+# contracts/merge-correctness.toml
+# GLD-002 (B.37): gold reconciliation sums valid silver up to the reporting cutoff block over the
+# whole pinned silver snapshot (VERSION AS OF the manifest's version), then MERGEs ON the grain: a
+# changed total is updated, an equal one is left untouched, a new key is inserted, and a key not
+# matched by source is deleted, safe because the source holds every key; a retry makes zero
+# changes (timeline, page 11: A=100 + B=50 = 150; A conflicted = 50; B invalidated = deleted).
+contract = "merge-correctness/v1"
+source = "SUM_VALID_SILVER_TO_REPORTING_CUTOFF_BLOCK"
+snapshot = "WHOLE_PINNED_SILVER_VERSION_AS_OF_MANIFEST"
+merge_on = "GRAIN"
+changed_total = "UPDATE"
+equal_total = "UNTOUCHED"
+new_key = "INSERT"
+not_matched_by_source = "DELETE"
+retry = "ZERO_CHANGES"

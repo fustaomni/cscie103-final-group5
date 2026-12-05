@@ -1,0 +1,50 @@
+{
+  "ids": [
+    "refresh-runs/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how the dashboard's daily refresh is proven unattended.",
+    "properties": {
+      "contract": {
+        "const": "refresh-runs/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "dashboard_task": {
+        "minLength": 1,
+        "title": "Dashboard Task",
+        "type": "string"
+      },
+      "tile_on_failure": {
+        "minLength": 1,
+        "title": "Tile On Failure",
+        "type": "string"
+      },
+      "trigger": {
+        "minLength": 1,
+        "title": "Trigger",
+        "type": "string"
+      },
+      "unattended_runs": {
+        "title": "Unattended Runs",
+        "type": "integer"
+      },
+      "upstream_failure": {
+        "minLength": 1,
+        "title": "Upstream Failure",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "unattended_runs",
+      "trigger",
+      "dashboard_task",
+      "upstream_failure",
+      "tile_on_failure"
+    ],
+    "title": "RefreshRuns",
+    "type": "object"
+  }
+}

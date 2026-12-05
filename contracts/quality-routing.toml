@@ -1,0 +1,15 @@
+# contracts/quality-routing.toml
+# SLV-001 (B.25): each quality rule has ONE primary disposition at ONE enforcement point: a bad
+# file is rejected at admit_files before bronze, a bad row is quarantined at the silver write. A
+# row that escapes routing meets the backstop: NOT NULL and CHECK on silver reject it, the silver
+# version stays unchanged and the job fails; row-filtered gold cannot carry a CHECK, so NOT NULL
+# and an assertion task before publish guard it. Each run records job status, bronze count,
+# silver version, quarantine count and alert (timeline, page 7).
+contract = "quality-routing/v1"
+dispositions_per_rule = 1
+reject_file_point = "ADMIT_FILES"
+quarantine_point = "SILVER_WRITE"
+silver_backstop = ["NOT_NULL", "CHECK"]
+gold_backstop = ["NOT_NULL", "ASSERTION_TASK"]
+escaped_row = "FAIL_JOB_VERSION_UNCHANGED"
+recorded = ["job_status", "bronze_count", "silver_version", "quarantine_count", "alert"]

@@ -1,0 +1,52 @@
+# contracts/mutations/b7.toml
+# Bad rows are quarantined and a direct invalid insert fails (B.7): the routing, the write
+# rejection, each rule and the undeclared-check refusal are reverted, one mutant at a time.
+
+[[mutants]]
+id = "quarantine-skipped"
+file = "src/prosumers_pipeline/quality/gates.py"
+before = '        if not why:'
+after = '        if True:'
+killers = ["tests/test_quality_gates.py::test_a_bad_row_is_quarantined_and_a_direct_invalid_insert_fails"]
+
+[[mutants]]
+id = "insert-unchecked"
+file = "src/prosumers_pipeline/quality/gates.py"
+before = '    if refused:'
+after = '    if False:'
+killers = ["tests/test_quality_gates.py::test_a_bad_row_is_quarantined_and_a_direct_invalid_insert_fails"]
+
+[[mutants]]
+id = "not-null-dropped"
+file = "src/prosumers_pipeline/quality/gates.py"
+before = '    missing = tuple(f"{name}_is_not_null" for name in rules.required if row.get(name) is None)'
+after = '    missing: tuple[str, ...] = ()'
+killers = ["tests/test_quality_gates.py::test_a_row_missing_a_required_column_is_rejected_as_not_null"]
+
+[[mutants]]
+id = "checks-dropped"
+file = "src/prosumers_pipeline/quality/gates.py"
+before = '    failed = tuple(name for name in rules.checks if not CHECKS[name](row))'
+after = '    failed: tuple[str, ...] = ()'
+killers = ["tests/test_quality_gates.py::test_a_bad_row_is_quarantined_and_a_direct_invalid_insert_fails"]
+
+[[mutants]]
+id = "negative-target-allowed"
+file = "src/prosumers_pipeline/quality/gates.py"
+before = '    return target is None or target >= 0'
+after = '    return True'
+killers = ["tests/test_quality_gates.py::test_a_bad_row_is_quarantined_and_a_direct_invalid_insert_fails"]
+
+[[mutants]]
+id = "flags-unbounded"
+file = "src/prosumers_pipeline/quality/gates.py"
+before = '    return row.get("is_business") in (0, 1) and row.get("is_consumption") in (0, 1)'
+after = '    return True'
+killers = ["tests/test_quality_gates.py::test_a_bad_row_is_quarantined_and_a_direct_invalid_insert_fails"]
+
+[[mutants]]
+id = "undeclared-check-accepted"
+file = "src/prosumers_pipeline/quality/gates.py"
+before = '    if unknown:'
+after = '    if False:'
+killers = ["tests/test_quality_gates.py::test_a_check_with_no_predicate_is_refused"]

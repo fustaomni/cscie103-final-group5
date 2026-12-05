@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_PROMOTION_ALIAS.toml
+code = "ERR_MODEL_PROMOTION_ALIAS"
+title = "The Champion alias moves only through the promotion task"
+severity = "error"

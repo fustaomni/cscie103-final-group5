@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_COURSE_SUBMISSION_SLIDES.toml
+code = "ERR_COURSE_SUBMISSION_SLIDES"
+title = "The deck is at most 20 slides, title plus 19"
+severity = "error"

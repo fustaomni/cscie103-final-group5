@@ -1,0 +1,17 @@
+# contracts/mutations/f71.toml
+# REL-003 is proven where the run executes (F.71): each half of the run check is reverted, one
+# mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/architecture_diagram_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_rel_003_run.py::test_a_run_breaking_rel_003_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/architecture_diagram_run.py"
+before = '        return _unjudged(f"the diagram declaration cannot be read on {target}: {failure}")'
+after = '        return 0'
+killers = ["tests/test_rel_003_run.py::test_a_run_whose_diagram_cannot_be_observed_fails_closed"]

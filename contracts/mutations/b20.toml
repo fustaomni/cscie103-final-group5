@@ -1,0 +1,95 @@
+# contracts/mutations/b20.toml
+# Numbered materialization and crash recovery is gated before merge (B.20): each half of the gate
+# and each rule of runs.numbered_materialization is reverted, one mutant at a time, and each is
+# killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/numbered_materialization.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ing_003_pre.py::test_a_change_breaking_ing_003_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/numbered_materialization.py"
+before = '        return _unjudged(f"{MATERIALIZATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ing_003_pre.py::test_a_malformed_materialization_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/numbered_materialization.py"),'
+after = 'command=("uv", "run", "python", "scripts/numbered_materialization_unwired.py"),'
+killers = ["tests/test_ing_003_pre.py::test_the_numbered_materialization_gate_runs_in_ci"]
+
+[[mutants]]
+id = "numbering-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.row_number_column != "source_row_number"'
+after = 'm.row_number_column == "never"'
+killers = ["tests/test_ing_003_pre.py::test_each_ing_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "staging-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.built_in != "UNMONITORED_STAGING_VOLUME"'
+after = 'm.built_in == "never"'
+killers = ["tests/test_ing_003_pre.py::test_each_ing_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "checks-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.copy_checks != required_checks'
+after = 'm.copy_checks == "never"'
+killers = ["tests/test_ing_003_pre.py::test_each_ing_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "path-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.final_path != "monitored/<source>/<content_sha256>.csv"'
+after = 'm.final_path == "never"'
+killers = ["tests/test_ing_003_pre.py::test_each_ing_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "concurrency-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.max_concurrent_runs != 1'
+after = 'm.max_concurrent_runs == -1'
+killers = ["tests/test_ing_003_pre.py::test_each_ing_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "ingested-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.ingested_when != "BRONZE_HOLDS_EXACTLY_N_ROWS"'
+after = 'm.ingested_when == "never"'
+killers = ["tests/test_ing_003_pre.py::test_each_ing_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "retry-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.retry_compares != required_compares'
+after = 'm.retry_compares == "never"'
+killers = ["tests/test_ing_003_pre.py::test_each_ing_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "unlisted-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.unlisted_mismatch != "DELETE_AND_REWRITE"'
+after = 'm.unlisted_mismatch == "never"'
+killers = ["tests/test_ing_003_pre.py::test_each_ing_003_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "listed-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.listed_mismatch != "FAIL_AND_ALERT"'
+after = 'm.listed_mismatch == "never"'
+killers = ["tests/test_ing_003_pre.py::test_a_change_breaking_ing_003_is_refused_before_merge"]
+
+[[mutants]]
+id = "overwrite-unchecked"
+file = "policies/runs/numbered_materialization/numbered_materialization.rego"
+before = 'm.allow_overwrites != false'
+after = 'm.allow_overwrites == "never"'
+killers = ["tests/test_ing_003_pre.py::test_each_ing_003_rule_refuses_its_own_breach"]

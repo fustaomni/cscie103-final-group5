@@ -1,0 +1,15 @@
+# contracts/violation-quarantine.toml
+# SLV-002 (B.26): a violation is one row per (source_record_id, rule_id), written to
+# silver_quarantine by a MERGE that inserts only unmatched keys, before the silver MERGE on the
+# business key. A replay changes nothing: the keys, never a txnAppId, make the write idempotent,
+# and the ids do not depend on the shuffle partition count. A type-mismatched file that bypasses
+# admission fails the run with bronze unchanged (timeline, page 18).
+contract = "violation-quarantine/v1"
+violation_key = ["source_record_id", "rule_id"]
+quarantine_write = "MERGE_INSERT_UNMATCHED"
+order = ["quarantine_merge", "silver_merge"]
+silver_key = "BUSINESS_KEY"
+replay = "NO_CHANGE"
+idempotency_from = "KEYS"
+partitions = "INVARIANT"
+admission_bypass = "RUN_FAILS_BRONZE_UNCHANGED"

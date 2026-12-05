@@ -1,0 +1,81 @@
+# contracts/mutations/b26.toml
+# Idempotent violation quarantine is gated before merge (B.26): each half of the gate and each
+# rule of runs.violation_quarantine is reverted, one mutant at a time, and each is killed by its
+# proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/violation_quarantine.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_slv_002_pre.py::test_a_change_breaking_slv_002_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/violation_quarantine.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_slv_002_pre.py::test_a_malformed_quarantine_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/violation_quarantine.py"),'
+after = 'command=("uv", "run", "python", "scripts/violation_quarantine_unwired.py"),'
+killers = ["tests/test_slv_002_pre.py::test_the_violation_quarantine_gate_runs_in_ci"]
+
+[[mutants]]
+id = "key-unchecked"
+file = "policies/runs/violation_quarantine/violation_quarantine.rego"
+before = 'm.violation_key != required_key'
+after = 'm.violation_key == "never"'
+killers = ["tests/test_slv_002_pre.py::test_each_slv_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "write-unchecked"
+file = "policies/runs/violation_quarantine/violation_quarantine.rego"
+before = 'm.quarantine_write != "MERGE_INSERT_UNMATCHED"'
+after = 'm.quarantine_write == "never"'
+killers = ["tests/test_slv_002_pre.py::test_each_slv_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "order-unchecked"
+file = "policies/runs/violation_quarantine/violation_quarantine.rego"
+before = 'm.order != required_order'
+after = 'm.order == "never"'
+killers = ["tests/test_slv_002_pre.py::test_each_slv_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "silver-key-unchecked"
+file = "policies/runs/violation_quarantine/violation_quarantine.rego"
+before = 'm.silver_key != "BUSINESS_KEY"'
+after = 'm.silver_key == "never"'
+killers = ["tests/test_slv_002_pre.py::test_each_slv_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "replay-unchecked"
+file = "policies/runs/violation_quarantine/violation_quarantine.rego"
+before = 'm.replay != "NO_CHANGE"'
+after = 'm.replay == "never"'
+killers = ["tests/test_slv_002_pre.py::test_a_change_breaking_slv_002_is_refused_before_merge"]
+
+[[mutants]]
+id = "idempotency-unchecked"
+file = "policies/runs/violation_quarantine/violation_quarantine.rego"
+before = 'm.idempotency_from != "KEYS"'
+after = 'm.idempotency_from == "never"'
+killers = ["tests/test_slv_002_pre.py::test_each_slv_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "partitions-unchecked"
+file = "policies/runs/violation_quarantine/violation_quarantine.rego"
+before = 'm.partitions != "INVARIANT"'
+after = 'm.partitions == "never"'
+killers = ["tests/test_slv_002_pre.py::test_each_slv_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "bypass-unchecked"
+file = "policies/runs/violation_quarantine/violation_quarantine.rego"
+before = 'm.admission_bypass != "RUN_FAILS_BRONZE_UNCHANGED"'
+after = 'm.admission_bypass == "never"'
+killers = ["tests/test_slv_002_pre.py::test_each_slv_002_rule_refuses_its_own_breach"]

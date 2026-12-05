@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_AS_OF_FEATURES_BLOCK.toml
+code = "ERR_AS_OF_FEATURES_BLOCK"
+title = "data_block_id is verified per source, never assumed equal"
+severity = "error"

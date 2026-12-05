@@ -1,0 +1,51 @@
+{
+  "ids": [
+    "group/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The recorded coordinator, its backup and where it was agreed, beside the roles.",
+    "properties": {
+      "agreed_in": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Agreed In",
+        "type": "array"
+      },
+      "backup": {
+        "minLength": 1,
+        "title": "Backup",
+        "type": "string"
+      },
+      "contract": {
+        "const": "group/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "coordinator": {
+        "minLength": 1,
+        "title": "Coordinator",
+        "type": "string"
+      },
+      "roles": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Roles",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "coordinator",
+      "backup",
+      "agreed_in",
+      "roles"
+    ],
+    "title": "GroupRecord",
+    "type": "object"
+  }
+}

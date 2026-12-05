@@ -1,0 +1,19 @@
+# contracts/timeline.toml
+# Each deliverable, its due date and the plan step that delivers it (A.11). Dates are ISO
+# strings, the form from_document gives every date at the boundary; the contract types them.
+contract = "timeline/v1"
+
+[[deliverables]]
+name = "Integration gate for the scheduled run"
+due = "2026-11-30"
+step = "F.14"
+
+[[deliverables]]
+name = "Pipeline identities rebuilt from an empty namespace"
+due = "2026-12-01"
+step = "F.12"
+
+[[deliverables]]
+name = "Live presentation"
+due = "2026-12-08"
+step = "G.9"

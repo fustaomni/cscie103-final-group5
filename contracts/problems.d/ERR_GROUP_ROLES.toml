@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GROUP_ROLES.toml
+code = "ERR_GROUP_ROLES"
+title = "Every member's role is recorded"
+severity = "error"

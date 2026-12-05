@@ -1,0 +1,60 @@
+{
+  "ids": [
+    "freeze-exceptions/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "FreezeException": {
+        "additionalProperties": false,
+        "description": "One change declared on purpose after the freeze: its path, why, its step and its expiry.",
+        "properties": {
+          "expires": {
+            "format": "date",
+            "title": "Expires",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "reason",
+          "step",
+          "expires"
+        ],
+        "title": "FreezeException",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "freeze-exceptions/v1: contracts/freeze-exceptions.toml.",
+    "properties": {
+      "contract": {
+        "const": "freeze-exceptions/v1",
+        "default": "freeze-exceptions/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "exceptions": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/FreezeException"
+        },
+        "title": "Exceptions",
+        "type": "array"
+      }
+    },
+    "title": "FreezeExceptions",
+    "type": "object"
+  }
+}

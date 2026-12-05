@@ -1,0 +1,69 @@
+{
+  "ids": [
+    "regional-matrix/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Case": {
+        "additionalProperties": false,
+        "description": "One access case: its reader, whether it sees rows, and the rows it must see.",
+        "properties": {
+          "case": {
+            "title": "Case",
+            "type": "string"
+          },
+          "expected_rows": {
+            "title": "Expected Rows",
+            "type": "string"
+          },
+          "positive": {
+            "title": "Positive",
+            "type": "boolean"
+          },
+          "reader": {
+            "title": "Reader",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case",
+          "reader",
+          "positive",
+          "expected_rows"
+        ],
+        "title": "Case",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "regional-matrix/v1: contracts/regional-matrix.toml.",
+    "properties": {
+      "cases": {
+        "items": {
+          "$ref": "#/$defs/Case"
+        },
+        "title": "Cases",
+        "type": "array"
+      },
+      "contract": {
+        "const": "regional-matrix/v1",
+        "default": "regional-matrix/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "required": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Required",
+        "type": "array"
+      }
+    },
+    "required": [
+      "required",
+      "cases"
+    ],
+    "title": "RegionalMatrix",
+    "type": "object"
+  }
+}

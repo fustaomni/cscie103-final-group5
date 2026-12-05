@@ -1,0 +1,10 @@
+# contracts/rollback-distinction.toml
+# How code, data and model rollbacks are kept apart (F.40, OPS-009; timeline page 11).
+contract = "rollback-distinction/v1"
+rollbacks = ["CODE", "DATA", "MODEL"]
+code_rollback = "PREVIOUS_RELEASE_TAG"
+data_rollback = "RESTORE_SILVER_THEN_GOLD_MERGE"
+model_rollback = "CHAMPION_TO_PREVIOUS_VERSION"
+model_rollback_scope = "FUTURE_SCORING_ONLY"
+retention_days = 30
+compatibility_test = "PREVIOUS_TAG_ON_CURRENT_SCHEMA"

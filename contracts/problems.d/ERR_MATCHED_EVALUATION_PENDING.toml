@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MATCHED_EVALUATION_PENDING.toml
+code = "ERR_MATCHED_EVALUATION_PENDING"
+title = "A forecast without a revealed actual is counted as PENDING"
+severity = "error"

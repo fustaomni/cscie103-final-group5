@@ -1,0 +1,81 @@
+{
+  "ids": [
+    "extended-gold/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how gold is extended with the energy-price product.",
+    "properties": {
+      "built_from": {
+        "minLength": 1,
+        "title": "Built From",
+        "type": "string"
+      },
+      "change_scope": {
+        "minLength": 1,
+        "title": "Change Scope",
+        "type": "string"
+      },
+      "chart": {
+        "minLength": 1,
+        "title": "Chart",
+        "type": "string"
+      },
+      "contract": {
+        "const": "extended-gold/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "energy": {
+        "minLength": 1,
+        "title": "Energy",
+        "type": "string"
+      },
+      "existing_fingerprints": {
+        "minLength": 1,
+        "title": "Existing Fingerprints",
+        "type": "string"
+      },
+      "grain": {
+        "minLength": 1,
+        "title": "Grain",
+        "type": "string"
+      },
+      "grants": {
+        "minLength": 1,
+        "title": "Grants",
+        "type": "string"
+      },
+      "price": {
+        "minLength": 1,
+        "title": "Price",
+        "type": "string"
+      },
+      "row_filter": {
+        "minLength": 1,
+        "title": "Row Filter",
+        "type": "string"
+      },
+      "table": {
+        "minLength": 1,
+        "title": "Table",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "table",
+      "grain",
+      "energy",
+      "price",
+      "built_from",
+      "row_filter",
+      "grants",
+      "change_scope",
+      "existing_fingerprints",
+      "chart"
+    ],
+    "title": "ExtendedGold",
+    "type": "object"
+  }
+}

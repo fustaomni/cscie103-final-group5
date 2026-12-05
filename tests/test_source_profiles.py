@@ -70,6 +70,7 @@ class _Profile(Contract):
     sha256: str
     profiled_on: str
     tool: str
+    header: tuple[str, ...]
     grain: _Grain
     nulls: _Nulls
     time: _Time
@@ -94,6 +95,9 @@ def test_the_train_profile_records_grain_nulls_time_span_and_duplicates() -> Non
     assert profile.source == "train.csv", profile.source
     assert profile.sha256 == listed["train.csv"], profile.sha256
     grain, nulls, time, duplicates = profile.grain, profile.nulls, profile.time, profile.duplicates
+    header = nonempty(profile.header)
+    assert len(set(header)) == len(header), header
+    assert set(grain.key) <= set(header), grain.key
     for part in (grain, nulls, time, duplicates):
         nonempty(part.queries)
     nonempty(grain.key)
@@ -112,3 +116,37 @@ def test_the_train_profile_records_grain_nulls_time_span_and_duplicates() -> Non
         + duplicates.accepted_current
     )
     assert counted == grain.rows, counted
+
+
+def test_each_of_the_other_six_sources_has_an_observed_profile() -> None:
+    """Bind each non-train profile to the manifest and check its count relationships."""
+    manifest = tomllib.loads(MANIFEST.read_text(encoding="utf-8"))
+    listed = {item["name"]: item for item in manifest["files"] if item["name"] != "train.csv"}
+    assert len(listed) == 6
+
+    for filename, entry in nonempty(listed.items()):
+        path = PROFILE.with_name(f"{Path(filename).stem}.toml")
+        profile = tomllib.loads(path.read_text(encoding="utf-8"))
+        assert profile["source"] == filename
+        assert profile["sha256"] == entry["sha256"]
+        assert nonempty(profile["queries"])[0] == f'csv_path = raw_dir / "{filename}"'
+        header = nonempty(profile["header"])
+        assert len(set(header)) == len(header)
+        grain = profile["grain"]
+        assert set(nonempty(grain["key"])) <= set(header)
+        assert 0 < grain["distinct_keys"] <= grain["rows"] == entry["rows"]
+        assert grain["rows"] - grain["distinct_keys"] == grain["duplicate_rows"]
+        assert 0 <= grain["duplicate_keys"] <= grain["duplicate_rows"]
+        assert grain["keys_with_blanks"] == 0
+        assert set(profile["nulls"]) == set(header)
+        invalid_counts = {
+            name: count
+            for name, count in profile["nulls"].items()
+            if not 0 <= count <= grain["rows"]
+        }
+        assert invalid_counts == {}
+
+        time = profile["time"]
+        assert time["first"].keys() == time["last"].keys() == time["offset_rows"].keys()
+        out_of_order = [name for name, first in time["first"].items() if first > time["last"][name]]
+        assert out_of_order == []

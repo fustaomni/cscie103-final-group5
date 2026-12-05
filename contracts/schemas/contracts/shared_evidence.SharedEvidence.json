@@ -1,0 +1,63 @@
+{
+  "ids": [
+    "shared-evidence/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of what the shared evidence level may hold.",
+    "properties": {
+      "commitment": {
+        "minLength": 1,
+        "title": "Commitment",
+        "type": "string"
+      },
+      "contract": {
+        "const": "shared-evidence/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "county_values": {
+        "minLength": 1,
+        "title": "County Values",
+        "type": "string"
+      },
+      "export_mode": {
+        "minLength": 1,
+        "title": "Export Mode",
+        "type": "string"
+      },
+      "other_fields": {
+        "minLength": 1,
+        "title": "Other Fields",
+        "type": "string"
+      },
+      "raw_probe": {
+        "minLength": 1,
+        "title": "Raw Probe",
+        "type": "string"
+      },
+      "recompute": {
+        "minLength": 1,
+        "title": "Recompute",
+        "type": "string"
+      },
+      "schema_diff": {
+        "minLength": 1,
+        "title": "Schema Diff",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "export_mode",
+      "other_fields",
+      "raw_probe",
+      "county_values",
+      "commitment",
+      "recompute",
+      "schema_diff"
+    ],
+    "title": "SharedEvidence",
+    "type": "object"
+  }
+}

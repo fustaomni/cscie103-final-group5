@@ -1,0 +1,52 @@
+# contracts/sources/electricity_prices.toml
+# Ordered source fields, staged-file profile and downstream join rules (C.4).
+contract = "source-contract/v1"
+source = "electricity_prices.csv"
+grain = ["forecast_date"]
+column_order = [
+  "forecast_date",
+  "euros_per_mwh",
+  "origin_date",
+  "data_block_id",
+]
+profile = "docs/evidence/profiles/electricity_prices.toml"
+
+[columns.forecast_date]
+type = "TIMESTAMP_NTZ"
+nullable = false
+
+[columns.euros_per_mwh]
+type = "DOUBLE"
+nullable = false
+
+[columns.origin_date]
+type = "TIMESTAMP_NTZ"
+nullable = false
+
+[columns.data_block_id]
+type = "INT"
+nullable = false
+
+[time]
+column = "forecast_date"
+meaning = "source wall-clock hour"
+alignment_hours = 1
+
+[join]
+cardinality = "many_to_one"
+missing_match = "keep_train_row"
+purpose = "gold_and_features"
+source_key = ["hour_local"]
+train_key = ["hour_local"]
+
+[eligibility]
+issue_time = "11:00"
+issue_zone = "Europe/Tallinn"
+rule = "For features, require a known release no later than issue time and an available data block."
+
+[coverage]
+full_load_unmatched_train_rows = 3378
+daily_rule_status = "decision_pending"
+full_load_unmatched_train_hours = 26
+proposed_in_span_gaps = "spring_clock_change_at_03_local_only"
+proposed_outside_span = "report_and_compare_with_expected_file_arrivals"

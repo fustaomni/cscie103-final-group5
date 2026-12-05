@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_ENERGY.toml
+code = "ERR_EXTENDED_GOLD_ENERGY"
+title = "Energy is summed over segments"
+severity = "error"

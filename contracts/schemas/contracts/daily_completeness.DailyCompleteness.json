@@ -1,0 +1,77 @@
+{
+  "ids": [
+    "daily-completeness/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the daily completeness state.",
+    "properties": {
+      "complete_when": {
+        "minLength": 1,
+        "title": "Complete When",
+        "type": "string"
+      },
+      "contract": {
+        "const": "daily-completeness/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "expected_from": {
+        "minLength": 1,
+        "title": "Expected From",
+        "type": "string"
+      },
+      "failed_when": {
+        "minLength": 1,
+        "title": "Failed When",
+        "type": "string"
+      },
+      "grain": {
+        "minLength": 1,
+        "title": "Grain",
+        "type": "string"
+      },
+      "late_cutoff_days": {
+        "title": "Late Cutoff Days",
+        "type": "integer"
+      },
+      "missing_slot_states": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Missing Slot States",
+        "type": "array"
+      },
+      "row_fields": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Row Fields",
+        "type": "array"
+      },
+      "statuses": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Statuses",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "grain",
+      "row_fields",
+      "expected_from",
+      "missing_slot_states",
+      "late_cutoff_days",
+      "statuses",
+      "complete_when",
+      "failed_when"
+    ],
+    "title": "DailyCompleteness",
+    "type": "object"
+  }
+}

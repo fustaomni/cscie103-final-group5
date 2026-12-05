@@ -1,0 +1,18 @@
+# contracts/record-dispositions.toml
+# SLV-003 (B.27): rows meet the rules first. A record breaking any rule is QUARANTINED and never
+# takes part in duplicate or conflict detection, which compares only rule-passing records. Each
+# bronze source_record_id has one current disposition, by the precedence QUARANTINED > CONFLICTED
+# > DUPLICATE > SUPERSEDED > ACCEPTED_CURRENT; the same key with a lower data_block_id is
+# SUPERSEDED, and the accepted duplicate is the smallest (source, content SHA-256,
+# source_row_number). Bronze keeps every physical record, distinct ids equal the sum over
+# dispositions, and aggregates reconcile through contributing ids (timeline, page 18, section C).
+contract = "record-dispositions/v1"
+dispositions = ["ACCEPTED_CURRENT", "SUPERSEDED", "DUPLICATE", "CONFLICTED", "QUARANTINED", "EXCLUDED"]
+precedence = ["QUARANTINED", "CONFLICTED", "DUPLICATE", "SUPERSEDED", "ACCEPTED_CURRENT"]
+current = "ONE_PER_RECORD"
+conflict_scope = "RULE_PASSING_ONLY"
+superseded = "LOWER_DATA_BLOCK_ID"
+duplicate_winner = "SMALLEST_SOURCE_SHA_ROW"
+conservation = "DISTINCT_IDS_EQUAL_DISPOSITIONS"
+aggregates = "CONTRIBUTING_IDS"
+bronze = "EVERY_PHYSICAL_RECORD"

@@ -1,0 +1,17 @@
+# contracts/security-rubric.toml
+# SEC-007 (D.22): the security rubric's six properties and the verdict they give. None is
+# collected yet, so the account-group rubric honestly claims NOT YET VERIFIED.
+contract = "security-rubric/v1"
+claimed = "NOT YET VERIFIED"
+group_kind = "account"
+grantees = ["harju_readers", "other_counties_readers"]
+member_groups = ["harju_readers", "other_counties_readers"]
+tested_users = ["harju_reader", "other_counties_reader"]
+
+[properties]
+groups_exist = "UNCOLLECTED"
+membership = "UNCOLLECTED"
+privileges = "UNCOLLECTED"
+authorized_rows = "UNCOLLECTED"
+nothing_else = "UNCOLLECTED"
+dashboard = "UNCOLLECTED"

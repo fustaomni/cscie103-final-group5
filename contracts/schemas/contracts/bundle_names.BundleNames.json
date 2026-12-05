@@ -1,0 +1,79 @@
+{
+  "ids": [
+    "bundle-names/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "NameUse": {
+        "additionalProperties": false,
+        "description": "bundle-name-use/v1: one catalog_name or schema_name a bundle file sets.",
+        "properties": {
+          "contract": {
+            "const": "bundle-name-use/v1",
+            "default": "bundle-name-use/v1",
+            "title": "Contract",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "catalog_name",
+              "schema_name"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "line",
+          "field",
+          "value"
+        ],
+        "title": "NameUse",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "bundle-names/v1: every catalog and schema name the bundle's files set (F.4).",
+    "properties": {
+      "contract": {
+        "const": "bundle-names/v1",
+        "default": "bundle-names/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "files": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Files",
+        "type": "array"
+      },
+      "uses": {
+        "items": {
+          "$ref": "#/$defs/NameUse"
+        },
+        "title": "Uses",
+        "type": "array"
+      }
+    },
+    "required": [
+      "files",
+      "uses"
+    ],
+    "title": "BundleNames",
+    "type": "object"
+  }
+}

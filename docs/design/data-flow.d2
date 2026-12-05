@@ -1,0 +1,89 @@
+# C.12. Regenerate data-flow.svg using the command in data-flow.toml.
+grid-rows: 3
+grid-gap: 18
+
+flow: "Enefit data flow · shared Databricks dev · 2 December 2026 JST" {
+  direction: right
+  style.fill: "#FFFFFF"
+  raw: "Unity Catalog raw volume\n7 Enefit sources and county map" {
+    style.fill: "#FFF3DB"
+  }
+  bronze: "7 Bronze Delta tables\n2,018,352 train rows"
+  silver: "7 Silver source tables\n2,018,352 train rows\n4 quarantine rows"
+  gold: "fact_energy_hourly\n2,018,352 actuals"
+  predictions: "predictions\n0 rows in dev" {
+    style.fill: "#F1ECF9"
+  }
+  staging: "report_staging\n2,018,352 NO_FORECAST"
+  published: "report_published\nDelta v1 · 2,018,352 rows written\nCounty row filter" {
+    style.fill: "#E7F2EA"
+  }
+  price: "gold_energy_price_hourly\nDelta v1 · 489,984 rows inserted\nCounty row filter" {
+    style.fill: "#E7F2EA"
+  }
+
+  raw -> bronze
+  bronze -> silver: "Job order only" {style.stroke-dash: 5}
+  silver -> gold
+  gold -> staging
+  predictions -> staging
+  staging -> published
+  gold -> price: {style.stroke: "#2D7C62"}
+}
+
+job: "Deployed dev job · paused schedule · 9 tasks succeeded in separate manual runs" {
+  direction: right
+  style.fill: "#F2F5FA"
+  ingest: "admit_files → ingest_silver\n→ manifest* → quality"
+  actuals: "gold_merge → secure_gold\n→ gold_energy_price"
+  score: "features* → score*\n→ report_staging"
+  publish: "verify → publish\n→ reconcile* → refresh*"
+  latest: "Latest success · 19:07:33–19:08:07 JST\npublish only · 33.3 s elapsed\n* No successful execution in the run history" {
+    style.fill: "#E7F2EA"
+  }
+  ingest -> actuals
+  actuals -> score
+  score -> publish
+  publish -> latest: {style.stroke-dash: 5}
+}
+
+details: {
+  label: ""
+  grid-columns: 3
+  grid-gap: 18
+  style.fill: "#FFFFFF"
+  style.stroke: "#FFFFFF"
+  star: "Gold star · deployed constraints" {
+    direction: right
+    style.fill: "#F2F5FA"
+    county: "dim_county\nPK county · 16 rows"
+    product: "dim_product_type\nPK product_type · 4 rows"
+    date: "dim_date\nPK local_date · 639 rows"
+    fact: "fact_energy_hourly\nPK county, is_business, product_type,\nis_consumption, hour_local"
+    county -> fact: FK county
+    product -> fact: FK product_type
+    date -> fact: FK local_date
+  }
+  bi: "Dashboard lineage · bi_scratch" {
+    direction: down
+    style.fill: "#F2F5FA"
+    scratch_report: "bi_scratch.report_published\n5 datasets"
+    scratch_price: "bi_scratch.gold_energy_price_hourly\n2 datasets"
+    dashboard: "Group 5 final test dashboard\nDraft · no published revision found"
+    scratch_report -> dashboard
+    scratch_price -> dashboard
+  }
+  failure: "Failure and repair · design" {
+    direction: right
+    style.fill: "#FDF1EF"
+    pre: "Pre-commit failure"
+    keep: "Keep prior publication\nAlert and repair"
+    probe: "Post-commit probe failure"
+    hold: "Hold reader access\nStop refresh"
+    refresh: "Dashboard refresh failure"
+    retry: "Keep committed data\nRetry refresh"
+    pre -> keep
+    probe -> hold
+    refresh -> retry
+  }
+}

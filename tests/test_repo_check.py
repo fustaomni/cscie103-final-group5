@@ -15,16 +15,17 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-DECLARED = {
+DECLARED: dict[str, bool | str] = {
     "allow_auto_merge": True,
     "allow_merge_commit": True,
     "allow_squash_merge": False,
     "allow_rebase_merge": False,
     "delete_branch_on_merge": True,
+    "default_branch": "main",
 }
 
 
-def _github(answer: dict[str, bool] | None) -> Callable[[Sequence[str]], str | None]:
+def _github(answer: dict[str, bool | str] | None) -> Callable[[Sequence[str]], str | None]:
     """GitHub answering only the settings read; anything else, or a silent gh, is None."""
     from repo_check import SETTINGS
 
@@ -86,5 +87,17 @@ def test_the_merge_policy_is_declared_once() -> None:
     assert copies == [], copies
     text = (ROOT / "contracts" / "repository-settings.json").read_text(encoding="utf-8")
     declared = json.loads(text)
-    assert declared["contract"] == "repository-settings/v1", declared
+    assert declared["contract"] == "repository-settings/v2", declared
     assert declared["settings"] == DECLARED, declared
+
+
+def test_the_default_branch_is_declared_and_verified(capsys: pytest.CaptureFixture[str]) -> None:
+    """F.117: main is declared the default branch; GitHub showing another is refused."""
+    from repo_check import declared, main
+
+    assert declared().default_branch == "main"
+    code = main(gh=_github({**DECLARED, "default_branch": "develop"}))
+    outcome = json.loads(capsys.readouterr().out)
+    assert code != 0, outcome
+    assert "[ERR_REPO_CHECK_SETTING_DIFFERS]" in outcome["message"], outcome
+    assert "default_branch" in outcome["message"], outcome

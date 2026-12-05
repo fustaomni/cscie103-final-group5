@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CONTRACT_BEFORE_CODE_PRE_MERGE_OPEN.toml
+code = "ERR_CONTRACT_BEFORE_CODE_PRE_MERGE_OPEN"
+title = "A step touching code waits for its contracts' pre-merge steps"
+severity = "error"

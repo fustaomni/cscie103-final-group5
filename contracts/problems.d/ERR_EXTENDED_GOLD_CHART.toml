@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_CHART.toml
+code = "ERR_EXTENDED_GOLD_CHART"
+title = "Its chart is added without editing other datasets"
+severity = "error"

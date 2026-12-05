@@ -1,0 +1,69 @@
+{
+  "ids": [
+    "admission-validation/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a file is validated before admission.",
+    "properties": {
+      "business_rule_breaks": {
+        "minLength": 1,
+        "title": "Business Rule Breaks",
+        "type": "string"
+      },
+      "checks": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Checks",
+        "type": "array"
+      },
+      "contract": {
+        "const": "admission-validation/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "duration_logged": {
+        "title": "Duration Logged",
+        "type": "boolean"
+      },
+      "on_failure": {
+        "minLength": 1,
+        "title": "On Failure",
+        "type": "string"
+      },
+      "read_order": {
+        "minLength": 1,
+        "title": "Read Order",
+        "type": "string"
+      },
+      "read_passes": {
+        "title": "Read Passes",
+        "type": "integer"
+      },
+      "record_numbering": {
+        "minLength": 1,
+        "title": "Record Numbering",
+        "type": "string"
+      },
+      "timeout_minutes": {
+        "title": "Timeout Minutes",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "contract",
+      "read_passes",
+      "read_order",
+      "checks",
+      "record_numbering",
+      "on_failure",
+      "business_rule_breaks",
+      "timeout_minutes",
+      "duration_logged"
+    ],
+    "title": "AdmissionValidation",
+    "type": "object"
+  }
+}

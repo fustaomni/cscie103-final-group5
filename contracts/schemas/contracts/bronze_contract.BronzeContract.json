@@ -1,0 +1,55 @@
+{
+  "ids": [
+    "bronze-contract/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how bronze is written.",
+    "properties": {
+      "append_only": {
+        "title": "Append Only",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "bronze-contract/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "mode": {
+        "minLength": 1,
+        "title": "Mode",
+        "type": "string"
+      },
+      "rescued_data_column": {
+        "minLength": 1,
+        "title": "Rescued Data Column",
+        "type": "string"
+      },
+      "rescued_must_be_null": {
+        "title": "Rescued Must Be Null",
+        "type": "boolean"
+      },
+      "schema_evolution": {
+        "minLength": 1,
+        "title": "Schema Evolution",
+        "type": "string"
+      },
+      "source": {
+        "minLength": 1,
+        "title": "Source",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "append_only",
+      "mode",
+      "rescued_data_column",
+      "schema_evolution",
+      "source",
+      "rescued_must_be_null"
+    ],
+    "title": "BronzeContract",
+    "type": "object"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "ids": [
+    "source-approval/v2"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Approval": {
+        "additionalProperties": false,
+        "description": "One source's approval: its profile, its schema hash and its lifecycle state (ING-010).",
+        "properties": {
+          "profile": {
+            "title": "Profile",
+            "type": "string"
+          },
+          "schema_hash": {
+            "title": "Schema Hash",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "UNPROFILED",
+              "PROFILED",
+              "APPROVED",
+              "REVOKED"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "profile",
+          "schema_hash",
+          "state"
+        ],
+        "title": "Approval",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "source-approval/v2: the seven sources, their approvals and what a change touches.",
+    "properties": {
+      "approvals": {
+        "items": {
+          "$ref": "#/$defs/Approval"
+        },
+        "title": "Approvals",
+        "type": "array"
+      },
+      "contract": {
+        "const": "source-approval/v2",
+        "default": "source-approval/v2",
+        "title": "Contract",
+        "type": "string"
+      },
+      "expected": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Expected",
+        "type": "array"
+      },
+      "touched": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Touched",
+        "type": "array"
+      }
+    },
+    "required": [
+      "expected",
+      "approvals",
+      "touched"
+    ],
+    "title": "SourceApproval",
+    "type": "object"
+  }
+}

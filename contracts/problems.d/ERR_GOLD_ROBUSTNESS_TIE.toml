@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GOLD_ROBUSTNESS_TIE.toml
+code = "ERR_GOLD_ROBUSTNESS_TIE"
+title = "A same-block tie with different values goes to silver_quarantine"
+severity = "error"

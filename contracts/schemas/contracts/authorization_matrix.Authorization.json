@@ -1,0 +1,115 @@
+{
+  "ids": [
+    "authorization-matrix/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Grant": {
+        "additionalProperties": false,
+        "description": "One privilege on one object to one principal, as the bundle declares it.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "object": {
+            "title": "Object",
+            "type": "string"
+          },
+          "principal": {
+            "title": "Principal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object",
+          "principal",
+          "action"
+        ],
+        "title": "Grant",
+        "type": "object"
+      },
+      "Permit": {
+        "additionalProperties": false,
+        "description": "One governed object and the actions a role may take on it.",
+        "properties": {
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "object": {
+            "title": "Object",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object",
+          "actions"
+        ],
+        "title": "Permit",
+        "type": "object"
+      },
+      "Role": {
+        "additionalProperties": false,
+        "description": "One role: the principal it is granted through, and its row.",
+        "properties": {
+          "permits": {
+            "items": {
+              "$ref": "#/$defs/Permit"
+            },
+            "title": "Permits",
+            "type": "array"
+          },
+          "principal": {
+            "title": "Principal",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "principal",
+          "permits"
+        ],
+        "title": "Role",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "authorization-matrix/v1: the declared roles beside every declared grant.",
+    "properties": {
+      "contract": {
+        "const": "authorization-matrix/v1",
+        "default": "authorization-matrix/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "grants": {
+        "items": {
+          "$ref": "#/$defs/Grant"
+        },
+        "title": "Grants",
+        "type": "array"
+      },
+      "roles": {
+        "items": {
+          "$ref": "#/$defs/Role"
+        },
+        "title": "Roles",
+        "type": "array"
+      }
+    },
+    "required": [
+      "roles",
+      "grants"
+    ],
+    "title": "Authorization",
+    "type": "object"
+  }
+}

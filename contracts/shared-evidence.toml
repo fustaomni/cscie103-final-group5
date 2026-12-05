@@ -1,0 +1,10 @@
+# contracts/shared-evidence.toml
+# SEC-008 (D.23): allowlisted shared evidence (timeline, pages 15 and 20).
+contract = "shared-evidence/v1"
+export_mode = "ALLOWLIST_ONLY"
+other_fields = "DROPPED"
+raw_probe = "RESTRICTED"
+county_values = "NEVER_SHARED"
+commitment = "SALTED_SHA256"
+recompute = "REVIEWER_BY_STATEMENT_ID"
+schema_diff = "ZERO"

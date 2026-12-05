@@ -1,0 +1,76 @@
+{
+  "ids": [
+    "filter-replacement/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed record of the last row-filter function replacement.",
+    "properties": {
+      "contract": {
+        "const": "filter-replacement/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "function": {
+        "minLength": 1,
+        "title": "Function",
+        "type": "string"
+      },
+      "grants_reapplied": {
+        "title": "Grants Reapplied",
+        "type": "boolean"
+      },
+      "owner_after": {
+        "minLength": 1,
+        "title": "Owner After",
+        "type": "string"
+      },
+      "owner_before": {
+        "minLength": 1,
+        "title": "Owner Before",
+        "type": "string"
+      },
+      "reran": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Reran",
+        "type": "array"
+      },
+      "rows_after": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "title": "Rows After",
+        "type": "object"
+      },
+      "rows_before": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "title": "Rows Before",
+        "type": "object"
+      },
+      "tables": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Tables",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "function",
+      "owner_before",
+      "owner_after",
+      "grants_reapplied",
+      "tables",
+      "reran",
+      "rows_before",
+      "rows_after"
+    ],
+    "title": "FilterReplacement",
+    "type": "object"
+  }
+}

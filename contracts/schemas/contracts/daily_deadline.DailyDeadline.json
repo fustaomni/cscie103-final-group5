@@ -1,0 +1,48 @@
+{
+  "ids": [
+    "daily-deadline/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the job's publication deadline and its run statuses.",
+    "properties": {
+      "contract": {
+        "const": "daily-deadline/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "deadline": {
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "title": "Deadline",
+        "type": "string"
+      },
+      "job": {
+        "minLength": 1,
+        "title": "Job",
+        "type": "string"
+      },
+      "statuses": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Statuses",
+        "type": "array"
+      },
+      "timezone_id": {
+        "minLength": 1,
+        "title": "Timezone Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "job",
+      "deadline",
+      "timezone_id",
+      "statuses"
+    ],
+    "title": "DailyDeadline",
+    "type": "object"
+  }
+}

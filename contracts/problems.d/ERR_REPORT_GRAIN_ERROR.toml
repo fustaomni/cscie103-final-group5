@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPORT_GRAIN_ERROR.toml
+code = "ERR_REPORT_GRAIN_ERROR"
+title = "An error is reported only on MATCHED rows"
+severity = "error"

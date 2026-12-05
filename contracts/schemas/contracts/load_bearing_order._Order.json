@@ -1,0 +1,156 @@
+{
+  "ids": [
+    "load-bearing-order/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "_Registered": {
+        "additionalProperties": false,
+        "description": "One registry contract the order schedules.",
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "reg": {
+            "minimum": 1,
+            "title": "Reg",
+            "type": "integer"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reg",
+          "title"
+        ],
+        "title": "_Registered",
+        "type": "object"
+      },
+      "_Stage": {
+        "additionalProperties": false,
+        "description": "One stage: the obligation it schedules and its first and last step.",
+        "properties": {
+          "first": {
+            "minimum": 1,
+            "title": "First",
+            "type": "integer"
+          },
+          "last": {
+            "minimum": 1,
+            "title": "Last",
+            "type": "integer"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "obligation": {
+            "enum": [
+              "PRE",
+              "RUN",
+              "REL"
+            ],
+            "title": "Obligation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "obligation",
+          "first",
+          "last"
+        ],
+        "title": "_Stage",
+        "type": "object"
+      },
+      "_Step": {
+        "additionalProperties": false,
+        "description": "One scheduled obligation and the obligations it needs first.",
+        "properties": {
+          "c": {
+            "minLength": 1,
+            "title": "C",
+            "type": "string"
+          },
+          "n": {
+            "minimum": 1,
+            "title": "N",
+            "type": "integer"
+          },
+          "o": {
+            "enum": [
+              "PRE",
+              "RUN",
+              "REL"
+            ],
+            "title": "O",
+            "type": "string"
+          },
+          "pre": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pre",
+            "type": "array"
+          }
+        },
+        "required": [
+          "n",
+          "c",
+          "o",
+          "pre"
+        ],
+        "title": "_Step",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "contracts/load-bearing-order.toml: load-bearing-order/v1.",
+    "properties": {
+      "contract": {
+        "const": "load-bearing-order/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "contracts": {
+        "items": {
+          "$ref": "#/$defs/_Registered"
+        },
+        "minItems": 1,
+        "title": "Contracts",
+        "type": "array"
+      },
+      "stages": {
+        "items": {
+          "$ref": "#/$defs/_Stage"
+        },
+        "minItems": 1,
+        "title": "Stages",
+        "type": "array"
+      },
+      "steps": {
+        "items": {
+          "$ref": "#/$defs/_Step"
+        },
+        "minItems": 1,
+        "title": "Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "stages",
+      "contracts",
+      "steps"
+    ],
+    "title": "_Order",
+    "type": "object"
+  }
+}

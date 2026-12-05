@@ -1,0 +1,16 @@
+# contracts/identity-smoke.toml
+# Every identity that deploys or reads, its expected access and the probe that proves it
+# (D.16, INT-007); each probe must ask only what contracts/security-matrix.toml grants.
+contract = "identity-smoke/v1"
+
+[[identities]]
+identity = "team-reader"
+principal = "${var.reader_principal}"
+
+[[identities.probes]]
+object = "schema:${var.schema}"
+action = "SELECT"
+
+[[identities.probes]]
+object = "volume:raw"
+action = "READ_VOLUME"

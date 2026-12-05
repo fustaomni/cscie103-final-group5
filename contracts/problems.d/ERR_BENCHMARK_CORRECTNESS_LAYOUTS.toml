@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BENCHMARK_CORRECTNESS_LAYOUTS.toml
+code = "ERR_BENCHMARK_CORRECTNESS_LAYOUTS"
+title = "Four layouts are benchmarked"
+severity = "error"

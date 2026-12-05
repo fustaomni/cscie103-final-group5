@@ -1,0 +1,66 @@
+# contracts/mutations/b23.toml
+# The bronze declaration is gated before merge (B.23): each half of the gate and each rule of
+# runs.bronze_contract is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/bronze_contract.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ing_005_pre.py::test_a_change_breaking_ing_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/bronze_contract.py"
+before = '        return _unjudged(f"{BRONZE} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ing_005_pre.py::test_a_malformed_bronze_contract_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/bronze_contract.py"),'
+after = 'command=("uv", "run", "python", "scripts/bronze_contract_unwired.py"),'
+killers = ["tests/test_ing_005_pre.py::test_the_bronze_contract_gate_runs_in_ci"]
+
+[[mutants]]
+id = "rescued-unchecked"
+file = "policies/runs/bronze_contract/bronze_contract.rego"
+before = 'not r.rescued_must_be_null'
+after = 'r.rescued_must_be_null == "never"'
+killers = ["tests/test_ing_005_pre.py::test_a_change_breaking_ing_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "mutable-unchecked"
+file = "policies/runs/bronze_contract/bronze_contract.rego"
+before = 'not r.append_only'
+after = 'r.append_only == "never"'
+killers = ["tests/test_ing_005_pre.py::test_each_ing_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "mode-unchecked"
+file = "policies/runs/bronze_contract/bronze_contract.rego"
+before = 'r.mode != "PERMISSIVE"'
+after = 'r.mode == "never"'
+killers = ["tests/test_ing_005_pre.py::test_each_ing_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "rescue-unchecked"
+file = "policies/runs/bronze_contract/bronze_contract.rego"
+before = 'r.rescued_data_column != "_rescued_data"'
+after = 'r.rescued_data_column == "never"'
+killers = ["tests/test_ing_005_pre.py::test_each_ing_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "evolution-unchecked"
+file = "policies/runs/bronze_contract/bronze_contract.rego"
+before = 'r.schema_evolution != "failOnNewColumns"'
+after = 'r.schema_evolution == "never"'
+killers = ["tests/test_ing_005_pre.py::test_each_ing_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "source-unchecked"
+file = "policies/runs/bronze_contract/bronze_contract.rego"
+before = 'r.source != "monitored"'
+after = 'r.source == "never"'
+killers = ["tests/test_ing_005_pre.py::test_each_ing_005_rule_refuses_its_own_breach"]

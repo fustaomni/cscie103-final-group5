@@ -1,0 +1,19 @@
+# contracts/record-identity.toml
+# ING-004 (B.21): a record id is its source, content SHA-256 and source row number, written once
+# into bronze from the numbered copy and never recomputed, so identical rows stay two records.
+# Bronze parses against the contract schema in PERMISSIVE mode, rescuing unparsed values into
+# _rescued_data, and a batch holding rescued data raises before it is appended. A violation is
+# one row per (record id, rule id), written by MERGE and inserted only when not matched; silver
+# merges on the business key, so a replay changes neither table without txnAppId (timeline,
+# page 18).
+contract = "record-identity/v1"
+identity_parts = ["source", "content_sha256", "source_row_number"]
+identity_written_in = "BRONZE"
+recomputed_downstream = false
+parse_mode = "PERMISSIVE"
+rescue_column = "_rescued_data"
+rescued_batch = "RAISE_BEFORE_APPEND"
+quarantine_keys = ["record_id", "rule_id"]
+quarantine_write = "MERGE_INSERT_WHEN_NOT_MATCHED"
+silver_merge_key = "BUSINESS_KEY"
+uses_txn_app_id = false

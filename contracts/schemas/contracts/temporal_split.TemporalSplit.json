@@ -1,0 +1,75 @@
+{
+  "ids": [
+    "temporal-split/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how the model is split, chosen and compared.",
+    "properties": {
+      "baseline": {
+        "minLength": 1,
+        "title": "Baseline",
+        "type": "string"
+      },
+      "contract": {
+        "const": "temporal-split/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "metric": {
+        "minLength": 1,
+        "title": "Metric",
+        "type": "string"
+      },
+      "reported": {
+        "minLength": 1,
+        "title": "Reported",
+        "type": "string"
+      },
+      "selection": {
+        "minLength": 1,
+        "title": "Selection",
+        "type": "string"
+      },
+      "shuffle": {
+        "minLength": 1,
+        "title": "Shuffle",
+        "type": "string"
+      },
+      "split": {
+        "minLength": 1,
+        "title": "Split",
+        "type": "string"
+      },
+      "test_period": {
+        "minLength": 1,
+        "title": "Test Period",
+        "type": "string"
+      },
+      "test_weeks": {
+        "minimum": 1,
+        "title": "Test Weeks",
+        "type": "integer"
+      },
+      "validation_weeks": {
+        "minimum": 1,
+        "title": "Validation Weeks",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "contract",
+      "split",
+      "shuffle",
+      "validation_weeks",
+      "test_weeks",
+      "test_period",
+      "selection",
+      "baseline",
+      "metric",
+      "reported"
+    ],
+    "title": "TemporalSplit",
+    "type": "object"
+  }
+}

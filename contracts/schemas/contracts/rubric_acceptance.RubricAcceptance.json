@@ -1,0 +1,144 @@
+{
+  "ids": [
+    "rubric-acceptance/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "EvidenceKind": {
+        "additionalProperties": false,
+        "description": "One evidence kind, the fields it requires and the fields it forbids.",
+        "properties": {
+          "forbids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Forbids",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requires",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "requires",
+          "forbids"
+        ],
+        "title": "EvidenceKind",
+        "type": "object"
+      },
+      "RubricLine": {
+        "additionalProperties": false,
+        "description": "One rubric line: the states it holds, its evidence kind and the fields it carries.",
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "title": "States",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line",
+          "states",
+          "kind",
+          "fields"
+        ],
+        "title": "RubricLine",
+        "type": "object"
+      },
+      "RubricStates": {
+        "additionalProperties": false,
+        "description": "rubric-states/v1: contracts/rubric-states.toml.",
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "string"
+          },
+          "contract": {
+            "const": "rubric-states/v1",
+            "default": "rubric-states/v1",
+            "title": "Contract",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/$defs/EvidenceKind"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "string"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "title": "States",
+            "type": "array"
+          }
+        },
+        "required": [
+          "states",
+          "complete",
+          "pending",
+          "evidence"
+        ],
+        "title": "RubricStates",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "rubric-acceptance/v1: the declared states and every rubric line judged against them.",
+    "properties": {
+      "contract": {
+        "const": "rubric-acceptance/v1",
+        "default": "rubric-acceptance/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "$ref": "#/$defs/RubricStates"
+      },
+      "lines": {
+        "items": {
+          "$ref": "#/$defs/RubricLine"
+        },
+        "title": "Lines",
+        "type": "array"
+      }
+    },
+    "required": [
+      "declared",
+      "lines"
+    ],
+    "title": "RubricAcceptance",
+    "type": "object"
+  }
+}

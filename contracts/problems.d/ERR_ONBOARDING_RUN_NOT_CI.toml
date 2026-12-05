@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_ONBOARDING_RUN_NOT_CI.toml
+code = "ERR_ONBOARDING_RUN_NOT_CI"
+title = "A record cites a CI run by its GitHub Actions run id, never an id a member supplies"
+severity = "error"

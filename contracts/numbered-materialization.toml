@@ -1,0 +1,19 @@
+# contracts/numbered-materialization.toml
+# ING-003 (B.20): admit_files builds a numbered copy, the original columns plus source_row_number,
+# in a staging volume no reader monitors, checks its row count and SHA-256, then copies it to
+# monitored/<source>/<content SHA-256>.csv. admit_files and ingest_silver run in one job with at
+# most 1 concurrent run. A payload is INGESTED only when bronze holds exactly its n rows. A retry
+# compares the staged checksum, the final checksum and the bronze count; it rewrites a mismatched
+# copy never listed, fails with an alert on one already listed, and never overwrites
+# (timeline, page 18).
+contract = "numbered-materialization/v1"
+row_number_column = "source_row_number"
+built_in = "UNMONITORED_STAGING_VOLUME"
+copy_checks = ["row_count", "sha256"]
+final_path = "monitored/<source>/<content_sha256>.csv"
+max_concurrent_runs = 1
+ingested_when = "BRONZE_HOLDS_EXACTLY_N_ROWS"
+retry_compares = ["staged_checksum", "final_checksum", "bronze_count"]
+unlisted_mismatch = "DELETE_AND_REWRITE"
+listed_mismatch = "FAIL_AND_ALERT"
+allow_overwrites = false

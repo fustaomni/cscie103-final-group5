@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GROUP_BACKUP.toml
+code = "ERR_GROUP_BACKUP"
+title = "The coordinator's backup is another declared role"
+severity = "error"

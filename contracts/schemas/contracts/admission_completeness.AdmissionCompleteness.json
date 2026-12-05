@@ -1,0 +1,75 @@
+{
+  "ids": [
+    "admission-completeness/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a run freezes, decides and completes its admission.",
+    "properties": {
+      "candidates_are": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Candidates Are",
+        "type": "array"
+      },
+      "complete_requires": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Complete Requires",
+        "type": "array"
+      },
+      "contract": {
+        "const": "admission-completeness/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "decision_bound_to": {
+        "minLength": 1,
+        "title": "Decision Bound To",
+        "type": "string"
+      },
+      "forced_publish": {
+        "minLength": 1,
+        "title": "Forced Publish",
+        "type": "string"
+      },
+      "incomplete_batch": {
+        "minLength": 1,
+        "title": "Incomplete Batch",
+        "type": "string"
+      },
+      "late_arrival": {
+        "minLength": 1,
+        "title": "Late Arrival",
+        "type": "string"
+      },
+      "listing": {
+        "minLength": 1,
+        "title": "Listing",
+        "type": "string"
+      },
+      "pending_recovery": {
+        "minLength": 1,
+        "title": "Pending Recovery",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "listing",
+      "candidates_are",
+      "pending_recovery",
+      "late_arrival",
+      "decision_bound_to",
+      "complete_requires",
+      "incomplete_batch",
+      "forced_publish"
+    ],
+    "title": "AdmissionCompleteness",
+    "type": "object"
+  }
+}

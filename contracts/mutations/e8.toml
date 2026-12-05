@@ -1,0 +1,24 @@
+# contracts/mutations/e8.toml
+# The model contract is leakage-safe (E.8): a late feature, a moved forecast time and a changed
+# baseline are each written into the declaration, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "late-feature"
+file = "contracts/model.toml"
+before = '  { name = "target_lag_2d", source = "train", block_offset = 0 },'
+after = '  { name = "target_lag_2d", source = "train", block_offset = 1 },'
+killers = ["tests/test_model_contract.py::test_no_feature_is_later_than_the_forecast_time"]
+
+[[mutants]]
+id = "forecast-time-moved"
+file = "contracts/model.toml"
+before = 'forecast_time = "11:00_EUROPE_TALLINN_ON_DAY_D"'
+after = 'forecast_time = "23:00_EUROPE_TALLINN_ON_DAY_D"'
+killers = ["tests/test_model_contract.py::test_no_feature_is_later_than_the_forecast_time"]
+
+[[mutants]]
+id = "baseline-changed"
+file = "contracts/model.toml"
+before = 'baseline = "SEASONAL_NAIVE_LATEST_ELIGIBLE_DAY"'
+after = 'baseline = "SEASONAL_NAIVE_FIXED_PREVIOUS_DAY"'
+killers = ["tests/test_model_contract.py::test_the_model_agrees_with_the_split_and_reproducibility_contracts"]

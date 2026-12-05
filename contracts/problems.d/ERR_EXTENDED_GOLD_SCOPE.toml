@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_SCOPE.toml
+code = "ERR_EXTENDED_GOLD_SCOPE"
+title = "The change adds only its table's code and one job task"
+severity = "error"

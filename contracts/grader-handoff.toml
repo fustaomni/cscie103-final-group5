@@ -1,0 +1,12 @@
+# contracts/grader-handoff.toml
+# REL-002 (F.42): grader shared/restricted evidence handoff (timeline, page 15).
+contract = "grader-handoff/v1"
+levels = "SHARED_AND_RESTRICTED"
+shared_location = "REPO_DOCS_EVIDENCE_NO_LOGIN"
+shared_contents = "ALLOWLISTED_ROWS_AND_SALTED_COMMITMENTS"
+restricted_level = "PER_USER_VOLUME_READABLE_BY_ITS_GROUP"
+county_values = "NEVER_IN_REPO"
+export_listing = "GENERATED_BY_EXECUTED_AS_CLASSIFICATION_READERS_REVIEWED"
+independent_trace = "NON_AUTHOR_TRACES_FROM_SHARED_LEVEL"
+hold_trace = "PUBLISHED_AND_SECURITY_HOLD_NEVER_VERIFIED"
+batch_outcome = "SIX_SEPARATE_FIELDS"

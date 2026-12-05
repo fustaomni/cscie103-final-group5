@@ -1,0 +1,17 @@
+# contracts/admission-completeness.toml
+# ING-008 (B.33): admit_files lists landing/incoming ONCE at its start, and that listing is the
+# frozen set of selected candidates, each decided in the same run: the candidates are exactly the
+# admitted, rejected and aliases. Payloads pending recovery are reconciled apart, never counted as
+# candidates; a file landing after the listing is selected by the next run; a decision stays
+# bound to its contract revision. A batch is admission-complete only when every payload is
+# materialized with a matching checksum and ingested, each record with one disposition; an
+# incomplete batch is never published, and a forced publish after a crash is rejected (page 19).
+contract = "admission-completeness/v1"
+listing = "ONCE_AT_START"
+candidates_are = ["admitted", "rejected", "aliases"]
+pending_recovery = "RECONCILED_APART"
+late_arrival = "NEXT_RUN"
+decision_bound_to = "CONTRACT_REVISION"
+complete_requires = ["materialized", "checksum_match", "ingested", "one_disposition"]
+incomplete_batch = "NEVER_PUBLISHED"
+forced_publish = "REJECTED"

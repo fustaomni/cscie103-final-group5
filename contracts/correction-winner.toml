@@ -1,0 +1,13 @@
+# contracts/correction-winner.toml
+# SLV-005 (B.29): among the rows sharing one identity, the winner is the row with the highest
+# data_block_id, rows of one key that disagree in one block all CONFLICTED. A late or replayed row never
+# overwrites a newer winner, and a correction replaces the value it corrects (100 corrected to
+# 120 reads 120, never 220). An as-of read returns the winner among blocks at or before its
+# cutoff, and silver applies the winner with a MERGE that updates only for a newer block.
+contract = "correction-winner/v2"
+winner = "HIGHEST_DATA_BLOCK_ID"
+same_block = "CONFLICTED_NEVER_PICKED"
+late_rows = "NEVER_OVERWRITE_NEWER"
+correction = "REPLACES_VALUE"
+as_of = "HIGHEST_BLOCK_AT_OR_BEFORE_CUTOFF"
+apply = "MERGE_WHEN_NEWER_BLOCK"

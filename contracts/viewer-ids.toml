@@ -1,0 +1,11 @@
+# contracts/viewer-ids.toml
+# BI-005 (D.29): four independent publication/viewer IDs (timeline, page 21, N).
+contract = "viewer-ids/v1"
+batch_ids = "FOUR_NEVER_MERGED"
+held_batch = "NOTHING_SERVED"
+queryable_under_hold = "NONE"
+viewer_currency = "JUDGED_AGAINST_CURRENTLY_QUERYABLE"
+none_status = "UNAVAILABLE"
+hold_acceptance = "SECURITY_HOLD_FAILS_ACCEPTANCE"
+viewer_evidence = "SCHEDULE_HISTORY_AND_SESSION_PUBLICATION_ID"
+rollback = "NEW_PUBLICATION_WITH_OWN_VERIFICATION"

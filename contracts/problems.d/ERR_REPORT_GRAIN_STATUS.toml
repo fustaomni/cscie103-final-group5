@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPORT_GRAIN_STATUS.toml
+code = "ERR_REPORT_GRAIN_STATUS"
+title = "Every report row carries one of the three statuses"
+severity = "error"

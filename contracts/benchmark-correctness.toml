@@ -1,0 +1,17 @@
+# contracts/benchmark-correctness.toml
+# OPS-005 (F.36): four layouts are benchmarked, and correctness is gated before any timing:
+# keys, row multiplicities, integers and decimals compare exactly, doubles within the declared
+# relative tolerance |a - b| <= 1e-9 x max(|a|, |b|, 1 kWh), and a layout whose result differs
+# is marked FAILED and never ranked. Timing is one cold and five warm runs with the median
+# reported and the result cache off; each copy is fingerprint-equal to its source, and x10 /
+# x100 projections are labelled, never claimed (timeline, page 10).
+contract = "benchmark-correctness/v1"
+layouts = 4
+order = "CORRECTNESS_GATE_THEN_TIMING"
+exact_compare = "KEYS_MULTIPLICITIES_INTEGERS_DECIMALS"
+double_tolerance = "RELATIVE_1E-9_OF_MAX_ABS_A_ABS_B_1_KWH"
+failed_layout = "MARKED_FAILED_NEVER_RANKED"
+runs = "ONE_COLD_FIVE_WARM_MEDIAN"
+result_cache = "OFF"
+copies = "FINGERPRINT_EQUAL_TO_SOURCE"
+projections = "LABELLED_NEVER_CLAIMED"

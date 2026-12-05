@@ -1,0 +1,12 @@
+# contracts/model-reproducibility.toml
+# ML-004 (E.14): registered MLflow reproducibility (timeline, pages 13-14). Every registered run logs
+# its Git commit, its Delta feature version with the source clone and its fingerprint, its splits,
+# its parameters, its runtime, its run id and its model version. Before merge the tracking metadata,
+# the model signature and the test artifacts are validated. At runtime one run is recreated, its
+# source clone and fingerprint compared, and the result labelled EXACT or LINEAGE ONLY.
+contract = "model-reproducibility/v1"
+logged = ["git_commit", "feature_version", "source_clone", "fingerprint", "splits", "parameters", "runtime", "run_id", "model_version"]
+signature = "REQUIRED"
+test_artifacts = "REQUIRED"
+recreation = "ONE_RUN_RECREATED"
+labels = ["EXACT", "LINEAGE_ONLY"]

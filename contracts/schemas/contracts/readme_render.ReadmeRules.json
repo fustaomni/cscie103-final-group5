@@ -1,0 +1,56 @@
+{
+  "ids": [
+    "readme-rules/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "RuleGroup": {
+        "additionalProperties": false,
+        "description": "One enforced rule group: its policy package, its contract and the proof that bites.",
+        "properties": {
+          "contract": {
+            "title": "Contract",
+            "type": "string"
+          },
+          "package": {
+            "title": "Package",
+            "type": "string"
+          },
+          "proof": {
+            "title": "Proof",
+            "type": "string"
+          }
+        },
+        "required": [
+          "package",
+          "contract",
+          "proof"
+        ],
+        "title": "RuleGroup",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "readme-rules/v1: contracts/readme-rules.toml, the rule groups the README states.",
+    "properties": {
+      "contract": {
+        "const": "readme-rules/v1",
+        "default": "readme-rules/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "rules": {
+        "items": {
+          "$ref": "#/$defs/RuleGroup"
+        },
+        "title": "Rules",
+        "type": "array"
+      }
+    },
+    "required": [
+      "rules"
+    ],
+    "title": "ReadmeRules",
+    "type": "object"
+  }
+}

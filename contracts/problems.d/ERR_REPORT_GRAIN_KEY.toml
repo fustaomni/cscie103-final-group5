@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPORT_GRAIN_KEY.toml
+code = "ERR_REPORT_GRAIN_KEY"
+title = "report_published joins on the observation key only"
+severity = "error"

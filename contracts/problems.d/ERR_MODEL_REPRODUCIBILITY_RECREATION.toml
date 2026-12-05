@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_REPRODUCIBILITY_RECREATION.toml
+code = "ERR_MODEL_REPRODUCIBILITY_RECREATION"
+title = "One run is recreated from its source clone and fingerprint"
+severity = "error"

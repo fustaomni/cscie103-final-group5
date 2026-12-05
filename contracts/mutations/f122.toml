@@ -1,0 +1,17 @@
+# contracts/mutations/f122.toml
+# Code with no contract is refused before it merges (F.122): each new rule of
+# merge.contract_before_code is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "unnamed-contract-passed"
+file = "policies/merge/contract_before_code/contract_before_code.rego"
+before = "\tnot step.contracts_named"
+after = "\tfalse"
+killers = ["tests/test_contract_before_code.py::test_a_step_touching_src_without_its_contracts_is_refused"]
+
+[[mutants]]
+id = "open-pre-merge-passed"
+file = "policies/merge/contract_before_code/contract_before_code.rego"
+before = "\tstep.pre_merge_open != []"
+after = "\tstep.pre_merge_open == []"
+killers = ["tests/test_contract_before_code.py::test_a_step_touching_src_before_its_pre_merge_steps_is_refused"]

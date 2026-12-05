@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GOLD_ROBUSTNESS_COLUMN.toml
+code = "ERR_GOLD_ROBUSTNESS_COLUMN"
+title = "An undeclared new column fails bronze"
+severity = "error"

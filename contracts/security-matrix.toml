@@ -1,0 +1,36 @@
+# contracts/security-matrix.toml
+# Each role's permitted actions on each governed object (D.14, SEC-001). A grant in
+# resources/unity_catalog.yml is admitted only when a role here names its principal and that
+# role's row permits the action on the object, as kind:name, the name the bundle declares.
+contract = "security-matrix/v1"
+
+[[roles]]
+role = "team-reader"
+principal = "${var.reader_principal}"
+
+[[roles.permits]]
+object = "schema:${var.schema}"
+actions = ["USE_SCHEMA", "SELECT"]
+
+[[roles.permits]]
+object = "volume:raw"
+actions = ["READ_VOLUME"]
+
+[[roles.permits]]
+object = "volume:audit"
+actions = ["READ_VOLUME"]
+
+# THE PIPELINE RUNTIME (F.12, F.13; timeline pages 5 and 19 G.1): the daily pipeline's service
+# principal is the only identity that reads and writes the monitored raw volume and the checkpoint
+# volume. No person or group holds either action there.
+[[roles]]
+role = "pipeline-runtime"
+principal = "${var.runtime_principal}"
+
+[[roles.permits]]
+object = "volume:raw"
+actions = ["READ_VOLUME", "WRITE_VOLUME"]
+
+[[roles.permits]]
+object = "volume:checkpoints"
+actions = ["READ_VOLUME", "WRITE_VOLUME"]

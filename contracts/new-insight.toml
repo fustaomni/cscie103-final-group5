@@ -1,0 +1,9 @@
+# contracts/new-insight.toml
+# REL-004 (F.44): the new insight and its one extension, as the deck may claim them.
+contract = "new-insight/v1"
+statistic = "SPEARMAN_WITHIN_HOUR"
+framing = "DESCRIPTIVE"
+interval = "DAY_BLOCK_BOOTSTRAP_95"
+reproduced_by = ["saved_query", "batch_id"]
+extension = "NEXT_DAY_IMBALANCE_RISK"
+new_gold_tables = 1

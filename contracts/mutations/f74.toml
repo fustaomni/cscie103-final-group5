@@ -1,0 +1,31 @@
+# contracts/mutations/f74.toml
+# GOV-001 is verified for release (F.74): each half of the release check is reverted, one
+# mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/contracts_gate_rel.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_gov_001_rel.py::test_a_release_without_the_gov_001_verdict_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/contracts_gate_rel.py"
+before = '        return _unjudged(f"the release of {tag} cannot be verified: {failure}")'
+after = '        return 0'
+killers = ["tests/test_gov_001_rel.py::test_a_release_with_no_verified_record_fails_closed"]
+
+[[mutants]]
+id = "commit-unbound"
+file = "scripts/contracts_gate_rel.py"
+before = '        commit=released.evidence.commit,'
+after = '        commit="unknown",'
+killers = ["tests/test_gov_001_rel.py::test_a_release_holding_gov_001_records_its_verdict"]
+
+[[mutants]]
+id = "contract-unnamed"
+file = "scripts/contracts_gate_rel.py"
+before = '        contract_id=ContractsGate.CONTRACT_ID,'
+after = '        contract_id="unknown",'
+killers = ["tests/test_gov_001_rel.py::test_a_release_holding_gov_001_records_its_verdict"]

@@ -1,0 +1,67 @@
+{
+  "ids": [
+    "skeleton-gate/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Governed": {
+        "additionalProperties": false,
+        "description": "One skeleton check and the registry contract that governs it.",
+        "properties": {
+          "component": {
+            "title": "Component",
+            "type": "string"
+          },
+          "governs": {
+            "title": "Governs",
+            "type": "string"
+          }
+        },
+        "required": [
+          "component",
+          "governs"
+        ],
+        "title": "Governed",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "skeleton-gate/v1: the governed checks, the declared checks and the registered ids.",
+    "properties": {
+      "checks": {
+        "items": {
+          "$ref": "#/$defs/Governed"
+        },
+        "title": "Checks",
+        "type": "array"
+      },
+      "components": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Components",
+        "type": "array"
+      },
+      "contract": {
+        "const": "skeleton-gate/v1",
+        "default": "skeleton-gate/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "registered": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Registered",
+        "type": "array"
+      }
+    },
+    "required": [
+      "checks",
+      "components",
+      "registered"
+    ],
+    "title": "SkeletonGate",
+    "type": "object"
+  }
+}

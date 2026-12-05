@@ -116,6 +116,7 @@ targets:
       # example.invalid is the RFC-reserved TLD, guaranteed never to resolve.
       # This target is never deployed, so nothing is ever sent here.
       owner_email: owner@example.invalid
+      runtime_principal: fixture-runtime-principal
       slack_destination_id: fixture-slack-destination
 
   prod:
@@ -189,6 +190,12 @@ variables:
       NOT a user identity: owners already hold all privileges, so a self-grant is
       redundant, and UC best practice is to avoid direct grants to users.
     default: cscie103_final_group5_readers
+  runtime_principal:
+    description: >-
+      The service principal the daily pipeline runs as (F.12), named by its application id as
+      Unity Catalog grants require: the only identity that writes the monitored raw volume and
+      the checkpoint volume (F.13). NO DEFAULT: each target supplies its own, a placeholder for
+      fixture capture and the real id via BUNDLE_VAR_runtime_principal when deploying.
   schema_prefix:
     description: >-
       What the CLI prepends in this target. Consumers -- job parameters, notebook

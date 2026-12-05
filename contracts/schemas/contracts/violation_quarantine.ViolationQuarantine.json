@@ -1,0 +1,75 @@
+{
+  "ids": [
+    "violation-quarantine/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a violation is quarantined, once and by key.",
+    "properties": {
+      "admission_bypass": {
+        "minLength": 1,
+        "title": "Admission Bypass",
+        "type": "string"
+      },
+      "contract": {
+        "const": "violation-quarantine/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "idempotency_from": {
+        "minLength": 1,
+        "title": "Idempotency From",
+        "type": "string"
+      },
+      "order": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Order",
+        "type": "array"
+      },
+      "partitions": {
+        "minLength": 1,
+        "title": "Partitions",
+        "type": "string"
+      },
+      "quarantine_write": {
+        "minLength": 1,
+        "title": "Quarantine Write",
+        "type": "string"
+      },
+      "replay": {
+        "minLength": 1,
+        "title": "Replay",
+        "type": "string"
+      },
+      "silver_key": {
+        "minLength": 1,
+        "title": "Silver Key",
+        "type": "string"
+      },
+      "violation_key": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Violation Key",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "violation_key",
+      "quarantine_write",
+      "order",
+      "silver_key",
+      "replay",
+      "idempotency_from",
+      "partitions",
+      "admission_bypass"
+    ],
+    "title": "ViolationQuarantine",
+    "type": "object"
+  }
+}

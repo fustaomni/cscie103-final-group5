@@ -1,0 +1,59 @@
+{
+  "ids": [
+    "incremental-streams/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how bronze reaches silver, one incremental stream per source.",
+    "properties": {
+      "checkpoint": {
+        "minLength": 1,
+        "title": "Checkpoint",
+        "type": "string"
+      },
+      "contract": {
+        "const": "incremental-streams/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "proofs": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Proofs",
+        "type": "array"
+      },
+      "streams": {
+        "title": "Streams",
+        "type": "integer"
+      },
+      "trigger": {
+        "minLength": 1,
+        "title": "Trigger",
+        "type": "string"
+      },
+      "watermark": {
+        "minLength": 1,
+        "title": "Watermark",
+        "type": "string"
+      },
+      "write_mode": {
+        "minLength": 1,
+        "title": "Write Mode",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "trigger",
+      "streams",
+      "checkpoint",
+      "write_mode",
+      "watermark",
+      "proofs"
+    ],
+    "title": "IncrementalStreams",
+    "type": "object"
+  }
+}

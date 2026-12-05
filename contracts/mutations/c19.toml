@@ -1,0 +1,52 @@
+# contracts/mutations/c19.toml
+# Material join declarations are gated before merge (C.19): each half of the gate and each rule
+# of runs.material_joins is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/material_joins.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_src_008_pre.py::test_a_change_breaking_src_008_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/material_joins.py"
+before = '        return _unjudged(f"{JOINS} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_src_008_pre.py::test_a_malformed_material_joins_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/material_joins.py"),'
+after = 'command=("uv", "run", "python", "scripts/material_joins_unwired.py"),'
+killers = ["tests/test_src_008_pre.py::test_the_material_joins_gate_runs_in_ci"]
+
+[[mutants]]
+id = "type-unchecked"
+file = "policies/runs/material_joins/material_joins.rego"
+before = 'not join.type in {"left", "inner"}'
+after = 'not join.type in {"left", "inner", "outer"}'
+killers = ["tests/test_src_008_pre.py::test_each_src_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "unmatched-unchecked"
+file = "policies/runs/material_joins/material_joins.rego"
+before = 'not join.unmatched in {"retain", "quarantine", "exclude"}'
+after = 'not join.unmatched in {"retain", "quarantine", "exclude", "drop"}'
+killers = ["tests/test_src_008_pre.py::test_each_src_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "rows-unchecked"
+file = "policies/runs/material_joins/material_joins.rego"
+before = 'join.row_count != want'
+after = 'join.row_count == want'
+killers = ["tests/test_src_008_pre.py::test_each_src_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "prices-unchecked"
+file = "policies/runs/material_joins/material_joins.rego"
+before = 'join.unmatched_limit != 0'
+after = 'join.unmatched_limit > 99'
+killers = ["tests/test_src_008_pre.py::test_a_change_breaking_src_008_is_refused_before_merge"]

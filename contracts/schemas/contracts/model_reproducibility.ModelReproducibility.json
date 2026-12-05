@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "model-reproducibility/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of what a registered MLflow run must make reproducible.",
+    "properties": {
+      "contract": {
+        "const": "model-reproducibility/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "labels": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Labels",
+        "type": "array"
+      },
+      "logged": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Logged",
+        "type": "array"
+      },
+      "recreation": {
+        "minLength": 1,
+        "title": "Recreation",
+        "type": "string"
+      },
+      "signature": {
+        "minLength": 1,
+        "title": "Signature",
+        "type": "string"
+      },
+      "test_artifacts": {
+        "minLength": 1,
+        "title": "Test Artifacts",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "logged",
+      "signature",
+      "test_artifacts",
+      "recreation",
+      "labels"
+    ],
+    "title": "ModelReproducibility",
+    "type": "object"
+  }
+}

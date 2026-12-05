@@ -1,0 +1,35 @@
+# contracts/team.toml
+# The team by role, never by name (A.11, A.25): each role, what it owns and its backup.
+contract = "team/v1"
+project = "Prosumers energy lakehouse"
+dataset = "Enefit: Predict Energy Behavior of Prosumers (Kaggle, CC BY-NC-SA 4.0)"
+
+[[roles]]
+role = "data-engineer-platform"
+owns = "Platform, orchestration, robustness and release"
+backup = "data-engineer-ingestion"
+
+[[roles]]
+role = "data-engineer-ingestion"
+owns = "Ingestion and data layers"
+backup = "data-engineer-platform"
+
+[[roles]]
+role = "data-architect"
+owns = "Data architecture"
+backup = "bi-analyst"
+
+[[roles]]
+role = "bi-analyst"
+owns = "BI, dashboard and security"
+backup = "data-architect"
+
+[[roles]]
+role = "data-scientist-model"
+owns = "Modeling and MLflow"
+backup = "data-scientist-scoring"
+
+[[roles]]
+role = "data-scientist-scoring"
+owns = "Scoring and evaluation"
+backup = "data-scientist-model"

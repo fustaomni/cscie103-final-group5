@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GROUP_COORDINATOR.toml
+code = "ERR_GROUP_COORDINATOR"
+title = "The coordinator is one of the declared roles"
+severity = "error"

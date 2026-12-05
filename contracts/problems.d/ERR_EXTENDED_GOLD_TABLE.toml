@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_TABLE.toml
+code = "ERR_EXTENDED_GOLD_TABLE"
+title = "The extension is the one table gold_energy_price_hourly"
+severity = "error"

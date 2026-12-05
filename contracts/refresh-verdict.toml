@@ -1,0 +1,9 @@
+# contracts/refresh-verdict.toml
+# BI-006 (D.30): daily refresh versus recovery verdict (timeline, page 21, N).
+contract = "refresh-verdict/v1"
+verdicts = "DAILY_REFRESH_AND_RECOVERY_NEVER_FOLDED"
+on_time = "BOTH_VIEWERS_FRESH_BY_THE_2330_REFRESH"
+late_recovery = "ONLY_AFTER_A_SUCCESSFUL_0630_CATCH_UP"
+schedule = "AN_ATTEMPT_NOT_EVIDENCE"
+timestamps = "NEVER_REWRITTEN"
+acceptance = "DATA_SECURITY_AND_REFRESH_ON_THREE_UNATTENDED_RUNS"

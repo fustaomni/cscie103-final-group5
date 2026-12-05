@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MODEL_PROMOTION_TEST.toml
+code = "ERR_MODEL_PROMOTION_TEST"
+title = "The test period only reports the selected model"
+severity = "error"

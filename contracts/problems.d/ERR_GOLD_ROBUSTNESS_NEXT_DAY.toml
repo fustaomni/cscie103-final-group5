@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GOLD_ROBUSTNESS_NEXT_DAY.toml
+code = "ERR_GOLD_ROBUSTNESS_NEXT_DAY"
+title = "Day N+1 adds only new rows"
+severity = "error"

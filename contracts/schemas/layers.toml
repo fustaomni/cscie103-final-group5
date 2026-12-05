@@ -1,0 +1,20 @@
+# contracts/schemas/layers.toml
+# The layer schemas the contracts gate governs (C.1): each layer, the package that writes it,
+# and the contract file that holds its schema. A schema's status is stated in its own file, so
+# a layer whose schema file is absent or not agreed may hold only functions that refuse to run.
+contract = "layer-schemas/v1"
+
+[[layers]]
+layer = "silver"
+package = "silver"
+schema_file = "contracts/schemas/silver.toml"
+
+[[layers]]
+layer = "gold"
+package = "gold"
+schema_file = "contracts/gold-shapes.toml"
+
+[[layers]]
+layer = "predictions"
+package = "scoring"
+schema_file = "contracts/schemas/predictions.toml"

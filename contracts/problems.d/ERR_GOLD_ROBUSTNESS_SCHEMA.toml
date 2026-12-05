@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GOLD_ROBUSTNESS_SCHEMA.toml
+code = "ERR_GOLD_ROBUSTNESS_SCHEMA"
+title = "mergeSchema is off on every write"
+severity = "error"

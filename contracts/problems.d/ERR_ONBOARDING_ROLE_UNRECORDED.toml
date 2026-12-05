@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_ONBOARDING_ROLE_UNRECORDED.toml
+code = "ERR_ONBOARDING_ROLE_UNRECORDED"
+title = "Every team role is recorded onboarded on every system the flake supports"
+severity = "error"

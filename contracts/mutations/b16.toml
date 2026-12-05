@@ -1,0 +1,80 @@
+# contracts/mutations/b16.toml
+# The approved source lifecycle is gated before merge (B.16): each half of the gate and each rule
+# of runs.source_lifecycle is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/source_lifecycle.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ing_010_pre.py::test_a_change_breaking_ing_010_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/source_lifecycle.py"
+before = '        return _unjudged(f"{LIFECYCLE} or {APPROVALS} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ing_010_pre.py::test_a_malformed_lifecycle_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/source_lifecycle.py"),'
+after = 'command=("uv", "run", "python", "scripts/source_lifecycle_unwired.py"),'
+killers = ["tests/test_ing_010_pre.py::test_the_source_lifecycle_gate_runs_in_ci"]
+
+[[mutants]]
+id = "states-unchecked"
+file = "policies/runs/source_lifecycle/source_lifecycle.rego"
+before = 'l.states != required_states'
+after = 'l.states == "never"'
+killers = ["tests/test_ing_010_pre.py::test_each_ing_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "refusal-unchecked"
+file = "policies/runs/source_lifecycle/source_lifecycle.rego"
+before = 'l.refusal != "SOURCE_NOT_APPROVED"'
+after = 'l.refusal == "never"'
+killers = ["tests/test_ing_010_pre.py::test_each_ing_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "undeclared-unchecked"
+file = "policies/runs/source_lifecycle/source_lifecycle.rego"
+before = 'not a.source in l.sources'
+after = 'a.source == "never"'
+killers = ["tests/test_ing_010_pre.py::test_each_ing_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "missing-unchecked"
+file = "policies/runs/source_lifecycle/source_lifecycle.rego"
+before = 'count(records(l, s)) == 0'
+after = 'count(records(l, s)) == -1'
+killers = ["tests/test_ing_010_pre.py::test_each_ing_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "duplicate-unchecked"
+file = "policies/runs/source_lifecycle/source_lifecycle.rego"
+before = 'count(records(l, s)) > 1'
+after = 'count(records(l, s)) > 99'
+killers = ["tests/test_ing_010_pre.py::test_each_ing_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "evidence-unchecked"
+file = "policies/runs/source_lifecycle/source_lifecycle.rego"
+before = 'not evidenced(a)'
+after = 'a.source == "never"'
+killers = ["tests/test_ing_010_pre.py::test_a_change_breaking_ing_010_is_refused_before_merge"]
+
+[[mutants]]
+id = "hash-unchecked"
+file = "policies/runs/source_lifecycle/source_lifecycle.rego"
+before = 'regex.match(`^[0-9a-f]{64}$`, a.schema_hash)'
+after = 'true'
+killers = ["tests/test_ing_010_pre.py::test_each_ing_010_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "approval-state-unread"
+file = "policies/runs/source_lifecycle/source_lifecycle.rego"
+before = 'a.state == "APPROVED"'
+after = 'a.state == "never"'
+killers = ["tests/test_ing_010_pre.py::test_a_change_breaking_ing_010_is_refused_before_merge"]

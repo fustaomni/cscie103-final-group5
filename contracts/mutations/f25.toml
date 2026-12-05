@@ -1,0 +1,24 @@
+# contracts/mutations/f25.toml
+# A second run changes nothing (F.25): each half of the pair is reverted, one mutant at a time,
+# and each is killed by the proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "row-count-change-ignored"
+file = "policies/runs/idempotency/idempotency.rego"
+before = 'state.row_count != prior(state.table).row_count'
+after = 'state.row_count == prior(state.table).row_count'
+killers = ["tests/test_idempotency.py::test_a_second_run_that_changes_a_row_count_is_refused"]
+
+[[mutants]]
+id = "content-change-ignored"
+file = "policies/runs/idempotency/idempotency.rego"
+before = 'state.content_hash != prior(state.table).content_hash'
+after = 'state.content_hash == prior(state.table).content_hash'
+killers = ["tests/test_idempotency.py::test_a_second_run_that_changes_a_content_hash_is_refused"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/idempotency.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_idempotency.py::test_a_second_run_that_changes_a_row_count_is_refused"]

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_COURSE_SUBMISSION_EXPORT.toml
+code = "ERR_COURSE_SUBMISSION_EXPORT"
+title = "A non-author opens each export outside the workspace"
+severity = "error"

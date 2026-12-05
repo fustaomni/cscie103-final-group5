@@ -1,0 +1,81 @@
+# contracts/mutations/b33.toml
+# Admission completeness and recovery are gated before merge (B.33): each half of the gate and each
+# rule of runs.admission_completeness is reverted, one mutant at a time, and each is killed by its
+# proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/admission_completeness.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ing_008_pre.py::test_a_change_breaking_ing_008_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/admission_completeness.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ing_008_pre.py::test_a_malformed_admission_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/admission_completeness.py"),'
+after = 'command=("uv", "run", "python", "scripts/admission_completeness_unwired.py"),'
+killers = ["tests/test_ing_008_pre.py::test_the_admission_completeness_gate_runs_in_ci"]
+
+[[mutants]]
+id = "listing-unchecked"
+file = "policies/runs/admission_completeness/admission_completeness.rego"
+before = 'm.listing != "ONCE_AT_START"'
+after = 'm.listing == "never"'
+killers = ["tests/test_ing_008_pre.py::test_each_ing_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "candidates-unchecked"
+file = "policies/runs/admission_completeness/admission_completeness.rego"
+before = 'm.candidates_are != required_candidates'
+after = 'm.candidates_are == "never"'
+killers = ["tests/test_ing_008_pre.py::test_each_ing_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "pending-unchecked"
+file = "policies/runs/admission_completeness/admission_completeness.rego"
+before = 'm.pending_recovery != "RECONCILED_APART"'
+after = 'm.pending_recovery == "never"'
+killers = ["tests/test_ing_008_pre.py::test_each_ing_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "late-unchecked"
+file = "policies/runs/admission_completeness/admission_completeness.rego"
+before = 'm.late_arrival != "NEXT_RUN"'
+after = 'm.late_arrival == "never"'
+killers = ["tests/test_ing_008_pre.py::test_each_ing_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "decision-unchecked"
+file = "policies/runs/admission_completeness/admission_completeness.rego"
+before = 'm.decision_bound_to != "CONTRACT_REVISION"'
+after = 'm.decision_bound_to == "never"'
+killers = ["tests/test_ing_008_pre.py::test_each_ing_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "complete-unchecked"
+file = "policies/runs/admission_completeness/admission_completeness.rego"
+before = 'm.complete_requires != required_complete'
+after = 'm.complete_requires == "never"'
+killers = ["tests/test_ing_008_pre.py::test_each_ing_008_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "incomplete-unchecked"
+file = "policies/runs/admission_completeness/admission_completeness.rego"
+before = 'm.incomplete_batch != "NEVER_PUBLISHED"'
+after = 'm.incomplete_batch == "never"'
+killers = ["tests/test_ing_008_pre.py::test_a_change_breaking_ing_008_is_refused_before_merge"]
+
+[[mutants]]
+id = "forced-unchecked"
+file = "policies/runs/admission_completeness/admission_completeness.rego"
+before = 'm.forced_publish != "REJECTED"'
+after = 'm.forced_publish == "never"'
+killers = ["tests/test_ing_008_pre.py::test_each_ing_008_rule_refuses_its_own_breach"]

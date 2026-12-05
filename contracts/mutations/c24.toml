@@ -1,0 +1,17 @@
+# contracts/mutations/c24.toml
+# gas_prices.csv reaches a run only when approved (C.24, SRC-004 RUN): the runtime check's
+# refusal and its naming of each staged file are broken in turn, and the proof kills each.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/source_approval_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_src_004_run.py::test_a_run_breaking_src_004_is_refused"]
+
+[[mutants]]
+id = "staged-misnamed"
+file = "scripts/source_approval_run.py"
+before = '    return tuple(sorted(Path(name).stem for name in names))'
+after = '    return tuple(sorted(names))'
+killers = ["tests/test_src_004_run.py::test_a_run_breaking_src_004_is_refused"]

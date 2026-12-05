@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CANONICAL_GRAIN_ENERGY.toml
+code = "ERR_CANONICAL_GRAIN_ENERGY"
+title = "Energy is summed over eligible segments and hours"
+severity = "error"

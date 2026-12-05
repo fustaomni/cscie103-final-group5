@@ -1,0 +1,17 @@
+# contracts/mutations/c27.toml
+# The station-to-county mapping reaches a run only when approved (C.27, SRC-007 RUN): the runtime
+# check's refusal and its naming of each staged file are broken in turn, and the proof kills each.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/source_approval_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_src_007_run.py::test_a_run_breaking_src_007_is_refused"]
+
+[[mutants]]
+id = "staged-misnamed"
+file = "scripts/source_approval_run.py"
+before = '    return tuple(sorted(Path(name).stem for name in names))'
+after = '    return tuple(sorted(names))'
+killers = ["tests/test_src_007_run.py::test_a_run_breaking_src_007_is_refused"]

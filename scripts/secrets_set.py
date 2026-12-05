@@ -84,3 +84,7 @@ def main(
         return enforce(announce(COMMAND, stopped, "store_failed", reason, observed))
     message = f"{request.name} stored from stdin"
     return enforce(announce(COMMAND, decision, "secret_stored", message, observed))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

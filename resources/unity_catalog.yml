@@ -67,6 +67,12 @@ resources:
         - principal: ${var.reader_principal}
           privileges:
             - READ_VOLUME
+        # THE RUNTIME PRINCIPAL ALONE WRITES (F.13): the arrival job watches this volume, so a
+        # file lands here only by the pipeline's identity, never by a person.
+        - principal: ${var.runtime_principal}
+          privileges:
+            - READ_VOLUME
+            - WRITE_VOLUME
       # Same caveat as the schema above. Losing this volume means re-downloading
       # the source data from Google Drive: the repo holds loader code, not
       # parquet, by design.
@@ -102,3 +108,20 @@ resources:
         durable and versioned, but not immutable and not customer-controlled.
         Upgrading means an external location plus a storage credential, at which
         point only the volume declaration changes.
+
+    prosumers_checkpoints:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.prosumers.name}
+      name: checkpoints
+      volume_type: MANAGED
+      # STREAMING STATE, NOT DATA (F.13): only the runtime principal reads or writes it, so no
+      # person can alter a checkpoint the next incremental run resumes from.
+      grants:
+        - principal: ${var.runtime_principal}
+          privileges:
+            - READ_VOLUME
+            - WRITE_VOLUME
+      lifecycle:
+        prevent_destroy: true
+      comment: >-
+        Checkpoints of the incremental streams, written by the pipeline alone.

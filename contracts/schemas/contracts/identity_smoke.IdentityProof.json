@@ -1,0 +1,138 @@
+{
+  "ids": [
+    "identity-proof/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Identity": {
+        "additionalProperties": false,
+        "description": "One identity: the principal it acts as and the probes that prove its access.",
+        "properties": {
+          "identity": {
+            "title": "Identity",
+            "type": "string"
+          },
+          "principal": {
+            "title": "Principal",
+            "type": "string"
+          },
+          "probes": {
+            "items": {
+              "$ref": "#/$defs/Probe"
+            },
+            "title": "Probes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "identity",
+          "principal",
+          "probes"
+        ],
+        "title": "Identity",
+        "type": "object"
+      },
+      "Permit": {
+        "additionalProperties": false,
+        "description": "One governed object and the actions a role may take on it.",
+        "properties": {
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "object": {
+            "title": "Object",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object",
+          "actions"
+        ],
+        "title": "Permit",
+        "type": "object"
+      },
+      "Probe": {
+        "additionalProperties": false,
+        "description": "One access an identity is expected to have, proven by querying it.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "object": {
+            "title": "Object",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object",
+          "action"
+        ],
+        "title": "Probe",
+        "type": "object"
+      },
+      "Role": {
+        "additionalProperties": false,
+        "description": "One role: the principal it is granted through, and its row.",
+        "properties": {
+          "permits": {
+            "items": {
+              "$ref": "#/$defs/Permit"
+            },
+            "title": "Permits",
+            "type": "array"
+          },
+          "principal": {
+            "title": "Principal",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "principal",
+          "permits"
+        ],
+        "title": "Role",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "identity-proof/v1: the declared identities beside the authorization matrix's roles.",
+    "properties": {
+      "contract": {
+        "const": "identity-proof/v1",
+        "default": "identity-proof/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "identities": {
+        "items": {
+          "$ref": "#/$defs/Identity"
+        },
+        "title": "Identities",
+        "type": "array"
+      },
+      "roles": {
+        "items": {
+          "$ref": "#/$defs/Role"
+        },
+        "title": "Roles",
+        "type": "array"
+      }
+    },
+    "required": [
+      "roles",
+      "identities"
+    ],
+    "title": "IdentityProof",
+    "type": "object"
+  }
+}

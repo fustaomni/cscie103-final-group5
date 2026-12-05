@@ -1,0 +1,45 @@
+# contracts/rubric-states.toml
+# GOV-005: a rubric line is COMPLETE only when all six states hold, each backed by
+# the evidence its type requires; otherwise it stays PENDING. No run ID is ever
+# invented for a document, a presentation or a participation record.
+contract = "rubric-states/v1"
+states = [
+  "specified",
+  "test_approved",
+  "implemented",
+  "executed",
+  "passed",
+  "independently_reviewed",
+]
+complete = "COMPLETE"
+pending = "PENDING"
+
+[[evidence]]
+kind = "RUNTIME"
+requires = ["job_run_id", "result_rows"]
+forbids = []
+
+[[evidence]]
+kind = "MODEL"
+requires = ["mlflow_run_id", "metric_artifact"]
+forbids = []
+
+[[evidence]]
+kind = "SQL_SECURITY"
+requires = ["statement_id", "executing_identity", "result"]
+forbids = []
+
+[[evidence]]
+kind = "DESIGN_DOCUMENT"
+requires = ["git_commit", "artifact_hash", "reviewer_approval"]
+forbids = ["job_run_id", "mlflow_run_id"]
+
+[[evidence]]
+kind = "PRESENTATION"
+requires = ["deck_version", "rehearsal_record", "canvas_confirmation"]
+forbids = ["job_run_id", "mlflow_run_id"]
+
+[[evidence]]
+kind = "PARTICIPATION"
+requires = ["meeting_log", "contribution_forms"]
+forbids = ["job_run_id", "mlflow_run_id"]

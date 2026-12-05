@@ -2,11 +2,12 @@
 """Check the declared shape of the gold fact in contracts/gold-shapes.toml (B.1).
 
 The file declares fact_energy_hourly: its grain, MERGE key, columns, measures with their
-aggregation rules, and the two tables that share its grain. It also records the decisions
-behind the shape, and any point that is still open.
+aggregation rules, and the two tables that share its grain. It also declares the table built
+from the fact for a new use (B.10), and records the decisions behind the shape and any point
+that is still open.
 
-This test reads the declaration and checks that its parts agree with one another.
-It creates no table and runs no query.
+The tests read the declaration and check that its parts agree with one another, and that the
+tables the pipeline creates have the declared columns. They create no table and run no query.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from typing import Literal
 
 from contract_base import Contract, from_document
 from nonvacuous import nonempty
+from prosumers_pipeline.gold.tables import EXTENSION, FACT, GOLD_CONTRACT, statements
 
 ROOT = Path(__file__).resolve().parent.parent
 SHAPES = ROOT / "contracts" / "gold-shapes.toml"
@@ -66,6 +68,19 @@ class _Fact(Contract):
     derived: tuple[_Derived, ...] = ()
 
 
+class _Extension(Contract):
+    name: str
+    source: str
+    basis: Basis
+    purpose: str
+    grain: tuple[str, ...]
+    merge_key: tuple[str, ...]
+    hour: str
+    not_null: tuple[str, ...]
+    columns: tuple[_Column, ...] = ()
+    measures: tuple[_Measure, ...] = ()
+
+
 class _Shared(Contract):
     name: str
     hour: str
@@ -91,6 +106,7 @@ class _Shapes(Contract):
     contract: str
     status: Literal["proposed", "agreed"]
     fact: _Fact
+    extensions: tuple[_Extension, ...] = ()
     shares_grain: tuple[_Shared, ...] = ()
     undecided: tuple[_Undecided, ...] = ()
     decided: tuple[_Decided, ...] = ()
@@ -148,3 +164,47 @@ def test_the_gold_fact_declares_its_grain_measures_and_merge_key() -> None:
     # The status is "proposed" while any point is open, and "agreed" needs decisions on record.
     assert (shapes.status == "proposed") == bool(shapes.undecided), shapes.status
     assert shapes.status == "proposed" or shapes.decided, "agreed with no decision on record"
+
+
+def test_the_extension_is_built_from_the_fact_at_a_coarser_grain() -> None:
+    """Check gold_energy_price_hourly (B.10): its grain, its key, and its two measures."""
+    shapes = from_document(_Shapes, tomllib.loads(SHAPES.read_text(encoding="utf-8")))
+    assert [one.name for one in nonempty(shapes.extensions)] == [EXTENSION], shapes.extensions
+    extension, fact = shapes.extensions[0], shapes.fact
+    assert extension.source == fact.name == FACT, extension.source
+    # The grain is the fact's grain with the segment columns it sums over left out.
+    assert extension.hour == fact.hour, extension.hour
+    assert set(extension.grain) < set(fact.grain), extension.grain
+    assert extension.merge_key == extension.grain, extension.merge_key
+    keys = tuple(one.name for one in nonempty(extension.columns) if one.role == "key")
+    assert keys == extension.grain == extension.not_null, keys
+    # Every measure is a measure of the fact, with the fact's type, unit and aggregation.
+    of_fact = {one.name: one for one in nonempty(fact.measures)}
+    for measure in nonempty(extension.measures):
+        declared = of_fact[measure.name]
+        assert (measure.type, measure.unit, measure.aggregation, measure.additive) == (
+            declared.type,
+            declared.unit,
+            declared.aggregation,
+            declared.additive,
+        ), measure
+    assert [one.name for one in extension.measures if one.additive] == ["energy_kwh"]
+
+
+def test_the_gold_tables_are_created_with_the_declared_columns() -> None:
+    """Check that the pipeline's DDL and its contract version are those of the declaration."""
+    shapes = from_document(_Shapes, tomllib.loads(SHAPES.read_text(encoding="utf-8")))
+    assert shapes.contract == GOLD_CONTRACT, (shapes.contract, GOLD_CONTRACT)
+    creates, _ = statements()
+    extension = shapes.extensions[0]
+    declared = {
+        shapes.fact.name: {one.name: one.type for one in shapes.fact.columns}
+        | {one.name: one.type for one in shapes.fact.measures},
+        extension.name: {one.name: one.type for one in extension.columns}
+        | {one.name: one.type for one in extension.measures},
+    }
+    for table, columns in nonempty(tuple(declared.items())):
+        create = next(one for one in nonempty(creates) if f" {table} (" in one)
+        lines = [line.strip() for line in create.splitlines()[1:]]
+        created = {line.split()[0]: line.split()[1] for line in lines if " COMMENT " in line}
+        assert created == dict(nonempty(tuple(columns.items()))), (table, created)

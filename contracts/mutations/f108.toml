@@ -1,0 +1,24 @@
+# contracts/mutations/f108.toml
+# The walking skeleton is enforced before merge (F.108): each half of the gate is reverted, one
+# mutant at a time, and each is killed by the proof that sees what it removes.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/skeleton_gate.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_walking_skeleton_gate.py::test_a_change_breaking_int_001_is_refused_by_the_gate"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/skeleton_gate.py"
+before = '        return _unjudged(f"{GATE}, {SKELETON} or {ORDER} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_walking_skeleton_gate.py::test_a_malformed_check_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/skeleton_gate.py"),'
+after = 'command=("uv", "run", "python", "scripts/skeleton_gate_unwired.py"),'
+killers = ["tests/test_walking_skeleton_gate.py::test_the_walking_skeleton_gate_runs_in_ci"]

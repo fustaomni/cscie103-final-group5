@@ -1,0 +1,61 @@
+# docs/evidence/profiles/client.toml
+# Aggregate observations from the complete manifest-matched CSV (C.3).
+contract = "source-profile/v1"
+source = "client.csv"
+sha256 = "308945ae886d68b13eb506626f6665f1364c8c7bd0637ff5fb4672fee6f19fd7"
+profiled_on = "2026-12-02"
+tool = "Python csv"
+# Reproduce with pandas as pd and hashlib. key is the list in grain.key.
+queries = [
+  "csv_path = raw_dir / \"client.csv\"",
+  "with csv_path.open(\"rb\") as stream: digest = hashlib.file_digest(stream, \"sha256\").hexdigest()",
+  "df = pd.read_csv(csv_path, dtype=str, keep_default_na=False)",
+  "list(df.columns)",
+  "len(df)",
+  "len(df[key].drop_duplicates())",
+  "int(df.duplicated(key).sum())",
+  "int((df.groupby(key, dropna=False).size() > 1).sum())",
+  "int(df[key].drop_duplicates().eq(\"\").any(axis=1).sum())",
+  "df.eq(\"\").sum().to_dict()",
+  "time_columns = ['date']",
+  "{name: df.loc[df[name].ne(\"\"), name].min() for name in time_columns}",
+  "{name: df.loc[df[name].ne(\"\"), name].max() for name in time_columns}",
+  "{name: int(df[name].str.contains(r\"(?:Z|[+-][0-9]{2}:[0-9]{2})$\").sum()) for name in time_columns}",
+]
+header = [
+  "product_type",
+  "county",
+  "eic_count",
+  "installed_capacity",
+  "is_business",
+  "date",
+  "data_block_id",
+]
+
+[grain]
+key = ["county", "is_business", "product_type", "date"]
+rows = 41919
+distinct_keys = 41919
+duplicate_keys = 0
+duplicate_rows = 0
+keys_with_blanks = 0
+
+[nulls]
+product_type = 0
+county = 0
+eic_count = 0
+installed_capacity = 0
+is_business = 0
+date = 0
+data_block_id = 0
+
+[time.first]
+date = "2021-09-01"
+
+[time.last]
+date = "2023-05-29"
+
+[time.offset_rows]
+date = 0
+
+[time.clock_change_hours]

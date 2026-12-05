@@ -1,0 +1,85 @@
+{
+  "ids": [
+    "record-identity/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a record is identified, rescued and quarantined.",
+    "properties": {
+      "contract": {
+        "const": "record-identity/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "identity_parts": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Identity Parts",
+        "type": "array"
+      },
+      "identity_written_in": {
+        "minLength": 1,
+        "title": "Identity Written In",
+        "type": "string"
+      },
+      "parse_mode": {
+        "minLength": 1,
+        "title": "Parse Mode",
+        "type": "string"
+      },
+      "quarantine_keys": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Quarantine Keys",
+        "type": "array"
+      },
+      "quarantine_write": {
+        "minLength": 1,
+        "title": "Quarantine Write",
+        "type": "string"
+      },
+      "recomputed_downstream": {
+        "title": "Recomputed Downstream",
+        "type": "boolean"
+      },
+      "rescue_column": {
+        "minLength": 1,
+        "title": "Rescue Column",
+        "type": "string"
+      },
+      "rescued_batch": {
+        "minLength": 1,
+        "title": "Rescued Batch",
+        "type": "string"
+      },
+      "silver_merge_key": {
+        "minLength": 1,
+        "title": "Silver Merge Key",
+        "type": "string"
+      },
+      "uses_txn_app_id": {
+        "title": "Uses Txn App Id",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "contract",
+      "identity_parts",
+      "identity_written_in",
+      "recomputed_downstream",
+      "parse_mode",
+      "rescue_column",
+      "rescued_batch",
+      "quarantine_keys",
+      "quarantine_write",
+      "silver_merge_key",
+      "uses_txn_app_id"
+    ],
+    "title": "RecordIdentity",
+    "type": "object"
+  }
+}

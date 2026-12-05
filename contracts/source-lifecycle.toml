@@ -1,0 +1,8 @@
+# contracts/source-lifecycle.toml
+# ING-010 (B.16): every Enefit source moves UNPROFILED > PROFILED > APPROVED > REVOKED. Approval is
+# a merged PR with the committed profile query, its output and the DDL, and a production task
+# without it fails with SOURCE_NOT_APPROVED; a revocation blocks the next run (timeline, page 6).
+contract = "source-lifecycle/v1"
+states = ["UNPROFILED", "PROFILED", "APPROVED", "REVOKED"]
+sources = ["train", "client", "electricity_prices", "gas_prices", "forecast_weather", "historical_weather", "weather_station_to_county_mapping"]
+refusal = "SOURCE_NOT_APPROVED"

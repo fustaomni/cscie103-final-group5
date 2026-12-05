@@ -1,0 +1,103 @@
+{
+  "ids": [
+    "run-records/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Idempotency": {
+        "additionalProperties": false,
+        "description": "idempotency/v1: two consecutive runs over the same inputs.",
+        "properties": {
+          "contract": {
+            "const": "idempotency/v1",
+            "default": "idempotency/v1",
+            "title": "Contract",
+            "type": "string"
+          },
+          "first": {
+            "$ref": "#/$defs/RunRecord"
+          },
+          "second": {
+            "$ref": "#/$defs/RunRecord"
+          }
+        },
+        "required": [
+          "first",
+          "second"
+        ],
+        "title": "Idempotency",
+        "type": "object"
+      },
+      "RunRecord": {
+        "additionalProperties": false,
+        "description": "One run's record of every business table it wrote.",
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/$defs/TableState"
+            },
+            "title": "Tables",
+            "type": "array"
+          }
+        },
+        "required": [
+          "run_id",
+          "tables"
+        ],
+        "title": "RunRecord",
+        "type": "object"
+      },
+      "TableState": {
+        "additionalProperties": false,
+        "description": "One business table as a run left it: its row count and its content hash.",
+        "properties": {
+          "content_hash": {
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "table": {
+            "title": "Table",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "row_count",
+          "content_hash"
+        ],
+        "title": "TableState",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "run-records/v1: every committed two-run record, each judged by runs.idempotency.",
+    "properties": {
+      "contract": {
+        "const": "run-records/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "pairs": {
+        "items": {
+          "$ref": "#/$defs/Idempotency"
+        },
+        "title": "Pairs",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "pairs"
+    ],
+    "title": "RunRecords",
+    "type": "object"
+  }
+}

@@ -1,0 +1,11 @@
+# contracts/query-commitment.toml
+# SEC-009 (D.24): query-bound salted commitments (timeline, page 21, O).
+contract = "query-commitment/v1"
+capture = "STATEMENT_EXECUTION_API_AS_TEST_USER"
+record_written = "AT_ONCE_TO_RESTRICTED_VOLUME"
+record_fields = "STATEMENT_EXECUTOR_WAREHOUSE_PUBLICATION_POLICY_ROWS"
+row_form = "FIXED_ORDER_TYPED_JSON_WITH_PUBLICATION_ID"
+commitment = "SHA256_OF_SALT_AND_CANONICAL_RECORD"
+shared_level = "COMMITMENT_ONLY"
+review = "RECOMPUTE_AND_MATCH_QUERY_HISTORY"
+supplied_hash = "NEVER_ACCEPTED"

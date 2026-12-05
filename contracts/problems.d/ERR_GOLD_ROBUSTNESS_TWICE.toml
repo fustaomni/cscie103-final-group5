@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GOLD_ROBUSTNESS_TWICE.toml
+code = "ERR_GOLD_ROBUSTNESS_TWICE"
+title = "The gold MERGE run twice leaves gold unchanged"
+severity = "error"

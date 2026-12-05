@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MATCHED_EVALUATION_FANOUT.toml
+code = "ERR_MATCHED_EVALUATION_FANOUT"
+title = "Each prediction matches at most one actual"
+severity = "error"

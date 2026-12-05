@@ -974,6 +974,39 @@ def dispatch_queue_gate(number: int, base: str, grace: float = CHECKS_APPEAR_TIM
     return False
 
 
+class _Head(Reading):
+    model_config = ConfigDict(populate_by_name=True)
+
+    branch: str = Field(alias="headRefName")
+    sha: str = Field(alias="headRefOid")
+
+
+def dispatch_head_gate(number: int | None = None, grace: float = CHECKS_APPEAR_TIMEOUT) -> bool:
+    """Dispatch the gate on a pull request's head when no gate run registers there (F.111).
+
+    An app's check can register first and end the wait for checks to appear while the required
+    quality gate never started. A dispatched run's own checks never count for a pull request, so
+    the dispatched gate posts its verdict as the quality gate commit status instead (F.4). When
+    no ci.yml run exists on the head commit after the grace, ci.yml is dispatched on the head
+    branch, once, and that is reported.
+    """
+    named = () if number is None else (str(number),)
+    head = _Head.model_validate_json(
+        gh_read("pr", "view", *named, "--json", "headRefName,headRefOid")
+    )
+    runs_path = (
+        f"repos/{{owner}}/{{repo}}/actions/workflows/{GATE_WORKFLOW}/runs?head_sha={head.sha}"
+    )
+    deadline = time.monotonic() + grace
+    while not _Runs.model_validate_json(gh_read("api", runs_path)).total_count:
+        if time.monotonic() >= deadline:
+            gh("workflow", "run", GATE_WORKFLOW, "--ref", head.branch)
+            print(f"no gate run on {head.sha[:12]}: dispatched the gate on {head.branch}")
+            return True
+        time.sleep(poll_delay())
+    return False
+
+
 def merge_when_green(number: int | None = None) -> MergeResult | None:
     """Observe, verify, act, observe the result.
 
@@ -981,7 +1014,12 @@ def merge_when_green(number: int | None = None) -> MergeResult | None:
     there with HTTP 405, and the outcome observed is the merge commit the queue lands.
     """
     if not wait_for_checks_to_register(time.monotonic() + CHECKS_APPEAR_TIMEOUT, *_named(number)):
-        raise SystemExit(f"no checks registered within {CHECKS_APPEAR_TIMEOUT}s")
+        # A DROPPED EVENT REGISTERS NOTHING (F.123): a head with no check at all is the one most
+        # in need of the gate, so it is dispatched there at once rather than given up on.
+        dispatch_head_gate(number, grace=0.0)
+    else:
+        # AN APP'S CHECK IS NOT THE GATE (F.111): a head with no gate run gets one dispatched.
+        dispatch_head_gate(number)
 
     observed = wait_for_checks(time.monotonic() + CHECKS_COMPLETE_TIMEOUT, *_named(number))
     if observed.is_terminal:

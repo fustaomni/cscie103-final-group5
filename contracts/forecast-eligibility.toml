@@ -1,0 +1,16 @@
+# contracts/forecast-eligibility.toml
+# ML-001 (E.11): the forecast is made at 11:00 Europe/Tallinn on day D, once per data_block_id,
+# for every target hour of local day D+1 (23, 24 or 25 hours across DST), at the grain county x
+# is_business x product_type x is_consumption. Features use only blocks at or before the
+# forecast's block, verified per source file; nothing from day D+1 is observed, and a late
+# feature fails the as-of replay.
+contract = "forecast-eligibility/v1"
+forecast_time = "11:00_EUROPE_TALLINN_ON_DAY_D"
+issued = "ONCE_PER_DATA_BLOCK_ID"
+horizon = "EVERY_TARGET_HOUR_OF_LOCAL_DAY_D_PLUS_1"
+horizon_hours = [23, 24, 25]
+grain = ["county", "is_business", "product_type", "is_consumption"]
+feature_cutoff = "DATA_BLOCK_ID_AT_OR_BEFORE_FORECAST_BLOCK"
+block_per_source = "VERIFIED_PER_FILE"
+day_d_plus_1 = "NEVER_OBSERVED"
+late_feature = "FAILS_AS_OF_REPLAY"

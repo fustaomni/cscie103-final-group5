@@ -1,0 +1,65 @@
+{
+  "ids": [
+    "rollback-distinction/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how each kind of rollback is performed.",
+    "properties": {
+      "code_rollback": {
+        "minLength": 1,
+        "title": "Code Rollback",
+        "type": "string"
+      },
+      "compatibility_test": {
+        "minLength": 1,
+        "title": "Compatibility Test",
+        "type": "string"
+      },
+      "contract": {
+        "const": "rollback-distinction/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "data_rollback": {
+        "minLength": 1,
+        "title": "Data Rollback",
+        "type": "string"
+      },
+      "model_rollback": {
+        "minLength": 1,
+        "title": "Model Rollback",
+        "type": "string"
+      },
+      "model_rollback_scope": {
+        "minLength": 1,
+        "title": "Model Rollback Scope",
+        "type": "string"
+      },
+      "retention_days": {
+        "title": "Retention Days",
+        "type": "integer"
+      },
+      "rollbacks": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Rollbacks",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "rollbacks",
+      "code_rollback",
+      "data_rollback",
+      "model_rollback",
+      "model_rollback_scope",
+      "retention_days",
+      "compatibility_test"
+    ],
+    "title": "RollbackDistinction",
+    "type": "object"
+  }
+}

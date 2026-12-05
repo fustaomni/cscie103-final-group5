@@ -1,0 +1,87 @@
+# contracts/mutations/f36.toml
+# Benchmark correctness before speed is gated before merge (F.36): each half of the gate and
+# each rule of runs.benchmark_correctness is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/benchmark_correctness.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ops_005_pre.py::test_a_change_breaking_ops_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/benchmark_correctness.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ops_005_pre.py::test_a_malformed_benchmark_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/benchmark_correctness.py"),'
+after = 'command=("uv", "run", "python", "scripts/benchmark_correctness_unwired.py"),'
+killers = ["tests/test_ops_005_pre.py::test_the_benchmark_correctness_gate_runs_in_ci"]
+
+[[mutants]]
+id = "layouts-unchecked"
+file = "policies/runs/benchmark_correctness/benchmark_correctness.rego"
+before = 'm.layouts != 4'
+after = 'm.layouts == "never"'
+killers = ["tests/test_ops_005_pre.py::test_each_ops_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "order-unchecked"
+file = "policies/runs/benchmark_correctness/benchmark_correctness.rego"
+before = 'm.order != "CORRECTNESS_GATE_THEN_TIMING"'
+after = 'm.order == "never"'
+killers = ["tests/test_ops_005_pre.py::test_a_change_breaking_ops_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "exact-unchecked"
+file = "policies/runs/benchmark_correctness/benchmark_correctness.rego"
+before = 'm.exact_compare != "KEYS_MULTIPLICITIES_INTEGERS_DECIMALS"'
+after = 'm.exact_compare == "never"'
+killers = ["tests/test_ops_005_pre.py::test_each_ops_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "tolerance-unchecked"
+file = "policies/runs/benchmark_correctness/benchmark_correctness.rego"
+before = 'm.double_tolerance != "RELATIVE_1E-9_OF_MAX_ABS_A_ABS_B_1_KWH"'
+after = 'm.double_tolerance == "never"'
+killers = ["tests/test_ops_005_pre.py::test_each_ops_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "failed-unchecked"
+file = "policies/runs/benchmark_correctness/benchmark_correctness.rego"
+before = 'm.failed_layout != "MARKED_FAILED_NEVER_RANKED"'
+after = 'm.failed_layout == "never"'
+killers = ["tests/test_ops_005_pre.py::test_each_ops_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "runs-unchecked"
+file = "policies/runs/benchmark_correctness/benchmark_correctness.rego"
+before = 'm.runs != "ONE_COLD_FIVE_WARM_MEDIAN"'
+after = 'm.runs == "never"'
+killers = ["tests/test_ops_005_pre.py::test_each_ops_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "cache-unchecked"
+file = "policies/runs/benchmark_correctness/benchmark_correctness.rego"
+before = 'm.result_cache != "OFF"'
+after = 'm.result_cache == "never"'
+killers = ["tests/test_ops_005_pre.py::test_each_ops_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "copies-unchecked"
+file = "policies/runs/benchmark_correctness/benchmark_correctness.rego"
+before = 'm.copies != "FINGERPRINT_EQUAL_TO_SOURCE"'
+after = 'm.copies == "never"'
+killers = ["tests/test_ops_005_pre.py::test_each_ops_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "projections-unchecked"
+file = "policies/runs/benchmark_correctness/benchmark_correctness.rego"
+before = 'm.projections != "LABELLED_NEVER_CLAIMED"'
+after = 'm.projections == "never"'
+killers = ["tests/test_ops_005_pre.py::test_each_ops_005_rule_refuses_its_own_breach"]
