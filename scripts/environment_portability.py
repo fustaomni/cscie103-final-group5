@@ -4,7 +4,8 @@
 OBSERVATION, CONTRACT, POLICY, ENFORCEMENT, PROOF. The observation is contracts/environments.toml,
 the targets databricks.yml declares and every string value in resources/*.yml.
 environment-portability/v1 validates them; runs.environment_portability refuses an undeclared
-target, a catalog not taken from its variable, a hardcoded workspace host and a literal path.
+target, a catalog not taken from its variable, a hardcoded workspace host, a literal path, and a
+target whose schema resolves to one the bundle did not create (F.125).
 """
 
 from __future__ import annotations
@@ -46,6 +47,7 @@ class Environments(Contract):
     CONTRACT_ID: ClassVar[str] = "environments/v1"
     contract: Literal["environments/v1"] = "environments/v1"
     targets: tuple[Target, ...]
+    foreign_schemas: tuple[str, ...] = ()
 
 
 class ResourceValue(Contract):
@@ -64,12 +66,21 @@ class Portability(Contract):
     declared: tuple[Target, ...]
     bundle_targets: tuple[str, ...]
     values: tuple[ResourceValue, ...]
+    schema_name: str = ""
+    foreign_schemas: tuple[str, ...] = ()
+
+
+class _Variable(Reading):
+    """One declared bundle variable, read for its default."""
+
+    default: str | None = None
 
 
 class _Bundle(Reading):
-    """databricks.yml, read for the names of its targets."""
+    """databricks.yml, read for the names of its targets and its variables' defaults."""
 
     targets: dict[str, object] = Field(default_factory=dict)
+    variables: dict[str, _Variable] = Field(default_factory=dict)
 
 
 class _Resources(Reading):
@@ -107,8 +118,13 @@ def observe(root: Path = ROOT) -> Portability:
         for path in sorted((root / RESOURCES).glob("*.yml"))
         for key, value in leaves(_resources(path))
     )
+    schema = bundle.variables.get("schema")
     return Portability(
-        declared=declared.targets, bundle_targets=tuple(bundle.targets), values=values
+        declared=declared.targets,
+        bundle_targets=tuple(bundle.targets),
+        values=values,
+        schema_name="" if schema is None or schema.default is None else schema.default,
+        foreign_schemas=declared.foreign_schemas,
     )
 
 
