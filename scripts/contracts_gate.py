@@ -121,7 +121,14 @@ def main(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     if list(argv or []):
         rejected = schema_verdict(SUBJECT, ContractsGate, USAGE)
         return enforce(announce(COMMAND, decide(rejected), "usage_invalid", reasons(rejected), {}))
-    observed = observe(root)
+    # A DECLARATION THAT CANNOT BE READ IS REFUSED ON THE SPINE (F.130), never raised past the
+    # gate: absent, not TOML, or failing layer-schemas/v1, it names its path.
+    try:
+        observed = observe(root)
+    except (OSError, ValueError) as failure:
+        reason = f"{LAYERS} cannot be validated: {failure}"
+        rejected = schema_verdict(SUBJECT, ContractsGate, reason)
+        return enforce(announce(COMMAND, decide(rejected), "layers_invalid", reasons(rejected), {}))
     found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
     if decision.action != "proceed":

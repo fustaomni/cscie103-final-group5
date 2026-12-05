@@ -4219,6 +4219,52 @@ done_when = [
 ]
 because = { "F.121" = "the tally whose title promised all six checks and whose code counts only Done", "F.102" = "the enforcement-point register Check 3 reads" }
 [[steps]]
+id = "F.130"
+title = "The contracts gate and the source approval gate each carry their obligations' proofs: tests/test_gov_001_pre.py and tests/test_src_001_pre.py to tests/test_src_007_pre.py drive the gate's own entry point on a fixture repository, proving a breaking change refused by name, a declaration that cannot be read refused naming its file, and the gate selected by CI in both toolchains; contracts:gate refuses an absent or invalid contracts/schemas/layers.toml on the spine instead of raising, so Checks 1 and 4 hold for obligations 1, 11 and 13 to 18 (owner data-engineer-platform, backup data-architect)"
+thread = "F"
+depends_on = ["C.1", "C.16"]
+branch = "feature/gate-proofs"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f130.toml" },
+  { kind = "proof", test = "tests/test_gov_001_pre.py::test_a_change_breaking_gov_001_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_gov_001_pre.py::test_a_malformed_layers_declaration_fails_closed" },
+  { kind = "proof", test = "tests/test_gov_001_pre.py::test_the_contracts_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_src_001_pre.py::test_a_change_breaking_src_001_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_src_001_pre.py::test_an_unreadable_approvals_file_fails_closed" },
+  { kind = "proof", test = "tests/test_src_001_pre.py::test_the_source_approval_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_src_002_pre.py::test_a_change_breaking_src_002_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_src_002_pre.py::test_an_unreadable_approvals_file_fails_closed" },
+  { kind = "proof", test = "tests/test_src_002_pre.py::test_the_source_approval_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_src_003_pre.py::test_a_change_breaking_src_003_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_src_003_pre.py::test_an_unreadable_approvals_file_fails_closed" },
+  { kind = "proof", test = "tests/test_src_003_pre.py::test_the_source_approval_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_src_004_pre.py::test_a_change_breaking_src_004_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_src_004_pre.py::test_an_unreadable_approvals_file_fails_closed" },
+  { kind = "proof", test = "tests/test_src_004_pre.py::test_the_source_approval_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_src_005_pre.py::test_a_change_breaking_src_005_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_src_005_pre.py::test_an_unreadable_approvals_file_fails_closed" },
+  { kind = "proof", test = "tests/test_src_005_pre.py::test_the_source_approval_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_src_006_pre.py::test_a_change_breaking_src_006_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_src_006_pre.py::test_an_unreadable_approvals_file_fails_closed" },
+  { kind = "proof", test = "tests/test_src_006_pre.py::test_the_source_approval_gate_runs_in_ci" },
+  { kind = "proof", test = "tests/test_src_007_pre.py::test_a_change_breaking_src_007_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_src_007_pre.py::test_an_unreadable_approvals_file_fails_closed" },
+  { kind = "proof", test = "tests/test_src_007_pre.py::test_the_source_approval_gate_runs_in_ci" },
+]
+because = { "C.1" = "the contracts gate whose obligation GOV-001 PRE lacks its proofs", "C.16" = "the source approval gate whose obligations SRC-001 to SRC-007 PRE lack their proofs" }
+[[steps]]
+id = "F.132"
+title = "The runtime proof of GOV-004 is anchored to the gate it enforces: contracts/mutations/f63.toml also mutates the freeze judge's own refusal in scripts/freeze_exception.py, not only the mise.toml line that wires it, so the enforcement check finds runs.freeze_exception, declared in contracts/enforcement-points.toml, and Check 3 holds for obligation 176; GOV-001 RUN (obligation 96) needs no change to F.47, whose run script hands the contracts gate's imported POLICY and ENTRYPOINT to the spine, which the tally follows under F.128 (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.47", "F.63"]
+branch = "feature/enforcement-anchors"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f63.toml" },
+  { kind = "proof", test = "tests/test_gov_004_run.py::test_a_run_breaking_gov_004_is_refused" },
+  { kind = "proof", test = "tests/test_gov_004_run.py::test_the_freeze_judge_itself_is_mutated_for_gov_004" },
+]
+because = { "F.47" = "the runtime contracts check whose mutants change a script that declares no policy", "F.63" = "the deploy freeze step whose only mutant changes mise.toml, which no policy governs" }
+[[steps]]
 id = "F.129"
 title = "Every run-time source and release check fails closed on input it cannot read: source_approval_run refuses a run whose approvals file is absent or not TOML, naming it, for each of SRC-002 to SRC-007, and the deploy-time weakening and freeze judges refuse a deploy whose range or exceptions cannot be read, for GOV-002 and GOV-004, each proven in the obligation's own RUN module so Check 1 holds for obligations 97, 105 to 110 and 176 (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
