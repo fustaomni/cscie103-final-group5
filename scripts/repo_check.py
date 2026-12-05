@@ -149,10 +149,15 @@ def observe_production(gh: Gh) -> ProductionPolicy:
     return ProductionPolicy(mode="custom", refs=refs)
 
 
+def observe_state(gh: Gh) -> SettingsState:
+    """The merge settings and the production environment, as one state repo:check judges."""
+    return observe_settings(gh).model_copy(update={"production": observe_production(gh)})
+
+
 def main(*, gh: Gh = _gh) -> int:
     """Read the settings back, judge them, and exit from the decision alone."""
     try:
-        state = observe_settings(gh).model_copy(update={"production": observe_production(gh)})
+        state = observe_state(gh)
     except (ToolFailedError, ToolOutputUnreadableError) as unreadable:
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, unreadable.message)
         detail = {"decision": stopped.model_dump(mode="json"), "error": unreadable.as_dict()}
