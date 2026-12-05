@@ -1,0 +1,87 @@
+# contracts/mutations/e11.toml
+# Forecast eligibility is gated before merge (E.11): each half of the gate and each rule of
+# runs.forecast_eligibility is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/forecast_eligibility.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ml_001_pre.py::test_a_change_breaking_ml_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/forecast_eligibility.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ml_001_pre.py::test_a_malformed_eligibility_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/forecast_eligibility.py"),'
+after = 'command=("uv", "run", "python", "scripts/forecast_eligibility_unwired.py"),'
+killers = ["tests/test_ml_001_pre.py::test_the_forecast_eligibility_gate_runs_in_ci"]
+
+[[mutants]]
+id = "time-unchecked"
+file = "policies/runs/forecast_eligibility/forecast_eligibility.rego"
+before = 'm.forecast_time != "11:00_EUROPE_TALLINN_ON_DAY_D"'
+after = 'm.forecast_time == "never"'
+killers = ["tests/test_ml_001_pre.py::test_each_ml_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "issued-unchecked"
+file = "policies/runs/forecast_eligibility/forecast_eligibility.rego"
+before = 'm.issued != "ONCE_PER_DATA_BLOCK_ID"'
+after = 'm.issued == "never"'
+killers = ["tests/test_ml_001_pre.py::test_each_ml_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "horizon-unchecked"
+file = "policies/runs/forecast_eligibility/forecast_eligibility.rego"
+before = 'm.horizon != "EVERY_TARGET_HOUR_OF_LOCAL_DAY_D_PLUS_1"'
+after = 'm.horizon == "never"'
+killers = ["tests/test_ml_001_pre.py::test_each_ml_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "hours-unchecked"
+file = "policies/runs/forecast_eligibility/forecast_eligibility.rego"
+before = 'm.horizon_hours != [23, 24, 25]'
+after = 'm.horizon_hours == "never"'
+killers = ["tests/test_ml_001_pre.py::test_each_ml_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "grain-unchecked"
+file = "policies/runs/forecast_eligibility/forecast_eligibility.rego"
+before = 'm.grain != ["county", "is_business", "product_type", "is_consumption"]'
+after = 'm.grain == "never"'
+killers = ["tests/test_ml_001_pre.py::test_each_ml_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "cutoff-unchecked"
+file = "policies/runs/forecast_eligibility/forecast_eligibility.rego"
+before = 'm.feature_cutoff != "DATA_BLOCK_ID_AT_OR_BEFORE_FORECAST_BLOCK"'
+after = 'm.feature_cutoff == "never"'
+killers = ["tests/test_ml_001_pre.py::test_a_change_breaking_ml_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "block-unchecked"
+file = "policies/runs/forecast_eligibility/forecast_eligibility.rego"
+before = 'm.block_per_source != "VERIFIED_PER_FILE"'
+after = 'm.block_per_source == "never"'
+killers = ["tests/test_ml_001_pre.py::test_each_ml_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "no-future-unchecked"
+file = "policies/runs/forecast_eligibility/forecast_eligibility.rego"
+before = 'm.day_d_plus_1 != "NEVER_OBSERVED"'
+after = 'm.day_d_plus_1 == "never"'
+killers = ["tests/test_ml_001_pre.py::test_each_ml_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "late-unchecked"
+file = "policies/runs/forecast_eligibility/forecast_eligibility.rego"
+before = 'm.late_feature != "FAILS_AS_OF_REPLAY"'
+after = 'm.late_feature == "never"'
+killers = ["tests/test_ml_001_pre.py::test_each_ml_001_rule_refuses_its_own_breach"]

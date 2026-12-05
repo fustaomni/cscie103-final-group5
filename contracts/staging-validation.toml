@@ -1,0 +1,17 @@
+# contracts/staging-validation.toml
+# PUB-003 (B.43): a staging attempt is VERIFIED only by an all-true verdict row (timeline p.8).
+contract = "staging-validation/v1"
+stager = "JOB_IDENTITY_ONLY"
+bound_to = ["manifest_id", "gold_fingerprint", "predictions_fingerprint", "security_contract_hash"]
+checks = [
+  "grain_unique",
+  "gold_fp_match",
+  "predictions_fp_match",
+  "result_equivalent",
+  "lineage_consistent",
+  "dispositions_current",
+  "admission_complete",
+  "access_intact",
+]
+publish_when = "EVERY_VERDICT_TRUE"
+otherwise = "REJECTED"

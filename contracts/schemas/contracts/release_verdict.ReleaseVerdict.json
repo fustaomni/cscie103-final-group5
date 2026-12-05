@@ -1,0 +1,63 @@
+{
+  "ids": [
+    "release-verdict/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "release-verdict/v1: one obligation's verdict for one released tag, naming its parts.",
+    "properties": {
+      "commit": {
+        "minLength": 1,
+        "title": "Commit",
+        "type": "string"
+      },
+      "contract": {
+        "const": "release-verdict/v1",
+        "default": "release-verdict/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "contract_id": {
+        "minLength": 1,
+        "title": "Contract Id",
+        "type": "string"
+      },
+      "enforcement_point": {
+        "minLength": 1,
+        "title": "Enforcement Point",
+        "type": "string"
+      },
+      "obligation": {
+        "minLength": 1,
+        "title": "Obligation",
+        "type": "string"
+      },
+      "policy": {
+        "minLength": 1,
+        "title": "Policy",
+        "type": "string"
+      },
+      "proof": {
+        "minLength": 1,
+        "title": "Proof",
+        "type": "string"
+      },
+      "tag": {
+        "minLength": 1,
+        "title": "Tag",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tag",
+      "commit",
+      "obligation",
+      "contract_id",
+      "policy",
+      "enforcement_point",
+      "proof"
+    ],
+    "title": "ReleaseVerdict",
+    "type": "object"
+  }
+}

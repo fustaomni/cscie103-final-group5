@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_SCORING_BINDING_LOG.toml
+code = "ERR_SCORING_BINDING_LOG"
+title = "A forecast for an accepted key is logged, not written"
+severity = "error"

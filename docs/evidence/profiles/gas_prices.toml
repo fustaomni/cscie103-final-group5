@@ -1,0 +1,60 @@
+# docs/evidence/profiles/gas_prices.toml
+# Aggregate observations from the complete manifest-matched CSV (C.3).
+contract = "source-profile/v1"
+source = "gas_prices.csv"
+sha256 = "157ff6421c45e8e5e4ddbb5851e88cc3712556dccf3dff38e8856e7536d21df7"
+profiled_on = "2026-12-02"
+tool = "Python csv"
+# Reproduce with pandas as pd and hashlib. key is the list in grain.key.
+queries = [
+  "csv_path = raw_dir / \"gas_prices.csv\"",
+  "with csv_path.open(\"rb\") as stream: digest = hashlib.file_digest(stream, \"sha256\").hexdigest()",
+  "df = pd.read_csv(csv_path, dtype=str, keep_default_na=False)",
+  "list(df.columns)",
+  "len(df)",
+  "len(df[key].drop_duplicates())",
+  "int(df.duplicated(key).sum())",
+  "int((df.groupby(key, dropna=False).size() > 1).sum())",
+  "int(df[key].drop_duplicates().eq(\"\").any(axis=1).sum())",
+  "df.eq(\"\").sum().to_dict()",
+  "time_columns = ['forecast_date', 'origin_date']",
+  "{name: df.loc[df[name].ne(\"\"), name].min() for name in time_columns}",
+  "{name: df.loc[df[name].ne(\"\"), name].max() for name in time_columns}",
+  "{name: int(df[name].str.contains(r\"(?:Z|[+-][0-9]{2}:[0-9]{2})$\").sum()) for name in time_columns}",
+]
+header = [
+  "forecast_date",
+  "lowest_price_per_mwh",
+  "highest_price_per_mwh",
+  "origin_date",
+  "data_block_id",
+]
+
+[grain]
+key = ["forecast_date"]
+rows = 637
+distinct_keys = 637
+duplicate_keys = 0
+duplicate_rows = 0
+keys_with_blanks = 0
+
+[nulls]
+forecast_date = 0
+lowest_price_per_mwh = 0
+highest_price_per_mwh = 0
+origin_date = 0
+data_block_id = 0
+
+[time.first]
+forecast_date = "2021-09-01"
+origin_date = "2021-08-31"
+
+[time.last]
+forecast_date = "2023-05-30"
+origin_date = "2023-05-29"
+
+[time.offset_rows]
+forecast_date = 0
+origin_date = 0
+
+[time.clock_change_hours]

@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "scoring-binding/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how batch scoring binds a forecast to its model.",
+    "properties": {
+      "contract": {
+        "const": "scoring-binding/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "grain": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Grain",
+        "type": "array"
+      },
+      "lineage": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Lineage",
+        "type": "array"
+      },
+      "model_alias": {
+        "minLength": 1,
+        "title": "Model Alias",
+        "type": "string"
+      },
+      "rejected_log": {
+        "minLength": 1,
+        "title": "Rejected Log",
+        "type": "string"
+      },
+      "write_mode": {
+        "minLength": 1,
+        "title": "Write Mode",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "model_alias",
+      "grain",
+      "lineage",
+      "write_mode",
+      "rejected_log"
+    ],
+    "title": "ScoringBinding",
+    "type": "object"
+  }
+}

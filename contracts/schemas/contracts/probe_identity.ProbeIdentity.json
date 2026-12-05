@@ -1,0 +1,63 @@
+{
+  "ids": [
+    "probe-identity/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the post-publish probe and its identities.",
+    "properties": {
+      "contract": {
+        "const": "probe-identity/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "counts": {
+        "minLength": 1,
+        "title": "Counts",
+        "type": "string"
+      },
+      "identity": {
+        "minLength": 1,
+        "title": "Identity",
+        "type": "string"
+      },
+      "isolation": {
+        "minLength": 1,
+        "title": "Isolation",
+        "type": "string"
+      },
+      "on_failure": {
+        "minLength": 1,
+        "title": "On Failure",
+        "type": "string"
+      },
+      "pending_manual": {
+        "minLength": 1,
+        "title": "Pending Manual",
+        "type": "string"
+      },
+      "query": {
+        "minLength": 1,
+        "title": "Query",
+        "type": "string"
+      },
+      "timing": {
+        "minLength": 1,
+        "title": "Timing",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "timing",
+      "identity",
+      "query",
+      "isolation",
+      "counts",
+      "on_failure",
+      "pending_manual"
+    ],
+    "title": "ProbeIdentity",
+    "type": "object"
+  }
+}

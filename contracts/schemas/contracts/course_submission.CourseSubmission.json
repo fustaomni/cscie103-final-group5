@@ -1,0 +1,75 @@
+{
+  "ids": [
+    "course-submission/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how the group presents and submits.",
+    "properties": {
+      "absent_member": {
+        "minLength": 1,
+        "title": "Absent Member",
+        "type": "string"
+      },
+      "contract": {
+        "const": "course-submission/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "export_check": {
+        "minLength": 1,
+        "title": "Export Check",
+        "type": "string"
+      },
+      "group_form": {
+        "minLength": 1,
+        "title": "Group Form",
+        "type": "string"
+      },
+      "present_minutes": {
+        "exclusiveMinimum": 0,
+        "title": "Present Minutes",
+        "type": "integer"
+      },
+      "presenters": {
+        "minLength": 1,
+        "title": "Presenters",
+        "type": "string"
+      },
+      "qa_minutes": {
+        "exclusiveMinimum": 0,
+        "title": "Qa Minutes",
+        "type": "integer"
+      },
+      "ratings": {
+        "minLength": 1,
+        "title": "Ratings",
+        "type": "string"
+      },
+      "slides_max": {
+        "exclusiveMinimum": 0,
+        "title": "Slides Max",
+        "type": "integer"
+      },
+      "submission": {
+        "minLength": 1,
+        "title": "Submission",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "slides_max",
+      "present_minutes",
+      "qa_minutes",
+      "presenters",
+      "absent_member",
+      "submission",
+      "export_check",
+      "ratings",
+      "group_form"
+    ],
+    "title": "CourseSubmission",
+    "type": "object"
+  }
+}

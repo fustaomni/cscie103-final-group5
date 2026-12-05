@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LOAD_BEARING_TALLY_CHECK_FAILED.toml
+code = "ERR_LOAD_BEARING_TALLY_CHECK_FAILED"
+title = "Every obligation held to Checks 1-5 meets each one"
+severity = "error"
