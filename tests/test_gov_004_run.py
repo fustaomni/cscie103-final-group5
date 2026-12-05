@@ -85,3 +85,10 @@ def test_every_deploy_judges_the_freeze_before_it_ships() -> None:
     assert len(steps) == 3, steps
     assert steps[1] == STEP, steps
     assert "scripts/bundle.py deploy" in steps[2], steps
+
+
+def test_the_freeze_judge_itself_is_mutated_for_gov_004() -> None:
+    """F.132: GOV-004's mutants reach the freeze judge, so its enforcement point is proven."""
+    spec = tomllib.loads((ROOT / "contracts/mutations/f63.toml").read_text(encoding="utf-8"))
+    files = {str(mutant["file"]) for mutant in spec["mutants"]}
+    assert "scripts/freeze_exception.py" in files, files
