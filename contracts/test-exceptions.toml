@@ -148,3 +148,59 @@ target = "tests/test_ci_mirror.py::test_the_verdict_is_posted_only_for_a_dispatc
 reason = "Retired with D.515; the plan's proof moved to test_ci_mirror_dispatch.py::test_the_verdict_is_posted_only_for_a_dispatch"
 step = "F.131"
 expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_ci_dispatch_input.py::test_the_gate_accepts_a_dispatched_head_without_requiring_it"
+reason = "F.134's optional head existed only until every caller named it; F.131 is that caller and requires it. The plan's proof moved to test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates"
+step = "F.131"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit"
+reason = "The checkout is held by test_the_dispatch_names_the_head_it_gates and the posted commit by test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict; the plan's proof moved there"
+step = "F.131"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f134.toml#head-made-mandatory"
+reason = "F.131 makes the head mandatory on purpose; d712.toml's head-optional mutant now guards the opposite change"
+step = "F.131"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f134.toml#head-made-mandatory<-tests/test_ci_dispatch_input.py::test_the_gate_accepts_a_dispatched_head_without_requiring_it"
+reason = "Its killer goes with it; test_the_dispatch_names_the_head_it_gates kills head-optional"
+step = "F.131"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f134.toml#checkout-of-the-run"
+reason = "d712.toml's base-checked-out mutant makes the same change to the same checkout ref"
+step = "F.131"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f134.toml#checkout-of-the-run<-tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit"
+reason = "Its killer goes with it; test_the_dispatch_names_the_head_it_gates kills base-checked-out"
+step = "F.131"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f134.toml#verdict-posted-to-the-run"
+reason = "Its anchor SHA: ${{ inputs.head || github.sha }} is gone; d712.toml's wrong-commit mutant guards SHA: ${{ inputs.head }}"
+step = "F.131"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f134.toml#verdict-posted-to-the-run<-tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit"
+reason = "Its killer goes with it; test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict kills wrong-commit"
+step = "F.131"
+expires = "2026-12-31"
