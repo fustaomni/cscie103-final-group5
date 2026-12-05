@@ -13,6 +13,7 @@ no actual yet is included too: a forecast exists before its actual (PDF p.10).
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable, Iterable
 from datetime import date, timedelta
 
 from pyspark.sql import Column as SparkColumn
@@ -32,7 +33,7 @@ from prosumers_pipeline.gold.tables import (
     REPORT_PUBLISHED,
     REPORT_STAGING,
 )
-from prosumers_pipeline.runtime import Names
+from prosumers_pipeline.runtime import Names, settings
 
 MATCHED = "MATCHED"
 PENDING_ACTUAL = "PENDING_ACTUAL"
@@ -65,6 +66,10 @@ REPORT_COLUMNS = (
 # the key, the values, the status and the lineage (PDF p.8, result_equivalent).
 ATTEMPT_COLUMNS = ("publication_id", "published_at")
 BUSINESS_COLUMNS = tuple(name for name in REPORT_COLUMNS if name not in ATTEMPT_COLUMNS)
+# THE SECURITY HOLD LIVES ON THE TABLE (B.12, contracts/probe-identity.toml on_failure
+# REVOKE_AND_SECURITY_HOLD): the publication a failed probe found, kept as a table property so
+# every later publish reads it before it writes, as it reads the contract version.
+HOLD_PROPERTY = "prosumers.security_hold"
 
 
 class VerifyError(Exception):
@@ -73,6 +78,14 @@ class VerifyError(Exception):
 
 class ContractVersionError(Exception):
     """report_published was created under another version of the gold contract."""
+
+
+class ProbeError(Exception):
+    """The post-publish probe found report_published is not the batch that was verified."""
+
+
+class HeldError(Exception):
+    """report_published is under a security hold, so no batch is published over it."""
 
 
 def _fingerprint(frame: DataFrame) -> SparkColumn:
@@ -248,23 +261,105 @@ def verify_staging(
         raise VerifyError(f"no row filter is bound to {REPORT_PUBLISHED}")
 
 
+def _properties(spark: SparkSession, names: Names) -> dict[str, str]:
+    """The table properties of report_published."""
+    rows = spark.sql(f"SHOW TBLPROPERTIES {names.table(REPORT_PUBLISHED)}").collect()
+    return {row["key"]: row["value"] for row in rows}
+
+
 def recorded_contract(spark: SparkSession, names: Names) -> str | None:
     """The gold contract version report_published was created under."""
-    rows = spark.sql(f"SHOW TBLPROPERTIES {names.table(REPORT_PUBLISHED)}").collect()
-    return {row["key"]: row["value"] for row in rows}.get(CONTRACT_PROPERTY)
+    return _properties(spark, names).get(CONTRACT_PROPERTY)
 
 
-def publish(spark: SparkSession, names: Names) -> None:
-    """Replace report_published with report_staging in one commit.
+def probe_published(spark: SparkSession, names: Names) -> list[str]:
+    """What the post-publish probe finds wrong: report_published must be the verified stage.
+
+    Every column is compared, the publication ID included, by EXCEPT ALL in both directions,
+    so a row lost, added, doubled or changed after the commit is found.
+    """
+    published = spark.table(names.table(REPORT_PUBLISHED)).select(*REPORT_COLUMNS)
+    staged = spark.table(names.table(REPORT_STAGING)).select(*REPORT_COLUMNS)
+    only_published = published.exceptAll(staged).count()
+    only_staged = staged.exceptAll(published).count()
+    if not (only_published or only_staged):
+        return []
+    return [
+        f"{only_published} published rows are not in the verified stage, and "
+        f"{only_staged} staged rows are not published"
+    ]
+
+
+def revoke_sql(names: Names, readers: Iterable[str]) -> tuple[str, ...]:
+    """The incident path's statements: SELECT on report_published revoked from each reader.
+
+    REVOKE succeeds whether or not the privilege was held, so the incident path can repeat it;
+    Unity Catalog has no DENY, so withdrawing the grant is the only way to stop reads.
+    """
+    published = names.table(REPORT_PUBLISHED)
+    return tuple(
+        # A grant change, not a query: the table is a governed name and each principal is
+        # backtick-quoted with its own backticks doubled, so no reader text reaches the SQL.
+        f"REVOKE SELECT ON TABLE {published} FROM `{reader.replace('`', '``')}`"  # noqa: S608
+        for reader in readers
+    )
+
+
+def post_publish_probe(
+    spark: SparkSession,
+    names: Names,
+    *,
+    readers: Iterable[str] | None = None,
+    issue: Callable[[str], object] | None = None,
+) -> None:
+    """Probe report_published after the commit; on a failure, revoke, hold, then stop.
+
+    Access is withdrawn first, then report_published is marked held with the publication the
+    probe found, so no later publish writes over it until the security hold is released.
+    readers defaults to the run's reader groups and issue to spark.sql; a test passes both.
+    """
+    found = probe_published(spark, names)
+    if not found:
+        return
+    run: Callable[[str], object] = spark.sql if issue is None else issue
+    groups = settings().groups.readers if readers is None else tuple(readers)
+    for statement in revoke_sql(names, groups):
+        run(statement)
+    first = spark.table(names.table(REPORT_STAGING)).select("publication_id").first()
+    held = "unidentified" if first is None else str(first[0])
+    spark.sql(
+        f"ALTER TABLE {names.table(REPORT_PUBLISHED)} "
+        f"SET TBLPROPERTIES ('{HOLD_PROPERTY}' = '{held}')"
+    )
+    raise ProbeError("; ".join(found))
+
+
+def publish(
+    spark: SparkSession,
+    names: Names,
+    *,
+    readers: Iterable[str] | None = None,
+    issue: Callable[[str], object] | None = None,
+) -> None:
+    """Replace report_published with report_staging in one commit, then probe it.
 
     The contract version is checked first, so a table created under another version of the
-    gold contract is not written at all.
+    gold contract is not written at all; a table under a security hold is not written either.
+    The post-publish probe then reads the committed table (post_publish_probe).
     """
-    recorded = recorded_contract(spark, names)
+    properties = _properties(spark, names)
+    recorded = properties.get(CONTRACT_PROPERTY)
     if recorded != GOLD_CONTRACT:
         raise ContractVersionError(
             f"{REPORT_PUBLISHED} records the contract {recorded!r}; "
             f"this code writes {GOLD_CONTRACT!r}"
         )
+    held = properties.get(HOLD_PROPERTY)
+    if held:
+        raise HeldError(
+            f"{REPORT_PUBLISHED} is held after the failed probe of publication {held}; "
+            "nothing is published until the security hold is released"
+        )
     staged = spark.table(names.table(REPORT_STAGING)).select(*REPORT_COLUMNS)
     staged.write.insertInto(names.table(REPORT_PUBLISHED), overwrite=True)
+    post_publish_probe(spark, names, readers=readers, issue=issue)
