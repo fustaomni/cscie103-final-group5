@@ -1,7 +1,7 @@
 # src/prosumers_pipeline/gold/secure.py
 """Reader access: the row filter, its binding and the per-table grants, in one entry point.
 
-No task of the daily job runs secure_gold yet: contracts/job-dag.toml declares thirteen tasks
+No task of the daily job runs secure_gold yet: contracts/job-dag.toml declares fourteen tasks
 and this is not one of them. It is written to run right after gold_merge has created the
 tables and filled dim_county, and before any row is written to the two reader tables. Until
 it has run in a schema, verify stops there, because no row filter is bound to
