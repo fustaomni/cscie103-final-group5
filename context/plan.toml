@@ -4189,6 +4189,36 @@ done_when = [
   { kind = "proof", test = "tests/test_coding_plan.py::test_every_live_step_is_decided_by_a_proof_or_a_task" },
 ]
 [[steps]]
+id = "F.128"
+title = "Checks 1-5 are load-bearing for every obligation on develop and main: load-bearing:tally is a declared task, and for each obligation contracts/obligation-plan.toml maps it observes its proofs, the tests in tests/test_<contract>_<stage>.py and every test its steps' done_when links that exists, and its steps' mutation specs: a fails-closed test, mutants whose every killer is a test that exists (a spec not yet written is a check not met), the enforcement point of each mutated file, the package of a mutated policy, or the policy a mutated script asks, which it declares in a POLICY-prefixed constant or its ENTRYPOINT or which the gate module whose judge, POLICY-prefixed constant or ENTRYPOINT it imports declares, read from syntax trees and never from a mention, declared in contracts/enforcement-points.toml, a run-in-CI proof (PRE) or proofs CI's test gate does not skip (RUN, REL), and a canary; runs.load_bearing_tally refuses, inside the quality gate the develop and main rulesets require, an obligation that is done or whose proofs are on the branch and fails any check, a pull request that changes a mutation spec has that spec run by the gate, and evidence the tally cannot read fails closed; F.128 merges only once every obligation passes, so the gate turns on with nothing suppressed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.121", "F.102"]
+branch = "feature/obligation-checks"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f128.toml" },
+  { kind = "task", name = "load-bearing:tally" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_an_obligation_without_a_fails_closed_test_is_refused" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_an_obligation_whose_mutants_its_proofs_do_not_kill_is_refused" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_an_obligation_whose_policy_has_no_enforcement_point_is_refused" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_an_obligation_whose_gate_is_not_proven_in_ci_is_refused" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_an_obligation_without_a_canary_is_refused" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_check_evidence_the_tally_cannot_read_fails_closed" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_an_open_obligation_whose_mutation_spec_is_not_written_yet_is_counted_unchecked" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_held_obligation_whose_mutation_spec_is_missing_is_refused" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_gate_obligation_is_judged_by_the_proofs_its_step_links" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_linked_proof_that_is_not_written_is_no_evidence" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_policy_a_script_declares_as_a_path_is_its_enforcement_point" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_policy_a_script_declares_as_a_package_is_its_enforcement_point" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_policy_a_script_declares_as_a_directory_is_its_enforcement_point" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_policy_a_script_names_as_its_entrypoint_is_its_enforcement_point" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_run_script_judged_by_its_gate_module_is_that_gates_enforcement_point" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_run_script_importing_its_gate_modules_policy_is_that_gates_enforcement_point" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_run_script_importing_no_judge_has_no_enforcement_point" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_the_tally_is_a_declared_task" },
+  { kind = "proof", test = "tests/test_load_bearing_tally.py::test_a_changed_mutation_spec_is_run_by_the_gate" },
+]
+because = { "F.121" = "the tally whose title promised all six checks and whose code counts only Done", "F.102" = "the enforcement-point register Check 3 reads" }
+[[steps]]
 id = "F.130"
 title = "The contracts gate and the source approval gate each carry their obligations' proofs: tests/test_gov_001_pre.py and tests/test_src_001_pre.py to tests/test_src_007_pre.py drive the gate's own entry point on a fixture repository, proving a breaking change refused by name, a declaration that cannot be read refused naming its file, and the gate selected by CI in both toolchains; contracts:gate refuses an absent or invalid contracts/schemas/layers.toml on the spine instead of raising, so Checks 1 and 4 hold for obligations 1, 11 and 13 to 18 (owner data-engineer-platform, backup data-architect)"
 thread = "F"
