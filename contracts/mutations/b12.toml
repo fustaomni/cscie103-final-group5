@@ -20,7 +20,7 @@ killers = ["tests/test_report_published.py::test_a_failed_probe_holds_the_batch_
 id = "hold-unrecorded"
 file = "src/prosumers_pipeline/gold/report.py"
 before = """        f"SET TBLPROPERTIES ('{HOLD_PROPERTY}' = '{held}')\""""
-after = """        f"SET TBLPROPERTIES ('prosumers.unheld' = '{held}')\""""
+after = """        f"SET TBLPROPERTIES ('report.unheld' = '{held}')\""""
 killers = ["tests/test_report_published.py::test_a_failed_probe_holds_the_batch_and_revokes_select"]
 
 [[mutants]]

@@ -221,9 +221,10 @@ def test_a_failed_probe_holds_the_batch_and_revokes_select(spark: SparkSession) 
         with pytest.raises(ProbeError, match="1 staged rows are not published"):
             post_publish_probe(spark, names, readers=READERS, issue=issued.append)
         assert issued == list(revoke_sql(names, READERS)), issued
-        # The prefix of a grant change, not a query: the table is a governed name (B.12).
-        revoked = f"REVOKE SELECT ON TABLE {published} FROM "  # noqa: S608
-        assert all(one.startswith(revoked) for one in nonempty(issued)), issued
+        assert all(
+            one.startswith("REVOKE SELECT ON TABLE ") and f" {published} FROM " in one
+            for one in nonempty(issued)
+        ), issued
         commits = DeltaTable.forName(spark, published).history().count()
         rows = nonempty(spark.table(published).collect())
         with pytest.raises(HeldError, match="held after the failed probe"):

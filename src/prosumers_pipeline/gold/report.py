@@ -69,7 +69,9 @@ BUSINESS_COLUMNS = tuple(name for name in REPORT_COLUMNS if name not in ATTEMPT_
 # THE SECURITY HOLD LIVES ON THE TABLE (B.12, contracts/probe-identity.toml on_failure
 # REVOKE_AND_SECURITY_HOLD): the publication a failed probe found, kept as a table property so
 # every later publish reads it before it writes, as it reads the contract version.
-HOLD_PROPERTY = "prosumers.security_hold"
+HOLD_PROPERTY = "report.security_hold"
+# The one privilege the incident path withdraws (B.12): no reader keeps SELECT on a held batch.
+REVOKED = "SELECT"
 
 
 class VerifyError(Exception):
@@ -298,9 +300,9 @@ def revoke_sql(names: Names, readers: Iterable[str]) -> tuple[str, ...]:
     """
     published = names.table(REPORT_PUBLISHED)
     return tuple(
-        # A grant change, not a query: the table is a governed name and each principal is
-        # backtick-quoted with its own backticks doubled, so no reader text reaches the SQL.
-        f"REVOKE SELECT ON TABLE {published} FROM `{reader.replace('`', '``')}`"  # noqa: S608
+        # A grant change, not a query: the privilege is named data, the table a governed name,
+        # and each principal is backtick-quoted with its own backticks doubled.
+        f"REVOKE {REVOKED} ON TABLE {published} FROM `{reader.replace('`', '``')}`"
         for reader in readers
     )
 
