@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_FORECAST_ACCEPTANCE_MATCHED.toml
+code = "ERR_FORECAST_ACCEPTANCE_MATCHED"
+title = "An accepted forecast is never updated"
+severity = "error"

@@ -61,9 +61,34 @@ def test_a_run_breaking_gov_004_is_refused(
     assert why in said, (why, said)
 
 
+@pytest.mark.parametrize(
+    "broken",
+    [
+        pytest.param(EXCEPTIONS, id="exceptions-not-toml"),
+        pytest.param(CANDIDATE, id="candidate-not-toml"),
+    ],
+)
+def test_a_deploy_whose_freeze_exceptions_cannot_be_read_fails_closed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], broken: str
+) -> None:
+    """F.129: freeze inputs the deploy cannot read stop it with a reason, never ship unjudged."""
+    root = _repo(tmp_path, '["scripts/bronze.py"]')
+    (root / broken).write_text("exceptions = [\n", encoding="utf-8")
+    code, said = _deployed(root, capsys)
+    assert code != 0, said
+    assert "cannot be validated" in said, said
+
+
 def test_every_deploy_judges_the_freeze_before_it_ships() -> None:
     """F.63: wired, not just written: the freeze step follows the weakening gate, then deploy."""
     steps = _steps()
     assert len(steps) == 3, steps
     assert steps[1] == STEP, steps
     assert "scripts/bundle.py deploy" in steps[2], steps
+
+
+def test_the_freeze_judge_itself_is_mutated_for_gov_004() -> None:
+    """F.132: GOV-004's mutants reach the freeze judge, so its enforcement point is proven."""
+    spec = tomllib.loads((ROOT / "contracts/mutations/f63.toml").read_text(encoding="utf-8"))
+    files = {str(mutant["file"]) for mutant in spec["mutants"]}
+    assert "scripts/freeze_exception.py" in files, files

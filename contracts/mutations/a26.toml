@@ -1,0 +1,31 @@
+# contracts/mutations/a26.toml
+# Every role recorded onboarded on every system (A.26-A.30): the gate's refusal, its fail-closed
+# path and both new rules are reverted one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/onboarding.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_onboarding.py::test_the_onboarding_gate_refuses_an_unrecorded_role"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/onboarding.py"
+before = '        return _unjudged(f"{RECORDS}, {TEAM} or {FLAKE} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_onboarding.py::test_a_malformed_onboarding_record_fails_closed"]
+
+[[mutants]]
+id = "unrecorded-role-passed"
+file = "policies/runs/onboarding/onboarding.rego"
+before = 'not is_recorded(role, system)'
+after = 'is_recorded(role, system)'
+killers = ["tests/test_onboarding.py::test_a_team_with_an_unrecorded_role_is_refused"]
+
+[[mutants]]
+id = "member-run-passed"
+file = "policies/runs/onboarding/onboarding.rego"
+before = 'not regex.match(`^[0-9]+$`, record.run_id)'
+after = 'false'
+killers = ["tests/test_onboarding.py::test_a_record_citing_a_member_supplied_run_is_refused"]

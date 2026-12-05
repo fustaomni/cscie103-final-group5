@@ -1,0 +1,23 @@
+# contracts/model.toml
+# E.8: the model contract is leakage-safe. It restates, and its proof checks against, the ML
+# declarations already enforced before merge: forecast eligibility (ML-001), the temporal split
+# and baseline (ML-003) and registered reproducibility (ML-004). Every feature is built only from
+# data blocks at or before the forecast's block, so no feature is later than the 11:00 forecast.
+contract = "model/v1"
+forecast_time = "11:00_EUROPE_TALLINN_ON_DAY_D"
+horizon = "EVERY_TARGET_HOUR_OF_LOCAL_DAY_D_PLUS_1"
+feature_cutoff = "DATA_BLOCK_ID_AT_OR_BEFORE_FORECAST_BLOCK"
+split = "BY_TIME"
+validation_weeks = 4
+test_weeks = 8
+baseline = "SEASONAL_NAIVE_LATEST_ELIGIBLE_DAY"
+results_carry = ["run_id", "model_version"]
+features = [
+  { name = "target_lag_2d", source = "train", block_offset = 0 },
+  { name = "target_lag_7d", source = "train", block_offset = 0 },
+  { name = "installed_capacity", source = "client", block_offset = 0 },
+  { name = "euros_per_mwh", source = "electricity_prices", block_offset = 0 },
+  { name = "lowest_price_per_mwh", source = "gas_prices", block_offset = 0 },
+  { name = "forecast_temperature", source = "forecast_weather", block_offset = 0 },
+  { name = "hour_of_day", source = "calendar", block_offset = 0 },
+]

@@ -1,7 +1,13 @@
 # src/prosumers_pipeline/gold/report_staging.py
-"""The daily DAG's report_staging stage (F.2): the entry point the wheel's metadata names."""
+"""The daily job's report_staging task: the fact FULL OUTER JOIN predictions, staged (B.12)."""
+
+from __future__ import annotations
+
+from prosumers_pipeline.gold.report import stage_report
+from prosumers_pipeline.runtime import log, session, settings
 
 
 def main() -> None:
     """Run the report_staging stage of the daily job."""
-    raise NotImplementedError("declared by F.2; built by its own step")
+    spark, known = session(), settings()
+    log(f"report_staging holds publication {stage_report(spark, known.names)}")

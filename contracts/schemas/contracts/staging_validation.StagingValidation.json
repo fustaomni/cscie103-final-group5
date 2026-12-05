@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "staging-validation/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a staging attempt earns its publication.",
+    "properties": {
+      "bound_to": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Bound To",
+        "type": "array"
+      },
+      "checks": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Checks",
+        "type": "array"
+      },
+      "contract": {
+        "const": "staging-validation/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "otherwise": {
+        "minLength": 1,
+        "title": "Otherwise",
+        "type": "string"
+      },
+      "publish_when": {
+        "minLength": 1,
+        "title": "Publish When",
+        "type": "string"
+      },
+      "stager": {
+        "minLength": 1,
+        "title": "Stager",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "stager",
+      "bound_to",
+      "checks",
+      "publish_when",
+      "otherwise"
+    ],
+    "title": "StagingValidation",
+    "type": "object"
+  }
+}
