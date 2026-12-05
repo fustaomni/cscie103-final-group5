@@ -33,6 +33,9 @@ def _judged(
     approved_in_range: bool,
     approval: Approval | None = None,
     policy_ref: str = BASE,
+    touches_code: bool = False,
+    contracts_named: bool = True,
+    pre_merge_open: tuple[str, ...] = (),
 ) -> tuple[str, str]:
     governed = GovernedStep(
         step="D.9",
@@ -40,6 +43,9 @@ def _judged(
         state=state,
         approved_in_range=approved_in_range,
         approval=_approval() if approval is None else approval,
+        touches_code=touches_code,
+        contracts_named=contracts_named,
+        pre_merge_open=pre_merge_open,
     )
     observed = ContractBeforeCode(base=BASE, policy_ref=policy_ref, steps=(governed,))
     decision, said = contract_before_code.judge(observed)
@@ -87,3 +93,23 @@ def test_the_gate_judges_with_the_base_branch_policy() -> None:
     action, said = _judged(state="approved", approved_in_range=False, policy_ref=OTHER)
     assert action != "proceed"
     assert f"not the base branch policy at {BASE}" in said
+
+
+def test_a_step_touching_src_without_its_contracts_is_refused() -> None:
+    """F.122: a step changing src or resources lands only when it names its contracts."""
+    action, said = _judged(state="approved", approved_in_range=False, touches_code=True)
+    assert action == "proceed", said
+    action, said = _judged(
+        state="approved", approved_in_range=False, touches_code=True, contracts_named=False
+    )
+    assert action != "proceed"
+    assert "D.9 touches src or resources and names no governing contract" in said
+
+
+def test_a_step_touching_src_before_its_pre_merge_steps_is_refused() -> None:
+    """F.122: a step changing code before its contracts' pre-merge steps are done is refused."""
+    action, said = _judged(
+        state="approved", approved_in_range=False, touches_code=True, pre_merge_open=("B.25",)
+    )
+    assert action != "proceed"
+    assert "D.9 touches src or resources before its pre-merge steps B.25 are done" in said

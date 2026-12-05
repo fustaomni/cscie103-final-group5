@@ -1,0 +1,69 @@
+{
+  "ids": [
+    "query-commitment/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a security result is bound to its query.",
+    "properties": {
+      "capture": {
+        "minLength": 1,
+        "title": "Capture",
+        "type": "string"
+      },
+      "commitment": {
+        "minLength": 1,
+        "title": "Commitment",
+        "type": "string"
+      },
+      "contract": {
+        "const": "query-commitment/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "record_fields": {
+        "minLength": 1,
+        "title": "Record Fields",
+        "type": "string"
+      },
+      "record_written": {
+        "minLength": 1,
+        "title": "Record Written",
+        "type": "string"
+      },
+      "review": {
+        "minLength": 1,
+        "title": "Review",
+        "type": "string"
+      },
+      "row_form": {
+        "minLength": 1,
+        "title": "Row Form",
+        "type": "string"
+      },
+      "shared_level": {
+        "minLength": 1,
+        "title": "Shared Level",
+        "type": "string"
+      },
+      "supplied_hash": {
+        "minLength": 1,
+        "title": "Supplied Hash",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "capture",
+      "record_written",
+      "record_fields",
+      "row_form",
+      "commitment",
+      "shared_level",
+      "review",
+      "supplied_hash"
+    ],
+    "title": "QueryCommitment",
+    "type": "object"
+  }
+}

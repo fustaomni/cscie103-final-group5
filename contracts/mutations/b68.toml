@@ -1,0 +1,24 @@
+# contracts/mutations/b68.toml
+# The coverage profile holds where the run executes (B.68, COV-001 RUN): each part of the
+# runtime check is broken, one mutant at a time, and each is killed by the proof that sees it.
+
+[[mutants]]
+id = "refusal-exits-zero"
+file = "scripts/expected_coverage_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_cov_001_run.py::test_a_run_breaking_cov_001_is_refused"]
+
+[[mutants]]
+id = "unread-exits-zero"
+file = "scripts/expected_coverage_run.py"
+before = '    return enforce(announce(COMMAND, decision, "coverage_unobserved", reasons(rejected), {}))'
+after = '    return 0'
+killers = ["tests/test_cov_001_run.py::test_a_run_whose_coverage_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "unread-escapes"
+file = "scripts/expected_coverage_run.py"
+before = 'UNOBSERVED: tuple[type[Exception], ...] = (OSError, ValueError, KeyError)'
+after = 'UNOBSERVED: tuple[type[Exception], ...] = ()'
+killers = ["tests/test_cov_001_run.py::test_a_run_whose_coverage_cannot_be_observed_fails_closed"]

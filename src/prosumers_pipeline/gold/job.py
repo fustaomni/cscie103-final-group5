@@ -1,11 +1,31 @@
 # src/prosumers_pipeline/gold/job.py
-"""The daily job's gold task (A.14): the entry point the wheel's metadata names.
+"""The daily job's gold_merge task: the gold DDL, the fact MERGE and the dimensions (B.8).
 
-The layer's work lands with B.8. Until then the task fails loudly, rather than
-reporting a run that did nothing.
+The county names are read from county_id_to_name_map.json, which the task expects in the raw
+volume at reference/county_id_to_name_map.json unless --county_map names another place. The
+file is read before any row is written, so a missing map stops the task with no row of gold
+changed and no table created.
+
+The task reads the latest silver. Reading the versions the batch manifest records for the
+run is not built here: it comes with the manifest task.
 """
+
+from __future__ import annotations
+
+from prosumers_pipeline.gold.fact import county_names, merge_fact, write_dimensions
+from prosumers_pipeline.gold.tables import create_gold, create_predictions
+from prosumers_pipeline.runtime import log, session, settings
 
 
 def main() -> None:
     """Run the gold layer of the daily job."""
-    raise NotImplementedError("the gold task's work lands with B.8")
+    spark, known = session(), settings()
+    counties = county_names(known.county_map)
+    create_gold(spark, known.names, keys=known.names.catalog is not None)
+    create_predictions(spark, known.names)
+    counts = merge_fact(spark, known.names, known.run_id)
+    write_dimensions(spark, known.names, counties)
+    log(
+        f"fact_energy_hourly: inserted {counts.inserted}, updated {counts.updated}, "
+        f"deleted {counts.deleted}"
+    )
