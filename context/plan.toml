@@ -4317,7 +4317,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.136"
-title = "source:apply records each delete in the index as well as on disk, line for line as the platform template's D.725: a deleted tracked file leaves the index as git rm --cached does, a delete the index refuses is put back on disk, and a delete already made is recognised from HEAD, so the toolchain and the next commit see the deletion (owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "source:apply records each delete in the index as well as on disk, as the platform template's D.725 does: a deleted tracked file leaves the index as git rm --cached does, a delete the index refuses puts every changed file back as it was read, and a delete already made is recognised from HEAD; _in_head, _unindex and _restore are the template's lines, and _write keeps this project's return shape until the template's D.206 write path arrives (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/index-delete"
 done_when = [
