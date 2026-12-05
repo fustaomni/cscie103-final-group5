@@ -1,0 +1,157 @@
+# contracts/mutations/f128.toml
+# Checks 1-5 are load-bearing (F.128): each check's observation, the hold and the denial are
+# reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "check-never-denied"
+file = "policies/runs/load_bearing_tally/load_bearing_tally.rego"
+before = '	not o[check] == true'
+after = '	o[check] == "never"'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_without_a_fails_closed_test_is_refused"]
+
+[[mutants]]
+id = "branch-proofs-unheld"
+file = "policies/runs/load_bearing_tally/load_bearing_tally.rego"
+before = 'held(o) if o.present'
+after = 'held(o) if false'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_without_a_fails_closed_test_is_refused"]
+
+[[mutants]]
+id = "done-unheld"
+file = "policies/runs/load_bearing_tally/load_bearing_tally.rego"
+before = 'held(o) if o.n in counted'
+after = 'held(o) if false'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_whose_gate_is_not_proven_in_ci_is_refused"]
+
+[[mutants]]
+id = "fails-closed-assumed"
+file = "scripts/load_bearing_tally.py"
+before = '        fails_closed=any("fails_closed" in name for name in names),'
+after = '        fails_closed=True,'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_without_a_fails_closed_test_is_refused"]
+
+[[mutants]]
+id = "killers-unread"
+file = "scripts/load_bearing_tally.py"
+before = '                if name not in _defined(root, path):'
+after = '                if False:'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_whose_mutants_its_proofs_do_not_kill_is_refused"]
+
+[[mutants]]
+id = "point-unchecked"
+file = "scripts/load_bearing_tally.py"
+before = '        enforcement=bool(packages) and packages <= declared,'
+after = '        enforcement=bool(packages),'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_whose_policy_has_no_enforcement_point_is_refused"]
+
+[[mutants]]
+id = "ci-assumed"
+file = "scripts/load_bearing_tally.py"
+before = '    return bool(names) and not any(SKIPPED.search(text) for text in texts)'
+after = '    return True'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_whose_gate_is_not_proven_in_ci_is_refused"]
+
+[[mutants]]
+id = "canary-assumed"
+file = "scripts/load_bearing_tally.py"
+before = '        canary=any("refused" in name or "breaking" in name for name in names),'
+after = '        canary=True,'
+killers = ["tests/test_load_bearing_tally.py::test_an_obligation_without_a_canary_is_refused"]
+
+[[mutants]]
+id = "absent-spec-read"
+file = "scripts/load_bearing_tally.py"
+before = '        if not path.is_file():'
+after = '        if False:'
+killers = ["tests/test_load_bearing_tally.py::test_an_open_obligation_whose_mutation_spec_is_not_written_yet_is_counted_unchecked"]
+
+[[mutants]]
+id = "absent-spec-sound"
+file = "scripts/load_bearing_tally.py"
+before = "            sound = False\n            continue"
+after = "            continue"
+killers = ["tests/test_load_bearing_tally.py::test_a_held_obligation_whose_mutation_spec_is_missing_is_refused"]
+
+[[mutants]]
+id = "linked-proofs-unread"
+file = "scripts/load_bearing_tally.py"
+before = '    linked = tuple(proof for step in found.steps for proof in proofs.get(step, ()))'
+after = '    linked: tuple[str, ...] = ()'
+killers = ["tests/test_load_bearing_tally.py::test_a_gate_obligation_is_judged_by_the_proofs_its_step_links"]
+
+[[mutants]]
+id = "linked-proof-unchecked"
+file = "scripts/load_bearing_tally.py"
+before = '        if name in _defined(root, path):'
+after = '        if True:'
+killers = ["tests/test_load_bearing_tally.py::test_a_linked_proof_that_is_not_written_is_no_evidence"]
+
+[[mutants]]
+id = "policy-by-mention"
+file = "scripts/load_bearing_tally.py"
+before = '                packages.update(_decided_by(root / mutant.file))'
+after = '                packages.update("runs." + m for m in re.findall(r"\bruns\.([a-z_]+)", (root / mutant.file).read_text(encoding="utf-8")))'
+killers = ["tests/test_load_bearing_tally.py::test_a_policy_a_script_declares_as_a_package_is_its_enforcement_point"]
+
+[[mutants]]
+id = "policy-path-unread"
+file = "scripts/load_bearing_tally.py"
+before = 'POLICY_NAME = re.compile(r"(?:^|[/.])runs[./]([a-z][a-z0-9_]*)")'
+after = 'POLICY_NAME = re.compile(r"(?:^|[/.])runs\.([a-z][a-z0-9_]*)")'
+killers = ["tests/test_load_bearing_tally.py::test_a_policy_a_script_declares_as_a_path_is_its_enforcement_point"]
+
+[[mutants]]
+id = "policy-path-unordered"
+file = "scripts/load_bearing_tally.py"
+before = '        leaves.sort(key=lambda leaf: (leaf.lineno, leaf.col_offset))'
+after = '        leaves = list(leaves)'
+killers = ["tests/test_load_bearing_tally.py::test_a_policy_a_script_declares_as_a_path_is_its_enforcement_point"]
+
+[[mutants]]
+id = "policy-prefix-narrowed"
+file = "scripts/load_bearing_tally.py"
+before = '    return name.startswith(POLICY_PREFIX) or name == ENTRY_NAME'
+after = '    return name in {"POLICY", "POLICY_PACKAGE"} or name == ENTRY_NAME'
+killers = ["tests/test_load_bearing_tally.py::test_a_policy_a_script_declares_as_a_directory_is_its_enforcement_point"]
+
+[[mutants]]
+id = "entrypoint-unread"
+file = "scripts/load_bearing_tally.py"
+before = '    return name.startswith(POLICY_PREFIX) or name == ENTRY_NAME'
+after = '    return name.startswith(POLICY_PREFIX)'
+killers = ["tests/test_load_bearing_tally.py::test_a_policy_a_script_names_as_its_entrypoint_is_its_enforcement_point"]
+
+[[mutants]]
+id = "entrypoint-dot-unmatched"
+file = "scripts/load_bearing_tally.py"
+before = 'POLICY_NAME = re.compile(r"(?:^|[/.])runs[./]([a-z][a-z0-9_]*)")'
+after = 'POLICY_NAME = re.compile(r"(?:^|/)runs[./]([a-z][a-z0-9_]*)")'
+killers = ["tests/test_load_bearing_tally.py::test_a_policy_a_script_names_as_its_entrypoint_is_its_enforcement_point"]
+
+[[mutants]]
+id = "judge-import-unfollowed"
+file = "scripts/load_bearing_tally.py"
+before = '            found |= _declared_policy(sibling)'
+after = '            pass'
+killers = ["tests/test_load_bearing_tally.py::test_a_run_script_judged_by_its_gate_module_is_that_gates_enforcement_point"]
+
+[[mutants]]
+id = "any-import-a-judge"
+file = "scripts/load_bearing_tally.py"
+before = '        if sibling.is_file() and (DECIDERS & imported or any(map(_names_policy, imported))):'
+after = '        if sibling.is_file():'
+killers = ["tests/test_load_bearing_tally.py::test_a_run_script_importing_no_judge_has_no_enforcement_point"]
+
+[[mutants]]
+id = "imported-policy-unfollowed"
+file = "scripts/load_bearing_tally.py"
+before = '        if sibling.is_file() and (DECIDERS & imported or any(map(_names_policy, imported))):'
+after = '        if sibling.is_file() and DECIDERS & imported:'
+killers = ["tests/test_load_bearing_tally.py::test_a_run_script_importing_its_gate_modules_policy_is_that_gates_enforcement_point"]
+
+[[mutants]]
+id = "unparsed-proofs-read-as-none"
+file = "scripts/load_bearing_tally.py"
+before = '    SyntaxError,'
+after = '    ZeroDivisionError,'
+killers = ["tests/test_load_bearing_tally.py::test_check_evidence_the_tally_cannot_read_fails_closed"]
