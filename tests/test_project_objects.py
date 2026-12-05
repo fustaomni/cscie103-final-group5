@@ -34,7 +34,9 @@ def test_resources_are_named_for_the_project() -> None:
     text = RESOURCES.read_text(encoding="utf-8")
     declared = from_document(_Bundle, yaml.safe_load(text)).resources
     assert set(declared.schemas) == {schema}, declared.schemas
-    assert set(declared.volumes) == {f"{schema}_raw", f"{schema}_audit"}, declared.volumes
+    # F.13 adds the checkpoint volume the incremental streams resume from.
+    volumes = {f"{schema}_raw", f"{schema}_audit", f"{schema}_checkpoints"}
+    assert set(declared.volumes) == volumes, declared.volumes
     assert "assignment_01" not in text, RESOURCES
 
 

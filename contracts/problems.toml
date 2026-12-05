@@ -3715,6 +3715,11 @@ title = "A resource reaches a workspace or volume path only through a variable"
 severity = "error"
 
 [[problems]]
+code = "ERR_ENV_SCHEMA_FOREIGN"
+title = "No target deploys the bundle's schema into a schema the bundle did not create"
+severity = "error"
+
+[[problems]]
 code = "ERR_FREEZE_ARTIFACT_REBUILT"
 title = "The released artifact is the one built at the freeze"
 severity = "error"
@@ -4262,6 +4267,26 @@ severity = "error"
 [[problems]]
 code = "ERR_OBLIGATION_PLAN_STRAY"
 title = "The mapping names only obligations the order holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_EMPTY"
+title = "The load-bearing order holds obligations to count"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_UNPLANNED"
+title = "Every obligation is named by a plan step"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_UNDECIDED"
+title = "plan:status decided every mapped step"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_MISCOUNTED"
+title = "The tally is the count the policy makes"
 severity = "error"
 
 [[problems]]

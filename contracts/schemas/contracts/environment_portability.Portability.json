@@ -83,6 +83,19 @@
         "title": "Declared",
         "type": "array"
       },
+      "foreign_schemas": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Foreign Schemas",
+        "type": "array"
+      },
+      "schema_name": {
+        "default": "",
+        "title": "Schema Name",
+        "type": "string"
+      },
       "values": {
         "items": {
           "$ref": "#/$defs/ResourceValue"
