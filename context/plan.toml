@@ -4324,6 +4324,14 @@ done_when = [
   { kind = "proof", test = "tests/test_gate_markers.py::test_every_deselected_marker_runs_in_a_gate" },
   { kind = "proof", test = "tests/test_gate_markers.py::test_a_marker_no_gate_runs_is_refused" },
 ]
+[[steps]]
+id = "F.140"
+title = "uv.lock holds no dependency a published advisory affects: filelock moves off 4.2.4, which 30 advisories published up to 2026-12-04 affect (fixed from 4.2.12), by a targeted upgrade of that package alone, so check:deps passes and every pull request and release reaches the gate again (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deps-filelock"
+done_when = [
+  { kind = "proof", test = "tests/test_deps_floor.py::test_filelock_is_locked_at_or_above_its_advisory_fix" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
