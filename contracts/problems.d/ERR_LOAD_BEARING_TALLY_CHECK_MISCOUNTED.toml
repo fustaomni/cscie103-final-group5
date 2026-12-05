@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LOAD_BEARING_TALLY_CHECK_MISCOUNTED.toml
+code = "ERR_LOAD_BEARING_TALLY_CHECK_MISCOUNTED"
+title = "The checked count is the count the policy makes"
+severity = "error"

@@ -14,6 +14,51 @@ counted contains o.n if {
 	}
 }
 
+# Checks 1-5, named as the tally observes them (F.128).
+checks := ["fails_closed", "mutants", "enforcement", "in_ci", "canary"]
+
+# An obligation is held to Checks 1-5 once it is done, or once its own proofs are on the branch.
+held(o) if o.n in counted
+
+held(o) if o.present
+
+# An obligation meets the checks when it counts and every check holds.
+met contains o.n if {
+	some o in input.load_bearing_tally.obligations
+	o.n in counted
+	every check in checks {
+		o[check] == true
+	}
+}
+
+# METADATA
+# title: Every obligation held to Checks 1-5 meets each one
+# custom:
+#   code: ERR_LOAD_BEARING_TALLY_CHECK_FAILED
+deny contains denial if {
+	some o in input.load_bearing_tally.obligations
+	held(o)
+	some check in checks
+	not o[check] == true
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("obligation %d (%s %s) fails check %s in %s", [o.n, o.contract, o.stage, check, o.module]),
+	}
+}
+
+# METADATA
+# title: The checked count is the count the policy makes
+# custom:
+#   code: ERR_LOAD_BEARING_TALLY_CHECK_MISCOUNTED
+deny contains denial if {
+	input.load_bearing_tally.checked != count(met)
+	claimed := input.load_bearing_tally.checked
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("the tally claims %d meet checks 1-5, the policy counts %d", [claimed, count(met)]),
+	}
+}
+
 # METADATA
 # title: The load-bearing order holds obligations to count
 # custom:
