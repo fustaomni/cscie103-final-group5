@@ -15,6 +15,7 @@ import yaml
 from pydantic import Field
 
 from contract_base import Reading
+from nonvacuous import nonempty
 
 ROOT = Path(__file__).resolve().parent.parent
 DEPLOY = ROOT / ".github" / "workflows" / "deploy.yml"
@@ -118,7 +119,7 @@ def test_the_deploy_job_runs_only_from_main_in_production_after_the_gate() -> No
 def test_a_deploy_workflow_that_can_run_off_main_is_refused() -> None:
     """F.137: each guard taken out, one at a time, is named as the reason it is refused."""
     committed = _committed()
-    for before, after, refusal in BROKEN:
+    for before, after, refusal in nonempty(BROKEN):
         assert committed.count(before) == 1, before
         found = _violations(committed.replace(before, after))
         assert refusal in found, (before, found)
