@@ -1,0 +1,24 @@
+# contracts/mutations/b13.toml
+# Bronze is append-only (B.13, ING-005 code): the declared property and each refused rewrite
+# are reverted, one mutant at a time, and each is killed by the B.13 proof.
+
+[[mutants]]
+id = "property-dropped"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = 'APPEND_ONLY: Mapping[str, str] = {"delta.appendOnly": "true"}'
+after = 'APPEND_ONLY: Mapping[str, str] = {"delta.appendOnly": "false"}'
+killers = ["tests/test_bronze.py::test_bronze_refuses_an_update_or_delete"]
+
+[[mutants]]
+id = "rewrites-narrowed"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = 'REWRITES: frozenset[str] = frozenset({"UPDATE", "DELETE", "MERGE", "TRUNCATE"})'
+after = 'REWRITES: frozenset[str] = frozenset({"MERGE", "TRUNCATE"})'
+killers = ["tests/test_bronze.py::test_bronze_refuses_an_update_or_delete"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = '        raise AppendOnlyError(f"bronze is append-only: {verb} is refused")'
+after = '        return statement'
+killers = ["tests/test_bronze.py::test_bronze_refuses_an_update_or_delete"]

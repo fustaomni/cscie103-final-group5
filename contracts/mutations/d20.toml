@@ -1,0 +1,73 @@
+# contracts/mutations/d20.toml
+# Post-publish probe identity is gated before merge (D.20): each half of the gate and each
+# rule of runs.probe_identity is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/probe_identity.py"),'
+after = 'command=("uv", "run", "python", "scripts/probe_identity_unwired.py"),'
+killers = ["tests/test_sec_005_pre.py::test_the_probe_identity_gate_runs_in_ci"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/probe_identity.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_sec_005_pre.py::test_a_change_breaking_sec_005_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/probe_identity.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_sec_005_pre.py::test_a_malformed_probe_identity_fails_closed"]
+
+[[mutants]]
+id = "timing-unchecked"
+file = "policies/runs/probe_identity/probe_identity.rego"
+before = 'v.timing != "AFTER_COMMIT_BEFORE_RECONCILE"'
+after = 'v.timing == "never"'
+killers = ["tests/test_sec_005_pre.py::test_each_sec_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "principal-unchecked"
+file = "policies/runs/probe_identity/probe_identity.rego"
+before = 'v.identity != "ONE_PRINCIPAL_PER_REGION"'
+after = 'v.identity == "never"'
+killers = ["tests/test_sec_005_pre.py::test_each_sec_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "query-unchecked"
+file = "policies/runs/probe_identity/probe_identity.rego"
+before = 'v.query != "PUBLICATION_COUNTY_COUNT"'
+after = 'v.query == "never"'
+killers = ["tests/test_sec_005_pre.py::test_each_sec_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "isolation-unchecked"
+file = "policies/runs/probe_identity/probe_identity.rego"
+before = 'v.isolation != "OWN_REGION_ONLY"'
+after = 'v.isolation == "never"'
+killers = ["tests/test_sec_005_pre.py::test_each_sec_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "counts-unchecked"
+file = "policies/runs/probe_identity/probe_identity.rego"
+before = 'v.counts != "EQUAL_STAGED_PER_GROUP"'
+after = 'v.counts == "never"'
+killers = ["tests/test_sec_005_pre.py::test_each_sec_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "failure-unchecked"
+file = "policies/runs/probe_identity/probe_identity.rego"
+before = 'v.on_failure != "REVOKE_AND_SECURITY_HOLD"'
+after = 'v.on_failure == "never"'
+killers = ["tests/test_sec_005_pre.py::test_each_sec_005_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "manual-unchecked"
+file = "policies/runs/probe_identity/probe_identity.rego"
+before = 'v.pending_manual != "NEVER_VERIFIED"'
+after = 'v.pending_manual == "never"'
+killers = ["tests/test_sec_005_pre.py::test_a_change_breaking_sec_005_is_refused_before_merge"]

@@ -1,0 +1,59 @@
+# contracts/mutations/b41.toml
+# The reporting grain is gated before merge (B.41): each half of the gate and each rule of
+# runs.report_grain is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/report_grain.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_pub_001_pre.py::test_a_change_breaking_pub_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/report_grain.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_pub_001_pre.py::test_a_malformed_report_grain_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/report_grain.py"),'
+after = 'command=("uv", "run", "python", "scripts/report_grain_unwired.py"),'
+killers = ["tests/test_pub_001_pre.py::test_the_report_grain_gate_runs_in_ci"]
+
+[[mutants]]
+id = "join-unchecked"
+file = "policies/runs/report_grain/report_grain.rego"
+before = 'r.join != "full outer"'
+after = 'r.join == "never"'
+killers = ["tests/test_pub_001_pre.py::test_a_change_breaking_pub_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "key-unchecked"
+file = "policies/runs/report_grain/report_grain.rego"
+before = 'not column in r.key'
+after = 'column in r.key'
+killers = ["tests/test_pub_001_pre.py::test_each_pub_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "status-unchecked"
+file = "policies/runs/report_grain/report_grain.rego"
+before = 'not status in r.statuses'
+after = 'status in r.statuses'
+killers = ["tests/test_pub_001_pre.py::test_each_pub_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "error-unchecked"
+file = "policies/runs/report_grain/report_grain.rego"
+before = 'r.error_on != "MATCHED"'
+after = 'r.error_on == "never"'
+killers = ["tests/test_pub_001_pre.py::test_each_pub_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "publication-unchecked"
+file = "policies/runs/report_grain/report_grain.rego"
+before = 'r.publications_per_snapshot != 1'
+after = 'r.publications_per_snapshot == 0'
+killers = ["tests/test_pub_001_pre.py::test_each_pub_001_rule_refuses_its_own_breach"]

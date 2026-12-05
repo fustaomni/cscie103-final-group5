@@ -1,0 +1,57 @@
+# contracts/sources/gas_prices.toml
+# Ordered source fields, staged-file profile and downstream join rules (C.4).
+contract = "source-contract/v1"
+source = "gas_prices.csv"
+grain = ["forecast_date"]
+column_order = [
+  "forecast_date",
+  "lowest_price_per_mwh",
+  "highest_price_per_mwh",
+  "origin_date",
+  "data_block_id",
+]
+profile = "docs/evidence/profiles/gas_prices.toml"
+
+[columns.forecast_date]
+type = "DATE"
+nullable = false
+
+[columns.lowest_price_per_mwh]
+type = "DOUBLE"
+nullable = false
+
+[columns.highest_price_per_mwh]
+type = "DOUBLE"
+nullable = false
+
+[columns.origin_date]
+type = "DATE"
+nullable = false
+
+[columns.data_block_id]
+type = "INT"
+nullable = false
+
+[time]
+column = "forecast_date"
+meaning = "price date"
+publication_column = "origin_date"
+
+[join]
+cardinality = "many_to_one"
+missing_match = "keep_train_row"
+purpose = "gold_and_features"
+source_key = ["forecast_date"]
+train_key = ["target_local_date"]
+
+[eligibility]
+issue_time = "11:00"
+issue_zone = "Europe/Tallinn"
+rule = "For features, require confirmed publication by issue time and an available data block. Keep the price null if same-day publication time cannot be established."
+
+[coverage]
+full_load_unmatched_train_rows = 3120
+daily_rule_status = "decision_pending"
+full_load_unmatched_train_date = "2023-05-31"
+proposed_in_span_gaps = "none"
+proposed_outside_span = "report_and_compare_with_expected_file_arrivals"

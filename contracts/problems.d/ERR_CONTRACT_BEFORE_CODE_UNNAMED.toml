@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CONTRACT_BEFORE_CODE_UNNAMED.toml
+code = "ERR_CONTRACT_BEFORE_CODE_UNNAMED"
+title = "A step touching code names the contracts that govern it"
+severity = "error"

@@ -472,6 +472,12 @@ implementation = "mise.toml"
 emits = "text"
 
 [[capabilities]]
+task = "load-bearing:tally"
+version = "1.0.0"
+implementation = "scripts/load_bearing_tally.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "machine:mode"
 version = "1.0.0"
 implementation = "scripts/machine_mode.py"

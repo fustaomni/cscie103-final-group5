@@ -1,0 +1,10 @@
+# contracts/security-hold.toml
+# SEC-006 (D.21): security hold state and recovery (timeline, page 17).
+contract = "security-hold/v1"
+hold_entry = "REVOKE_AND_RECORD_WINDOW"
+remediation = "PR_PASSING_SEVEN_CASES_ON_CI"
+reverify_grants = "PROBE_PRINCIPALS_ONLY"
+failed_reverify = "REVOKE_AND_KEEP_PAUSED"
+restore = "BUNDLE_GRANTS_AND_USER_RERUN"
+replacement_job = "NEVER_RESTORES"
+transitions = "LOGGED_WITH_REASON_OPERATOR_EVIDENCE"

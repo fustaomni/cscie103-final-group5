@@ -1,0 +1,10 @@
+# contracts/dashboard-datasets.toml
+# BI-001 (D.19): every dashboard dataset reads report_published through saved SQL (timeline p.12).
+contract = "dashboard-datasets/v1"
+reads = "REPORT_PUBLISHED_ONLY"
+queries = "SAVED_SQL"
+columns = "EXPLICIT"
+parameters = ["date", "county"]
+shows = ["batch_id", "model_version"]
+forecasts_from = "SCORING_TASK"
+charts = 6

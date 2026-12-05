@@ -1,0 +1,10 @@
+# contracts/probe-identity.toml
+# SEC-005 (D.20): post-publish probe identity contract (timeline, pages 7, 9 and 12).
+contract = "probe-identity/v1"
+timing = "AFTER_COMMIT_BEFORE_RECONCILE"
+identity = "ONE_PRINCIPAL_PER_REGION"
+query = "PUBLICATION_COUNTY_COUNT"
+isolation = "OWN_REGION_ONLY"
+counts = "EQUAL_STAGED_PER_GROUP"
+on_failure = "REVOKE_AND_SECURITY_HOLD"
+pending_manual = "NEVER_VERIFIED"

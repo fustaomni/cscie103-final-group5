@@ -1,0 +1,10 @@
+# contracts/publish-ledger.toml
+# PUB-005 (B.46): publish ledger and fault recovery (timeline, pages 8, 9 and 11).
+contract = "publish-ledger/v1"
+authority = "ONE_ROW_PER_PUBLICATION_ID"
+first_state = "PUBLISHED_NOT_PROBED"
+missing_row = "INSERTED_AT_NEXT_RUN_START"
+unprobed = "PROBED_BEFORE_NEW_WORK"
+republish = "NEVER"
+failed_probe = "SECURITY_HOLD"
+failed_refresh = "REFRESH_INCOMPLETE"

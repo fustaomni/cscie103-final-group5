@@ -1,0 +1,9 @@
+# contracts/report-grain.toml
+# How report_published joins the fact and the predictions (B.41, PUB-001),
+# judged by runs.report_grain before any change merges.
+contract = "report-grain/v1"
+join = "full outer"
+key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+statuses = ["MATCHED", "PENDING_ACTUAL", "NO_FORECAST"]
+error_on = "MATCHED"
+publications_per_snapshot = 1

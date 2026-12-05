@@ -1,0 +1,31 @@
+# contracts/mutations/b3.toml
+# All seven Enefit sources reach bronze with lineage (B.3, ING code): the lineage digest, the
+# per-source table, the row count and the rescue are each reverted, and each is killed.
+
+[[mutants]]
+id = "digest-dropped"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = '                source_sha256=source.sha256,'
+after = '                source_sha256="",'
+killers = ["tests/test_bronze.py::test_every_source_lands_in_its_own_bronze_table_with_its_lineage"]
+
+[[mutants]]
+id = "tables-collapsed"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = '    return SOURCES[name]'
+after = '    return "bronze"'
+killers = ["tests/test_bronze.py::test_every_source_lands_in_its_own_bronze_table_with_its_lineage"]
+
+[[mutants]]
+id = "row-dropped"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = '    for raw in source.staged.rows:'
+after = '    for raw in source.staged.rows[1:]:'
+killers = ["tests/test_bronze.py::test_bronze_rows_equal_the_admitted_file_rows_per_source"]
+
+[[mutants]]
+id = "malformed-admitted"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = '        return False'
+after = '        return True'
+killers = ["tests/test_bronze.py::test_a_malformed_row_is_kept_in_rescued_data_with_its_file_metadata"]

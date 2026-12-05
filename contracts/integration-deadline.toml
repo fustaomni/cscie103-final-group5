@@ -1,0 +1,9 @@
+# contracts/integration-deadline.toml
+# INT-009 (F.32): the integration deadline and each artifact's provenance (timeline, M).
+contract = "integration-deadline/v1"
+gate_time = "19:00"
+gate_zone = "America/New_York"
+required_artifacts = ["model_version", "scoring_task", "dashboard_queries"]
+run_record_stores = ["commit", "model_version", "query_hashes"]
+artifact_cutoff = "BEFORE_STARTED_AT"
+late_artifact_used = "NEXT_RUN"

@@ -107,6 +107,18 @@ def scrubbed_env(
     return environment
 
 
+# A FETCH THAT LOSES THE REF RACE IS RETRIED ONCE (F.120). Worktrees share remote-tracking
+# refs, so another worktree's fetch can move one between this fetch's read and its
+# compare-and-swap, which git refuses as "is at X but expected Y". A second fetch reads the
+# moved ref and applies; any other failure is returned as git gave it.
+RACE_SIGNS = ("but expected",)
+
+
+def lost_ref_race(done: subprocess.CompletedProcess[str]) -> bool:
+    """Whether git refused a ref update because another process moved the ref first."""
+    return done.returncode != 0 and any(sign in done.stderr for sign in RACE_SIGNS)
+
+
 def git(
     *args: str,
     cwd: str | os.PathLike[str] | None = None,
@@ -117,6 +129,18 @@ def git(
 
     index, when given, is a temporary index file for this one call (D.241).
     """
+    done = _once(args, cwd, index, extra_env)
+    if args[:1] == ("fetch",) and lost_ref_race(done):
+        done = _once(args, cwd, index, extra_env)
+    return done
+
+
+def _once(
+    args: tuple[str, ...],
+    cwd: str | os.PathLike[str] | None,
+    index: str | os.PathLike[str] | None,
+    extra_env: Mapping[str, str] | None,
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", *args],
         capture_output=True,

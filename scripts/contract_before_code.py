@@ -39,6 +39,11 @@ class GovernedStep(Contract):
     state: Literal["draft", "approved"]
     approved_in_range: bool
     approval: Approval | None = None
+    # WHAT THE STEP CHANGES AND WHAT IT NAMES (F.122): a step touching src or resources names
+    # the contracts that govern it, and every pre-merge step of those contracts is done first.
+    touches_code: bool = False
+    contracts_named: bool = True
+    pre_merge_open: tuple[str, ...] = ()
 
 
 class ContractBeforeCode(Contract):

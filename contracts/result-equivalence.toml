@@ -1,0 +1,9 @@
+# contracts/result-equivalence.toml
+# PUB-006 (B.44): a published result is proven equal to its source (timeline, page 8).
+contract = "result-equivalence/v1"
+proof = "EXCEPT_ALL_BOTH_WAYS"
+compared_columns = ["key", "values", "status", "lineage"]
+metadata = "CHECKED_APART"
+fingerprint = "DIAGNOSTIC_ONLY"
+fingerprint_nulls = "KEPT"
+fingerprint_zone = "UTC"

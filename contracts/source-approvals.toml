@@ -5,42 +5,42 @@ contract = "source-approvals/v2"
 
 [[approvals]]
 source = "train"
-profile = ""
-schema_hash = ""
-state = "UNPROFILED"
+profile = "docs/evidence/profiles/train.toml"
+schema_hash = "4b3b430196285ba013b1aa7640449b136ef6885e4a46230feabbe4831ca43a22"
+state = "APPROVED"
 
 [[approvals]]
 source = "client"
-profile = ""
-schema_hash = ""
-state = "UNPROFILED"
+profile = "docs/evidence/profiles/client.toml"
+schema_hash = "9deb049b3b4eb0d9fb1dd7a27c77f8749d1045c66127712b37e8641f542561a6"
+state = "APPROVED"
 
 [[approvals]]
 source = "electricity_prices"
-profile = ""
-schema_hash = ""
-state = "UNPROFILED"
+profile = "docs/evidence/profiles/electricity_prices.toml"
+schema_hash = "5e6eb327a2830437e51d8e54fdbe4bedaf5149e9aeee2e384c0208b893e9e450"
+state = "APPROVED"
 
 [[approvals]]
 source = "gas_prices"
-profile = ""
-schema_hash = ""
-state = "UNPROFILED"
+profile = "docs/evidence/profiles/gas_prices.toml"
+schema_hash = "63a5d086daba804ad39985d08a0a1dc904cd47f578a76e0147b9b4076a23a632"
+state = "APPROVED"
 
 [[approvals]]
 source = "forecast_weather"
-profile = ""
-schema_hash = ""
-state = "UNPROFILED"
+profile = "docs/evidence/profiles/forecast_weather.toml"
+schema_hash = "7d6ee02ba58cac4084840fdbed851603b930dcb3a100c40db35e45a45711fb64"
+state = "APPROVED"
 
 [[approvals]]
 source = "historical_weather"
-profile = ""
-schema_hash = ""
-state = "UNPROFILED"
+profile = "docs/evidence/profiles/historical_weather.toml"
+schema_hash = "8d208aa49da54f37779990ee8a658d33eb8587d7b6a4895f8436a614a338740c"
+state = "APPROVED"
 
 [[approvals]]
 source = "weather_station_to_county_mapping"
-profile = ""
-schema_hash = ""
-state = "UNPROFILED"
+profile = "docs/evidence/profiles/weather_station_to_county_mapping.toml"
+schema_hash = "857c1ad755e4161bfef8dac721ed79d94903095f65fda9669ac5f917da5e876b"
+state = "APPROVED"

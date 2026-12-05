@@ -1,0 +1,62 @@
+{
+  "ids": [
+    "report-snapshot/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of what report_published holds and how it is stamped.",
+    "properties": {
+      "contract": {
+        "const": "report-snapshot/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "holds": {
+        "minLength": 1,
+        "title": "Holds",
+        "type": "string"
+      },
+      "null_model_version_only_for": {
+        "minLength": 1,
+        "title": "Null Model Version Only For",
+        "type": "string"
+      },
+      "publication_id": {
+        "minLength": 1,
+        "title": "Publication Id",
+        "type": "string"
+      },
+      "publications_per_snapshot": {
+        "title": "Publications Per Snapshot",
+        "type": "integer"
+      },
+      "security_state": {
+        "minLength": 1,
+        "title": "Security State",
+        "type": "string"
+      },
+      "session_time_zone": {
+        "minLength": 1,
+        "title": "Session Time Zone",
+        "type": "string"
+      },
+      "verified": {
+        "minLength": 1,
+        "title": "Verified",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "holds",
+      "verified",
+      "security_state",
+      "publication_id",
+      "publications_per_snapshot",
+      "null_model_version_only_for",
+      "session_time_zone"
+    ],
+    "title": "ReportSnapshot",
+    "type": "object"
+  }
+}

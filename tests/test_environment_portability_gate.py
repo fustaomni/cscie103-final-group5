@@ -80,3 +80,30 @@ def test_a_malformed_environment_declaration_fails_closed(
     code, said = _gated(_repo(tmp_path / "repo", text), capsys)
     assert code != 0, said
     assert ENVIRONMENTS in said, said
+
+
+def test_a_target_schema_owned_outside_the_bundle_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.125: a target resolving to a schema the bundle did not create is refused, naming it."""
+    foreign = DECLARED.replace('schema_prefix = "dev_"', 'schema_prefix = ""')
+    foreign = foreign.replace("\n\n[[targets]]", '\nforeign_schemas = ["lab_00"]\n\n[[targets]]')
+    bundle = "targets:\n  dev: {}\nvariables:\n  schema:\n    default: lab_00\n"
+    kept = _repo(tmp_path / "kept", foreign)
+    (kept / BUNDLE).write_text(bundle.replace("lab_00", "prosumers"), encoding="utf-8")
+    code, said = _gated(kept, capsys)
+    assert code == 0, said
+    broken = _repo(tmp_path / "broken", foreign)
+    (broken / BUNDLE).write_text(bundle, encoding="utf-8")
+    code, said = _gated(broken, capsys)
+    assert code != 0, said
+    assert "deploys schema lab_00, which the bundle did not create" in said, said
+
+
+def test_the_committed_targets_claim_no_foreign_schema() -> None:
+    """F.125: the committed targets name default and lab_00 foreign and resolve to neither."""
+    observed = environment_portability.observe()
+    assert {"default", "lab_00"} <= set(observed.foreign_schemas), observed.foreign_schemas
+    assert observed.schema_name == "prosumers", observed.schema_name
+    decision, why = environment_portability.judge(observed)
+    assert decision.action == "proceed", why

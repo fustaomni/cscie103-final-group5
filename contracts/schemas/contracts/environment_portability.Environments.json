@@ -44,6 +44,14 @@
         "title": "Contract",
         "type": "string"
       },
+      "foreign_schemas": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Foreign Schemas",
+        "type": "array"
+      },
       "targets": {
         "items": {
           "$ref": "#/$defs/Target"

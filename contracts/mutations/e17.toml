@@ -1,0 +1,52 @@
+# contracts/mutations/e17.toml
+# The first-accepted forecast is gated before merge (E.17): each half of the gate and each
+# rule of runs.forecast_acceptance is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/forecast_acceptance.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ml_007_pre.py::test_a_change_breaking_ml_007_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/forecast_acceptance.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ml_007_pre.py::test_a_malformed_forecast_acceptance_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/forecast_acceptance.py"),'
+after = 'command=("uv", "run", "python", "scripts/forecast_acceptance_unwired.py"),'
+killers = ["tests/test_ml_007_pre.py::test_the_forecast_acceptance_gate_runs_in_ci"]
+
+[[mutants]]
+id = "key-unchecked"
+file = "policies/runs/forecast_acceptance/forecast_acceptance.rego"
+before = 'not column in a.key'
+after = 'column in a.key'
+killers = ["tests/test_ml_007_pre.py::test_each_ml_007_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "matched-unchecked"
+file = "policies/runs/forecast_acceptance/forecast_acceptance.rego"
+before = 'a.matched_action != "none"'
+after = 'a.matched_action == "never"'
+killers = ["tests/test_ml_007_pre.py::test_a_change_breaking_ml_007_is_refused_before_merge"]
+
+[[mutants]]
+id = "stamp-unchecked"
+file = "policies/runs/forecast_acceptance/forecast_acceptance.rego"
+before = 'a.stamp != "accepted_at"'
+after = 'a.stamp == "never"'
+killers = ["tests/test_ml_007_pre.py::test_each_ml_007_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "log-unchecked"
+file = "policies/runs/forecast_acceptance/forecast_acceptance.rego"
+before = 'a.rejected_log != "ops_rejected_forecasts"'
+after = 'a.rejected_log == "never"'
+killers = ["tests/test_ml_007_pre.py::test_each_ml_007_rule_refuses_its_own_breach"]

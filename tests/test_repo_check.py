@@ -21,7 +21,7 @@ DECLARED: dict[str, bool | str] = {
     "allow_squash_merge": False,
     "allow_rebase_merge": False,
     "delete_branch_on_merge": True,
-    "default_branch": "develop",
+    "default_branch": "main",
 }
 
 
@@ -92,11 +92,11 @@ def test_the_merge_policy_is_declared_once() -> None:
 
 
 def test_the_default_branch_is_declared_and_verified(capsys: pytest.CaptureFixture[str]) -> None:
-    """F.117: develop is declared the default branch; GitHub showing another is refused."""
+    """F.117: main is declared the default branch; GitHub showing another is refused."""
     from repo_check import declared, main
 
-    assert declared().default_branch == "develop"
-    code = main(gh=_github({**DECLARED, "default_branch": "main"}))
+    assert declared().default_branch == "main"
+    code = main(gh=_github({**DECLARED, "default_branch": "develop"}))
     outcome = json.loads(capsys.readouterr().out)
     assert code != 0, outcome
     assert "[ERR_REPO_CHECK_SETTING_DIFFERS]" in outcome["message"], outcome

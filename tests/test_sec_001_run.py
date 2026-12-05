@@ -24,11 +24,15 @@ VALUES = {
     "schema": "prosumers",
     "schema_prefix": "dev_x_",
     "reader_principal": "readers",
+    "runtime_principal": "pipeline",
 }
 HELD: Answer = {
     "c.dev_x_prosumers": [{"principal": "readers", "privileges": ["USE_SCHEMA", "SELECT"]}],
     "c.dev_x_prosumers.raw": [{"principal": "readers", "privileges": ["READ_VOLUME"]}],
     "c.dev_x_prosumers.audit": [{"principal": "readers", "privileges": ["READ_VOLUME"]}],
+    "c.dev_x_prosumers.checkpoints": [
+        {"principal": "pipeline", "privileges": ["READ_VOLUME", "WRITE_VOLUME"]}
+    ],
 }
 INTRUDER: dict[str, object] = {"principal": "account users", "privileges": ["SELECT"]}
 

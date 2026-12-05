@@ -1,0 +1,17 @@
+# contracts/mutations/f123.toml
+# pr dispatches the gate when no check registers (F.123): each half of the change is reverted,
+# one mutant at a time, and each is killed by the proof that sees what it removes.
+
+[[mutants]]
+id = "no-check-gives-up"
+file = "scripts/pr.py"
+before = '        dispatch_head_gate(number, grace=0.0)'
+after = '        raise SystemExit(f"no checks registered within {CHECKS_APPEAR_TIMEOUT}s")'
+killers = ["tests/test_pr_no_checks.py::test_a_head_with_no_check_at_all_gets_the_gate_dispatched"]
+
+[[mutants]]
+id = "grace-waited-out"
+file = "scripts/pr.py"
+before = '        dispatch_head_gate(number, grace=0.0)'
+after = '        dispatch_head_gate(number)'
+killers = ["tests/test_pr_no_checks.py::test_a_head_with_no_check_at_all_gets_the_gate_dispatched"]

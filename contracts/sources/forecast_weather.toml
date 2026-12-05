@@ -1,0 +1,117 @@
+# contracts/sources/forecast_weather.toml
+# Ordered source fields, staged-file profile and downstream join rules (C.4).
+contract = "source-contract/v1"
+source = "forecast_weather.csv"
+grain = ["latitude", "longitude", "origin_datetime", "hours_ahead"]
+column_order = [
+  "latitude",
+  "longitude",
+  "origin_datetime",
+  "hours_ahead",
+  "temperature",
+  "dewpoint",
+  "cloudcover_high",
+  "cloudcover_low",
+  "cloudcover_mid",
+  "cloudcover_total",
+  "10_metre_u_wind_component",
+  "10_metre_v_wind_component",
+  "data_block_id",
+  "forecast_datetime",
+  "direct_solar_radiation",
+  "surface_solar_radiation_downwards",
+  "snowfall",
+  "total_precipitation",
+]
+profile = "docs/evidence/profiles/forecast_weather.toml"
+
+[columns.latitude]
+type = "DOUBLE"
+nullable = false
+
+[columns.longitude]
+type = "DOUBLE"
+nullable = false
+
+[columns.origin_datetime]
+type = "TIMESTAMP_NTZ"
+nullable = false
+
+[columns.hours_ahead]
+type = "INT"
+nullable = false
+
+[columns.temperature]
+type = "DOUBLE"
+nullable = true
+
+[columns.dewpoint]
+type = "DOUBLE"
+nullable = true
+
+[columns.cloudcover_high]
+type = "DOUBLE"
+nullable = true
+
+[columns.cloudcover_low]
+type = "DOUBLE"
+nullable = true
+
+[columns.cloudcover_mid]
+type = "DOUBLE"
+nullable = true
+
+[columns.cloudcover_total]
+type = "DOUBLE"
+nullable = true
+
+[columns."10_metre_u_wind_component"]
+type = "DOUBLE"
+nullable = true
+
+[columns."10_metre_v_wind_component"]
+type = "DOUBLE"
+nullable = true
+
+[columns.data_block_id]
+type = "INT"
+nullable = false
+
+[columns.forecast_datetime]
+type = "TIMESTAMP_NTZ"
+nullable = false
+
+[columns.direct_solar_radiation]
+type = "DOUBLE"
+nullable = true
+
+[columns.surface_solar_radiation_downwards]
+type = "DOUBLE"
+nullable = true
+
+[columns.snowfall]
+type = "DOUBLE"
+nullable = true
+
+[columns.total_precipitation]
+type = "DOUBLE"
+nullable = true
+
+[time]
+column = "forecast_datetime"
+meaning = "forecast valid hour"
+origin_column = "origin_datetime"
+source_clock = "preserve the offset-free source labels"
+
+[join]
+cardinality = "many_to_one"
+missing_match = "keep_train_row"
+purpose = "features"
+source_key = ["county", "hour_local"]
+train_key = ["county", "hour_local"]
+preparation = "Use the latest eligible origin per mapped point and valid hour before aggregating to county-hour."
+
+[eligibility]
+issue_time = "11:00"
+issue_zone = "Europe/Tallinn"
+rule = "Use forecast origins no later than issue time and only blocks available at issue time."

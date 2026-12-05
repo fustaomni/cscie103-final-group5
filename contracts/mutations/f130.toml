@@ -1,0 +1,25 @@
+# contracts/mutations/f130.toml
+# The gate obligations' proofs (F.130): each gate's refusal of a declaration it cannot read is
+# removed, and the obligation's own PRE module kills it.
+
+[[mutants]]
+id = "unread-layers-raise"
+file = "scripts/contracts_gate.py"
+before = '    except (OSError, ValueError) as failure:'
+after = '    except ZeroDivisionError as failure:'
+killers = ["tests/test_gov_001_pre.py::test_a_malformed_layers_declaration_fails_closed"]
+
+[[mutants]]
+id = "unread-approvals-raise"
+file = "scripts/source_approval_gate.py"
+before = '    except (OSError, ValueError) as failure:'
+after = '    except ZeroDivisionError as failure:'
+killers = [
+  "tests/test_src_001_pre.py::test_an_unreadable_approvals_file_fails_closed",
+  "tests/test_src_002_pre.py::test_an_unreadable_approvals_file_fails_closed",
+  "tests/test_src_003_pre.py::test_an_unreadable_approvals_file_fails_closed",
+  "tests/test_src_004_pre.py::test_an_unreadable_approvals_file_fails_closed",
+  "tests/test_src_005_pre.py::test_an_unreadable_approvals_file_fails_closed",
+  "tests/test_src_006_pre.py::test_an_unreadable_approvals_file_fails_closed",
+  "tests/test_src_007_pre.py::test_an_unreadable_approvals_file_fails_closed",
+]

@@ -8,6 +8,20 @@ sha256 = "1d1c936ddec7b5da3fa783830ba46db0c62cd27bf6f758a30beb918d9aca5cd1"
 profiled_on = "2026-11-23"
 tool = "pandas"
 
+# Read the header with pandas.read_csv(csv_path, nrows=0).columns.tolist()
+# after verifying csv_path against the manifest digest above.
+header = [
+  "county",
+  "is_business",
+  "product_type",
+  "target",
+  "is_consumption",
+  "datetime",
+  "data_block_id",
+  "row_id",
+  "prediction_unit_id",
+]
+
 [grain]
 key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
 rows = 2018352

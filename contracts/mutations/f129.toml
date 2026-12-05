@@ -1,0 +1,35 @@
+# contracts/mutations/f129.toml
+# Every SRC run fails closed on approvals it cannot read (F.129): the guard that turns an
+# unreadable approvals file into a refusal is removed, and each RUN module's proof kills it.
+
+[[mutants]]
+id = "unread-approvals-raise"
+file = "scripts/source_approval_run.py"
+before = '    except UNOBSERVED as failure:'
+after = '    except ZeroDivisionError as failure:'
+killers = [
+  "tests/test_src_002_run.py::test_a_run_whose_approvals_cannot_be_read_fails_closed",
+  "tests/test_src_003_run.py::test_a_run_whose_approvals_cannot_be_read_fails_closed",
+  "tests/test_src_004_run.py::test_a_run_whose_approvals_cannot_be_read_fails_closed",
+  "tests/test_src_005_run.py::test_a_run_whose_approvals_cannot_be_read_fails_closed",
+  "tests/test_src_006_run.py::test_a_run_whose_approvals_cannot_be_read_fails_closed",
+  "tests/test_src_007_run.py::test_a_run_whose_approvals_cannot_be_read_fails_closed",
+]
+
+[[mutants]]
+id = "unread-freeze-raise"
+file = "scripts/freeze_exception.py"
+before = '    except (OSError, ValueError, KeyError) as failure:'
+after = '    except ZeroDivisionError as failure:'
+killers = [
+  "tests/test_gov_004_run.py::test_a_deploy_whose_freeze_exceptions_cannot_be_read_fails_closed",
+]
+
+[[mutants]]
+id = "unjudged-range-raise"
+file = "scripts/weakening.py"
+before = '    except (OSError, ValueError) as failure:'
+after = '    except ZeroDivisionError as failure:'
+killers = [
+  "tests/test_gov_002_run.py::test_a_deploy_whose_range_cannot_be_judged_fails_closed",
+]

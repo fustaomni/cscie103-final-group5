@@ -1,0 +1,87 @@
+# contracts/mutations/f42.toml
+# The grader evidence handoff is gated before merge (F.42): each half of the gate and each rule
+# of runs.grader_handoff is reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/grader_handoff.py"),'
+after = 'command=("uv", "run", "python", "scripts/grader_handoff_unwired.py"),'
+killers = ["tests/test_rel_002_pre.py::test_the_grader_handoff_gate_runs_in_ci"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/grader_handoff.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_rel_002_pre.py::test_a_change_breaking_rel_002_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/grader_handoff.py"
+before = '        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_rel_002_pre.py::test_a_malformed_grader_handoff_fails_closed"]
+
+[[mutants]]
+id = "levels-unchecked"
+file = "policies/runs/grader_handoff/grader_handoff.rego"
+before = 'v.levels != "SHARED_AND_RESTRICTED"'
+after = 'v.levels == "never"'
+killers = ["tests/test_rel_002_pre.py::test_each_rel_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "location-unchecked"
+file = "policies/runs/grader_handoff/grader_handoff.rego"
+before = 'v.shared_location != "REPO_DOCS_EVIDENCE_NO_LOGIN"'
+after = 'v.shared_location == "never"'
+killers = ["tests/test_rel_002_pre.py::test_each_rel_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "shared-unchecked"
+file = "policies/runs/grader_handoff/grader_handoff.rego"
+before = 'v.shared_contents != "ALLOWLISTED_ROWS_AND_SALTED_COMMITMENTS"'
+after = 'v.shared_contents == "never"'
+killers = ["tests/test_rel_002_pre.py::test_each_rel_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "restricted-unchecked"
+file = "policies/runs/grader_handoff/grader_handoff.rego"
+before = 'v.restricted_level != "PER_USER_VOLUME_READABLE_BY_ITS_GROUP"'
+after = 'v.restricted_level == "never"'
+killers = ["tests/test_rel_002_pre.py::test_each_rel_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "county-unchecked"
+file = "policies/runs/grader_handoff/grader_handoff.rego"
+before = 'v.county_values != "NEVER_IN_REPO"'
+after = 'v.county_values == "never"'
+killers = ["tests/test_rel_002_pre.py::test_a_change_breaking_rel_002_is_refused_before_merge"]
+
+[[mutants]]
+id = "export-unchecked"
+file = "policies/runs/grader_handoff/grader_handoff.rego"
+before = 'v.export_listing != "GENERATED_BY_EXECUTED_AS_CLASSIFICATION_READERS_REVIEWED"'
+after = 'v.export_listing == "never"'
+killers = ["tests/test_rel_002_pre.py::test_each_rel_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "trace-unchecked"
+file = "policies/runs/grader_handoff/grader_handoff.rego"
+before = 'v.independent_trace != "NON_AUTHOR_TRACES_FROM_SHARED_LEVEL"'
+after = 'v.independent_trace == "never"'
+killers = ["tests/test_rel_002_pre.py::test_each_rel_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "hold-unchecked"
+file = "policies/runs/grader_handoff/grader_handoff.rego"
+before = 'v.hold_trace != "PUBLISHED_AND_SECURITY_HOLD_NEVER_VERIFIED"'
+after = 'v.hold_trace == "never"'
+killers = ["tests/test_rel_002_pre.py::test_each_rel_002_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "outcome-unchecked"
+file = "policies/runs/grader_handoff/grader_handoff.rego"
+before = 'v.batch_outcome != "SIX_SEPARATE_FIELDS"'
+after = 'v.batch_outcome == "never"'
+killers = ["tests/test_rel_002_pre.py::test_each_rel_002_rule_refuses_its_own_breach"]

@@ -1,0 +1,8 @@
+# contracts/forecast-acceptance.toml
+# How the daily batch-scoring task accepts each forecast once (E.17, ML-007),
+# judged by runs.forecast_acceptance before any change merges.
+contract = "forecast-acceptance/v1"
+key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+matched_action = "none"
+stamp = "accepted_at"
+rejected_log = "ops_rejected_forecasts"

@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "refresh-verdict/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the daily refresh and recovery verdicts.",
+    "properties": {
+      "acceptance": {
+        "minLength": 1,
+        "title": "Acceptance",
+        "type": "string"
+      },
+      "contract": {
+        "const": "refresh-verdict/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "late_recovery": {
+        "minLength": 1,
+        "title": "Late Recovery",
+        "type": "string"
+      },
+      "on_time": {
+        "minLength": 1,
+        "title": "On Time",
+        "type": "string"
+      },
+      "schedule": {
+        "minLength": 1,
+        "title": "Schedule",
+        "type": "string"
+      },
+      "timestamps": {
+        "minLength": 1,
+        "title": "Timestamps",
+        "type": "string"
+      },
+      "verdicts": {
+        "minLength": 1,
+        "title": "Verdicts",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "verdicts",
+      "on_time",
+      "late_recovery",
+      "schedule",
+      "timestamps",
+      "acceptance"
+    ],
+    "title": "RefreshVerdict",
+    "type": "object"
+  }
+}

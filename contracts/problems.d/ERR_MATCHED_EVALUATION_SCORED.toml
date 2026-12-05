@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MATCHED_EVALUATION_SCORED.toml
+code = "ERR_MATCHED_EVALUATION_SCORED"
+title = "MAE is scored on matched pairs only"
+severity = "error"

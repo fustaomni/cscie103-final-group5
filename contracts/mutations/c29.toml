@@ -1,0 +1,31 @@
+# contracts/mutations/c29.toml
+# Every material join keeps its declared cardinality where the run executes (C.29, SRC-008 RUN):
+# each part of the runtime check is broken, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-exits-zero"
+file = "scripts/material_joins_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_src_008_run.py::test_a_run_breaking_src_008_is_refused"]
+
+[[mutants]]
+id = "unread-exits-zero"
+file = "scripts/material_joins_run.py"
+before = '        return _unjudged(f"the material joins for {target} cannot be observed: {failure}")'
+after = '        return 0'
+killers = ["tests/test_src_008_run.py::test_a_run_whose_material_joins_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "unread-escapes"
+file = "scripts/material_joins_run.py"
+before = 'UNOBSERVED: tuple[type[Exception], ...] = (OSError, ValueError, KeyError)'
+after = 'UNOBSERVED: tuple[type[Exception], ...] = (OSError,)'
+killers = ["tests/test_src_008_run.py::test_a_run_whose_material_joins_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "judgment-skipped"
+file = "scripts/material_joins_run.py"
+before = '    if decision.action != "proceed":'
+after = '    if False:'
+killers = ["tests/test_src_008_run.py::test_a_run_breaking_src_008_is_refused"]

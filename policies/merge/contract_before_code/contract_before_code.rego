@@ -64,6 +64,31 @@ deny contains denial if {
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
 
+# METADATA
+# title: A step touching code names the contracts that govern it
+# custom:
+#   code: ERR_CONTRACT_BEFORE_CODE_UNNAMED
+deny contains denial if {
+	some step in input.contract_before_code.steps
+	step.touches_code
+	not step.contracts_named
+	said := sprintf("%s touches src or resources and names no governing contract", [step.step])
+	denial := {"code": rego.metadata.rule().custom.code, "message": said}
+}
+
+# METADATA
+# title: A step touching code waits for its contracts' pre-merge steps
+# custom:
+#   code: ERR_CONTRACT_BEFORE_CODE_PRE_MERGE_OPEN
+deny contains denial if {
+	some step in input.contract_before_code.steps
+	step.touches_code
+	step.pre_merge_open != []
+	open := concat(", ", step.pre_merge_open)
+	said := sprintf("%s touches src or resources before its pre-merge steps %s are done", [step.step, open])
+	denial := {"code": rego.metadata.rule().custom.code, "message": said}
+}
+
 _proven(step) if {
 	step.approval.merged
 	step.approval.checks_passed

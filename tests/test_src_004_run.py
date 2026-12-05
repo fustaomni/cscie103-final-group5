@@ -49,3 +49,23 @@ def test_a_run_breaking_src_004_is_refused(
     code, said = _ran(_approvals(tmp_path / "broken", others), capsys)
     assert code != 0, said
     assert SOURCE in said, said
+
+
+@pytest.mark.parametrize(
+    "text", [pytest.param(None, id="absent"), pytest.param("contract = [\n", id="not-toml")]
+)
+def test_a_run_whose_approvals_cannot_be_read_fails_closed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    text: str | None,
+) -> None:
+    """F.129: approvals the run cannot read stop it with a reason, never let it pass unjudged."""
+    monkeypatch.setattr(source_approval_run, "staged_root", lambda target, root: RAW)
+    monkeypatch.setattr(source_approval_run, "listing", lambda where: (f"{SOURCE}.csv",))
+    (tmp_path / "contracts").mkdir()
+    if text is not None:
+        (tmp_path / APPROVALS).write_text(text, encoding="utf-8")
+    code, said = _ran(tmp_path, capsys)
+    assert code != 0, said
+    assert "cannot be observed" in said, said
