@@ -119,7 +119,10 @@ def _run(copy: Path, killer: str) -> KillerRun:
     the killer runs the stale bytecode instead of the mutant (the harness's own proof
     caught it). PYTHONDONTWRITEBYTECODE is the guard: nothing cached, nothing stale.
     """
-    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", killer]
+    # EVERY KILLER NAMED RUNS, WHATEVER ITS MARKERS (F.135). The configuration's addopts
+    # deselects marked tests from the default run, and a killer in a spark module exited 5
+    # unjudged. A later -m replaces addopts' -m, and an empty expression deselects nothing.
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "", killer]
     # NO KILLER MAY REACH A TERMINAL (D.80): a mutant let template:new run Copier, git asked
     # GitHub for a username on /dev/tty, and the killer waited out the timeout. git opens
     # /dev/tty itself, so stdin alone cannot stop it: each killer leads its own session (no
