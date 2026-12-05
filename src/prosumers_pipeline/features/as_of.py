@@ -1,4 +1,4 @@
-# src/prosumers_pipeline/scoring/as_of.py
+# src/prosumers_pipeline/features/as_of.py
 """Basic features as known at a forecast's cutoff block, read from append-only bronze (E.2).
 
 contracts/as-of-features.toml: a feature is rebuilt from bronze, never from latest-wins silver.
@@ -7,7 +7,7 @@ per business key is the highest eligible block. Two rows of one key in that bloc
 on the source's compared values are refused, so the winner is never an arbitrary pick.
 
 The typed columns come from the same Source declarations silver casts with, so a feature and
-its silver column cannot be read two different ways.
+its silver column cannot be read two different ways. This module writes no table.
 """
 
 from __future__ import annotations

@@ -5,7 +5,7 @@
 
 [[mutants]]
 id = "cutoff-ignored"
-file = "src/prosumers_pipeline/scoring/as_of.py"
+file = "src/prosumers_pipeline/features/as_of.py"
 before = "    eligible = typed.where(fn.col(BLOCK) <= fn.lit(cutoff))"
 after = "    eligible = typed.where(fn.col(BLOCK) >= fn.lit(0))"
 killers = [
@@ -14,7 +14,7 @@ killers = [
 
 [[mutants]]
 id = "oldest-block-wins"
-file = "src/prosumers_pipeline/scoring/as_of.py"
+file = "src/prosumers_pipeline/features/as_of.py"
 before = "fn.max(BLOCK).over("
 after = "fn.min(BLOCK).over("
 killers = [
@@ -23,7 +23,7 @@ killers = [
 
 [[mutants]]
 id = "conflict-picked"
-file = "src/prosumers_pipeline/scoring/as_of.py"
+file = "src/prosumers_pipeline/features/as_of.py"
 before = "    if not disagreeing.isEmpty():"
 after = "    if False:"
 killers = [

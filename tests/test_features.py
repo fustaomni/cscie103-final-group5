@@ -16,8 +16,7 @@ from lakehouse import append_bronze, sample, schema, session
 from pyspark.sql import SparkSession
 
 from nonvacuous import nonempty
-from prosumers_pipeline.runtime import Names
-from prosumers_pipeline.scoring.as_of import (
+from prosumers_pipeline.features.as_of import (
     CALENDAR,
     SOURCED,
     VALUE,
@@ -25,6 +24,7 @@ from prosumers_pipeline.scoring.as_of import (
     as_of,
     feature_values,
 )
+from prosumers_pipeline.runtime import Names
 from prosumers_pipeline.sources import TRAIN
 
 ROOT = Path(__file__).resolve().parent.parent
