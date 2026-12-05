@@ -4315,6 +4315,15 @@ done_when = [
   { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_accepts_a_dispatched_head_without_requiring_it" },
   { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit" },
 ]
+[[steps]]
+id = "F.138"
+title = "Every pytest marker the default run deselects has a gate that runs it: spark-marked proofs run in a test:spark task the quality gate reaches, so no proof named in a done_when exists without executing before a release (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/spark-gate"
+done_when = [
+  { kind = "proof", test = "tests/test_gate_markers.py::test_every_deselected_marker_runs_in_a_gate" },
+  { kind = "proof", test = "tests/test_gate_markers.py::test_a_marker_no_gate_runs_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
