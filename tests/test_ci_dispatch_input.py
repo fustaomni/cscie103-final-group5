@@ -10,7 +10,6 @@ dispatches on the head ref with no input, keeps working.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import yaml
 
@@ -19,30 +18,38 @@ WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 FALLBACK = "${{ inputs.head || github.sha }}"
 
 
-def _workflow() -> dict[Any, Any]:
-    loaded = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    assert isinstance(loaded, dict), loaded
-    return loaded
+def _mapping(value: object) -> dict[object, object]:
+    assert isinstance(value, dict), value
+    return value
+
+
+def _list(value: object) -> list[object]:
+    assert isinstance(value, list), value
+    return value
+
+
+def _workflow() -> dict[object, object]:
+    return _mapping(yaml.safe_load(WORKFLOW.read_text(encoding="utf-8")))
 
 
 def test_the_gate_accepts_a_dispatched_head_without_requiring_it() -> None:
     workflow = _workflow()
     # YAML 1.1 READS A BARE `on` AS TRUE, so PyYAML keys the triggers by the boolean.
-    triggers = workflow["on"] if "on" in workflow else workflow[True]
-    head = triggers["workflow_dispatch"]["inputs"]["head"]
+    triggers = _mapping(workflow["on"] if "on" in workflow else workflow[True])
+    inputs = _mapping(_mapping(triggers["workflow_dispatch"])["inputs"])
+    head = _mapping(inputs["head"])
     assert head["required"] is False, head
     assert head["type"] == "string", head
 
 
 def test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit() -> None:
-    jobs = _workflow()["jobs"]
-    checkouts = [
-        step
-        for step in jobs["check"]["steps"]
-        if str(step.get("uses", "")).startswith("actions/checkout@")
-    ]
-    assert checkouts, jobs["check"]["steps"]
-    assert all(step["with"]["ref"] == FALLBACK for step in checkouts), checkouts
-    mirrors = [job for job in jobs.values() if job.get("name") == "mirror quality gate"]
+    jobs = _mapping(_workflow()["jobs"])
+    steps = [_mapping(step) for step in _list(_mapping(jobs["check"])["steps"])]
+    checkouts = [s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@")]
+    # EXACTLY ONE CHECKOUT, AND IT IS THE FALLBACK: an empty or a second checkout fails here.
+    assert [_mapping(s["with"]).get("ref") for s in checkouts] == [FALLBACK], checkouts
+    named = [_mapping(job) for job in jobs.values()]
+    mirrors = [job for job in named if job.get("name") == "mirror quality gate"]
     assert len(mirrors) == 1, list(jobs)
-    assert mirrors[0]["steps"][0]["env"]["SHA"] == FALLBACK, mirrors[0]["steps"][0]
+    posted = _mapping(_list(mirrors[0]["steps"])[0])
+    assert _mapping(posted["env"])["SHA"] == FALLBACK, posted
