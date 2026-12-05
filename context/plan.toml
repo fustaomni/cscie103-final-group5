@@ -4315,6 +4315,16 @@ done_when = [
   { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_accepts_a_dispatched_head_without_requiring_it" },
   { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit" },
 ]
+[[steps]]
+id = "F.137"
+title = "Production deploys only from main, and only after the quality gate: deploy.yml's one deploy job runs in the production environment, is reachable only from refs/heads/main, needs the gate job of the same run, and holds id-token: write so Databricks workload identity federation matches the subject repo:<owner>/<repo>:environment:production; the production environment's deployment branch policy names main and nothing else, and repo:check reads that policy from GitHub and refuses any other (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/release-from-main"
+done_when = [
+  { kind = "proof", test = "tests/test_release_gate.py::test_the_deploy_job_runs_only_from_main_in_production_after_the_gate" },
+  { kind = "proof", test = "tests/test_release_gate.py::test_a_deploy_workflow_that_can_run_off_main_is_refused" },
+  { kind = "proof", test = "tests/test_repo_check.py::test_the_production_environment_is_main_only_and_verified" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
