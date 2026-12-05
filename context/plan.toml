@@ -4321,6 +4321,7 @@ title = "F.125's foreign-schema guard is proven load-bearing: contracts/mutation
 thread = "F"
 branch = "feature/foreign-schemas-proof"
 done_when = [
+  { kind = "path", path = "contracts/mutations/f125.toml" },
   { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_target_schema_owned_outside_the_bundle_is_refused" },
 ]
 [[decisions]]
