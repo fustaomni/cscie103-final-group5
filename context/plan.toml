@@ -4317,7 +4317,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.137"
-title = "Production deploys only from main, and only after the quality gate: deploy.yml's one deploy job runs in the production environment, is reachable only from refs/heads/main, needs the gate job of the same run, and holds id-token: write so Databricks workload identity federation matches the subject repo:<owner>/<repo>:environment:production; the production environment's deployment branch policy names main and nothing else, and repo:check reads that policy from GitHub and refuses any other (owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "Production deploys only from main, and only a commit the quality gate passed: deploy.yml stays dispatched by hand (D.523) but its deploy job runs in the production environment, refuses any ref but refs/heads/main, and needs a gate job that confirms the quality gate succeeded on the exact commit being deployed; it authenticates to Databricks by workload identity federation (id-token: write, subject repo:<owner>/<repo>:environment:production) with no long-lived client secret; the production environment's deployment branch policy names main and nothing else, and repo:check reads that policy from GitHub and refuses any other (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/release-from-main"
 done_when = [
