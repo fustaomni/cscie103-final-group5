@@ -1,0 +1,28 @@
+# contracts/mutations/f133.toml
+# sync catches develop up by an explicit fetch and fast-forward (F.133): each mutant pulls by
+# tracking configuration again, fetches nothing, or forces a diverged develop onto the remote.
+
+[[mutants]]
+id = "pulled-by-configuration"
+file = "scripts/sync.py"
+before = '("merge", "--ff-only", f"origin/{INTEGRATION_BRANCH}"),'
+after = '("pull", "--ff-only"),'
+killers = [
+  "tests/test_sync_catch_up.py::test_a_develop_with_no_upstream_is_fast_forwarded_to_the_remote",
+]
+
+[[mutants]]
+id = "never-fetched"
+file = "scripts/sync.py"
+before = 'f"+refs/heads/{INTEGRATION_BRANCH}:refs/remotes/origin/{INTEGRATION_BRANCH}",'
+after = '"--dry-run",'
+killers = [
+  "tests/test_sync_catch_up.py::test_a_develop_with_no_upstream_is_fast_forwarded_to_the_remote",
+]
+
+[[mutants]]
+id = "forced"
+file = "scripts/sync.py"
+before = '("merge", "--ff-only", f"origin/{INTEGRATION_BRANCH}"),'
+after = '("reset", "--hard", f"origin/{INTEGRATION_BRANCH}"),'
+killers = ["tests/test_sync_catch_up.py::test_a_develop_that_diverged_is_refused_never_forced"]
