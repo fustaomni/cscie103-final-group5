@@ -227,4 +227,5 @@ points = [
   { package = "runs.workspace_members", kind = "task", name = "workspace:members" },
   { package = "runs.worktree_continue", kind = "task", name = "worktree:continue" },
   { package = "runs.worktree_prune", kind = "task", name = "worktree:prune" },
+  { package = "runs.worktree_request", kind = "task", name = "worktree:add" },
 ]
