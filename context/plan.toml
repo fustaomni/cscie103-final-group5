@@ -556,8 +556,8 @@ done_when = [
 id = "F.5"
 title = "Robustness proofs 5 and 6 hold at the job level: a failure injected before and after every write is repaired with every task idempotent, and totals reconcile bronze to silver to gold (owner data-engineer-platform, backup data-engineer-ingestion, due Tue Dec 1)"
 thread = "F"
-depends_on = ["F.2"]
-because = { "F.2" = "the job whose writes the failures target" }
+depends_on = ["F.2", "E.6"]
+because = { "F.2" = "the job whose writes the failures target", "E.6" = "the batch-scoring task that writes predictions, one of the five writes contracts/retry-recovery.toml injects a failure before and after" }
 branch = "feature/job-robustness"
 done_when = [
   { kind = "proof", test = "tests/test_job_robustness.py::test_a_repaired_run_ends_equal_to_a_clean_run" },
