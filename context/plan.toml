@@ -4324,6 +4324,14 @@ done_when = [
   { kind = "proof", test = "tests/test_repo_check.py::test_the_production_environment_is_main_only_and_verified" },
   { kind = "proof", test = "tests/test_repo_check.py::test_a_production_environment_open_to_another_branch_is_refused" },
 ]
+[[steps]]
+id = "F.140"
+title = "uv.lock holds no dependency a published advisory affects: filelock moves off 4.2.4, which 30 advisories published up to 2026-12-04 affect (fixed from 4.2.12), by a targeted upgrade of that package alone, so check:deps passes and every pull request and release reaches the gate again (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deps-filelock"
+done_when = [
+  { kind = "proof", test = "tests/test_deps_floor.py::test_filelock_is_locked_at_or_above_its_advisory_fix" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
