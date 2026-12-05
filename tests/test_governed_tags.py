@@ -17,6 +17,7 @@ from typing import cast
 import pytest
 from pyspark.sql import SparkSession
 
+from nonvacuous import nonempty
 from prosumers_pipeline.gold import job
 from prosumers_pipeline.gold.tables import GOLD_TABLES, PREDICTIONS, REPORT_PUBLISHED
 from prosumers_pipeline.gold.tags import ALLOWED, TAGS, apply_tags
@@ -46,15 +47,15 @@ def test_every_published_table_carries_its_governed_tags() -> None:
     assert assigned == TAGS, assigned
     published = {*GOLD_TABLES, PREDICTIONS}
     assert REPORT_PUBLISHED in published, published
-    for table in sorted(published):
+    for table in nonempty(sorted(published)):
         carried = TAGS.get(table, {})
         assert set(carried) == set(ALLOWED), (table, carried)
-        for key, values in ALLOWED.items():
+        for key, values in nonempty(ALLOWED.items()):
             assert carried.get(key) in values, (table, key, carried)
     spark = _Recorder()
     apply_tags(cast(SparkSession, spark), NAMES)
     assert len(spark.issued) == len(published), spark.issued
-    for table in sorted(published):
+    for table in nonempty(sorted(published)):
         pairs = ", ".join(f"'{key}' = '{value}'" for key, value in TAGS[table].items())
         statement = f"ALTER TABLE {NAMES.table(table)} SET TAGS ({pairs})"
         assert spark.issued.count(statement) == 1, (statement, spark.issued)
