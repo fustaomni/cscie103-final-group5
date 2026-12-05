@@ -1,6 +1,8 @@
 # contracts/mutations/d39.toml
 # runs.git_spawns refuses a bare git subprocess and git handed to a generic runner, and
-# accepts one whose environment comes from gitenv (D.39).
+# accepts one whose environment comes from gitenv (the platform's D.39). The project's D.39
+# shares the id: SEC-008 is proven where the run executes, and its mutants below let a refused
+# declaration pass, or let one the run cannot read pass unjudged.
 
 [[mutants]]
 id = "unscrubbed-accepted"
@@ -36,3 +38,17 @@ file = "tests/conftest.py"
 before = '    monkeypatch.setattr(pr, "_publish", refuse)'
 after = "    pass"
 killers = ["tests/test_pr_push_failure.py::test_a_test_cannot_reach_the_real_publication"]
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/shared_evidence_run.py"
+before = 'if decision.action != "proceed":'
+after = "if False:"
+killers = ["tests/test_sec_008_run.py::test_a_run_breaking_sec_008_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/shared_evidence_run.py"
+before = 'return _unjudged(f"the shared evidence declaration cannot be read on {target}: {failure}")'
+after = "return 0"
+killers = ["tests/test_sec_008_run.py::test_a_run_whose_declaration_cannot_be_observed_fails_closed"]

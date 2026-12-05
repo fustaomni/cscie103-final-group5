@@ -11,3 +11,10 @@ killers = [
   "tests/test_gov_004_run.py::test_a_run_breaking_gov_004_is_refused",
   "tests/test_gov_004_run.py::test_every_deploy_judges_the_freeze_before_it_ships",
 ]
+
+[[mutants]]
+id = "freeze-refusal-passed"
+file = "scripts/freeze_exception.py"
+before = '        code = refusal_code(decision, "freeze_refused")'
+after = '        return 0'
+killers = ["tests/test_gov_004_run.py::test_a_run_breaking_gov_004_is_refused"]
