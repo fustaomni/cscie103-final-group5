@@ -33,7 +33,7 @@ killers = ["tests/test_load_bearing_tally.py::test_an_obligation_without_a_fails
 [[mutants]]
 id = "killers-unread"
 file = "scripts/load_bearing_tally.py"
-before = '                if name not in _defined(root, path):'
+before = '                if name not in _defined(root, test_file):'
 after = '                if False:'
 killers = ["tests/test_load_bearing_tally.py::test_an_obligation_whose_mutants_its_proofs_do_not_kill_is_refused"]
 

@@ -1,6 +1,6 @@
 {
   "ids": [
-    "load-bearing-tally/v1"
+    "load-bearing-tally/v2"
   ],
   "json_schema": {
     "$defs": {
@@ -8,15 +8,44 @@
         "additionalProperties": false,
         "description": "One obligation, the steps that deliver it, and the state plan:status decided for each.",
         "properties": {
+          "canary": {
+            "title": "Canary",
+            "type": "boolean"
+          },
           "contract": {
             "minLength": 1,
             "title": "Contract",
             "type": "string"
           },
+          "enforcement": {
+            "title": "Enforcement",
+            "type": "boolean"
+          },
+          "fails_closed": {
+            "title": "Fails Closed",
+            "type": "boolean"
+          },
+          "in_ci": {
+            "title": "In Ci",
+            "type": "boolean"
+          },
+          "module": {
+            "minLength": 1,
+            "title": "Module",
+            "type": "string"
+          },
+          "mutants": {
+            "title": "Mutants",
+            "type": "boolean"
+          },
           "n": {
             "minimum": 1,
             "title": "N",
             "type": "integer"
+          },
+          "present": {
+            "title": "Present",
+            "type": "boolean"
           },
           "stage": {
             "minLength": 1,
@@ -43,18 +72,30 @@
           "contract",
           "stage",
           "steps",
-          "states"
+          "states",
+          "module",
+          "present",
+          "fails_closed",
+          "mutants",
+          "enforcement",
+          "in_ci",
+          "canary"
         ],
         "title": "Tallied",
         "type": "object"
       }
     },
     "additionalProperties": false,
-    "description": "The mapping joined with plan:status's decision, judged by runs.load_bearing_tally.",
+    "description": "The mapping joined with plan:status's decision and Checks 1-5, judged by the policy.",
     "properties": {
+      "checked": {
+        "minimum": 0,
+        "title": "Checked",
+        "type": "integer"
+      },
       "contract": {
-        "const": "load-bearing-tally/v1",
-        "default": "load-bearing-tally/v1",
+        "const": "load-bearing-tally/v2",
+        "default": "load-bearing-tally/v2",
         "title": "Contract",
         "type": "string"
       },
@@ -73,7 +114,8 @@
     },
     "required": [
       "obligations",
-      "done"
+      "done",
+      "checked"
     ],
     "title": "LoadBearingTally",
     "type": "object"

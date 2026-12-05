@@ -31,14 +31,22 @@ o = "RUN"
 """
 
 PLAN = """
+contract = "project-plan/v1"
+
+[[threads]]
+id = "C"
+title = "Source approvals"
+
 [[steps]]
 id = "C.10"
 title = "Gate the source approvals before merge"
+thread = "C"
 done_when = [{ kind = "path", path = "contracts/mutations/c10.toml" }]
 
 [[steps]]
 id = "C.20"
 title = "Hold the source approvals where the run executes"
+thread = "C"
 done_when = [{ kind = "path", path = "contracts/mutations/c20.toml" }]
 """
 

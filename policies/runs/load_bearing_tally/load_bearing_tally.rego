@@ -52,9 +52,10 @@ deny contains denial if {
 #   code: ERR_LOAD_BEARING_TALLY_CHECK_MISCOUNTED
 deny contains denial if {
 	input.load_bearing_tally.checked != count(met)
+	claimed := input.load_bearing_tally.checked
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("the tally claims %d meet checks 1-5, the policy counts %d", [input.load_bearing_tally.checked, count(met)]),
+		"message": sprintf("the tally claims %d meet checks 1-5, the policy counts %d", [claimed, count(met)]),
 	}
 }
 

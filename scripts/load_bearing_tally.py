@@ -23,7 +23,9 @@ from pydantic import Field
 import obligation_plan
 from command_outcome import announce
 from contract_base import Contract, from_document
+from enforcement_points import _Registry
 from mutation_check import MutationSpec
+from plan_models import PathEvidence, ProjectPlan, ProofEvidence
 from plan_status import decide as decide_status
 from plan_status import gather, merged_prs_from_github
 from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
@@ -118,27 +120,29 @@ def _defined(root: Path, relative: str) -> tuple[str, ...]:
     )
 
 
+def _plan(root: Path) -> ProjectPlan:
+    """The plan, parsed into project-plan/v1 at the boundary: no raw dict is read after this."""
+    text = (root / obligation_plan.PLAN).read_text(encoding="utf-8")
+    return from_document(ProjectPlan, tomllib.loads(text))
+
+
 def _specs(root: Path) -> dict[str, tuple[str, ...]]:
     """Each plan step's mutation specs, as its done_when names them."""
-    plan = tomllib.loads((root / obligation_plan.PLAN).read_text(encoding="utf-8"))
     return {
-        str(step["id"]): tuple(
-            str(item["path"])
-            for item in step.get("done_when", ())
-            if item.get("kind") == "path" and str(item.get("path", "")).startswith(SPECS)
+        step.id: tuple(
+            item.path
+            for item in step.done_when
+            if isinstance(item, PathEvidence) and item.path.startswith(SPECS)
         )
-        for step in plan["steps"]
+        for step in _plan(root).steps
     }
 
 
 def _proofs(root: Path) -> dict[str, tuple[str, ...]]:
     """Each plan step's proofs, as its done_when links them: tests/<file>.py::<test>."""
-    plan = tomllib.loads((root / obligation_plan.PLAN).read_text(encoding="utf-8"))
     return {
-        str(step["id"]): tuple(
-            str(item["test"]) for item in step.get("done_when", ()) if item.get("kind") == "proof"
-        )
-        for step in plan["steps"]
+        step.id: tuple(item.test for item in step.done_when if isinstance(item, ProofEvidence))
+        for step in _plan(root).steps
     }
 
 
@@ -199,14 +203,9 @@ def _decided_by(path: Path) -> frozenset[str]:
 
 def _declared(root: Path) -> frozenset[str]:
     """Every package contracts/enforcement-points.toml declares a point for."""
-    document = tomllib.loads((root / POINTS).read_text(encoding="utf-8"))
-    return frozenset(
-        str(row["package"])
-        for value in document.values()
-        if isinstance(value, list)
-        for row in value
-        if isinstance(row, dict) and "package" in row
-    )
+    text = (root / POINTS).read_text(encoding="utf-8")
+    registry = from_document(_Registry, tomllib.loads(text))
+    return frozenset(point.package for point in registry.points)
 
 
 def _mutation(root: Path, specs: tuple[str, ...]) -> tuple[bool, frozenset[str]]:
@@ -221,13 +220,12 @@ def _mutation(root: Path, specs: tuple[str, ...]) -> tuple[bool, frozenset[str]]
         if not path.is_file():
             sound = False
             continue
-        document = tomllib.loads(path.read_text(encoding="utf-8"))
-        spec = from_document(MutationSpec, document)
+        spec = from_document(MutationSpec, tomllib.loads(path.read_text(encoding="utf-8")))
         sound = sound and bool(spec.mutants)
         for mutant in spec.mutants:
             for killer in mutant.killers:
-                path, _, name = killer.partition("::")
-                if name not in _defined(root, path):
+                test_file, _, name = killer.partition("::")
+                if name not in _defined(root, test_file):
                     sound = False
             if mutant.file.startswith("policies/runs/"):
                 packages.add("runs." + mutant.file.split("/")[2])
