@@ -36,6 +36,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 import machine_trust
+import worktree_request
 from command_outcome import CommandOutcome
 from gitenv import git as git_run
 from gitenv import scrubbed_env
@@ -169,8 +170,14 @@ def cut(root: Path, path: Path, branch: str, base: str | None) -> str:
 
 
 def cmd_add(slug: str, base: str | None = None) -> int:
-    if not slug or not all(character.isalnum() or character == "-" for character in slug):
-        raise SystemExit(f"slug must be lowercase kebab-case: {slug!r}")
+    if not slug:
+        raise SystemExit("slug must be lowercase kebab-case: ''")
+    # A WORKTREE IS REQUESTED FOR A PLANNED STEP (D.135): the slug, its branch and the steps
+    # its branch serves; runs.worktree_request refuses it, and a refusal leaves nothing behind.
+    request = worktree_request.observe(slug)
+    decision, said = worktree_request.verdict(request)
+    if decision.action != "proceed":
+        raise SystemExit(f"refusing {slug!r}: {decision.reason_code}: {said}")
 
     branch = f"feature/{slug}"
     path = sibling_path(slug)

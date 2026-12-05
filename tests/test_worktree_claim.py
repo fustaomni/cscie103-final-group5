@@ -13,6 +13,8 @@ from pathlib import Path
 import pytest
 
 import worktree
+import worktree_request
+from spine import Decision
 
 SHA = "4d1602ab2561875a2ab57a1b531255083cc8da30"
 
@@ -53,6 +55,9 @@ def _fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, held: str) -> list[tu
     monkeypatch.setattr(worktree, "setup_environment", stopped)
     # PATCHED WHERE WORKTREE USES IT (D.425): the real add_filled registered hub-fresh in ROOT.
     monkeypatch.setattr(worktree, "add_filled", filled)
+    # THE REQUEST IS JUDGED FIRST (D.135); test_worktree_request.py proves its own refusals.
+    proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
+    monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
     return calls
 
 
