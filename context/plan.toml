@@ -4315,6 +4315,14 @@ done_when = [
   { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_accepts_a_dispatched_head_without_requiring_it" },
   { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit" },
 ]
+[[steps]]
+id = "F.141"
+title = "F.125's foreign-schema guard is proven load-bearing: contracts/mutations/f125.toml takes the guard's match out of runs.environment_portability and the proof that a target schema owned outside the bundle is refused fails, so the last unproven release gate turns red when removed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/foreign-schemas-proof"
+done_when = [
+  { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_target_schema_owned_outside_the_bundle_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
