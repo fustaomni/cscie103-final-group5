@@ -4282,6 +4282,17 @@ done_when = [
   { kind = "proof", test = "tests/test_gov_004_run.py::test_a_deploy_whose_freeze_exceptions_cannot_be_read_fails_closed" },
 ]
 because = { "C.22" = "client.csv reaches a run only when approved", "C.23" = "electricity_prices reaches a run only when approved", "C.24" = "gas_prices reaches a run only when approved", "C.25" = "forecast_weather reaches a run only when approved", "C.26" = "historical_weather reaches a run only when approved", "C.27" = "the station-to-county mapping reaches a run only when approved", "F.48" = "every deploy first judges its range for weakened tests", "F.63" = "every deploy judges the freeze before it ships" }
+[[steps]]
+id = "F.135"
+title = "mutation:check runs each killer it names whatever the killer's markers: scripts/mutation_check.py passes -m with an empty expression after the configuration's addopts, so a killer in a module marked spark or integration runs instead of being deselected with pytest's exit 5, and a mutation file whose killers need Spark is judged by its killers (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.110"]
+because = { "F.110" = "the mutation checks whose killers this lets run" }
+branch = "feature/mutation-check-markers"
+done_when = [
+  { kind = "proof", test = "tests/test_mutation_check_markers.py::test_a_killer_the_default_run_deselects_still_runs" },
+  { kind = "proof", test = "tests/test_mutation_check_markers.py::test_a_marked_killer_that_fails_is_reported_as_failing" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
