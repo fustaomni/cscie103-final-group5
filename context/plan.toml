@@ -4282,6 +4282,17 @@ done_when = [
   { kind = "proof", test = "tests/test_gov_004_run.py::test_a_deploy_whose_freeze_exceptions_cannot_be_read_fails_closed" },
 ]
 because = { "C.22" = "client.csv reaches a run only when approved", "C.23" = "electricity_prices reaches a run only when approved", "C.24" = "gas_prices reaches a run only when approved", "C.25" = "forecast_weather reaches a run only when approved", "C.26" = "historical_weather reaches a run only when approved", "C.27" = "the station-to-county mapping reaches a run only when approved", "F.48" = "every deploy first judges its range for weakened tests", "F.63" = "every deploy judges the freeze before it ships" }
+[[steps]]
+id = "F.134"
+title = "The gate accepts a dispatched head before any caller requires it: .github/workflows/ci.yml declares an optional head input on workflow_dispatch, checks out inputs.head or the run's own commit, and posts the mirrored verdict to the same commit, so today's pr, which dispatches on the head ref with no input, keeps working, and F.131's dispatch from the base with -f head= is accepted instead of refused with HTTP 422 (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.111"]
+because = { "F.111" = "the pr dispatch of the gate whose input the workflow now accepts" }
+branch = "feature/ci-dispatch-head-input"
+done_when = [
+  { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_accepts_a_dispatched_head_without_requiring_it" },
+  { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
