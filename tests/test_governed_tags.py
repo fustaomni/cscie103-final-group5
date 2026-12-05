@@ -49,7 +49,8 @@ def test_every_published_table_carries_its_governed_tags() -> None:
     for table in sorted(published):
         carried = TAGS.get(table, {})
         assert set(carried) == set(ALLOWED), (table, carried)
-        assert all(carried[key] in ALLOWED[key] for key in carried), (table, carried)
+        for key, values in ALLOWED.items():
+            assert carried.get(key) in values, (table, key, carried)
     spark = _Recorder()
     apply_tags(cast(SparkSession, spark), NAMES)
     assert len(spark.issued) == len(published), spark.issued
