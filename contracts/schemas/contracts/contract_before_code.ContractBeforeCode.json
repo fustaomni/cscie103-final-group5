@@ -62,6 +62,19 @@
             "title": "Contract",
             "type": "string"
           },
+          "contracts_named": {
+            "default": true,
+            "title": "Contracts Named",
+            "type": "boolean"
+          },
+          "pre_merge_open": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Pre Merge Open",
+            "type": "array"
+          },
           "state": {
             "enum": [
               "draft",
@@ -73,6 +86,11 @@
           "step": {
             "title": "Step",
             "type": "string"
+          },
+          "touches_code": {
+            "default": false,
+            "title": "Touches Code",
+            "type": "boolean"
           }
         },
         "required": [
