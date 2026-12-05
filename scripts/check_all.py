@@ -1018,6 +1018,16 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=1200.0,
         concurrent=True,
     ),
+    # THE SPARK-MARKED PROOFS (F.138), deselected from `test` because each module starts a local
+    # Spark session with Delta tables. Without this gate the bronze, silver, gold, quality and
+    # coverage proofs named in done_when entries pass every release gate by never executing.
+    GateSpec(
+        name="test (spark)",
+        command=("uv", "run", "pytest", "-m", "spark"),
+        runs_in_hooks=False,
+        timeout_seconds=1200.0,
+        concurrent=True,
+    ),
     GateSpec(
         name="prereqs",
         command=("uv", "run", "python", "scripts/check_prereqs.py"),
