@@ -15,7 +15,6 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any
 
 from prosumers_pipeline.gold.secure import FILTER_COLUMN, FILTER_FUNCTION
 from prosumers_pipeline.runtime import Groups, Names
@@ -43,22 +42,31 @@ class Policy:
         return all(tags.get(key) == value for key, value in self.when)
 
 
-def policies(document: Mapping[str, Any]) -> tuple[Policy, ...]:
+def _text(entry: Mapping[str, object], key: str) -> str:
+    """One text field of a declared policy, refused unless it is text."""
+    value = entry.get(key)
+    if not isinstance(value, str):
+        raise AbacError(f"the policy declaration cannot be read: {key} is not text")
+    return value
+
+
+def policies(document: Mapping[str, object]) -> tuple[Policy, ...]:
     """The declared policies, refused unless each applies the one filter on the one column."""
     if document.get("contract") != CONTRACT:
-        raise AbacError(f"the policy declaration is not {CONTRACT}: {document.get('contract')!r}")
-    try:
-        found = tuple(
-            Policy(
-                name=str(one["name"]),
-                function=str(one["function"]),
-                when=tuple(sorted((str(key), str(value)) for key, value in one["when"].items())),
-                column=str(one["column"]),
-            )
-            for one in document["policies"]
-        )
-    except (KeyError, TypeError, AttributeError) as failure:
-        raise AbacError(f"the policy declaration cannot be read: {failure}") from failure
+        named = document.get("contract")
+        raise AbacError(f"the policy declaration is not {CONTRACT}: {named!r}")
+    declared = document.get("policies")
+    if not isinstance(declared, list):
+        raise AbacError("the policy declaration cannot be read: policies is not a list")
+    collected: list[Policy] = []
+    for entry in declared:
+        when = entry.get("when") if isinstance(entry, dict) else None
+        if not isinstance(entry, dict) or not isinstance(when, dict):
+            raise AbacError("the policy declaration cannot be read: a policy has no when table")
+        pairs = tuple(sorted((str(key), str(value)) for key, value in when.items()))
+        name, function = _text(entry, "name"), _text(entry, "function")
+        collected.append(Policy(name, function, pairs, _text(entry, "column")))
+    found = tuple(collected)
     for one in found:
         if one.function != FILTER_FUNCTION or one.column != FILTER_COLUMN:
             raise AbacError(
