@@ -1,0 +1,9 @@
+# contracts/classification-reviews.toml
+# F.17: how each class.* detection Data Classification makes on the project's tables is settled.
+# `covered` names a class tag an ABAC policy acts on, with the policy's name. `reviews` records a
+# detection reviewed as a false positive and excluded in Data Classification, which removes the
+# tag and keeps later scans from applying it again; each carries its reason and its plan step.
+# gold/classification.py refuses a detection that is neither.
+contract = "classification-reviews/v1"
+covered = []
+reviews = []

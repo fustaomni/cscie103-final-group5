@@ -1,5 +1,5 @@
 # tests/test_pr_title.py
-"""A pull request is named from the branch's head commit, so merges can publish (D.236).
+"""A pull request is named from the branch's own commits, so merges can publish (D.236, F.143).
 
 gh pr create --fill builds the title and body from non-merge commits only. A back-merge branch
 (D.235) adds nothing but merges, so --fill found no commits and pr could never publish one. Every
@@ -43,9 +43,12 @@ def _published(*args: object, **kwargs: object) -> Publication:
 
 
 def _git(*args: str, **kwargs: object) -> subprocess.CompletedProcess[str]:
-    """The branch for rev-parse; the head commit's subject and body for log."""
+    """A back-merge branch: one commit ahead, a merge, so its range holds no non-merge commit."""
+    if args[:2] == ("rev-list", "--count"):
+        return subprocess.CompletedProcess(["git"], 0, "1\n", "")
     if args[:1] == ("log",):
-        return subprocess.CompletedProcess(["git"], 0, f"{SUBJECT}\n{BODY}\n", "")
+        said = "" if "--no-merges" in args else f"{SUBJECT}\n{BODY}\n"
+        return subprocess.CompletedProcess(["git"], 0, said, "")
     return subprocess.CompletedProcess(["git"], 0, f"{BRANCH}\n", "")
 
 

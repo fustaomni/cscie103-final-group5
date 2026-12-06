@@ -1,0 +1,54 @@
+{
+  "ids": [
+    "codebase-rules/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Rule": {
+        "additionalProperties": false,
+        "description": "One standing rule: a stable id and the statement it holds the code to.",
+        "properties": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "statement": {
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "statement"
+        ],
+        "title": "Rule",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "codebase-rules/v1: every standing rule, each id once.",
+    "properties": {
+      "contract": {
+        "const": "codebase-rules/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "rules": {
+        "items": {
+          "$ref": "#/$defs/Rule"
+        },
+        "minItems": 1,
+        "title": "Rules",
+        "type": "array"
+      }
+    },
+    "required": [
+      "contract",
+      "rules"
+    ],
+    "title": "CodebaseRules",
+    "type": "object"
+  }
+}
