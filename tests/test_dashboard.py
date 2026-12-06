@@ -46,3 +46,19 @@ def test_every_dataset_reads_only_report_published_with_explicit_columns() -> No
         assert set(declared.shows) <= shown, (query.name, shown)
         for parameter in nonempty(declared.parameters):
             assert f":{parameter}" in sql, (query.name, parameter)
+
+
+def test_the_dashboard_declares_its_six_named_charts() -> None:
+    """D.4: the declared chart count is the six named charts, each with its own saved query."""
+    named = (
+        "actual_vs_forecast",
+        "energy_vs_price",
+        "forecast_error",
+        "gas_prices",
+        "publication",
+        "row_status",
+    )
+    declared = observe(ROOT)
+    saved = tuple(sorted(query.stem for query in QUERIES.glob("*.sql")))
+    assert declared.charts == len(named), declared
+    assert saved == named, saved
