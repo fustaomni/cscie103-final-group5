@@ -109,11 +109,28 @@ def declared_tasks() -> frozenset[str]:
 # sibling:run-in <sibling> <slug> <task>.
 DISPATCH = {"sibling:run": 1, "sibling:run-in": 2}
 
+# ONE LOCK PER TARGET (F.144): a task that changes one worktree, named by its slug at this
+# argument, locks that worktree alone, so runs for different slugs from one checkout never
+# refuse each other and a second run for the same slug is still a duplicate. worktree:add,
+# remove and inspect change the git metadata every worktree shares: they keep the checkout lock.
+TARGETED: dict[str, int] = {"worktree:refresh": 0, "worktree:continue": 0}
+
 
 def _dispatched(task: str, arguments: tuple[str, ...]) -> str | None:
     """The task a dispatcher runs, or None for a task that runs itself."""
     at = DISPATCH.get(task)
     return arguments[at] if at is not None and len(arguments) > at else None
+
+
+def lock_key(task: str, arguments: tuple[str, ...]) -> str:
+    """The name a mutating run's lock is held under: its dispatch, its slug or its task."""
+    inner = _dispatched(task, arguments)
+    if inner is not None:
+        return " ".join((task, *arguments[: DISPATCH[task] + 1]))
+    target = TARGETED.get(task)
+    if target is not None and len(arguments) > target:
+        return f"{task} {arguments[target]}"
+    return task
 
 
 EFFECTS = Path("contracts") / "task-effects.toml"
@@ -249,7 +266,7 @@ def main(
     # A DISPATCHER TAKES WHAT IT DISPATCHES (D.491): its effect and lock are the inner task's.
     inner = _dispatched(task, arguments)
     mutating = (inner or task) not in reads
-    key = task if inner is None else " ".join((task, *arguments[: DISPATCH[task] + 1]))
+    key = lock_key(task, arguments)
     # HELD BEFORE DECIDING, UNTIL SEALED (D.149): contention is evidence; a dead run frees it.
     locks = (ledger or default_ledger()).parent / "locks"
     held = _hold(lock_path(locks, ROOT, key)) if mutating else None
