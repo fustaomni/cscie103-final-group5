@@ -113,6 +113,29 @@ def _commit(project: Path, ref: str, step: str) -> str:
     return "" if done.returncode == 0 else (done.stderr.strip() or "git commit failed")
 
 
+def _restore(project: Path) -> str:
+    """Put the project back to its last commit: empty when restored, else why not.
+
+    NEVER HALF-UPDATED (F.147). Copier has no rollback of its own. The policy took only a clean
+    project, so every untracked file is the update's own and goes; ignored files (the venv,
+    caches) were never the update's and stay, so clean runs without -x.
+    """
+    restored = git("restore", "--source=HEAD", "--staged", "--worktree", "--", ".", cwd=project)
+    if restored.returncode != 0:
+        return restored.stderr.strip() or "git restore failed"
+    cleaned = git("clean", "-d", "--force", "--", ".", cwd=project)
+    return "" if cleaned.returncode == 0 else (cleaned.stderr.strip() or "git clean failed")
+
+
+def _undone(made: UpdateRequest, code: str, reason: str) -> int:
+    """Refuse a failed update with the project put back as it was, or say it could not be."""
+    unrestored = _restore(Path(made.project))
+    if unrestored:
+        reason = f"{reason}; the project could not be put back: {unrestored}"
+    stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
+    return enforce(announce(COMMAND, stopped, code, reason, made.model_dump(mode="json")))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """template:update <project> <ref> <step> -- update, pinned, or refuse with every reason."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -131,12 +154,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             run_update(made.project, vcs_ref=made.ref, defaults=True, overwrite=True, quiet=True)
     except Exception as problem:
         reason = (str(problem).strip() or type(problem).__name__).splitlines()[0]
-        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
-        return enforce(announce(COMMAND, stopped, "update_failed", reason, observed))
+        return _undone(made, "update_failed", reason)
     failed = _commit(Path(made.project), made.ref, made.step)
     if failed:
-        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, failed)
-        return enforce(announce(COMMAND, stopped, "commit_failed", failed, observed))
+        return _undone(made, "commit_failed", failed)
     message = f"{made.project} updated to {made.ref[:12]} on {made.branch}, naming {made.step}"
     return enforce(announce(COMMAND, decision, "project_updated", message, observed))
 
