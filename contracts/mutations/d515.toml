@@ -20,7 +20,7 @@ killers = ["tests/test_ci_mirror.py::test_only_a_successful_gate_posts_success"]
 [[mutants]]
 id = "wrong-commit"
 file = ".github/workflows/ci.yml"
-before = 'SHA: ${{ github.sha }}'
+before = 'SHA: ${{ inputs.head || github.sha }}'
 after = 'SHA: ${{ github.ref }}'
 killers = ["tests/test_ci_mirror.py::test_a_dispatched_gate_posts_its_verdict_as_a_commit_status"]
 

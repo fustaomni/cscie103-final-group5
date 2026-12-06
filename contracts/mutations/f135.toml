@@ -1,0 +1,13 @@
+# contracts/mutations/f135.toml
+# mutation:check runs each killer it names whatever its markers (F.135): the mutant drops the
+# empty -m, so the configuration's addopts deselects a marked killer again.
+
+[[mutants]]
+id = "killer-deselected"
+file = "scripts/mutation_check.py"
+before = '"no:cacheprovider", "-m", "", killer]'
+after = '"no:cacheprovider", killer]'
+killers = [
+  "tests/test_mutation_check_markers.py::test_a_killer_the_default_run_deselects_still_runs",
+  "tests/test_mutation_check_markers.py::test_a_marked_killer_that_fails_is_reported_as_failing",
+]
