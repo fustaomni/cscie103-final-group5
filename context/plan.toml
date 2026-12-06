@@ -4316,13 +4316,14 @@ done_when = [
   { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit" },
 ]
 [[steps]]
-id = "F.141"
-title = "F.125's foreign-schema guard is proven load-bearing: contracts/mutations/f125.toml takes the guard's match out of runs.environment_portability and the proof that a target schema owned outside the bundle is refused fails, so the last unproven release gate turns red when removed (owner data-engineer-platform, backup data-engineer-ingestion)"
+id = "F.137"
+title = "Production deploys only from main, and only a commit the quality gate passed: deploy.yml stays dispatched by hand (D.523) but grants no default token scope; its deploy job runs in the production environment, refuses any ref but refs/heads/main, holds contents read alone, and needs a gate job that confirms the quality gate succeeded on the exact commit being deployed, by its check run or its dispatched status. The deploy's client secret is a production environment secret, released only to a job running in that environment; workload identity federation needs the account console, which Free Edition does not have (G7). Reading the environment's branch policy back from GitHub is F.139 (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
-branch = "feature/foreign-schemas-proof"
+branch = "feature/release-from-main"
 done_when = [
-  { kind = "path", path = "contracts/mutations/f125.toml" },
-  { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_target_schema_owned_outside_the_bundle_is_refused" },
+  { kind = "proof", test = "tests/test_release_gate.py::test_the_deploy_job_runs_only_from_main_in_production_after_the_gate" },
+  { kind = "proof", test = "tests/test_release_gate.py::test_a_deploy_workflow_that_can_run_off_main_is_refused" },
+  { kind = "proof", test = "tests/test_deploy_workflow.py::test_the_deploy_holds_only_contents_read" },
 ]
 [[steps]]
 id = "F.140"
@@ -4331,6 +4332,15 @@ thread = "F"
 branch = "feature/deps-filelock"
 done_when = [
   { kind = "proof", test = "tests/test_deps_floor.py::test_filelock_is_locked_at_or_above_its_advisory_fix" },
+]
+[[steps]]
+id = "A.32"
+title = "Every owner and backup a contract names is a declared role, never a person: contracts/skeleton-acceptance.toml and contracts/smoke-test.toml name roles from contracts/roles.toml, contracts/schemas/silver.toml credits its DDL to a role, and a proof refuses any holder that is not a declared role (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "A"
+branch = "feature/skeleton-owner-roles"
+done_when = [
+  { kind = "path", path = "contracts/mutations/a32.toml" },
+  { kind = "proof", test = "tests/test_owners_are_roles.py::test_every_owner_and_backup_is_a_declared_role" },
 ]
 [[steps]]
 id = "F.139"
@@ -4342,14 +4352,13 @@ done_when = [
   { kind = "proof", test = "tests/test_repo_check.py::test_a_production_environment_open_to_another_branch_is_refused" },
 ]
 [[steps]]
-id = "F.137"
-title = "Production deploys only from main, and only a commit the quality gate passed: deploy.yml stays dispatched by hand (D.523) but grants no default token scope; its deploy job runs in the production environment, refuses any ref but refs/heads/main, holds contents read alone, and needs a gate job that confirms the quality gate succeeded on the exact commit being deployed, by its check run or its dispatched status. The deploy's client secret is a production environment secret, released only to a job running in that environment; workload identity federation needs the account console, which Free Edition does not have (G7). Reading the environment's branch policy back from GitHub is F.139 (owner data-engineer-platform, backup data-engineer-ingestion)"
+id = "F.141"
+title = "F.125's foreign-schema guard is proven load-bearing: contracts/mutations/f125.toml takes the guard's match out of runs.environment_portability and the proof that a target schema owned outside the bundle is refused fails, so the last unproven release gate turns red when removed (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
-branch = "feature/release-from-main"
+branch = "feature/foreign-schemas-proof"
 done_when = [
-  { kind = "proof", test = "tests/test_release_gate.py::test_the_deploy_job_runs_only_from_main_in_production_after_the_gate" },
-  { kind = "proof", test = "tests/test_release_gate.py::test_a_deploy_workflow_that_can_run_off_main_is_refused" },
-  { kind = "proof", test = "tests/test_deploy_workflow.py::test_the_deploy_holds_only_contents_read" },
+  { kind = "path", path = "contracts/mutations/f125.toml" },
+  { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_target_schema_owned_outside_the_bundle_is_refused" },
 ]
 [[decisions]]
 id = "X.1"
