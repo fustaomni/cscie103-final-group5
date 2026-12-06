@@ -26,7 +26,7 @@ from command_outcome import announce
 from contract_base import Contract, from_document
 from enforcement_points import _Registry
 from gitenv import git
-from mutation_check import MutationSpec
+from mutation_check import MutationEvidence, MutationSpec
 from plan_models import PathEvidence, ProjectPlan, ProofEvidence
 from plan_status import decide as decide_status
 from plan_status import gather, merged_prs_from_github
@@ -301,10 +301,16 @@ def _changed(root: Path) -> tuple[str, ...]:
     return tuple(path for path in listed.stdout.splitlines() if path.endswith(".toml"))
 
 
+def _observed(spec: MutationSpec, root: Path) -> MutationEvidence:
+    """mutation_check.observe, returning the MutationEvidence audit:evidence resolves."""
+    return mutation_check.observe(spec, root)
+
+
 def _kills(root: Path, relative: str) -> bool:
     """Whether runs.mutation passes the spec: every named killer kills its mutant, run alone."""
     text = (root / relative).read_text(encoding="utf-8")
-    evidence = mutation_check.observe(from_document(MutationSpec, tomllib.loads(text)), root)
+    spec = from_document(MutationSpec, tomllib.loads(text))
+    evidence = _observed(spec, root)
     found = evaluate(evidence, "mutation", mutation_check.POLICY, mutation_check.ENTRYPOINT)
     return decide(found).action == "proceed"
 
