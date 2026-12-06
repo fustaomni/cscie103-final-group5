@@ -18,14 +18,19 @@ from delta.tables import DeltaTable
 from pyspark.sql import SparkSession
 
 from nonvacuous import nonempty
+from prosumers_pipeline.gold import report
 from prosumers_pipeline.gold.fact import merge_fact
 from prosumers_pipeline.gold.report import (
     MATCHED,
     NO_FORECAST,
     PENDING_ACTUAL,
     ContractVersionError,
+    HeldError,
+    ProbeError,
     VerifyError,
+    post_publish_probe,
     publish,
+    revoke_sql,
     stage_report,
     verify_staging,
 )
@@ -48,6 +53,8 @@ pytestmark = pytest.mark.spark
 
 # The forecast day: the day after the last day of made-up actuals.
 FORECAST_HOUR = 24 + 5
+# Two stand-in reader groups: the incident path revokes from whichever groups the run names.
+READERS = ("harju_readers", "other_counties_readers")
 
 
 @pytest.fixture(scope="module")
@@ -194,6 +201,49 @@ def test_a_mismatched_contract_version_is_rejected_before_any_commit(spark: Spar
             publish(spark, names)
         assert DeltaTable.forName(spark, published).history().count() == commits
         assert spark.table(published).collect() == list(rows)
+
+
+def test_a_failed_probe_holds_the_batch_and_revokes_select(spark: SparkSession) -> None:
+    """Check that a published table the probe finds changed loses SELECT and is held.
+
+    The probe passes on the table publish committed. A row lost after the commit fails it: each
+    reader's SELECT is revoked, the table is marked held, and the next publish writes nothing.
+    """
+    with lakehouse.schema(spark) as names:
+        _staged(spark, names)
+        published = names.table(REPORT_PUBLISHED)
+        publish(spark, names, readers=READERS, issue=lambda statement: pytest.fail(statement))
+        post_publish_probe(
+            spark, names, readers=READERS, issue=lambda statement: pytest.fail(statement)
+        )
+        DeltaTable.forName(spark, published).delete(f"row_status = '{PENDING_ACTUAL}'")
+        issued: list[str] = []
+        with pytest.raises(ProbeError, match="1 staged rows are not published"):
+            post_publish_probe(spark, names, readers=READERS, issue=issued.append)
+        assert issued == list(revoke_sql(names, READERS)), issued
+        assert all(
+            one.startswith("REVOKE SELECT ON TABLE ") and f" {published} FROM " in one
+            for one in nonempty(issued)
+        ), issued
+        commits = DeltaTable.forName(spark, published).history().count()
+        rows = nonempty(spark.table(published).collect())
+        with pytest.raises(HeldError, match="held after the failed probe"):
+            publish(spark, names, readers=READERS, issue=issued.append)
+        assert DeltaTable.forName(spark, published).history().count() == commits
+        assert spark.table(published).collect() == list(rows)
+
+
+def test_publish_probes_the_table_it_committed(
+    spark: SparkSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Check that publish itself runs the probe on its commit and takes the incident path."""
+    with lakehouse.schema(spark) as names:
+        _staged(spark, names)
+        monkeypatch.setattr(report, "probe_published", lambda _spark, _names: ["forced failure"])
+        issued: list[str] = []
+        with pytest.raises(ProbeError, match="forced failure"):
+            publish(spark, names, readers=READERS, issue=issued.append)
+        assert issued == list(revoke_sql(names, READERS)), issued
 
 
 def test_the_date_dimension_reaches_the_last_forecast_date(spark: SparkSession) -> None:

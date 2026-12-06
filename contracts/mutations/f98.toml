@@ -1,0 +1,31 @@
+# contracts/mutations/f98.toml
+# REL-002 is verified for release (F.98): each half of the release check is reverted, one
+# mutant at a time, and each is killed.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/grader_handoff_rel.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_rel_002_rel.py::test_a_release_without_the_rel_002_verdict_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/grader_handoff_rel.py"
+before = '        return _unjudged(f"the release of {tag} cannot be verified: {failure}")'
+after = '        return 0'
+killers = ["tests/test_rel_002_rel.py::test_a_release_with_no_verified_record_fails_closed"]
+
+[[mutants]]
+id = "commit-unbound"
+file = "scripts/grader_handoff_rel.py"
+before = '        commit=released.evidence.commit,'
+after = '        commit="unknown",'
+killers = ["tests/test_rel_002_rel.py::test_a_release_holding_rel_002_records_its_verdict"]
+
+[[mutants]]
+id = "wrong-tree-observed"
+file = "scripts/grader_handoff_rel.py"
+before = '        observed = observe(root)'
+after = '        observed = observe(ROOT)'
+killers = ["tests/test_rel_002_rel.py::test_a_release_holding_rel_002_records_its_verdict"]

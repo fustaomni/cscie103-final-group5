@@ -40,8 +40,13 @@ def _never(*args: object, **kwargs: object) -> NoReturn:
 
 
 def _on_branch(monkeypatch: pytest.MonkeyPatch) -> None:
-    current = subprocess.CompletedProcess(["git"], 0, "feature/x", "")
-    monkeypatch.setattr(pr, "git", lambda *args, **kwargs: current)
+    """On feature/x, one commit ahead of origin/develop (F.143), so pr goes on to publish."""
+
+    def answer(*args: str, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        said = "1" if args[:2] == ("rev-list", "--count") else "feature/x"
+        return subprocess.CompletedProcess(["git"], 0, said, "")
+
+    monkeypatch.setattr(pr, "git", answer)
 
 
 def test_pr_ends_in_a_typed_outcome_not_a_traceback(

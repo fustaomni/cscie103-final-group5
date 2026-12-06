@@ -1,0 +1,18 @@
+# contracts/mutations/f139.toml
+# repo:check reads production back and refuses all but main alone (F.139): the policy accepts any
+# custom rule set, or the reader reports an unrestricted environment as main-only, and a proof
+# notices.
+
+[[mutants]]
+id = "any-custom-rules-accepted"
+file = "policies/runs/repo_check/repo_check.rego"
+before = "\tproduction.refs == [\"branch:main\"]"
+after = "\tcount(production.refs) > 0"
+killers = ["tests/test_repo_check.py::test_a_production_environment_open_to_another_branch_is_refused"]
+
+[[mutants]]
+id = "unrestricted-read-as-main"
+file = "scripts/repo_check.py"
+before = "        return ProductionPolicy(mode=\"any\")"
+after = "        return ProductionPolicy(mode=\"custom\", refs=(\"branch:main\",))"
+killers = ["tests/test_repo_check.py::test_a_production_environment_open_to_another_branch_is_refused"]

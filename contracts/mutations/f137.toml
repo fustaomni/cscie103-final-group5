@@ -1,0 +1,31 @@
+# contracts/mutations/f137.toml
+# Production deploys only from main, only a commit the quality gate passed, in the production
+# environment that alone releases the client secret (F.137): each guard is taken out, one at a time.
+
+[[mutants]]
+id = "outside-production"
+file = ".github/workflows/deploy.yml"
+before = "    environment: production"
+after = "    environment: staging"
+killers = ["tests/test_release_gate.py::test_the_deploy_job_runs_only_from_main_in_production_after_the_gate"]
+
+[[mutants]]
+id = "gate-not-awaited"
+file = ".github/workflows/deploy.yml"
+before = "    needs: gate"
+after = "    needs: []"
+killers = ["tests/test_release_gate.py::test_the_deploy_job_runs_only_from_main_in_production_after_the_gate"]
+
+[[mutants]]
+id = "gate-passes-anything"
+file = ".github/workflows/deploy.yml"
+before = "            exit 1"
+after = "            exit 0"
+killers = ["tests/test_release_gate.py::test_the_deploy_job_runs_only_from_main_in_production_after_the_gate"]
+
+[[mutants]]
+id = "gate-reads-no-status"
+file = ".github/workflows/deploy.yml"
+before = "      statuses: read"
+after = "      statuses: none"
+killers = ["tests/test_release_gate.py::test_the_deploy_job_runs_only_from_main_in_production_after_the_gate"]

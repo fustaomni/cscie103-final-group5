@@ -4,7 +4,7 @@
 [[mutants]]
 id = "tracking-assumed"
 file = "scripts/source_apply.py"
-before = "            tracked = inside and _tracked(base, target)"
+before = "            tracked = inside and (_tracked(base, target) or _in_head(base, target))"
 after = "            tracked = True"
 killers = ["tests/test_source_apply.py::test_an_untracked_file_is_never_deleted"]
 

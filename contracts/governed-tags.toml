@@ -1,0 +1,42 @@
+# contracts/governed-tags.toml
+# Governed tags classify the project's data (D.11). Each governed tag names its allowed values,
+# and every gold, predictions and report_published table names the value it carries for each.
+# The sensitivity tiers are Databricks' own example tiers. county_scoped is true where the rows
+# are per county, the attribute the catalog-level row filter policy (D.12) matches on.
+# gold/tags.py carries the same declaration into the run, and the proof holds the two equal.
+
+[[tags]]
+key = "sensitivity"
+values = ["public", "internal", "confidential", "restricted"]
+
+[[tags]]
+key = "county_scoped"
+values = ["true", "false"]
+
+[[tables]]
+table = "fact_energy_hourly"
+tags = { sensitivity = "confidential", county_scoped = "true" }
+
+[[tables]]
+table = "dim_county"
+tags = { sensitivity = "internal", county_scoped = "false" }
+
+[[tables]]
+table = "dim_product_type"
+tags = { sensitivity = "internal", county_scoped = "false" }
+
+[[tables]]
+table = "dim_date"
+tags = { sensitivity = "internal", county_scoped = "false" }
+
+[[tables]]
+table = "report_published"
+tags = { sensitivity = "confidential", county_scoped = "true" }
+
+[[tables]]
+table = "gold_energy_price_hourly"
+tags = { sensitivity = "confidential", county_scoped = "true" }
+
+[[tables]]
+table = "predictions"
+tags = { sensitivity = "confidential", county_scoped = "true" }

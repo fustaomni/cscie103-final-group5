@@ -1,0 +1,16 @@
+# contracts/abac-policies.toml
+# D.12: the catalog-level ABAC row filter policies. A policy applies to every table whose tags
+# match `when`, for the two reader groups, with the run-as identity exempt, and filters on the
+# column tagged county_scoped. Every table D.11 tags county_scoped = "true" must be covered by a
+# policy here; gold/abac.py refuses one that is not. The function is the one secure_gold binds
+# at table level, so the policy and the binding resolve to one filter, never two.
+contract = "abac-policies/v1"
+
+[[policies]]
+name = "county_readers"
+scope = "CATALOG"
+function = "county_reader_filter"
+to = "READER_GROUPS"
+except = "RUN_AS_IDENTITY"
+when = { county_scoped = "true" }
+column = "county"

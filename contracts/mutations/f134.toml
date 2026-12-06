@@ -1,0 +1,30 @@
+# contracts/mutations/f134.toml
+# The gate accepts a dispatched head before any caller requires it (F.134): each mutant makes
+# the input mandatory, checks out the run's commit instead, or posts the verdict to it.
+
+[[mutants]]
+id = "head-made-mandatory"
+file = ".github/workflows/ci.yml"
+before = "required: false\n        type: string"
+after = "required: true\n        type: string"
+killers = [
+  "tests/test_ci_dispatch_input.py::test_the_gate_accepts_a_dispatched_head_without_requiring_it",
+]
+
+[[mutants]]
+id = "checkout-of-the-run"
+file = ".github/workflows/ci.yml"
+before = "ref: ${{ inputs.head || github.sha }}"
+after = "ref: ${{ github.sha }}"
+killers = [
+  "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit",
+]
+
+[[mutants]]
+id = "verdict-posted-to-the-run"
+file = ".github/workflows/ci.yml"
+before = "SHA: ${{ inputs.head || github.sha }}"
+after = "SHA: ${{ github.sha }}"
+killers = [
+  "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit",
+]

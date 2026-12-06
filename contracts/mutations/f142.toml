@@ -1,0 +1,16 @@
+# contracts/mutations/f142.toml
+# F.142: a standing rule dropped from the file, or a rule id admitted twice, is refused by its proof.
+
+[[mutants]]
+id = "rule-dropped"
+file = "contracts/codebase-rules.toml"
+before = 'id = "schema-first"'
+after = 'id = "schema-first-retired"'
+killers = ["tests/test_codebase_rules.py::test_the_codebase_rules_are_read_from_disk"]
+
+[[mutants]]
+id = "repeated-id-admitted"
+file = "scripts/codebase_rules.py"
+before = "        if repeated:"
+after = "        if repeated and not repeated:"
+killers = ["tests/test_codebase_rules.py::test_a_rules_file_that_cannot_be_read_fails_closed"]

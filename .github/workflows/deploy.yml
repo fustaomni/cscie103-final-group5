@@ -9,18 +9,52 @@ name: Deploy
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
+# NO DEFAULT GRANT (F.137): each job names exactly the token scopes it needs, and nothing else.
+permissions: {}
 
 concurrency:
   group: production
   cancel-in-progress: false
 
 jobs:
+  gate:
+    # ONLY A COMMIT THE QUALITY GATE PASSED SHIPS (F.137). The ruleset makes every commit on main
+    # pass the gate to merge; this reads that verdict back for the exact commit being deployed:
+    # the gate's check run from a push or merge-queue run, or the status a dispatched run posted.
+    name: quality gate passed on this commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      checks: read  # reads the quality gate check run on the deployed commit (F.137)
+      statuses: read  # reads the quality gate status a dispatched run posted on it (F.137)
+    steps:
+      - name: confirm the quality gate passed on the commit being deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          runs="repos/$REPO/commits/$SHA/check-runs?check_name=quality%20gate"
+          latest='[.check_runs[] | select(.status == "completed")] | sort_by(.completed_at)'
+          check=$(gh api "$runs" --jq "$latest | last | .conclusion // \"\"")
+          own='[.[] | select(.context == "quality gate")] | first | .state // ""'
+          status=$(gh api "repos/$REPO/commits/$SHA/statuses" --jq "$own")
+          if [ "$check" != "success" ] && [ "$status" != "success" ]; then
+            echo "::error::the quality gate has not passed on $SHA (check $check, status $status)"
+            exit 1
+          fi
+
   deploy:
     name: deploy prod
+    needs: gate
     if: github.ref == 'refs/heads/main'
+    # THE PRODUCTION ENVIRONMENT (F.137): its branch policy names main alone, and the deploy's
+    # client secret is an environment secret there, released only to a job running in it. Free
+    # Edition has no account console, so workload identity federation is not available (G7).
+    environment: production
     runs-on: ubuntu-latest
+    permissions:
+      contents: read  # actions/checkout reads the release on main (D.523)
     timeout-minutes: 30
     env:
       UV_NO_SYNC: "1"

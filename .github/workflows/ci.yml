@@ -20,6 +20,14 @@ on:
   # runs the gate on a pull request's head through this trigger, and the mirror job below posts
   # its verdict as the status the pull request counts (D.515).
   workflow_dispatch:
+    inputs:
+      head:
+        description: the commit the gate checks out and its verdict is posted to (D.712)
+        # OPTIONAL UNTIL EVERY CALLER PASSES IT (F.134). pr dispatches on the head ref with no
+        # input; F.131 dispatches from the base and names the head. Empty, the run gates its
+        # own commit.
+        required: false
+        type: string
 
 # LEAST PRIVILEGE AT THE WORKFLOW LEVEL. The default token is far broader than a
 # gate needs. This workflow reads code and nothing else; it publishes nothing,
@@ -75,6 +83,9 @@ jobs:
           # the runner. Nothing here pushes or tags, so the credential has no
           # legitimate use after checkout.
           persist-credentials: false
+          # THE DISPATCHED HEAD, NOT THE BASE THE RUN WAS DISPATCHED FROM (D.712, F.134). Empty
+          # for every other event, which checks out the event's own commit.
+          ref: ${{ inputs.head || github.sha }}
 
       # A STALE LOCK IS THE STALENESS RISK THAT REMAINS.
       #
@@ -300,7 +311,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+          SHA: ${{ inputs.head || github.sha }}
           STATE: ${{ needs.check.result == 'success' && 'success' || 'failure' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-

@@ -29,7 +29,8 @@ def test_a_dispatched_gate_posts_its_verdict_as_a_commit_status() -> None:
     assert 'statuses/$SHA"' in step.run, step.run
     assert "check-runs" not in step.run, step.run
     assert 'context="quality gate"' in step.run, step.run
-    assert step.env["SHA"] == "${{ github.sha }}", step.env
+    # THE DISPATCHED HEAD, OR THE RUN'S OWN COMMIT WHEN NONE IS NAMED (F.134).
+    assert step.env["SHA"] == "${{ inputs.head || github.sha }}", step.env
 
 
 def test_only_a_successful_gate_posts_success() -> None:

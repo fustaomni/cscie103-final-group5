@@ -1,0 +1,38 @@
+# contracts/mutations/b12.toml
+# report_published is checked after its commit (B.12): the probe, the revoke, the hold and the
+# wiring into publish are each reverted, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "probe-blind"
+file = "src/prosumers_pipeline/gold/report.py"
+before = '    if not (only_published or only_staged):'
+after = '    if True:'
+killers = ["tests/test_report_published.py::test_a_failed_probe_holds_the_batch_and_revokes_select"]
+
+[[mutants]]
+id = "revoke-skipped"
+file = "src/prosumers_pipeline/gold/report.py"
+before = '    for statement in revoke_sql(names, groups):'
+after = '    for statement in revoke_sql(names, ()):'
+killers = ["tests/test_report_published.py::test_a_failed_probe_holds_the_batch_and_revokes_select"]
+
+[[mutants]]
+id = "hold-unrecorded"
+file = "src/prosumers_pipeline/gold/report.py"
+before = """        f"SET TBLPROPERTIES ('{HOLD_PROPERTY}' = '{held}')\""""
+after = """        f"SET TBLPROPERTIES ('report.unheld' = '{held}')\""""
+killers = ["tests/test_report_published.py::test_a_failed_probe_holds_the_batch_and_revokes_select"]
+
+[[mutants]]
+id = "hold-unchecked"
+file = "src/prosumers_pipeline/gold/report.py"
+before = '    if held:'
+after = '    if False:'
+killers = ["tests/test_report_published.py::test_a_failed_probe_holds_the_batch_and_revokes_select"]
+
+[[mutants]]
+id = "probe-unwired"
+file = "src/prosumers_pipeline/gold/report.py"
+before = '    post_publish_probe(spark, names, readers=readers, issue=issue)'
+after = '    return None'
+killers = ["tests/test_report_published.py::test_publish_probes_the_table_it_committed"]

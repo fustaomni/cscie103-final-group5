@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from nonvacuous import nonempty
+
 ROOT = Path(__file__).resolve().parent.parent
 DECLARED: dict[str, bool | str] = {
     "allow_auto_merge": True,
@@ -25,14 +27,34 @@ DECLARED: dict[str, bool | str] = {
 }
 
 
-def _github(answer: dict[str, bool | str] | None) -> Callable[[Sequence[str]], str | None]:
-    """GitHub answering only the settings read; anything else, or a silent gh, is None."""
-    from repo_check import SETTINGS
+MAIN_ONLY: dict[str, object] = {
+    "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True},
+}
+RULES_MAIN: dict[str, object] = {
+    "total_count": 1,
+    "branch_policies": [{"name": "main", "type": "branch"}],
+}
+
+
+def _github(
+    answer: dict[str, bool | str] | None,
+    environment: dict[str, object] = MAIN_ONLY,
+    rules: dict[str, object] = RULES_MAIN,
+) -> Callable[[Sequence[str]], str | None]:
+    """GitHub answering the settings and production reads; anything else, or silence, is None."""
+    from repo_check import BRANCH_POLICIES, ENVIRONMENT, SETTINGS
 
     def gh(args: Sequence[str]) -> str | None:
-        if answer is None or list(args) != ["api", SETTINGS]:
+        if answer is None:
             return None
-        return json.dumps({"full_name": "fustaomni/cscie103-data-engineering", **answer})
+        replies: dict[str, object] = {
+            SETTINGS: {"full_name": "fustaomni/cscie103-data-engineering", **answer},
+            ENVIRONMENT: environment,
+            BRANCH_POLICIES: rules,
+        }
+        if len(args) != 2 or args[0] != "api" or args[1] not in replies:
+            return None
+        return json.dumps(replies[args[1]])
 
     return gh
 
@@ -101,3 +123,54 @@ def test_the_default_branch_is_declared_and_verified(capsys: pytest.CaptureFixtu
     assert code != 0, outcome
     assert "[ERR_REPO_CHECK_SETTING_DIFFERS]" in outcome["message"], outcome
     assert "default_branch" in outcome["message"], outcome
+
+
+def test_the_production_environment_is_main_only_and_verified(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.139: GitHub lets main alone deploy to production, and repo:check reads that back."""
+    from repo_check import main
+
+    code = main(gh=_github(DECLARED))
+    outcome = json.loads(capsys.readouterr().out)
+    assert code == 0, outcome
+    production = outcome["data"]["production"]
+    assert production == {"mode": "custom", "refs": ["branch:main"]}, outcome
+
+
+OPEN_TO_MORE: tuple[tuple[dict[str, object], dict[str, object]], ...] = (
+    ({"deployment_branch_policy": None}, RULES_MAIN),
+    (
+        {
+            "deployment_branch_policy": {
+                "protected_branches": True,
+                "custom_branch_policies": False,
+            },
+        },
+        RULES_MAIN,
+    ),
+    (
+        MAIN_ONLY,
+        {
+            "total_count": 2,
+            "branch_policies": [
+                {"name": "develop", "type": "branch"},
+                {"name": "main", "type": "branch"},
+            ],
+        },
+    ),
+    (MAIN_ONLY, {"total_count": 1, "branch_policies": [{"name": "*", "type": "branch"}]}),
+)
+
+
+def test_a_production_environment_open_to_another_branch_is_refused(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.139: any branch, protected branches, or any rule but main alone is refused by its code."""
+    from repo_check import main
+
+    for environment, rules in nonempty(OPEN_TO_MORE):
+        code = main(gh=_github(DECLARED, environment, rules))
+        outcome = json.loads(capsys.readouterr().out)
+        assert code != 0, outcome
+        assert "[ERR_REPO_CHECK_PRODUCTION_REFS]" in outcome["message"], outcome

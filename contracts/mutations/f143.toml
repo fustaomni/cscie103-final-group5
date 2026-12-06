@@ -1,0 +1,38 @@
+# contracts/mutations/f143.toml
+# F.143: each part of pr's nothing-ahead refusal and of its branch-own naming is removed, and the
+# proof that drives it kills the mutant.
+
+[[mutants]]
+id = "nothing-ahead-admitted"
+file = "scripts/pr.py"
+before = "    if not commits_ahead():"
+after = "    if commits_ahead() < 0:"
+killers = ["tests/test_pr_nothing_ahead.py::test_a_branch_with_nothing_ahead_is_refused_before_the_gate"]
+
+[[mutants]]
+id = "unreadable-count-unnamed"
+file = "scripts/pr.py"
+before = "    if counted.returncode != 0:"
+after = "    if counted.returncode != 0 and not counted:"
+killers = ["tests/test_pr_nothing_ahead.py::test_a_count_git_cannot_give_fails_closed"]
+
+[[mutants]]
+id = "merges-preferred"
+file = "scripts/pr.py"
+before = '    for merges in (("--no-merges",), ()):'
+after = "    for merges in ((), ()):"
+killers = ["tests/test_pr_nothing_ahead.py::test_the_title_is_the_branchs_own_commit_never_one_develop_brought"]
+
+[[mutants]]
+id = "head-not-range"
+file = "scripts/pr.py"
+before = '        shown = git("log", "-1", *merges, "--format=%s%n%b", f"{BASE}..HEAD", cwd=ROOT)'
+after = '        shown = git("log", "-1", *merges, "--format=%s%n%b", "HEAD", cwd=ROOT)'
+killers = ["tests/test_pr_nothing_ahead.py::test_the_title_is_the_branchs_own_commit_never_one_develop_brought"]
+
+[[mutants]]
+id = "back-merge-unnamed"
+file = "scripts/pr.py"
+before = "        if shown.stdout.strip():"
+after = "        if shown.stdout.strip() and merges:"
+killers = ["tests/test_pr_nothing_ahead.py::test_a_back_merge_branch_is_named_from_its_own_merge"]

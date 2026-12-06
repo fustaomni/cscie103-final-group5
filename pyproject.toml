@@ -30,7 +30,6 @@ verify = "prosumers_pipeline.quality.verify:main"
 publish = "prosumers_pipeline.gold.publish:main"
 probe = "prosumers_pipeline.quality.probe:main"
 reconcile = "prosumers_pipeline.quality.reconcile:main"
-refresh = "prosumers_pipeline.gold.refresh:main"
 secure_gold = "prosumers_pipeline.gold.secure:main"
 gold_energy_price = "prosumers_pipeline.gold.extension:main"
 

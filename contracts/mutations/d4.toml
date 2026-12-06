@@ -1,0 +1,9 @@
+# contracts/mutations/d4.toml
+# D.4: the declared chart count drifts from the six named charts; its proof refuses it.
+
+[[mutants]]
+id = "chart-count-drifts"
+file = "contracts/dashboard-datasets.toml"
+before = "charts = 6"
+after = "charts = 5"
+killers = ["tests/test_dashboard.py::test_the_dashboard_declares_its_six_named_charts"]

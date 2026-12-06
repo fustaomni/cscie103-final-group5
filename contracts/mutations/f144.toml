@@ -1,0 +1,26 @@
+# contracts/mutations/f144.toml
+# F.144: each mutant puts the slug-keyed lock back to one lock per checkout, keys it without the
+# slug, or splits the shared-metadata lock; a proof refuses each.
+
+[[mutants]]
+id = "targets-share-one-lock"
+file = "scripts/run_task.py"
+before = 'TARGETED: dict[str, int] = {"worktree:refresh": 0, "worktree:continue": 0}'
+after = "TARGETED: dict[str, int] = {}"
+killers = ["tests/test_lock_per_target.py::test_refreshes_of_different_worktrees_never_refuse_each_other"]
+
+[[mutants]]
+id = "slug-left-out-of-the-key"
+file = "scripts/run_task.py"
+before = '        return f"{task} {arguments[target]}"'
+after = "        return task"
+killers = ["tests/test_lock_per_target.py::test_refreshes_of_different_worktrees_never_refuse_each_other"]
+
+[[mutants]]
+id = "shared-metadata-split"
+file = "scripts/run_task.py"
+before = 'TARGETED: dict[str, int] = {"worktree:refresh": 0, "worktree:continue": 0}'
+after = 'TARGETED: dict[str, int] = {"worktree:refresh": 0, "worktree:continue": 0, "worktree:add": 0}'
+killers = [
+  "tests/test_lock_per_target.py::test_a_task_that_changes_shared_git_metadata_keeps_the_checkout_lock",
+]

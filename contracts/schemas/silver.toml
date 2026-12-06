@@ -1,5 +1,5 @@
 # contracts/schemas/silver.toml
-# Physical Delta schema derived from Amha's deployed Silver DDL at d94c676.
+# Physical Delta schema derived from the data-engineer-ingestion role's deployed Silver DDL at d94c676.
 # Business keys specify row grain. The nullability and CHECK rules follow the DDL.
 # silver_quarantine records rejected rows and has no source business grain of its own.
 contract = "silver-schema/v1"
