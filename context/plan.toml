@@ -4442,6 +4442,17 @@ done_when = [
   { kind = "proof", test = "tests/test_expected_coverage_profile.py::test_the_profile_is_built_once_and_a_rebuild_changes_no_row" },
   { kind = "proof", test = "tests/test_expected_coverage_profile.py::test_a_unit_is_closed_with_valid_to_never_updated_in_place" },
 ]
+[[steps]]
+id = "F.147"
+title = "template:update never leaves a project half-updated: when copier update or the update's commit fails, the project is put back to its last commit, tracked files restored and the files the update created removed while ignored files stay, which is safe because the policy refuses any project that was not clean; and a project an earlier failure already left half-updated is rolled back by template:update's rollback mode, which refuses any project whose uncommitted changes are not an uncommitted template update (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/template-update-rollback"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f147.toml" },
+  { kind = "proof", test = "tests/test_template_update.py::test_a_failed_update_leaves_the_project_as_it_was" },
+  { kind = "proof", test = "tests/test_template_update.py::test_a_project_left_half_updated_is_rolled_back" },
+  { kind = "proof", test = "tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
