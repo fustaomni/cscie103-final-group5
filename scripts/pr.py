@@ -948,7 +948,7 @@ def dispatch_queue_gate(number: int, base: str, grace: float = CHECKS_APPEAR_TIM
 
     Where GitHub creates no merge_group run, the queue waits out its check timeout on a commit
     nothing gates. A run on the queue's commit, GitHub's or a dispatch's, is the gate: only when
-    none has appeared within the grace is ci.yml dispatched there, once. True when this
+    none has appeared within the grace is ci.yml dispatched from the base, once. True when this
     dispatched; False when a run was there, or no queue ref appeared to dispatch on.
     """
     prefix = f"gh-readonly-queue/{base}/pr-{number}-"
@@ -966,7 +966,8 @@ def dispatch_queue_gate(number: int, base: str, grace: float = CHECKS_APPEAR_TIM
             now = time.monotonic()
             first_seen = now if first_seen is None else first_seen
             if now - first_seen >= grace:
-                gh("workflow", "run", GATE_WORKFLOW, "--ref", ref)
+                sha = found[-1].target.sha
+                gh("workflow", "run", GATE_WORKFLOW, "--ref", base, "-f", f"head={sha}")
                 print(f"no run on {ref}: dispatched the gate there")
                 return True
         time.sleep(poll_delay())
@@ -979,6 +980,7 @@ class _Head(Reading):
 
     branch: str = Field(alias="headRefName")
     sha: str = Field(alias="headRefOid")
+    base: str = Field(alias="baseRefName")
 
 
 def dispatch_head_gate(number: int | None = None, grace: float = CHECKS_APPEAR_TIMEOUT) -> bool:
@@ -987,12 +989,12 @@ def dispatch_head_gate(number: int | None = None, grace: float = CHECKS_APPEAR_T
     An app's check can register first and end the wait for checks to appear while the required
     quality gate never started. A dispatched run's own checks never count for a pull request, so
     the dispatched gate posts its verdict as the quality gate commit status instead (F.4). When
-    no ci.yml run exists on the head commit after the grace, ci.yml is dispatched on the head
-    branch, once, and that is reported.
+    no ci.yml run exists on the head commit after the grace, the base's ci.yml is dispatched for
+    it, once (D.712), and that is reported.
     """
     named = () if number is None else (str(number),)
     head = _Head.model_validate_json(
-        gh_read("pr", "view", *named, "--json", "headRefName,headRefOid")
+        gh_read("pr", "view", *named, "--json", "headRefName,headRefOid,baseRefName")
     )
     runs_path = (
         f"repos/{{owner}}/{{repo}}/actions/workflows/{GATE_WORKFLOW}/runs?head_sha={head.sha}"
@@ -1000,8 +1002,8 @@ def dispatch_head_gate(number: int | None = None, grace: float = CHECKS_APPEAR_T
     deadline = time.monotonic() + grace
     while not _Runs.model_validate_json(gh_read("api", runs_path)).total_count:
         if time.monotonic() >= deadline:
-            gh("workflow", "run", GATE_WORKFLOW, "--ref", head.branch)
-            print(f"no gate run on {head.sha[:12]}: dispatched the gate on {head.branch}")
+            gh("workflow", "run", GATE_WORKFLOW, "--ref", head.base, "-f", f"head={head.sha}")
+            print(f"no gate run on {head.sha[:12]}: dispatched it from {head.base}")
             return True
         time.sleep(poll_delay())
     return False
