@@ -25,9 +25,25 @@ reason = "posts a dispatched gate's own result as the quality gate commit status
 
 [[allowed]]
 workflow = ".github/workflows/deploy.yml"
+job = "deploy"
 scope = "contents"
 access = "read"
+environment = "production"
 reason = "actions/checkout reads the release on main for the prod deploy; it writes nothing to GitHub (D.523)"
+
+[[allowed]]
+workflow = ".github/workflows/deploy.yml"
+job = "gate"
+scope = "checks"
+access = "read"
+reason = "reads the quality gate check run on the commit being deployed; it writes nothing (F.137)"
+
+[[allowed]]
+workflow = ".github/workflows/deploy.yml"
+job = "gate"
+scope = "statuses"
+access = "read"
+reason = "reads the quality gate status a dispatched run posted on that commit; it writes nothing (F.137)"
 
 [[allowed]]
 workflow = ".github/workflows/bootstrap.yml"
