@@ -4333,6 +4333,15 @@ branch = "feature/deps-filelock"
 done_when = [
   { kind = "proof", test = "tests/test_deps_floor.py::test_filelock_is_locked_at_or_above_its_advisory_fix" },
 ]
+[[steps]]
+id = "A.32"
+title = "Every owner and backup a contract names is a declared role, never a person: contracts/skeleton-acceptance.toml and contracts/smoke-test.toml name roles from contracts/roles.toml, contracts/schemas/silver.toml credits its DDL to a role, and a proof refuses any holder that is not a declared role (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "A"
+branch = "feature/skeleton-owner-roles"
+done_when = [
+  { kind = "path", path = "contracts/mutations/a32.toml" },
+  { kind = "proof", test = "tests/test_owners_are_roles.py::test_every_owner_and_backup_is_a_declared_role" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
