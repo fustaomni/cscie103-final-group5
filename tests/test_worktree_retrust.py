@@ -17,7 +17,9 @@ import pytest
 import env_sync
 import machine_trust
 import worktree
+import worktree_request
 from env_sync import EnvironmentSync
+from spine import Decision
 
 BEFORE, AFTER, TARGET = "a" * 40, "b" * 40, "c" * 40
 UNCHANGED = EnvironmentSync(lock_changed=False, installed=False, install_exit_code=None)
@@ -107,6 +109,9 @@ def test_a_new_worktree_trusts_each_of_its_environment_configs(
         return subprocess.CompletedProcess([], 0, b"", b"")
 
     monkeypatch.setattr(worktree, "sibling_path", lambda slug: created)
+    # THE REQUEST IS JUDGED FIRST (D.135); test_worktree_request.py proves its own refusals.
+    proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
+    monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
     # THE NAME cmd_add LOOKS UP (D.427): setup_environment asks OPA through subprocess.run,
     # which this proof fakes for the setup run, so the policy check is replaced at its own
     # boundary rather than fed an empty answer.
@@ -136,6 +141,9 @@ def test_a_new_worktree_whose_environment_config_is_untrusted_is_not_set_up(
 
     refused = (decision("mise.ood.toml", False),)
     monkeypatch.setattr(worktree, "sibling_path", lambda slug: created)
+    # THE REQUEST IS JUDGED FIRST (D.135); test_worktree_request.py proves its own refusals.
+    proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
+    monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
     monkeypatch.setattr(worktree, "setup_environment", lambda environ: dict(environ))
     monkeypatch.setattr(worktree, "_git", lambda *args, **kwargs: "")
     monkeypatch.setattr(worktree, "_trust", lambda path: decision("mise.toml", True))

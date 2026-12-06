@@ -244,3 +244,55 @@ def test_the_dashboard_refresh_is_the_last_task() -> None:
     assert [one.task_key for one in last.depends_on] == list(refresh.upstream), last
     assert last.dashboard_task is not None, last
     assert last.dashboard_task.dashboard_id.startswith("${"), last.dashboard_task
+
+
+class _Parameter(Reading):
+    name: str
+    default: str
+
+
+class _Keyworded(Reading):
+    named_parameters: dict[str, str] | None = None
+    parameters: tuple[str, ...] | None = None
+
+
+class _Told(Reading):
+    task_key: str
+    python_wheel_task: _Keyworded | None = None
+
+
+class _ToldJob(Reading):
+    parameters: tuple[_Parameter, ...] = ()
+    tasks: tuple[_Told, ...] = ()
+
+
+class _ToldJobs(Reading):
+    jobs: dict[str, _ToldJob]
+
+
+class _ToldBundle(Reading):
+    resources: _ToldJobs
+
+
+def test_the_run_id_is_a_job_parameter_that_no_wheel_task_names_again() -> None:
+    """run_id is declared once, as a job parameter whose default is {{job.run_id}}. No wheel task
+    names run_id in its named_parameters, and no wheel task takes positional parameters, to which
+    Databricks does not push job parameters down."""
+    document = yaml.safe_load(JOB.read_text(encoding="utf-8"))
+    (job,) = from_document(_ToldBundle, document).resources.jobs.values()
+    declared = [one.default for one in nonempty(job.parameters) if one.name == "run_id"]
+    assert declared == ["{{job.run_id}}"], declared
+    for task in nonempty(job.tasks):
+        wheel = task.python_wheel_task
+        if wheel is None:
+            continue
+        assert wheel.parameters is None, task.task_key
+        assert "run_id" not in (wheel.named_parameters or {}), task.task_key
+
+
+def test_a_task_reads_the_run_id_it_is_given_and_is_manual_without_one() -> None:
+    """The settings read --run_id when a task is given it and hold "manual" when it is not."""
+    settings = importlib.import_module("prosumers_pipeline.runtime").settings
+    base = ["--catalog=cscie103_final_group5", "--schema=prosumers"]
+    assert settings([*base, "--run_id=550315892394120"]).run_id == "550315892394120"
+    assert settings(base).run_id == "manual"
