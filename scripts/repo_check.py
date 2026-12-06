@@ -31,6 +31,9 @@ SUBJECT = "repo_check"
 COMMAND = "repo:check"
 SETTINGS = "repos/{owner}/{repo}"
 DECLARED = ROOT / "contracts" / "repository-settings.json"
+# F.139: the environment deploy.yml's deploy job runs in, and the refs GitHub lets deploy to it.
+ENVIRONMENT = "repos/{owner}/{repo}/environments/production"
+BRANCH_POLICIES = f"{ENVIRONMENT}/deployment-branch-policies"
 
 
 class MergeSettings(Contract):
@@ -66,6 +69,39 @@ class _Observed(Reading):
     default_branch: StrictStr | None = None
 
 
+class _BranchPolicy(Reading):
+    """An environment's deployment_branch_policy; GitHub sends null when any branch may deploy."""
+
+    protected_branches: StrictBool
+    custom_branch_policies: StrictBool
+
+
+class _Environment(Reading):
+    """GitHub's answer for the production environment."""
+
+    deployment_branch_policy: _BranchPolicy | None = None
+
+
+class _Rule(Reading):
+    """One deployment branch or tag rule."""
+
+    name: StrictStr
+    type: StrictStr = "branch"
+
+
+class _Rules(Reading):
+    """The production environment's deployment branch and tag rules."""
+
+    branch_policies: tuple[_Rule, ...] = ()
+
+
+class ProductionPolicy(Contract):
+    """Which refs GitHub lets deploy to production, as it reports them (F.139)."""
+
+    mode: Literal["any", "protected", "custom"]
+    refs: tuple[str, ...] = ()
+
+
 class SettingsState(Contract):
     """repository-settings-state/v2: the declared settings and what GitHub reported."""
 
@@ -74,6 +110,8 @@ class SettingsState(Contract):
     contract: Literal["repository-settings-state/v2"] = "repository-settings-state/v2"
     declared: MergeSettings
     observed: dict[str, bool | str | None]
+    # F.139: read by repo:check alone; repo:configure applies merge settings and leaves it None.
+    production: ProductionPolicy | None = None
 
 
 def declared(path: Path = DECLARED) -> MergeSettings:
@@ -99,10 +137,27 @@ def hidden_reason(hidden: tuple[str, ...]) -> str:
     return f"GitHub did not return {names}; administrative read is needed to verify them"
 
 
+def observe_production(gh: Gh) -> ProductionPolicy:
+    """The refs GitHub lets deploy to production; a missing environment is raised, not passed."""
+    found = _read(_Environment, _asked(gh, ENVIRONMENT), ENVIRONMENT).deployment_branch_policy
+    if found is None:
+        return ProductionPolicy(mode="any")
+    if found.protected_branches:
+        return ProductionPolicy(mode="protected")
+    rules = _read(_Rules, _asked(gh, BRANCH_POLICIES), BRANCH_POLICIES).branch_policies
+    refs = tuple(sorted(f"{rule.type}:{rule.name}" for rule in rules))
+    return ProductionPolicy(mode="custom", refs=refs)
+
+
+def observe_state(gh: Gh) -> SettingsState:
+    """The merge settings and the production environment, as one state repo:check judges."""
+    return observe_settings(gh).model_copy(update={"production": observe_production(gh)})
+
+
 def main(*, gh: Gh = _gh) -> int:
     """Read the settings back, judge them, and exit from the decision alone."""
     try:
-        state = observe_settings(gh)
+        state = observe_state(gh)
     except (ToolFailedError, ToolOutputUnreadableError) as unreadable:
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, unreadable.message)
         detail = {"decision": stopped.model_dump(mode="json"), "error": unreadable.as_dict()}
@@ -120,7 +175,10 @@ def main(*, gh: Gh = _gh) -> int:
     if decision.action != "proceed":
         code = refusal_code(decision, "settings_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), data))
-    message = "merge commits only, auto-merge allowed, and merged branches deleted"
+    message = (
+        "merge commits only, auto-merge allowed, merged branches deleted, "
+        "and production deploys from main alone"
+    )
     return enforce(announce(COMMAND, decision, "settings_verified", message, data))
 
 

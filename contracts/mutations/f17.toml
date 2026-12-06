@@ -1,0 +1,38 @@
+# contracts/mutations/f17.toml
+# The classification audit (F.17): each rule of gold/classification.py is reverted, one mutant
+# at a time, and each is killed.
+
+[[mutants]]
+id = "audit-passes"
+file = "src/prosumers_pipeline/gold/classification.py"
+before = '    if left:'
+after = '    if False:'
+killers = ["tests/test_classification_audit.py::test_an_unreviewed_classification_detection_is_refused"]
+
+[[mutants]]
+id = "reviews-ignored"
+file = "src/prosumers_pipeline/gold/classification.py"
+before = '            and (one.table, one.column, one.class_tag) not in record.excluded'
+after = '            and True'
+killers = ["tests/test_classification_audit.py::test_an_unreviewed_classification_detection_is_refused"]
+
+[[mutants]]
+id = "coverage-ignored"
+file = "src/prosumers_pipeline/gold/classification.py"
+before = '            and one.class_tag not in record.covered'
+after = '            and True'
+killers = ["tests/test_classification_audit.py::test_an_unreviewed_classification_detection_is_refused"]
+
+[[mutants]]
+id = "unreasoned-review-accepted"
+file = "src/prosumers_pipeline/gold/classification.py"
+before = '        if not _field(one, "reason").strip() or not _field(one, "step").strip():'
+after = '        if False:'
+killers = ["tests/test_classification_audit.py::test_a_review_without_its_reason_or_a_cover_without_its_policy_is_refused"]
+
+[[mutants]]
+id = "other-schema-read"
+file = "src/prosumers_pipeline/gold/classification.py"
+before = '    bound = {"catalog": names.catalog, "schema": names.schema}'
+after = '    bound = {"catalog": names.catalog, "schema": "default"}'
+killers = ["tests/test_classification_audit.py::test_the_report_reads_the_results_of_its_own_catalog_and_schema_by_parameter"]

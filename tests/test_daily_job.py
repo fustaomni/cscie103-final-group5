@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 
 from contract_base import Reading, from_document
+from job_dag import DAG, JobDag
 from nonvacuous import nonempty
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -165,7 +166,8 @@ def test_every_task_depends_on_the_one_before_and_names_its_environment() -> Non
         for one in job.environments
         if any(dependency.endswith(".whl") for dependency in one.spec.dependencies)
     }
-    for task in nonempty(tasks):
+    # Every compute task runs on the wheel; the last, a dashboard task, runs none (D.5).
+    for task in nonempty(tasks[:-1]):
         assert task.environment_key in wheels, (task.task_key, sorted(wheels))
 
 
@@ -175,7 +177,8 @@ def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
     bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))["bundle"]
     assert bundle["name"] == project["name"], (bundle["name"], project["name"])
     points = project["entry-points"]["packages"]
-    for task in nonempty(_job().tasks):
+    # Every compute task names a wheel entry point; the last is the dashboard task (D.5).
+    for task in nonempty(_job().tasks[:-1]):
         wheel = task.python_wheel_task
         assert wheel is not None, task.task_key
         assert wheel.package_name == "${bundle.name}", wheel
@@ -183,7 +186,8 @@ def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
         assert callable(getattr(importlib.import_module(module), function)), wheel
 
 
-# F.2: the stages the daily DAG runs, in the order the delivery timeline gives them.
+# F.2: the stages the daily DAG runs, in the order the delivery timeline gives them, and
+# B.10: the one task of the extension, between reconcile and refresh.
 STAGES = (
     "admit_files",
     "ingest_silver",
@@ -197,6 +201,7 @@ STAGES = (
     "publish",
     "probe",
     "reconcile",
+    "gold_energy_price",
     "refresh",
 )
 
@@ -204,3 +209,38 @@ STAGES = (
 def test_the_dag_runs_every_stage_in_order() -> None:
     """F.2: each stage is one task, named once, in order; the chain proof keeps them in sequence."""
     assert tuple(task.task_key for task in nonempty(_job().tasks)) == STAGES
+
+
+class _DashboardTask(Reading):
+    dashboard_id: str
+
+
+class _Refresh(Reading):
+    task_key: str
+    depends_on: tuple[_Upstream, ...] = ()
+    dashboard_task: _DashboardTask | None = None
+
+
+class _RefreshJob(Reading):
+    tasks: tuple[_Refresh, ...] = ()
+
+
+class _RefreshJobs(Reading):
+    jobs: dict[str, _RefreshJob]
+
+
+class _RefreshBundle(Reading):
+    resources: _RefreshJobs
+
+
+def test_the_dashboard_refresh_is_the_last_task() -> None:
+    """D.5: the job ends with a dashboard task refreshing the published dashboard by variable."""
+    document = yaml.safe_load(JOB.read_text(encoding="utf-8"))
+    (job,) = from_document(_RefreshBundle, document).resources.jobs.values()
+    last = nonempty(job.tasks)[-1]
+    assert last.task_key == "refresh", last
+    declared = from_document(JobDag, tomllib.loads((ROOT / DAG).read_text(encoding="utf-8")))
+    (refresh,) = (one for one in nonempty(declared.tasks) if one.task == last.task_key)
+    assert [one.task_key for one in last.depends_on] == list(refresh.upstream), last
+    assert last.dashboard_task is not None, last
+    assert last.dashboard_task.dashboard_id.startswith("${"), last.dashboard_task
