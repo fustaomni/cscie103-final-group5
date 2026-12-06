@@ -58,6 +58,9 @@ resources:
               - ../dist/*.whl
       # THE DAILY DAG (F.2): thirteen stages in the timeline's order, each on an entry point of
       # the wheel; a stage that is one layer's whole work runs that layer's job entry point.
+      # THE EXTENSION IS ONE MORE TASK (B.10): gold_energy_price runs after reconcile and before
+      # refresh, so the job has fourteen tasks. It reads the fact and dim_county and writes
+      # gold_energy_price_hourly only.
       tasks:
         - task_key: admit_files
           environment_key: pipeline
@@ -181,13 +184,23 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: reconcile
-        - task_key: refresh
+        - task_key: gold_energy_price
           depends_on:
             - task_key: reconcile
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: gold_energy_price
+        - task_key: refresh
+          depends_on:
+            - task_key: gold_energy_price
           timeout_seconds: 3600
           max_retries: 1
           min_retry_interval_millis: 300000
           # THE REFRESH IS THE JOB'S LAST TASK (D.5): a dashboard task refreshes the published
-          # dashboard on its own warehouse once reconcile has finished, so it runs no compute.
+          # dashboard on its own warehouse once gold_energy_price has finished, so it runs no compute.
           dashboard_task:
             dashboard_id: ${var.dashboard_id}

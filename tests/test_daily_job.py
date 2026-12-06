@@ -185,7 +185,8 @@ def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
         assert callable(getattr(importlib.import_module(module), function)), wheel
 
 
-# F.2: the stages the daily DAG runs, in the order the delivery timeline gives them.
+# F.2: the stages the daily DAG runs, in the order the delivery timeline gives them, and
+# B.10: the one task of the extension, between reconcile and refresh.
 STAGES = (
     "admit_files",
     "ingest_silver",
@@ -199,6 +200,7 @@ STAGES = (
     "publish",
     "probe",
     "reconcile",
+    "gold_energy_price",
     "refresh",
 )
 

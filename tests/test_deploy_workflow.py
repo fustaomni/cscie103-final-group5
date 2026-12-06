@@ -2,7 +2,8 @@
 """A dispatch-only workflow deploys the prod target from main as the CI principal (D.523).
 
 Production deploys from main, by CI, as a service principal, started by hand; the workflow
-holds contents read alone, and prod runs as the CI principal and grants no person. These read
+grants no default scope, the deploy job holds contents read alone (F.137), and prod runs as the
+CI principal and grants no person. These read
 the committed workflow through ci:dispatch's model and the bundle through a model of its own.
 """
 
@@ -45,10 +46,11 @@ def test_the_deploy_runs_only_by_dispatch_on_main() -> None:
 
 
 def test_the_deploy_holds_only_contents_read() -> None:
-    """The token reads the repository and writes nothing; the deploy needs no other grant."""
+    """No default grant; the deploy job's token reads the repository and writes nothing."""
     workflow = _deploy()
-    assert workflow.permissions == {"contents": "read"}, workflow.permissions
-    assert workflow.jobs["deploy"].permissions is None, workflow.jobs["deploy"].permissions
+    assert workflow.permissions == {}, workflow.permissions
+    grants = workflow.jobs["deploy"].permissions
+    assert grants == {"contents": "read"}, grants
 
 
 def test_the_deploy_validates_strictly_before_it_deploys_prod() -> None:
