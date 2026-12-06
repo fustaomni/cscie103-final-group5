@@ -33,6 +33,9 @@ def main(target: str = "dev", *, root: Path = ROOT) -> int:
         observed = observe(root)
     except UNOBSERVED as failure:
         return _unjudged(f"{RECORDS} cannot be read on {target}: {failure}")
+    # NOTHING OBSERVED IS NOTHING HELD (F.145): records that hold no pair prove no second run.
+    if not observed.pairs:
+        return _unjudged(f"{RECORDS} holds no two-run record on {target}: nothing was checked")
     for pair in observed.pairs:
         decision, why = judge(pair)
         if decision.action != "proceed":
