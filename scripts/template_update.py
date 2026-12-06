@@ -34,7 +34,11 @@ ENTRYPOINT = "data.runs.template.update.deny"
 COMMAND = "template:update"
 SUBJECT = "template_update"
 POLICY = ROOT / "policies" / "runs" / "template" / "update"
-USAGE = "usage: mise run run template:update <project> <ref> <step>"
+USAGE = "usage: mise run run template:update <project> <ref> <step> | <project> --rollback"
+ROLLBACK = "--rollback"
+ROLLBACK_SUBJECT = "template_rollback"
+ROLLBACK_POLICY = ROOT / "policies" / "runs" / "template" / "rollback"
+ROLLBACK_ENTRYPOINT = "data.runs.template.rollback.deny"
 ANSWERS = ".copier-answers.yml"
 HTTPS = "https://"
 
@@ -63,6 +67,24 @@ class UpdateRequest(Contract):
     source: str
 
 
+class RollbackRequest(Contract):
+    """template-rollback/v1: a project an earlier update left half-updated, as observed."""
+
+    CONTRACT_ID: ClassVar[str] = "template-rollback/v1"
+
+    contract: Literal["template-rollback/v1"] = "template-rollback/v1"
+    project: str
+    repository: bool
+    branch: str
+    answers_changed: bool
+
+
+def _repository(target: Path) -> bool:
+    """Whether the target is inside a git work tree, as git itself says."""
+    inside = git("rev-parse", "--is-inside-work-tree", cwd=target) if target.is_dir() else None
+    return inside is not None and inside.returncode == 0 and inside.stdout.strip() == "true"
+
+
 def _answers(project: Path) -> _Answers:
     """The project's answers, or none when it has no readable answers file."""
     path = project / ANSWERS
@@ -77,8 +99,7 @@ def _answers(project: Path) -> _Answers:
 def observe(project: Path, ref: str, step: str) -> UpdateRequest:
     """The project as it stands: a repository, clean, on which branch, generated from where."""
     target = project.expanduser().resolve()
-    inside = git("rev-parse", "--is-inside-work-tree", cwd=target) if target.is_dir() else None
-    repository = inside is not None and inside.returncode == 0 and inside.stdout.strip() == "true"
+    repository = _repository(target)
     status = git("status", "--porcelain", cwd=target) if repository else None
     clean = status is not None and status.returncode == 0 and status.stdout.strip() == ""
     branch = git("branch", "--show-current", cwd=target).stdout.strip() if repository else ""
@@ -136,9 +157,47 @@ def _undone(made: UpdateRequest, code: str, reason: str) -> int:
     return enforce(announce(COMMAND, stopped, code, reason, made.model_dump(mode="json")))
 
 
+def observe_rollback(project: Path) -> RollbackRequest:
+    """The project as it stands: a repository, on which branch, its answers changed since HEAD."""
+    target = project.expanduser().resolve()
+    repository = _repository(target)
+    branch = git("branch", "--show-current", cwd=target).stdout.strip() if repository else ""
+    diff = git("diff", "--quiet", "HEAD", "--", ANSWERS, cwd=target) if repository else None
+    return RollbackRequest(
+        project=str(target),
+        repository=repository,
+        branch=branch,
+        answers_changed=diff is not None and diff.returncode == 1,
+    )
+
+
+def _rollback(project: Path) -> int:
+    """template:update <project> --rollback -- put a half-updated project back, or refuse.
+
+    A PROJECT ALREADY LEFT HALF-UPDATED (F.147). Only uncommitted work that is a template update,
+    its answers file changed since HEAD, is put back; any other uncommitted work is refused and
+    kept, so the rollback never discards a change it did not make.
+    """
+    made = observe_rollback(project)
+    observed = made.model_dump(mode="json")
+    found = evaluate(made, ROLLBACK_SUBJECT, ROLLBACK_POLICY, ROLLBACK_ENTRYPOINT)
+    decision = decide(found)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "template_rollback_refused")
+        return enforce(announce(COMMAND, decision, code, reasons(found), observed))
+    failed = _restore(Path(made.project))
+    if failed:
+        stopped = halted(ROLLBACK_SUBJECT, ROLLBACK_ENTRYPOINT, ROLLBACK_POLICY, failed)
+        return enforce(announce(COMMAND, stopped, "rollback_failed", failed, observed))
+    message = f"{made.project} put back to its last commit on {made.branch}"
+    return enforce(announce(COMMAND, decision, "project_rolled_back", message, observed))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """template:update <project> <ref> <step> -- update, pinned, or refuse with every reason."""
     args = list(sys.argv[1:] if argv is None else argv)
+    if len(args) == 2 and args[1] == ROLLBACK:
+        return _rollback(Path(args[0]))
     if len(args) != 3:
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
         return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))

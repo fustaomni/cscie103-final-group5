@@ -42,3 +42,31 @@ file = "scripts/template_update.py"
 before = '        return _undone(made, "commit_failed", failed)'
 after = '        return 1'
 killers = ["tests/test_template_update.py::test_a_refused_commit_leaves_the_project_as_it_was"]
+
+[[mutants]]
+id = "rollback-mode-unreached"
+file = "scripts/template_update.py"
+before = "    if len(args) == 2 and args[1] == ROLLBACK:"
+after = "    if False:"
+killers = ["tests/test_template_update.py::test_a_project_left_half_updated_is_rolled_back"]
+
+[[mutants]]
+id = "rollback-not-restored"
+file = "scripts/template_update.py"
+before = "    failed = _restore(Path(made.project))"
+after = '    failed = ""'
+killers = ["tests/test_template_update.py::test_a_project_left_half_updated_is_rolled_back"]
+
+[[mutants]]
+id = "any-work-taken-for-an-update"
+file = "scripts/template_update.py"
+before = "        answers_changed=diff is not None and diff.returncode == 1,"
+after = "        answers_changed=True,"
+killers = ["tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update"]
+
+[[mutants]]
+id = "policy-allows-non-update"
+file = "policies/runs/template/rollback/rollback.rego"
+before = "\tinput.template_rollback.answers_changed == false"
+after = "\tinput.template_rollback.answers_changed == null"
+killers = ["tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update"]

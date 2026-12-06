@@ -187,3 +187,40 @@ def test_a_refused_commit_leaves_the_project_as_it_was(
     assert code != 0, outcome
     assert outcome.code == "commit_failed", outcome
     _as_it_was(project, kept)
+
+
+def _rolled_back(project: Path, capsys: pytest.CaptureFixture[str]) -> tuple[int, CommandOutcome]:
+    code = template_update.main([str(project), "--rollback"])
+    return code, CommandOutcome.model_validate_json(capsys.readouterr().out)
+
+
+def test_a_project_left_half_updated_is_rolled_back(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.147: an update an earlier run left staged and uncommitted is put back, ignored kept."""
+    source, first, _ = _template(tmp_path)
+    project = _project(tmp_path, source, first)
+    kept = _ignoring(project)
+    answers = project / ".copier-answers.yml"
+    recorded = answers.read_text(encoding="utf-8")
+    answers.write_text(recorded + "# half-updated\n", encoding="utf-8")
+    _applied(str(project))
+    _git(project, "add", "--all")
+    code, outcome = _rolled_back(project, capsys)
+    assert code == 0, outcome
+    assert outcome.code == "project_rolled_back", outcome
+    assert answers.read_text(encoding="utf-8") == recorded
+    _as_it_was(project, kept)
+
+
+def test_a_rollback_refuses_changes_that_are_not_an_update(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.147: uncommitted work whose answers file matches HEAD is not an update: refused, kept."""
+    source, first, _ = _template(tmp_path)
+    project = _project(tmp_path, source, first)
+    (project / "README.md").write_text("work in progress\n", encoding="utf-8")
+    code, outcome = _rolled_back(project, capsys)
+    assert code != 0, outcome
+    assert "ERR_TEMPLATE_ROLLBACK_NOT_AN_UPDATE" in outcome.message, outcome
+    assert (project / "README.md").read_text(encoding="utf-8") == "work in progress\n"
