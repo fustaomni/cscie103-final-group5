@@ -4316,13 +4316,13 @@ done_when = [
   { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit" },
 ]
 [[steps]]
-id = "F.139"
-title = "repo:check reads the production environment back from GitHub and refuses it unless its deployment branch policy is custom and names main alone: protected-branches mode, no policy, or any other branch or tag pattern is refused, and an environment GitHub does not show halts as not visible, never as passing (owner data-engineer-platform, backup data-engineer-ingestion)"
+id = "F.141"
+title = "F.125's foreign-schema guard is proven load-bearing: contracts/mutations/f125.toml takes the guard's match out of runs.environment_portability and the proof that a target schema owned outside the bundle is refused fails, so the last unproven release gate turns red when removed (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
-branch = "feature/environment-readback"
+branch = "feature/foreign-schemas-proof"
 done_when = [
-  { kind = "proof", test = "tests/test_repo_check.py::test_the_production_environment_is_main_only_and_verified" },
-  { kind = "proof", test = "tests/test_repo_check.py::test_a_production_environment_open_to_another_branch_is_refused" },
+  { kind = "path", path = "contracts/mutations/f125.toml" },
+  { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_target_schema_owned_outside_the_bundle_is_refused" },
 ]
 [[steps]]
 id = "F.140"
@@ -4331,6 +4331,15 @@ thread = "F"
 branch = "feature/deps-filelock"
 done_when = [
   { kind = "proof", test = "tests/test_deps_floor.py::test_filelock_is_locked_at_or_above_its_advisory_fix" },
+]
+[[steps]]
+id = "F.139"
+title = "repo:check reads the production environment back from GitHub and refuses it unless its deployment branch policy is custom and names main alone: protected-branches mode, no policy, or any other branch or tag pattern is refused, and an environment GitHub does not show halts as not visible, never as passing (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/environment-readback"
+done_when = [
+  { kind = "proof", test = "tests/test_repo_check.py::test_the_production_environment_is_main_only_and_verified" },
+  { kind = "proof", test = "tests/test_repo_check.py::test_a_production_environment_open_to_another_branch_is_refused" },
 ]
 [[steps]]
 id = "F.137"
