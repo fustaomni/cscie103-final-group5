@@ -1,0 +1,47 @@
+# contracts/codebase-rules.toml
+# F.142: every standing rule the code, its history and its deployment are held to.
+# codebase-rules/v1 (scripts/codebase_rules.py) parses it; each id appears once.
+
+contract = "codebase-rules/v1"
+
+[[rules]]
+id = "zero-tolerance"
+statement = """Zero tolerance for technical debt: every known error or issue in the code is fixed \
+until none remains. No ratchet, no backlog, no suppression. An unrelated issue found during a \
+change is fixed to zero on its own branch, and the change it interrupted then resumes."""
+
+[[rules]]
+id = "schema-first"
+statement = """Schema-first Pydantic contracts on two axes. Axis 1, the trust boundary: input from \
+outside (committed files, subprocess and CLI output, environment, HTTP and SDK responses) is parsed \
+by a Pydantic model at the boundary; data our own code already typed is not validated again. Axis 2, \
+one definition: a shape that crosses a boundary or would be written in more than one place is \
+defined once as a Pydantic model, and every consumer reads it through that model \
+(model_validate_json, never json.loads then key access). The three fix triggers: boundary input \
+with no model; a contract shape hand-coded again when a model exists; and a model forced onto an \
+internal single-use shape, which is itself the mistake."""
+
+[[rules]]
+id = "evidence-over-declaration"
+statement = """A claim is only as strong as the evidence actually observed. A run-time or release \
+check reads what a run or a deploy produced; a committed declaration is the reference value it is \
+compared against, never the evidence. A check with nothing to check fails closed: empty evidence is \
+refused, never passed."""
+
+[[rules]]
+id = "release-from-main"
+statement = """The data pipeline deploys only from a release cut from main, behind strict CI \
+release gates."""
+
+[[rules]]
+id = "commits"
+statement = """Commit subjects are Conventional Commits. The only trailer is Plan-Step. No \
+assistant or vendor attribution, no personal names, no ADRs, and lineage is never rewritten."""
+
+[[rules]]
+id = "security"
+statement = """No secret value is ever committed, logged or shown. Only this project's own CI \
+service principal, the one its identity slots declare, is changed, never another project's. Every \
+resource carries the project's own name prefix from those slots. DATABRICKS_CLIENT_SECRET stays at \
+repository level until no workflow uses it, and the three original Databricks OAuth secrets are not \
+deleted."""
