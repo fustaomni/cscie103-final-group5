@@ -1,0 +1,30 @@
+# contracts/mutations/e3.toml
+# E.3: a run loses part of its reproducibility record, or a split runs out of order unrefused.
+
+[[mutants]]
+id = "commit-untagged"
+file = "src/prosumers_pipeline/training.py"
+before = '    tracker.set_tag(run_id, "git_commit", record.git_commit)'
+after = ""
+killers = ["tests/test_model_registry.py::test_every_run_logs_its_reproducibility_record"]
+
+[[mutants]]
+id = "packages-untagged"
+file = "src/prosumers_pipeline/training.py"
+before = "    for package, version in sorted(record.packages.items()):"
+after = "    for package, version in ():"
+killers = ["tests/test_model_registry.py::test_every_run_logs_its_reproducibility_record"]
+
+[[mutants]]
+id = "mae-unlogged"
+file = "src/prosumers_pipeline/training.py"
+before = "    tracker.log_metric(run_id, MAE, test_mae)"
+after = ""
+killers = ["tests/test_model_registry.py::test_every_run_logs_its_reproducibility_record"]
+
+[[mutants]]
+id = "split-order-unchecked"
+file = "src/prosumers_pipeline/training.py"
+before = "        if not self.train_end < self.validation_end < self.test_end:"
+after = "        if False:"
+killers = ["tests/test_model_registry.py::test_a_split_out_of_order_is_refused"]

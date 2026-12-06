@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPLATE_ROLLBACK_NOT_AN_UPDATE.toml
+code = "ERR_TEMPLATE_ROLLBACK_NOT_AN_UPDATE"
+title = "The uncommitted work is a template update"
+severity = "error"

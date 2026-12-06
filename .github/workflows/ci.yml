@@ -15,18 +15,16 @@ on:
   # workflow's quality gate there. Without merge_group nothing reports, and nothing ever merges.
   merge_group:
     branches: [main, develop]
-  # DISPATCHABLE (D.513). In every repository generated from this template GitHub created no run
-  # for a push or a pull request while this workflow read registered and active; ci:dispatch
-  # runs the gate on a pull request's head through this trigger, and the mirror job below posts
-  # its verdict as the status the pull request counts (D.515).
+  # DISPATCHABLE (D.513), ALWAYS FROM THE BASE (D.712). In every repository generated from this
+  # template GitHub created no run for a push or a pull request while this workflow read
+  # registered and active. ci:dispatch and pr dispatch this workflow from the base branch with
+  # the head as an input, never on the head itself, so the mirror below is the base's own: a
+  # head cannot edit the job that posts its verdict.
   workflow_dispatch:
     inputs:
       head:
         description: the commit the gate checks out and its verdict is posted to (D.712)
-        # OPTIONAL UNTIL EVERY CALLER PASSES IT (F.134). pr dispatches on the head ref with no
-        # input; F.131 dispatches from the base and names the head. Empty, the run gates its
-        # own commit.
-        required: false
+        required: true
         type: string
 
 # LEAST PRIVILEGE AT THE WORKFLOW LEVEL. The default token is far broader than a
@@ -42,19 +40,44 @@ concurrency:
   # nobody will merge.
   # BY EVENT AS WELL AS REF (D.331): a merge_group run must never cancel, or be cancelled by,
   # another event's run, or the queue waits on a cancelled required check and stalls.
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # AND BY THE DISPATCHED HEAD (D.712): every dispatch runs on the base's ref, so two heads
+  # dispatched at once would otherwise cancel each other.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ inputs.head }}
   cancel-in-progress: true
 
 jobs:
-  check:
-    # NAMED because this string is what GitHub shows when selecting required
-    # status checks for branch protection. An unnamed job appears as a bare key,
-    # which is a poor thing to pick from a list when the choice gates merges.
+  quality:
+    # THE ONE REQUIRED CHECK (F.138). The ruleset requires "quality gate", and only this job
+    # carries that name. It always runs and passes only when every leg of check succeeded: a job
+    # skipped after a failed need reports success, so it never waits for its needs to fail it.
     name: quality gate
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: every gate leg succeeded
+        env:
+          RESULT: ${{ needs.check.result }}
+        run: test "$RESULT" = success
+
+  check:
+    # ONE LEG PER GATE JOB (F.138). scripts/check_all.py declares each gate's job; this matrix
+    # lists job names only, never a gate, and tests/test_gate_markers.py holds it equal to
+    # check_all's JOBS. The spark gate has its own leg: beside 128 gates on one 2-CPU runner it
+    # timed out at 1200 s.
+    name: gates (${{ matrix.job }})
+    strategy:
+      # EVERY LEG REPORTS: one failing leg does not cancel the other's evidence.
+      fail-fast: false
+      matrix:
+        job: [gate, spark]
     runs-on: ubuntu-latest
     # A JOB TIMEOUT, NOT GITHUB'S SIX-HOUR DEFAULT (D.363). Sized 20-30 % above the longest
     # measured run (~17 min, PR #263); revisit from the gate report this job now keeps.
-    timeout-minutes: 22
+    # SIZED ABOVE THE SLOWEST HONEST RUN (F.138): the spark gate runs up to 20 minutes beside
+    # the others, and a run cancelled at its limit leaves the required check red.
+    timeout-minutes: 40
     env:
       # NO `uv run` MAY INSTALL ANYTHING. Every dependency arrives through the
       # explicit install step below, so a missing or misplaced install fails
@@ -83,8 +106,8 @@ jobs:
           # the runner. Nothing here pushes or tags, so the credential has no
           # legitimate use after checkout.
           persist-credentials: false
-          # THE DISPATCHED HEAD, NOT THE BASE THE RUN WAS DISPATCHED FROM (D.712, F.134). Empty
-          # for every other event, which checks out the event's own commit.
+          # THE DISPATCHED HEAD, NOT THE BASE THE RUN WAS DISPATCHED FROM (D.712). Empty for
+          # every other event, which checks out the event's own commit.
           ref: ${{ inputs.head || github.sha }}
 
       # A STALE LOCK IS THE STALENESS RISK THAT REMAINS.
@@ -226,8 +249,10 @@ jobs:
       # workspace -- and only here is a --no-verify bypass caught, which requires
       # that CI check strictly more than the hooks it backstops.
       - name: mise run check:ci
-        run: mise run check:ci --report .artifacts/check-report.json
+        run: mise run check:ci --job "$GATE_JOB" --report .artifacts/check-report.json
         env:
+          # THIS LEG'S GATES ONLY (F.138), passed through the environment, not into the script.
+          GATE_JOB: ${{ matrix.job }}
           # THE PARITY GATE ASKS GITHUB WHICH PULL REQUESTS MERGED (D.380), through this run's own
           # token, as check:ruleset's step reads the ruleset.
           GH_TOKEN: ${{ github.token }}
@@ -259,7 +284,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: check-report
+          name: check-report-${{ matrix.job }}
           path: .artifacts/check-report.json
           if-no-files-found: warn
 
@@ -293,12 +318,14 @@ jobs:
           DATABRICKS_AUTH_TYPE: oauth-m2m
 
   mirror:
-    # THE VERDICT GITHUB WILL COUNT (D.513, D.515). A dispatched run's own checks never reach a
+    # THE VERDICT GITHUB WILL COUNT (D.513, D.712). A dispatched run's own checks never reach a
     # pull request's rollup or its ruleset, and a check run posted from it joins that run's
     # check suite, which GitHub leaves out too. So this posts the gate job's result -- and only
-    # that -- as the quality gate commit status, which has no check suite, on the exact commit
-    # the dispatch ran: success only when the gate succeeded, failure for anything else. A run
-    # from a push or a pull request is counted by GitHub itself, so this job is skipped there.
+    # that -- as the quality gate commit status, which has no check suite, on the head the
+    # dispatch named. Success only when the gate succeeded in a run from develop or main: a run
+    # from any other ref executes that ref's own copy of this file, which nothing here can
+    # vouch for. A run from a push or a pull request is counted by GitHub itself, so this job
+    # is skipped there.
     name: mirror quality gate
     needs: check
     if: always() && github.event_name == 'workflow_dispatch'
@@ -311,10 +338,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          SHA: ${{ inputs.head || github.sha }}
-          STATE: ${{ needs.check.result == 'success' && 'success' || 'failure' }}
+          SHA: ${{ inputs.head }}
+          STATE: >-
+            ${{ needs.check.result == 'success'
+            && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+            && 'success' || 'failure' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] &&
           gh api -X POST "repos/$REPO/statuses/$SHA"
           -f context="quality gate" -f state="$STATE"
           -f target_url="$RUN_URL"

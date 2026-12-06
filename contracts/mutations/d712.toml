@@ -1,0 +1,109 @@
+# contracts/mutations/d712.toml
+# The gate is dispatched from the base and the base's mirror posts for the head (D.712): each
+# mutant lets a run from another ref post success, posts to a wrong commit, context or endpoint,
+# drops the head the dispatch names, or dispatches on the head again, and one named proof notices.
+
+[[mutants]]
+id = "any-ref-posts-success"
+file = ".github/workflows/ci.yml"
+before = "(github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')"
+after = "(github.ref == github.ref)"
+killers = ["tests/test_ci_mirror_dispatch.py::test_a_dispatch_whose_workflow_differs_from_the_base_posts_no_success"]
+
+[[mutants]]
+id = "gate-ignored"
+file = ".github/workflows/ci.yml"
+before = "needs.check.result == 'success'"
+after = "needs.check.result != 'cancelled'"
+killers = ["tests/test_ci_mirror_dispatch.py::test_a_dispatch_whose_workflow_differs_from_the_base_posts_no_success"]
+
+[[mutants]]
+id = "fails-open"
+file = ".github/workflows/ci.yml"
+before = "&& 'success' || 'failure' }}"
+after = "&& 'success' || 'success' }}"
+killers = ["tests/test_ci_mirror_dispatch.py::test_a_dispatch_whose_workflow_differs_from_the_base_posts_no_success"]
+
+[[mutants]]
+id = "wrong-commit"
+file = ".github/workflows/ci.yml"
+before = 'SHA: ${{ inputs.head }}'
+after = 'SHA: ${{ github.sha }}'
+killers = ["tests/test_ci_mirror_dispatch.py::test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict"]
+
+[[mutants]]
+id = "uncounted-context"
+file = ".github/workflows/ci.yml"
+before = 'context="quality gate"'
+after = 'context="mirrored gate"'
+killers = ["tests/test_ci_mirror_dispatch.py::test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict"]
+
+[[mutants]]
+id = "back-to-a-check-run"
+file = ".github/workflows/ci.yml"
+before = 'repos/$REPO/statuses/$SHA"'
+after = 'repos/$REPO/check-runs"'
+killers = ["tests/test_ci_mirror_dispatch.py::test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict"]
+
+[[mutants]]
+id = "posted-for-every-event"
+file = ".github/workflows/ci.yml"
+before = "if: always() && github.event_name == 'workflow_dispatch'"
+after = 'if: always()'
+killers = ["tests/test_ci_mirror_dispatch.py::test_the_verdict_is_posted_only_for_a_dispatch"]
+
+[[mutants]]
+id = "grant-not-scoped"
+file = ".github/workflows/ci.yml"
+before = 'statuses: write'
+after = 'statuses: read'
+killers = ["tests/test_ci_mirror_dispatch.py::test_only_the_mirror_job_may_write_statuses"]
+
+[[mutants]]
+id = "head-optional"
+file = ".github/workflows/ci.yml"
+before = 'required: true'
+after = 'required: false'
+killers = ["tests/test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates"]
+
+[[mutants]]
+id = "base-checked-out"
+file = ".github/workflows/ci.yml"
+before = 'ref: ${{ inputs.head || github.sha }}'
+after = 'ref: ${{ github.sha }}'
+killers = ["tests/test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates"]
+
+[[mutants]]
+id = "heads-cancel-each-other"
+file = ".github/workflows/ci.yml"
+before = '-${{ github.ref }}-${{ inputs.head }}'
+after = '-${{ github.ref }}'
+killers = ["tests/test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates"]
+
+[[mutants]]
+id = "any-sha-posted"
+file = ".github/workflows/ci.yml"
+before = '^[0-9a-f]{40}$'
+after = '.*'
+killers = ["tests/test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates"]
+
+[[mutants]]
+id = "ci-dispatch-on-the-head"
+file = "scripts/ci_dispatch.py"
+before = '_dispatch(base, head)'
+after = '_dispatch(branch, head)'
+killers = ["tests/test_ci_dispatch.py::test_a_dropped_trigger_is_dispatched_and_its_run_seen"]
+
+[[mutants]]
+id = "pr-dispatch-on-the-head"
+file = "scripts/pr.py"
+before = '"--ref", head.base,'
+after = '"--ref", head.branch,'
+killers = ["tests/test_pr_head_dispatch.py::test_a_head_with_no_run_is_dispatched_once"]
+
+[[mutants]]
+id = "queue-dispatch-on-its-ref"
+file = "scripts/pr.py"
+before = '"--ref", base, "-f"'
+after = '"--ref", ref, "-f"'
+killers = ["tests/test_merge_queue.py::test_a_queued_entry_without_a_run_is_dispatched"]

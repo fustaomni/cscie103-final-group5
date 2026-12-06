@@ -3,11 +3,13 @@
 
 An app's check registering first ended the wait for checks to appear while the required
 quality gate never ran, so pr waited out its whole ceiling. These proofs pin the fallback:
-one dispatch on the head branch when no ci.yml run exists on the head commit, none when one
+one dispatch from the base for the head commit when no ci.yml run exists on it, none when one
 does, and the head commit named in the read that decides.
 """
 
 from __future__ import annotations
+
+import json
 
 import pytest
 
@@ -15,6 +17,7 @@ import pr
 
 HEAD = "e" * 40
 BRANCH = "feature/head"
+BASE = "develop"
 
 
 class _HeadReads:
@@ -28,7 +31,8 @@ class _HeadReads:
         joined = " ".join(args)
         self.asked.append(joined)
         if args[:2] == ("pr", "view"):
-            return '{"headRefName": "' + BRANCH + '", "headRefOid": "' + HEAD + '"}'
+            pull = {"headRefName": BRANCH, "headRefOid": HEAD, "baseRefName": BASE}
+            return json.dumps(pull)
         if "actions/workflows/ci.yml/runs" in joined:
             return '{"total_count": ' + str(self.runs) + ', "workflow_runs": []}'
         raise AssertionError(joined)
@@ -52,10 +56,11 @@ def _recorded(
 
 
 def test_a_head_with_no_run_is_dispatched_once(monkeypatch: pytest.MonkeyPatch) -> None:
-    """No gate run on the head after the grace: ci.yml is dispatched on its branch, once."""
+    """No gate run on the head after the grace: ci.yml is dispatched from the base, once."""
     dispatched, _ = _recorded(monkeypatch, 0)
     assert pr.dispatch_head_gate(7, grace=0.0)
-    assert dispatched == [("workflow", "run", "ci.yml", "--ref", BRANCH)], dispatched
+    sent = ("workflow", "run", "ci.yml", "--ref", BASE, "-f", f"head={HEAD}")
+    assert dispatched == [sent], dispatched
 
 
 def test_a_head_with_a_run_is_not_dispatched(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -69,5 +74,5 @@ def test_the_dispatch_names_the_head_commit(monkeypatch: pytest.MonkeyPatch) -> 
     """The decision reads the pull request's own head and counts runs on that commit."""
     _, reads = _recorded(monkeypatch, 0)
     pr.dispatch_head_gate(7, grace=0.0)
-    assert "pr view 7 --json headRefName,headRefOid" in reads.asked, reads.asked
+    assert "pr view 7 --json headRefName,headRefOid,baseRefName" in reads.asked, reads.asked
     assert any(f"head_sha={HEAD}" in asked for asked in reads.asked), reads.asked

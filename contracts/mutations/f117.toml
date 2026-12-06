@@ -10,3 +10,19 @@ after = '"default_branch": "develop"'
 killers = [
   "tests/test_repo_check.py::test_the_default_branch_is_declared_and_verified",
 ]
+
+# The README loses the plan's status, or stops counting it; a proof refuses each.
+
+[[mutants]]
+id = "status-uncounted"
+file = "scripts/readme_render.py"
+before = '    lines += [f"- {state}: {count}" for state, count in sorted(counts.items())]'
+after = "    lines += []"
+killers = ["tests/test_readme.py::test_the_readme_renders_the_plan_status"]
+
+[[mutants]]
+id = "status-section-unrendered"
+file = "scripts/readme_render.py"
+before = "        *status_section(_observation(root)),"
+after = ""
+killers = ["tests/test_readme.py::test_the_rendered_readme_carries_the_plan_status"]

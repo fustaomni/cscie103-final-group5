@@ -3,8 +3,8 @@
 
 THE EVENT THAT NEVER BECAME A RUN. ci:state read ci.yml registered and active, Actions open
 and operational, and no run for any push or pull_request in any generated repository, while
-the source repository's ran as normal. A workflow_dispatch on the head branch runs that
-branch's own gate, and the check it posts is the one the ruleset requires.
+the source repository's ran as normal. A workflow_dispatch from the base branch runs the base's
+own gate on the head commit, and its mirror posts the status the ruleset requires (D.712).
 
 DECIDE, THEN ACT, THEN OBSERVE, as pr:checks does (D.217). runs.ci_dispatch allows it only
 for a dispatchable gate with no run on the head; success is the gate's run seen on the head,
@@ -55,10 +55,12 @@ class _Pull(Reading):
     number: int
     head_ref_oid: str = Field(alias="headRefOid")
     head_ref_name: str = Field(alias="headRefName")
+    base_ref_name: str = Field(alias="baseRefName")
 
 
 class _GateStep(Reading):
     run: str = ""
+    with_: dict[str, JsonValue] = Field(default_factory=dict, alias="with")
     env: dict[str, str] = Field(default_factory=dict)
 
 
@@ -96,7 +98,7 @@ def _gh(args: list[str]) -> tuple[int, str]:
 
 
 def _pull(gh: Gh) -> _Pull | None:
-    code, out = gh(["pr", "view", "--json", "number,headRefOid,headRefName"])
+    code, out = gh(["pr", "view", "--json", "number,headRefOid,headRefName,baseRefName"])
     try:
         return _Pull.model_validate_json(out) if code == 0 else None
     except ValidationError:
@@ -130,6 +132,46 @@ def _gate_ran(runs: tuple[WorkflowRun, ...] | None) -> bool:
     return any(entry.path == WORKFLOW for entry in runs or ())
 
 
+class _Dispatched(Reading):
+    """GitHub's answer to a dispatch asked to name the run it made (return_run_details)."""
+
+    workflow_run_id: int
+
+
+def _dispatch(base: str, head: str) -> list[str]:
+    """The base branch's own gate, dispatched for the head commit (D.712)."""
+    path = f"repos/{{owner}}/{{repo}}/actions/workflows/{Path(WORKFLOW).name}/dispatches"
+    return [
+        "api",
+        "-X",
+        "POST",
+        path,
+        "-f",
+        f"ref={base}",
+        "-f",
+        f"inputs[head]={head}",
+        "-F",
+        "return_run_details=true",
+    ]
+
+
+def _run_id(code: int, out: str) -> int | None:
+    """The run the dispatch made, or None when GitHub refused it or named none."""
+    try:
+        return _Dispatched.model_validate_json(out).workflow_run_id if code == 0 else None
+    except ValidationError:
+        return None
+
+
+def _dispatched_run(gh: Gh, run_id: int) -> tuple[WorkflowRun, ...]:
+    """The one run the dispatch made, read by its id; empty until GitHub serves it."""
+    code, out = gh(["api", f"repos/{{owner}}/{{repo}}/actions/runs/{run_id}"])
+    try:
+        return (WorkflowRun.model_validate_json(out),) if code == 0 else ()
+    except ValidationError:
+        return ()
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
@@ -160,19 +202,23 @@ def main(
     if decision.action != "proceed":
         code = refusal_code(decision, "dispatch_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), observed))
-    if head is None or branch is None:
+    base = None if pull is None else pull.base_ref_name
+    if head is None or branch is None or base is None:
         reason = "the policy allowed a dispatch with no head to dispatch on"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, "dispatch_unobservable", reason, observed))
-    gh(["workflow", "run", Path(WORKFLOW).name, "--ref", branch])
-    sent = {**observed, "dispatched": branch}
-    for _ in range(OBSERVE_POLLS):
-        sleep(OBSERVE_SECONDS)
-        # GH ACCEPTING IS NOT THE GATE RUNNING: only its run, seen on the head, counts.
-        if _gate_ran(runs_on_head(gh, head)):
-            message = f"{WORKFLOW} now has a run on {head[:12]}"
-            return enforce(announce(COMMAND, decision, "ci_dispatched", message, sent))
-    reason = f"{WORKFLOW} still has no run on {head[:12]}"
+    # FROM THE BASE, FOR THE HEAD (D.712): the run executes the base's own ci.yml, so no head
+    # can edit the job that posts its verdict; GitHub names the run it made.
+    made = _run_id(*gh(_dispatch(base, head)))
+    sent = {**observed, "dispatched": base, "run": made}
+    if made is not None:
+        for _ in range(OBSERVE_POLLS):
+            sleep(OBSERVE_SECONDS)
+            # GH ACCEPTING IS NOT THE GATE RUNNING: only the run it made, seen as ci.yml, counts.
+            if _gate_ran(_dispatched_run(gh, made)):
+                message = f"{WORKFLOW} run {made} gates {head[:12]} from {base}"
+                return enforce(announce(COMMAND, decision, "ci_dispatched", message, sent))
+    reason = f"{WORKFLOW} has no run gating {head[:12]} from {base}"
     stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
     return enforce(announce(COMMAND, stopped, "dispatch_unobserved", reason, sent))
 

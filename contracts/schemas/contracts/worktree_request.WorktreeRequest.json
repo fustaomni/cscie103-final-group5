@@ -1,0 +1,55 @@
+{
+  "ids": [
+    "worktree-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "worktree-request/v1: a worktree asked for, by whom, and for which planned steps.",
+    "properties": {
+      "branch": {
+        "minLength": 1,
+        "title": "Branch",
+        "type": "string"
+      },
+      "contract": {
+        "const": "worktree-request/v1",
+        "default": "worktree-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "done": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Done",
+        "type": "array"
+      },
+      "principal": {
+        "minLength": 1,
+        "title": "Principal",
+        "type": "string"
+      },
+      "purpose": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Purpose",
+        "type": "array"
+      },
+      "slug": {
+        "minLength": 1,
+        "title": "Slug",
+        "type": "string"
+      }
+    },
+    "required": [
+      "slug",
+      "branch",
+      "principal",
+      "purpose"
+    ],
+    "title": "WorktreeRequest",
+    "type": "object"
+  }
+}

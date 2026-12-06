@@ -1,0 +1,35 @@
+# contracts/identities.toml
+# F.12: the pipeline's identities and the only grants each may hold. tests/test_identities.py
+# holds each to what the security matrix and the identity bootstrap really give it.
+contract = "identities/v1"
+
+[[identities]]
+identity = "provisioner"
+kind = "human"
+
+[[identities]]
+identity = "deployer"
+kind = "service_principal"
+bootstrap_group = "deployers"
+grants = [{ object = "catalog", actions = ["USE_CATALOG", "CREATE_SCHEMA"] }]
+
+[[identities]]
+identity = "runtime"
+kind = "service_principal"
+matrix_role = "pipeline-runtime"
+grants = [
+  { object = "volume:raw", actions = ["READ_VOLUME", "WRITE_VOLUME"] },
+  { object = "volume:checkpoints", actions = ["READ_VOLUME", "WRITE_VOLUME"] },
+]
+
+[[identities]]
+identity = "readers"
+kind = "group"
+matrix_role = "team-reader"
+bootstrap_group = "reader_group"
+grants = [
+  { object = "schema:${var.schema}", actions = ["USE_SCHEMA", "SELECT"] },
+  { object = "volume:raw", actions = ["READ_VOLUME"] },
+  { object = "volume:audit", actions = ["READ_VOLUME"] },
+  { object = "catalog", actions = ["USE_CATALOG", "BROWSE"] },
+]

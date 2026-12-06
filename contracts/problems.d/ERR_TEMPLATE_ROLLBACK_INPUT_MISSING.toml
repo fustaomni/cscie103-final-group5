@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPLATE_ROLLBACK_INPUT_MISSING.toml
+code = "ERR_TEMPLATE_ROLLBACK_INPUT_MISSING"
+title = "The rollback request is supplied, never assumed"
+severity = "error"
