@@ -195,9 +195,9 @@ def observe(spec: ApplySpec, root: Path) -> tuple[ApplyRequest, dict[Path, str |
             after = operation.content
         elif isinstance(operation, Delete):
             after = None
-            tracked = inside and _tracked(base, target)
-            # ALREADY APPLIED (D.277): gone from disk yet still in git's index is this very
-            # deletion, made and not yet committed. Twice equals once.
+            tracked = inside and (_tracked(base, target) or _in_head(base, target))
+            # ALREADY APPLIED (D.277, D.725): gone from disk, and from the index too since
+            # D.725, yet still in HEAD is this very deletion, not yet committed. Twice equals once.
             already = current is None and tracked
         else:
             count = 0 if current is None else current.count(operation.anchor)
@@ -246,6 +246,23 @@ def observe(spec: ApplySpec, root: Path) -> tuple[ApplyRequest, dict[Path, str |
     return ApplyRequest(operations=tuple(observed), files=files), staged
 
 
+def _in_head(base: Path, target: Path) -> bool:
+    """The path is in HEAD's tree: a deletion already recorded in the index is still this one."""
+    found = git("cat-file", "-e", f"HEAD:{target.relative_to(base).as_posix()}", cwd=base)
+    return found.returncode == 0
+
+
+def _unindex(gone: list[Path], base: Path) -> str | None:
+    """Each deleted path removed from the index as git rm --cached does, or why not (D.725)."""
+    if not gone:
+        return None
+    paths = [target.relative_to(base).as_posix() for target in gone]
+    removed = git("rm", "--cached", "--quiet", "--ignore-unmatch", "--", *paths, cwd=base)
+    if removed.returncode != 0:
+        return f"index not updated: {removed.stderr.strip() or 'git rm --cached failed'}"
+    return None
+
+
 def _differs(target: Path, text: str | None) -> bool:
     """A deleted file that remains, or a written one whose bytes are not the spec's."""
     if text is None:
@@ -268,8 +285,21 @@ def _prune(target: Path, base: Path) -> None:
         parent = parent.parent
 
 
+def _restore(done: list[Path], before: dict[Path, bytes | None]) -> None:
+    """Each file already changed, put back exactly as it was read (D.206)."""
+    for target in reversed(done):
+        image = before.get(target)
+        if image is not None:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(image)
+        elif target.exists():
+            target.unlink()
+
+
 def _write(staged: dict[Path, str | None], base: Path) -> list[str]:
     """Write every staged file and remove every deleted one, then check each: what differs."""
+    before = {target: target.read_bytes() if target.is_file() else None for target in staged}
+    done: list[Path] = []
     for target, text in staged.items():
         if text is None:
             # ALREADY APPLIED (D.277): a delete re-run finds its file gone, and only that is
@@ -279,6 +309,15 @@ def _write(staged: dict[Path, str | None], base: Path) -> list[str]:
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text, encoding="utf-8")
+        done.append(target)
+    # RECORDED IN THE INDEX AS WELL (D.725): the nix flake and the next commit read the index,
+    # so a deletion left there broke every task in the worktree. If the index refuses, every
+    # file is put back as it was read, the deleted ones too, since done holds every target.
+    gone = [target for target, text in staged.items() if text is None]
+    recorded = _unindex(gone, base)
+    if recorded is not None:
+        _restore(done, before)
+        return [recorded]
     return [str(t) for t, text in staged.items() if _differs(t, text)]
 
 

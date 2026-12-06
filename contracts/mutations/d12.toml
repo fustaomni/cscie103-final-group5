@@ -1,0 +1,31 @@
+# contracts/mutations/d12.toml
+# The catalog-level ABAC policy (D.12): each rule of gold/abac.py is reverted, one mutant at a
+# time, and each is killed.
+
+[[mutants]]
+id = "covers-anything"
+file = "src/prosumers_pipeline/gold/abac.py"
+before = '        return all(tags.get(key) == value for key, value in self.when)'
+after = '        return True'
+killers = ["tests/test_abac_policy.py::test_a_county_scoped_table_no_policy_covers_is_refused"]
+
+[[mutants]]
+id = "scoped-tables-skipped"
+file = "src/prosumers_pipeline/gold/abac.py"
+before = '            if tags.get(SCOPED_KEY) == SCOPED and not any(one.covers(tags) for one in held)'
+after = '            if False'
+killers = ["tests/test_abac_policy.py::test_a_county_scoped_table_no_policy_covers_is_refused"]
+
+[[mutants]]
+id = "run-as-not-exempt"
+file = "src/prosumers_pipeline/gold/abac.py"
+before = '        f"TO {readers} EXCEPT {_identifier(run_as)} "'
+after = '        f"TO {readers} "'
+killers = ["tests/test_abac_policy.py::test_the_policy_filters_the_readers_on_county_with_the_run_as_identity_exempt"]
+
+[[mutants]]
+id = "second-filter-accepted"
+file = "src/prosumers_pipeline/gold/abac.py"
+before = '        if one.function != FILTER_FUNCTION or one.column != FILTER_COLUMN:'
+after = '        if False:'
+killers = ["tests/test_abac_policy.py::test_a_second_filter_or_an_unreadable_declaration_is_refused"]

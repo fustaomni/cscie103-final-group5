@@ -11,6 +11,6 @@ killers = ["tests/test_run_gateway.py::test_a_dispatched_read_only_task_takes_no
 [[mutants]]
 id = "dispatcher-own-lock"
 file = "scripts/run_task.py"
-before = '    key = task if inner is None else " ".join((task, *arguments[: DISPATCH[task] + 1]))'
-after = "    key = task"
+before = '        return " ".join((task, *arguments[: DISPATCH[task] + 1]))'
+after = "        return task"
 killers = ["tests/test_run_gateway.py::test_dispatches_of_different_tasks_never_refuse_each_other"]

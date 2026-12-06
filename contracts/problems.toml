@@ -2440,6 +2440,11 @@ title = "The settings observation is supplied, never assumed"
 severity = "error"
 
 [[problems]]
+code = "ERR_REPO_CHECK_PRODUCTION_REFS"
+title = "Production deploys from main alone"
+severity = "error"
+
+[[problems]]
 code = "ERR_REPO_CHECK_SETTING_DIFFERS"
 title = "Every merge setting GitHub shows is the declared value"
 severity = "error"

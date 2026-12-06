@@ -1,0 +1,10 @@
+# contracts/mutations/f125.toml
+# The bundle never deploys into a schema it did not create (F.125, proven by F.141): the foreign
+# schema match is emptied out of runs.environment_portability, and the refusal proof notices.
+
+[[mutants]]
+id = "foreign-schema-unmatched"
+file = "policies/runs/environment_portability/environment_portability.rego"
+before = "\tname in input.environment_portability.foreign_schemas"
+after = "\tname in []"
+killers = ["tests/test_environment_portability_gate.py::test_a_target_schema_owned_outside_the_bundle_is_refused"]

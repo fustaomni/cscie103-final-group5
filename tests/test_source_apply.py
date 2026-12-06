@@ -268,3 +268,31 @@ def test_a_delete_keeps_a_directory_that_still_holds_files(tmp_path: Path) -> No
     assert _apply(tmp_path, repo, _op("delete", "pkg/deep/gone.py"), version="v2") == 0
     assert not (repo / "pkg" / "deep").exists()
     assert (repo / "pkg" / "stay.py").read_text(encoding="utf-8") == "s = 1\n"
+
+
+def test_a_delete_is_recorded_in_the_index(tmp_path: Path) -> None:
+    """D.725: a deletion is in the index too, so no reader of the index meets the file again."""
+    repo = _tracked(tmp_path, {"pkg/old.py": "z = 2\n", "pkg/kept.py": "k = 1\n"})
+    assert _apply(tmp_path, repo, _op("delete", "pkg/old.py"), version="v2") == 0
+    listed = git("ls-files", cwd=repo).stdout.split()
+    assert listed == ["pkg/kept.py"], listed
+    staged = git("diff", "--cached", "--name-status", cwd=repo).stdout.split()
+    assert staged == ["D", "pkg/old.py"], staged
+
+
+def test_a_delete_the_index_refuses_is_put_back(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.725: the index refusing after the file is gone puts it back: all or nothing.
+
+    THE FAULT IS INJECTED AT THE INDEX STEP ITSELF: a held index.lock stopped the apply before
+    anything was deleted, so the restore it meant to prove never ran.
+    """
+    import source_apply
+
+    repo = _tracked(tmp_path, {"pkg/old.py": "z = 2\n", "pkg/kept.py": "k = 1\n"})
+    monkeypatch.setattr(source_apply, "_unindex", lambda gone, base: "index not updated: held")
+    assert _apply(tmp_path, repo, _op("delete", "pkg/old.py"), version="v2") != 0
+    assert (repo / "pkg" / "old.py").read_text(encoding="utf-8") == "z = 2\n"
+    listed = git("ls-files", cwd=repo).stdout.split()
+    assert listed == ["pkg/kept.py", "pkg/old.py"], listed

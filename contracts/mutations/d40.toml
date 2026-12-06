@@ -1,0 +1,17 @@
+# contracts/mutations/d40.toml
+# SEC-009 is proven where the run executes (D.40): its mutants let a refused declaration pass,
+# or let one the run cannot read pass unjudged.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/query_commitment_run.py"
+before = 'if decision.action != "proceed":'
+after = "if False:"
+killers = ["tests/test_sec_009_run.py::test_a_run_breaking_sec_009_is_refused"]
+
+[[mutants]]
+id = "unobserved-passed"
+file = "scripts/query_commitment_run.py"
+before = 'return _unjudged(f"the commitment declaration cannot be read on {target}: {failure}")'
+after = "return 0"
+killers = ["tests/test_sec_009_run.py::test_a_run_whose_declaration_cannot_be_observed_fails_closed"]

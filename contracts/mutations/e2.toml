@@ -1,0 +1,31 @@
+# contracts/mutations/e2.toml
+# Basic features are read as of the forecast's cutoff block (E.2): each mutant reads past the
+# cutoff, keeps the oldest block instead of the newest, or lets a disagreeing key through, and a
+# features proof notices.
+
+[[mutants]]
+id = "cutoff-ignored"
+file = "src/prosumers_pipeline/features/as_of.py"
+before = "    eligible = typed.where(fn.col(BLOCK) <= fn.lit(cutoff))"
+after = "    eligible = typed.where(fn.col(BLOCK) >= fn.lit(0))"
+killers = [
+  "tests/test_features.py::test_every_feature_is_known_at_its_forecast_time",
+]
+
+[[mutants]]
+id = "oldest-block-wins"
+file = "src/prosumers_pipeline/features/as_of.py"
+before = "fn.max(BLOCK).over("
+after = "fn.min(BLOCK).over("
+killers = [
+  "tests/test_features.py::test_every_feature_is_known_at_its_forecast_time",
+]
+
+[[mutants]]
+id = "conflict-picked"
+file = "src/prosumers_pipeline/features/as_of.py"
+before = "    if not disagreeing.isEmpty():"
+after = "    if False:"
+killers = [
+  "tests/test_features.py::test_a_key_that_disagrees_within_its_newest_block_is_refused",
+]

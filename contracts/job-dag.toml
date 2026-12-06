@@ -77,7 +77,13 @@ reads = ["report_published", "probe_results"]
 writes = ["reconciliation"]
 
 [[tasks]]
-task = "refresh"
+task = "gold_energy_price"
 upstream = ["reconcile"]
+reads = ["gold"]
+writes = ["gold_energy_price_hourly"]
+
+[[tasks]]
+task = "refresh"
+upstream = ["gold_energy_price"]
 reads = ["report_published"]
 writes = []
