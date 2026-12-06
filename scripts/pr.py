@@ -73,7 +73,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import (
     ConfigDict,
@@ -1055,17 +1055,38 @@ def merge_when_green(number: int | None = None) -> MergeResult | None:
     return result
 
 
-def head_message() -> tuple[str, str]:
-    """The head commit's subject and body, which name the pull request (D.236).
+# THE BASE A PULL REQUEST TARGETS, as git names the fetched copy of it (F.143).
+BASE = "origin/develop"
+_AHEAD: TypeAdapter[int] = TypeAdapter(Annotated[int, Field(ge=0)])
 
-    Every branch has a head commit, merge or not; gh pr create --fill reads non-merge commits
-    only, so a back-merge branch, whose new commits are all merges, gave it nothing to read.
+
+def commits_ahead() -> int:
+    """How many commits HEAD holds that BASE lacks; a count git cannot give is raised (F.143)."""
+    counted = git("rev-list", "--count", f"{BASE}..HEAD", cwd=ROOT)
+    if counted.returncode != 0:
+        raise SystemExit(f"could not count the commits ahead of {BASE}: {counted.stderr.strip()}")
+    try:
+        return _AHEAD.validate_strings(counted.stdout.strip())
+    except ValidationError as unread:
+        raise SystemExit(f"git gave no commit count ahead of {BASE}: {unread}") from unread
+
+
+def head_message() -> tuple[str, str]:
+    """The subject and body that name a new pull request (D.236, F.143).
+
+    Read from the branch's own commits, the range BASE..HEAD: its newest commit that is not a
+    merge, else its newest commit. gh pr create --fill reads non-merge commits only, so a
+    back-merge branch had nothing to read; HEAD alone named a branch with nothing ahead after
+    the last commit develop brought in.
     """
-    shown = git("log", "-1", "--format=%s%n%b", cwd=ROOT)
-    if shown.returncode != 0:
-        raise SystemExit(f"could not read the head commit: {shown.stderr.strip()}")
-    subject, _, body = shown.stdout.partition("\n")
-    return subject.strip(), body.strip()
+    for merges in (("--no-merges",), ()):
+        shown = git("log", "-1", *merges, "--format=%s%n%b", f"{BASE}..HEAD", cwd=ROOT)
+        if shown.returncode != 0:
+            raise SystemExit(f"could not read the branch's commits: {shown.stderr.strip()}")
+        if shown.stdout.strip():
+            subject, _, body = shown.stdout.partition("\n")
+            return subject.strip(), body.strip()
+    raise SystemExit(f"no commit of this branch is ahead of {BASE} to name the pull request")
 
 
 # A NULL PACKET EVERY 30 SECONDS, GIVING UP AFTER FOUR UNANSWERED (D.112): git push opens its ssh
@@ -1099,6 +1120,20 @@ def main() -> int:
 
     # GATED, LEASED, READ BACK (D.173, D.174): the snapshot is gated before anything connects,
     # and the push skips the pre-push hook only under a live exemption in contracts/exemptions.
+    # NOTHING AHEAD, NOTHING TO GATE (F.143): a branch holding no commit develop lacks has no
+    # pull request to open, so it is refused before the gate spends minutes on it.
+    if not commits_ahead():
+        nothing = CommandOutcome.model_validate(
+            {
+                "command": "pr",
+                "outcome": "refused",
+                "code": "nothing_ahead",
+                "message": f"{branch} holds no commit that {BASE} lacks; nothing to publish",
+                "data": {"branch": branch, "base": BASE},
+            }
+        )
+        print(nothing.model_dump_json(indent=2))
+        return nothing.exit_code
     print(f"gating a snapshot of {branch}, then publishing it", file=sys.stderr)
     published = _publish(ROOT, branch, extra_env=_push_env())
     if published.outcome != "succeeded":
@@ -1134,8 +1169,8 @@ def main() -> int:
     if existing:
         print(f"reusing open PR #{existing}")
     else:
-        # FROM THE HEAD COMMIT, NEVER --fill (D.236): --fill reads non-merge commits only,
-        # so a back-merge branch, all merges, had nothing to name its pull request from.
+        # FROM THE BRANCH'S OWN COMMITS, NEVER --fill (D.236, F.143): --fill reads non-merge
+        # commits only, and HEAD alone can be a commit develop brought in.
         title, body = head_message()
         gh("pr", "create", "--base", "develop", "--head", branch, "--title", title, "--body", body)
 
