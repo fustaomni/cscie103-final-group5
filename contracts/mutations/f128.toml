@@ -176,3 +176,10 @@ file = "scripts/load_bearing_tally.py"
 before = "        raise RuntimeError(f\"cannot find where HEAD left {REF}: {start.stderr.strip()}\")"
 after = "        return ()"
 killers = ["tests/test_load_bearing_tally.py::test_a_range_the_tally_cannot_find_fails_closed"]
+
+[[mutants]]
+id = "changed-run-uncounted"
+file = "scripts/load_bearing_tally.py"
+before = "    ran = len(observed.changed)"
+after = "    ran = 0"
+killers = ["tests/test_load_bearing_tally.py::test_a_changed_mutation_spec_is_run_by_the_gate"]

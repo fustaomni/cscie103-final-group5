@@ -428,6 +428,7 @@ def test_a_changed_mutation_spec_is_run_by_the_gate(
     )
     said = str(json.loads(capsys.readouterr().out or "{}").get("message", ""))
     assert code == 0, said
+    assert said.endswith("; 1 changed mutation spec(s) run and killed"), said
 
 
 def test_a_range_the_tally_cannot_find_fails_closed(

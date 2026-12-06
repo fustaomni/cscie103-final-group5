@@ -369,11 +369,12 @@ def main(
         code = refusal_code(decision, "load_bearing_tally_refused")
         return enforce(announce(COMMAND, decision, code, why, {}))
     total = len(observed.obligations)
+    ran = len(observed.changed)
     message = (
         f"{observed.done} of {total} obligations are decided done by plan:status; "
-        f"{observed.checked} meet checks 1-5"
+        f"{observed.checked} meet checks 1-5; {ran} changed mutation spec(s) run and killed"
     )
-    tally = {"done": observed.done, "checked": observed.checked, "total": total}
+    tally = {"done": observed.done, "checked": observed.checked, "total": total, "changed": ran}
     return enforce(announce(COMMAND, decision, "load_bearing_tally_kept", message, tally))
 
 
