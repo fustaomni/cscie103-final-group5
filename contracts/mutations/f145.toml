@@ -1,0 +1,16 @@
+# contracts/mutations/f145.toml
+# F.145: each mutant lets a check pass over records that hold no pair; its proof refuses each.
+
+[[mutants]]
+id = "run-passes-nothing"
+file = "scripts/idempotency_run.py"
+before = "    if not observed.pairs:"
+after = "    if False:"
+killers = ["tests/test_int_002_run.py::test_a_run_whose_records_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "release-passes-nothing"
+file = "scripts/idempotency_rel.py"
+before = "    if not observed.pairs:"
+after = "    if False:"
+killers = ["tests/test_int_002_rel.py::test_a_release_with_no_run_record_fails_closed"]
