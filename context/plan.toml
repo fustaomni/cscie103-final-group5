@@ -4189,21 +4189,6 @@ done_when = [
   { kind = "proof", test = "tests/test_coding_plan.py::test_every_live_step_is_decided_by_a_proof_or_a_task" },
 ]
 [[steps]]
-id = "F.131"
-title = "The hub's plan-first worktree gate and D.712 are ported into the project, so a worktree is cut only for a branch a plan step names (runs.worktree_request) and every gate dispatch runs the base branch's own ci.yml for the head commit, whose mirror posts the quality gate status only when the workflow it ran is the base's (D.712): a branch can no longer weaken ci.yml and have its own dispatch satisfy the required status on develop and main (owner data-engineer-platform, backup data-engineer-ingestion)"
-thread = "F"
-depends_on = []
-branch = "feature/template-sync"
-done_when = [
-  { kind = "path", path = "policies/runs/worktree_request/worktree_request.rego" },
-  { kind = "path", path = "contracts/mutations/d712.toml" },
-  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_whose_workflow_differs_from_the_base_posts_no_success" },
-  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict" },
-  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates" },
-  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_the_verdict_is_posted_only_for_a_dispatch" },
-  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_only_the_mirror_job_may_write_statuses" },
-]
-[[steps]]
 id = "F.128"
 title = "Checks 1-5 are load-bearing for every obligation on develop and main: load-bearing:tally is a declared task, and for each obligation contracts/obligation-plan.toml maps it observes its proofs, the tests in tests/test_<contract>_<stage>.py and every test its steps' done_when links that exists, and its steps' mutation specs: a fails-closed test, mutants whose every killer is a test that exists (a spec not yet written is a check not met), the enforcement point of each mutated file, the package of a mutated policy, or the policy a mutated script asks, which it declares in a POLICY-prefixed constant or its ENTRYPOINT or which the gate module whose judge, POLICY-prefixed constant or ENTRYPOINT it imports declares, read from syntax trees and never from a mention, declared in contracts/enforcement-points.toml, a run-in-CI proof (PRE) or proofs CI's test gate does not skip (RUN, REL), and a canary; runs.load_bearing_tally refuses, inside the quality gate the develop and main rulesets require, an obligation that is done or whose proofs are on the branch and fails any check, a pull request that changes a mutation spec has that spec run by the gate, and evidence the tally cannot read fails closed; F.128 merges only once every obligation passes, so the gate turns on with nothing suppressed (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
@@ -4320,12 +4305,41 @@ done_when = [
   { kind = "proof", test = "tests/test_mutation_check_markers.py::test_a_marked_killer_that_fails_is_reported_as_failing" },
 ]
 [[steps]]
+id = "F.138"
+title = "Every pytest marker the default run deselects has a gate that runs it: spark-marked proofs run in a test:spark task the quality gate reaches, so no proof named in a done_when exists without executing before a release (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/spark-gate"
+done_when = [
+  { kind = "proof", test = "tests/test_gate_markers.py::test_every_deselected_marker_runs_in_a_gate" },
+  { kind = "proof", test = "tests/test_gate_markers.py::test_a_marker_no_gate_runs_is_refused" },
+]
+[[steps]]
 id = "F.140"
 title = "uv.lock holds no dependency a published advisory affects: filelock moves off 4.2.4, which 30 advisories published up to 2026-12-04 affect (fixed from 4.2.12), by a targeted upgrade of that package alone, so check:deps passes and every pull request and release reaches the gate again (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/deps-filelock"
 done_when = [
   { kind = "proof", test = "tests/test_deps_floor.py::test_filelock_is_locked_at_or_above_its_advisory_fix" },
+]
+[[steps]]
+id = "F.136"
+title = "source:apply records each delete in the index as well as on disk, as the platform template's D.725 does: a deleted tracked file leaves the index as git rm --cached does, a delete the index refuses puts every changed file back as it was read, and a delete already made is recognised from HEAD; _in_head, _unindex and _restore are the template's lines, and _write keeps this project's return shape until the template's D.206 write path arrives (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/index-delete"
+done_when = [
+  { kind = "path", path = "contracts/mutations/d725.toml" },
+  { kind = "proof", test = "tests/test_source_apply.py::test_a_delete_is_recorded_in_the_index" },
+  { kind = "proof", test = "tests/test_source_apply.py::test_a_delete_the_index_refuses_is_put_back" },
+  { kind = "proof", test = "tests/test_source_apply.py::test_a_delete_run_twice_is_already_applied" },
+]
+[[steps]]
+id = "F.141"
+title = "F.125's foreign-schema guard is proven load-bearing: contracts/mutations/f125.toml takes the guard's match out of runs.environment_portability and the proof that a target schema owned outside the bundle is refused fails, so the last unproven release gate turns red when removed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/foreign-schemas-proof"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f125.toml" },
+  { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_target_schema_owned_outside_the_bundle_is_refused" },
 ]
 [[steps]]
 id = "F.139"
@@ -4347,15 +4361,6 @@ done_when = [
   { kind = "proof", test = "tests/test_deploy_workflow.py::test_the_deploy_holds_only_contents_read" },
 ]
 [[steps]]
-id = "F.141"
-title = "F.125's foreign-schema guard is proven load-bearing: contracts/mutations/f125.toml takes the guard's match out of runs.environment_portability and the proof that a target schema owned outside the bundle is refused fails, so the last unproven release gate turns red when removed (owner data-engineer-platform, backup data-engineer-ingestion)"
-thread = "F"
-branch = "feature/foreign-schemas-proof"
-done_when = [
-  { kind = "path", path = "contracts/mutations/f125.toml" },
-  { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_target_schema_owned_outside_the_bundle_is_refused" },
-]
-[[steps]]
 id = "A.32"
 title = "Every owner and backup a contract names is a declared role, never a person: contracts/skeleton-acceptance.toml and contracts/smoke-test.toml name roles from contracts/roles.toml, contracts/schemas/silver.toml credits its DDL to a role, and a proof refuses any holder that is not a declared role (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "A"
@@ -4363,6 +4368,16 @@ branch = "feature/skeleton-owner-roles"
 done_when = [
   { kind = "path", path = "contracts/mutations/a32.toml" },
   { kind = "proof", test = "tests/test_owners_are_roles.py::test_every_owner_and_backup_is_a_declared_role" },
+]
+[[steps]]
+id = "F.145"
+title = "The INT-002 run check and release check refuse two-run records that hold no pair: an empty record set is evidence of nothing, so idempotency:run and idempotency:release fail closed on it as they do on an unreadable file, and their passing proofs run over a record that holds INT-002 instead of the empty committed file (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/empty-evidence"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f145.toml" },
+  { kind = "proof", test = "tests/test_int_002_run.py::test_a_run_whose_records_cannot_be_observed_fails_closed" },
+  { kind = "proof", test = "tests/test_int_002_rel.py::test_a_release_with_no_run_record_fails_closed" },
 ]
 [[steps]]
 id = "F.143"
@@ -4399,17 +4414,6 @@ done_when = [
   { kind = "proof", test = "tests/test_codebase_rules.py::test_a_rules_file_that_cannot_be_read_fails_closed" },
 ]
 [[steps]]
-id = "F.136"
-title = "source:apply records each delete in the index as well as on disk, as the platform template's D.725 does: a deleted tracked file leaves the index as git rm --cached does, a delete the index refuses puts every changed file back as it was read, and a delete already made is recognised from HEAD; _in_head, _unindex and _restore are the template's lines, and _write keeps this project's return shape until the template's D.206 write path arrives (owner data-engineer-platform, backup data-engineer-ingestion)"
-thread = "F"
-branch = "feature/index-delete"
-done_when = [
-  { kind = "path", path = "contracts/mutations/d725.toml" },
-  { kind = "proof", test = "tests/test_source_apply.py::test_a_delete_is_recorded_in_the_index" },
-  { kind = "proof", test = "tests/test_source_apply.py::test_a_delete_the_index_refuses_is_put_back" },
-  { kind = "proof", test = "tests/test_source_apply.py::test_a_delete_run_twice_is_already_applied" },
-]
-[[steps]]
 id = "F.146"
 title = "branches:prune never proposes an origin branch whose local branch a worktree holds: a lane's remote claim is in use while its worktree exists, merged into develop or not, so only the local inventory's unheld branches may take their remote copy with them, and a --yes run can no longer delete the published branch of an active lane (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
@@ -4419,14 +4423,13 @@ done_when = [
   { kind = "proof", test = "tests/test_branches_prune.py::test_a_remote_branch_a_worktree_holds_is_never_proposed" },
 ]
 [[steps]]
-id = "F.145"
-title = "The INT-002 run check and release check refuse two-run records that hold no pair: an empty record set is evidence of nothing, so idempotency:run and idempotency:release fail closed on it as they do on an unreadable file, and their passing proofs run over a record that holds INT-002 instead of the empty committed file (owner data-engineer-platform, backup data-engineer-ingestion)"
-thread = "F"
-branch = "feature/empty-evidence"
+id = "B.109"
+title = "ops_expected_coverage is the frozen expected-coverage profile COV-001 declares: built once from the training period's silver train, one effective-dated row per (county, is_business, product_type, is_consumption) unit with valid_from, valid_to and profile_version, only ever appended or closed with valid_to, so rebuilding it changes no row and a past day's expected count is read from it, never from the day checked (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "B"
+branch = "feature/expected-coverage-profile"
 done_when = [
-  { kind = "path", path = "contracts/mutations/f145.toml" },
-  { kind = "proof", test = "tests/test_int_002_run.py::test_a_run_whose_records_cannot_be_observed_fails_closed" },
-  { kind = "proof", test = "tests/test_int_002_rel.py::test_a_release_with_no_run_record_fails_closed" },
+  { kind = "proof", test = "tests/test_expected_coverage_profile.py::test_the_profile_is_built_once_and_a_rebuild_changes_no_row" },
+  { kind = "proof", test = "tests/test_expected_coverage_profile.py::test_a_unit_is_closed_with_valid_to_never_updated_in_place" },
 ]
 [[steps]]
 id = "F.147"
@@ -4440,22 +4443,31 @@ done_when = [
   { kind = "proof", test = "tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update" },
 ]
 [[steps]]
-id = "B.109"
-title = "ops_expected_coverage is the frozen expected-coverage profile COV-001 declares: built once from the training period's silver train, one effective-dated row per (county, is_business, product_type, is_consumption) unit with valid_from, valid_to and profile_version, only ever appended or closed with valid_to, so rebuilding it changes no row and a past day's expected count is read from it, never from the day checked (owner data-engineer-ingestion, backup data-engineer-platform)"
-thread = "B"
-branch = "feature/expected-coverage-profile"
+id = "F.152"
+title = "The obligation mapping is checked both ways against one reading of the plan: runs.obligation_plan refuses a plan step whose title names a load-bearing obligation the mapping does not map to it (ERR_OBLIGATION_PLAN_UNTRACED), and obligation_plan and load_bearing_tally read the plan only through plan_files.read_plan as project-plan/v1 (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/obligation-link"
+depends_on = ["F.27"]
 done_when = [
-  { kind = "proof", test = "tests/test_expected_coverage_profile.py::test_the_profile_is_built_once_and_a_rebuild_changes_no_row" },
-  { kind = "proof", test = "tests/test_expected_coverage_profile.py::test_a_unit_is_closed_with_valid_to_never_updated_in_place" },
+  { kind = "proof", test = "tests/test_obligation_plan.py::test_a_step_naming_an_obligation_the_mapping_omits_is_refused" },
+  { kind = "proof", test = "tests/test_obligation_plan.py::test_every_committed_obligation_is_planned" },
+  { kind = "path", path = "contracts/problems.d/ERR_OBLIGATION_PLAN_UNTRACED.toml" },
+  { kind = "path", path = "contracts/mutations/f152.toml" },
 ]
 [[steps]]
-id = "F.138"
-title = "Every pytest marker the default run deselects has a gate that runs it: spark-marked proofs run in a test:spark task the quality gate reaches, so no proof named in a done_when exists without executing before a release (owner data-engineer-platform, backup data-engineer-ingestion)"
+id = "F.131"
+title = "The hub's plan-first worktree gate and D.712 are ported into the project, so a worktree is cut only for a branch a plan step names (runs.worktree_request) and every gate dispatch runs the base branch's own ci.yml for the head commit, whose mirror posts the quality gate status only when the workflow it ran is the base's (D.712): a branch can no longer weaken ci.yml and have its own dispatch satisfy the required status on develop and main (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
-branch = "feature/spark-gate"
+depends_on = []
+branch = "feature/template-sync"
 done_when = [
-  { kind = "proof", test = "tests/test_gate_markers.py::test_every_deselected_marker_runs_in_a_gate" },
-  { kind = "proof", test = "tests/test_gate_markers.py::test_a_marker_no_gate_runs_is_refused" },
+  { kind = "path", path = "policies/runs/worktree_request/worktree_request.rego" },
+  { kind = "path", path = "contracts/mutations/d712.toml" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_whose_workflow_differs_from_the_base_posts_no_success" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_the_verdict_is_posted_only_for_a_dispatch" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_only_the_mirror_job_may_write_statuses" },
 ]
 [[steps]]
 id = "F.149"
