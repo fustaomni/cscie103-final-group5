@@ -42,6 +42,9 @@ def main(tag: str, *, root: Path = ROOT) -> int:
         observed = observe(root)
     except UNOBSERVED as failure:
         return _unjudged(f"the release of {tag} cannot be verified: {failure}")
+    # NOTHING OBSERVED IS NOTHING HELD (F.145): no verdict is kept over records holding no pair.
+    if not observed.pairs:
+        return _unjudged(f"the release of {tag} holds no two-run record: nothing was checked")
     for pair in observed.pairs:
         decision, why = judge(pair)
         if decision.action != "proceed":
