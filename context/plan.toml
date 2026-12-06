@@ -4409,6 +4409,15 @@ done_when = [
   { kind = "proof", test = "tests/test_source_apply.py::test_a_delete_the_index_refuses_is_put_back" },
   { kind = "proof", test = "tests/test_source_apply.py::test_a_delete_run_twice_is_already_applied" },
 ]
+[[steps]]
+id = "F.146"
+title = "branches:prune never proposes an origin branch whose local branch a worktree holds: a lane's remote claim is in use while its worktree exists, merged into develop or not, so only the local inventory's unheld branches may take their remote copy with them, and a --yes run can no longer delete the published branch of an active lane (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/prune-held-remote"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f146.toml" },
+  { kind = "proof", test = "tests/test_branches_prune.py::test_a_remote_branch_a_worktree_holds_is_never_proposed" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
