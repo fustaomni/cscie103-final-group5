@@ -4360,6 +4360,16 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f125.toml" },
   { kind = "proof", test = "tests/test_environment_portability_gate.py::test_a_target_schema_owned_outside_the_bundle_is_refused" },
 ]
+[[steps]]
+id = "F.145"
+title = "The INT-002 run check and release check refuse two-run records that hold no pair: an empty record set is evidence of nothing, so idempotency:run and idempotency:release fail closed on it as they do on an unreadable file, and their passing proofs run over a record that holds INT-002 instead of the empty committed file (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/empty-evidence"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f145.toml" },
+  { kind = "proof", test = "tests/test_int_002_run.py::test_a_run_whose_records_cannot_be_observed_fails_closed" },
+  { kind = "proof", test = "tests/test_int_002_rel.py::test_a_release_with_no_run_record_fails_closed" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
