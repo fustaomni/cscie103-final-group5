@@ -9,6 +9,8 @@ description = "CSCI E-103 coursework: assignments, case studies, final project"
 requires-python = "==3.12.3"
 dependencies = [
     "defusedxml>=0.7.1",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
     "securesystemslib[crypto]>=1.5.1",
     "tomlkit>=0.15.1",
     "unidiff==1.0.1",
@@ -100,6 +102,9 @@ dev = [
   "ipython>=9",
   "pyspark>=4.1,<4.2",
   "delta-spark>=4.1",
+  "sqlalchemy>=2.1.10",
+  "alembic>=1.20.1",
+  "sqlparse>=0.6.1",
 ]
 
 [tool.ruff]
