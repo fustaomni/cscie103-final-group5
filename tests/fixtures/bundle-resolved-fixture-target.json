@@ -254,18 +254,16 @@
             "timeout_seconds": 3600
           },
           {
+            "dashboard_task": {
+              "dashboard_id": "fixture-dashboard"
+            },
             "depends_on": [
               {
                 "task_key": "reconcile"
               }
             ],
-            "environment_key": "pipeline",
             "max_retries": 1,
             "min_retry_interval_millis": 300000,
-            "python_wheel_task": {
-              "entry_point": "refresh",
-              "package_name": "cscie103-final-group5"
-            },
             "task_key": "refresh",
             "timeout_seconds": 3600
           },
@@ -430,6 +428,11 @@
       "default": "cscie103_final_group5",
       "description": "Unity Catalog catalog. NOT created by this bundle - prerequisite.",
       "value": "cscie103_final_group5"
+    },
+    "dashboard_id": {
+      "default": "fixture-dashboard",
+      "description": "The published AI/BI dashboard the daily job's last task refreshes (D.5). A dashboard task needs a dashboard that already exists. NO DEFAULT: each target supplies its own, a placeholder for fixture capture and the real id via BUNDLE_VAR_dashboard_id when deploying.",
+      "value": "fixture-dashboard"
     },
     "environment_version": {
       "default": "5",

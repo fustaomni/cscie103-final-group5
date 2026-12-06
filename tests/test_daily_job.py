@@ -165,7 +165,8 @@ def test_every_task_depends_on_the_one_before_and_names_its_environment() -> Non
         for one in job.environments
         if any(dependency.endswith(".whl") for dependency in one.spec.dependencies)
     }
-    for task in nonempty(tasks):
+    # Every compute task runs on the wheel; the last, a dashboard task, runs none (D.5).
+    for task in nonempty(tasks[:-1]):
         assert task.environment_key in wheels, (task.task_key, sorted(wheels))
 
 
@@ -175,7 +176,8 @@ def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
     bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))["bundle"]
     assert bundle["name"] == project["name"], (bundle["name"], project["name"])
     points = project["entry-points"]["packages"]
-    for task in nonempty(_job().tasks):
+    # Every compute task names a wheel entry point; the last is the dashboard task (D.5).
+    for task in nonempty(_job().tasks[:-1]):
         wheel = task.python_wheel_task
         assert wheel is not None, task.task_key
         assert wheel.package_name == "${bundle.name}", wheel
@@ -212,6 +214,7 @@ class _DashboardTask(Reading):
 
 class _Refresh(Reading):
     task_key: str
+    depends_on: tuple[_Upstream, ...] = ()
     dashboard_task: _DashboardTask | None = None
 
 
@@ -233,5 +236,6 @@ def test_the_dashboard_refresh_is_the_last_task() -> None:
     (job,) = from_document(_RefreshBundle, document).resources.jobs.values()
     last = nonempty(job.tasks)[-1]
     assert last.task_key == "refresh", last
+    assert [one.task_key for one in last.depends_on] == ["reconcile"], last
     assert last.dashboard_task is not None, last
     assert last.dashboard_task.dashboard_id.startswith("${"), last.dashboard_task

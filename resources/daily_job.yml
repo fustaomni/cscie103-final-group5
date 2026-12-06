@@ -184,10 +184,10 @@ resources:
         - task_key: refresh
           depends_on:
             - task_key: reconcile
-          environment_key: pipeline
           timeout_seconds: 3600
           max_retries: 1
           min_retry_interval_millis: 300000
-          python_wheel_task:
-            package_name: ${bundle.name}
-            entry_point: refresh
+          # THE REFRESH IS THE JOB'S LAST TASK (D.5): a dashboard task refreshes the published
+          # dashboard on its own warehouse once reconcile has finished, so it runs no compute.
+          dashboard_task:
+            dashboard_id: ${var.dashboard_id}

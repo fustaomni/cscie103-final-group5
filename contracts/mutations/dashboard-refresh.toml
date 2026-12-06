@@ -1,0 +1,37 @@
+# contracts/mutations/dashboard-refresh.toml
+# D.5: each mutant moves the refresh task off the end of the daily job; the proof refuses each.
+
+[[mutants]]
+id = "refresh-early"
+file = "resources/daily_job.yml"
+before = "        - task_key: refresh\n          depends_on:\n            - task_key: reconcile"
+after = "        - task_key: refresh\n          depends_on:\n            - task_key: probe"
+killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task"]
+
+[[mutants]]
+id = "refresh-unchained"
+file = "resources/daily_job.yml"
+before = "          depends_on:\n            - task_key: reconcile\n"
+after = ""
+killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task"]
+
+[[mutants]]
+id = "refresh-renamed"
+file = "resources/daily_job.yml"
+before = "        - task_key: refresh\n"
+after = "        - task_key: dashboard\n"
+killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task"]
+
+[[mutants]]
+id = "dashboard-id-hardcoded"
+file = "resources/daily_job.yml"
+before = "            dashboard_id: ${var.dashboard_id}"
+after = "            dashboard_id: 0123456789abcdef"
+killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task"]
+
+[[mutants]]
+id = "refresh-is-compute-again"
+file = "resources/daily_job.yml"
+before = "          dashboard_task:\n            dashboard_id: ${var.dashboard_id}"
+after = "          environment_key: pipeline"
+killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task"]
