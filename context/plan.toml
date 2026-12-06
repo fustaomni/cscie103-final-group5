@@ -4371,6 +4371,18 @@ done_when = [
   { kind = "proof", test = "tests/test_lock_per_target.py::test_a_second_refresh_of_the_same_worktree_is_refused" },
   { kind = "proof", test = "tests/test_lock_per_target.py::test_a_task_that_changes_shared_git_metadata_keeps_the_checkout_lock" },
 ]
+[[steps]]
+id = "F.143"
+title = "pr refuses a branch holding no commit that origin/develop lacks before it gates or publishes anything, and names a new pull request from the branch's own commits in that range, its newest non-merge commit first, never from a commit develop brought in (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/pr-nothing-ahead"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f143.toml" },
+  { kind = "proof", test = "tests/test_pr_nothing_ahead.py::test_a_branch_with_nothing_ahead_is_refused_before_the_gate" },
+  { kind = "proof", test = "tests/test_pr_nothing_ahead.py::test_a_count_git_cannot_give_fails_closed" },
+  { kind = "proof", test = "tests/test_pr_nothing_ahead.py::test_the_title_is_the_branchs_own_commit_never_one_develop_brought" },
+  { kind = "proof", test = "tests/test_pr_nothing_ahead.py::test_a_back_merge_branch_is_named_from_its_own_merge" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
