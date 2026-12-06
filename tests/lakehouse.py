@@ -62,6 +62,12 @@ def session() -> SparkSession:
         .config("spark.sql.shuffle.partitions", "1")
         .config("spark.default.parallelism", "1")
         .config("spark.sql.session.timeZone", "UTC")
+        # One JVM runs every spark-marked module in turn (F.138), and local mode's default 1g
+        # heap ran out part-way through. Set before the JVM starts, as the Delta packages are.
+        .config("spark.driver.memory", "4g")
+        # The tables hold a few rows: a broadcast join saves nothing, and its build side is
+        # what failed to fit.
+        .config("spark.sql.autoBroadcastJoinThreshold", "-1")
         # The rows are few and the plans are wide: compiling each plan to Java costs more
         # than running it, and so does re-planning a join whose inputs hold three rows.
         .config("spark.sql.codegen.wholeStage", "false")
