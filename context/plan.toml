@@ -4190,7 +4190,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.131"
-title = "The hub's plan-first worktree gate and D.712 are ported into the project, so a worktree is cut only for a branch a plan step names (runs.worktree_request) and every gate dispatch runs the base branch's own ci.yml for the head commit, whose mirror posts the quality gate status only when the workflow it ran is the base's (D.712): a branch can no longer weaken ci.yml and have its own dispatch satisfy the required status on develop and main"
+title = "The hub's plan-first worktree gate and D.712 are ported into the project, so a worktree is cut only for a branch a plan step names (runs.worktree_request) and every gate dispatch runs the base branch's own ci.yml for the head commit, whose mirror posts the quality gate status only when the workflow it ran is the base's (D.712): a branch can no longer weaken ci.yml and have its own dispatch satisfy the required status on develop and main (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 depends_on = []
 branch = "feature/template-sync"
