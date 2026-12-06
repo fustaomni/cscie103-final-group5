@@ -40,7 +40,8 @@ assistant or vendor attribution, no personal names, no ADRs, and lineage is neve
 
 [[rules]]
 id = "security"
-statement = """No secret value is ever committed, logged or shown. Only the \
-cscie103-final-group5-ci service principal is changed, never another project's. Every resource \
-uses the cscie103-final-group5- prefix. DATABRICKS_CLIENT_SECRET stays at repository level until no \
-workflow uses it, and the three original Databricks OAuth secrets are not deleted."""
+statement = """No secret value is ever committed, logged or shown. Only this project's own CI \
+service principal, the one its identity slots declare, is changed, never another project's. Every \
+resource carries the project's own name prefix from those slots. DATABRICKS_CLIENT_SECRET stays at \
+repository level until no workflow uses it, and the three original Databricks OAuth secrets are not \
+deleted."""
