@@ -4342,6 +4342,15 @@ done_when = [
   { kind = "path", path = "contracts/mutations/a32.toml" },
   { kind = "proof", test = "tests/test_owners_are_roles.py::test_every_owner_and_backup_is_a_declared_role" },
 ]
+[[steps]]
+id = "F.139"
+title = "repo:check reads the production environment back from GitHub and refuses it unless its deployment branch policy is custom and names main alone: protected-branches mode, no policy, or any other branch or tag pattern is refused, and an environment GitHub does not show halts as not visible, never as passing (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/environment-readback"
+done_when = [
+  { kind = "proof", test = "tests/test_repo_check.py::test_the_production_environment_is_main_only_and_verified" },
+  { kind = "proof", test = "tests/test_repo_check.py::test_a_production_environment_open_to_another_branch_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
