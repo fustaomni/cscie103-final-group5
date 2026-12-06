@@ -1,0 +1,16 @@
+# contracts/mutations/e1.toml
+# E.1: the baseline loses its BASELINE tag on the model or on its version; the proof refuses it.
+
+[[mutants]]
+id = "model-untagged"
+file = "src/prosumers_pipeline/baseline.py"
+before = '    registry.create_registered_model(name, tags={TAG: "true"})'
+after = '    registry.create_registered_model(name)'
+killers = ["tests/test_model_registry.py::test_the_baseline_is_registered_and_tagged"]
+
+[[mutants]]
+id = "version-untagged"
+file = "src/prosumers_pipeline/baseline.py"
+before = '    version = registry.create_model_version(name, source, run_id=run_id, tags={TAG: "true"})'
+after = '    version = registry.create_model_version(name, source, run_id=run_id)'
+killers = ["tests/test_model_registry.py::test_the_baseline_is_registered_and_tagged"]
