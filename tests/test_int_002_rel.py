@@ -39,6 +39,7 @@ CHANGED = (
     "row_count = 4\n"
     'content_hash = "sha256:aaa"\n'
 )
+HELD = CHANGED.replace("row_count = 4", "row_count = 3")
 EVIDENCE = VerifyEvidence(
     job="daily_job",
     tag=TAG,
@@ -95,6 +96,7 @@ def test_a_release_holding_int_002_records_its_verdict(
 ) -> None:
     """F.80: a verified release whose two-run records hold INT-002 records all four parts."""
     root = _tree(tmp_path, True)
+    (root / RECORDS).write_text(HELD, encoding="utf-8")
     code, said, _ = _released(root, capsys)
     assert code == 0, said
     kept = root / VERDICTS / TAG / "INT-002-REL.json"
@@ -130,6 +132,18 @@ def test_a_release_whose_run_records_cannot_be_read_fails_closed(
     """F.80: a released tree whose two-run records are not TOML is refused, never passed."""
     root = _tree(tmp_path, True)
     (root / RECORDS).write_text("contract = [\n", encoding="utf-8")
+    code, _, out = _released(root, capsys)
+    assert code != 0, out
+    assert "idempotency_unverified" in out, out
+    assert not (root / VERDICTS / TAG).exists()
+
+
+def test_a_release_with_no_run_record_fails_closed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.145: a verified release whose run records hold no pair is refused, nothing kept."""
+    root = _tree(tmp_path, True)
+    (root / RECORDS).write_text('contract = "run-records/v1"\npairs = []\n', encoding="utf-8")
     code, _, out = _released(root, capsys)
     assert code != 0, out
     assert "idempotency_unverified" in out, out

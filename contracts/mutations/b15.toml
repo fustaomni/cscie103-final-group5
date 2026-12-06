@@ -1,0 +1,16 @@
+# contracts/mutations/b15.toml
+# B.15: either parser loses what the file holds; the parity proof refuses each.
+
+[[mutants]]
+id = "python-values-dropped"
+file = "src/prosumers_pipeline/bronze/__init__.py"
+before = "            values=dict(row),"
+after = "            values={key: '' for key in row},"
+killers = ["tests/test_admission.py::test_python_and_spark_parse_the_fixture_to_identical_records"]
+
+[[mutants]]
+id = "spark-header-read-as-a-row"
+file = "src/prosumers_pipeline/bronze/stream.py"
+before = '    staged = spark.read.option("header", "true").option("inferSchema", "false").csv(path)'
+after = '    staged = spark.read.option("header", "false").option("inferSchema", "false").csv(path)'
+killers = ["tests/test_admission.py::test_python_and_spark_parse_the_fixture_to_identical_records"]

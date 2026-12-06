@@ -37,6 +37,9 @@ CHANGED = (
 )
 
 
+HELD = CHANGED.replace("row_count = 4", "row_count = 3")
+
+
 def _tree(root: Path) -> Path:
     (root / "contracts").mkdir(parents=True)
     shutil.copyfile(ROOT / RECORDS, root / RECORDS)
@@ -53,7 +56,9 @@ def test_a_run_breaking_int_002_is_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """F.54: a run whose second pass changed a row count is refused, for INT-002's reason."""
-    code, said = _ran(_tree(tmp_path / "kept"), capsys)
+    kept = _tree(tmp_path / "kept")
+    (kept / RECORDS).write_text(HELD, encoding="utf-8")
+    code, said = _ran(kept, capsys)
     assert code == 0, said
     broken = _tree(tmp_path / "broken")
     (broken / RECORDS).write_text(CHANGED, encoding="utf-8")
@@ -69,6 +74,7 @@ def test_a_run_breaking_int_002_is_refused(
     [
         pytest.param(None, id="absent"),
         pytest.param("contract = [\n", id="not-toml"),
+        pytest.param('contract = "run-records/v1"\npairs = []\n', id="empty"),
     ],
 )
 def test_a_run_whose_records_cannot_be_observed_fails_closed(
