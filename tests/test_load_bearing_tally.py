@@ -116,7 +116,7 @@ def _repo(
 def _tallied(
     root: Path, states: Mapping[str, str], capsys: pytest.CaptureFixture[str]
 ) -> tuple[int, str]:
-    code = load_bearing_tally.main(root=root, states=lambda _: states)
+    code = load_bearing_tally.main(root=root, states=lambda _: states, changed=lambda _: ())
     said = json.loads(capsys.readouterr().out or "{}").get("message", "")
     return code, str(said)
 
@@ -166,7 +166,7 @@ def test_a_tally_whose_plan_status_cannot_be_read_fails_closed(
     def unreadable(_: Path) -> Mapping[str, str]:
         raise failure
 
-    code = load_bearing_tally.main(root=root, states=unreadable)
+    code = load_bearing_tally.main(root=root, states=unreadable, changed=lambda _: ())
     said = str(json.loads(capsys.readouterr().out or "{}").get("message", ""))
     assert code != 0, said
     assert "cannot be read" in said, said
@@ -402,3 +402,40 @@ def test_the_tally_is_a_declared_task() -> None:
     tasks = tomllib.loads((ROOT / "mise.toml").read_text(encoding="utf-8"))["tasks"]
     run = str(tasks["load-bearing:tally"]["run"])
     assert run.endswith("python scripts/load_bearing_tally.py"), run
+
+
+def test_a_changed_mutation_spec_is_run_by_the_gate(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.128: a changed spec is run, and one its killers do not kill is refused."""
+    root = _repo(tmp_path, {1: "C.10", 2: "C.20"})
+    changed = ("contracts/mutations/c10.toml",)
+    ran: list[str] = []
+
+    def survives(_: Path, spec: str) -> bool:
+        ran.append(spec)
+        return False
+
+    code = load_bearing_tally.main(
+        root=root, states=lambda _: BOTH_DONE, changed=lambda _: changed, kills=survives
+    )
+    said = str(json.loads(capsys.readouterr().out or "{}").get("message", ""))
+    assert code != 0, said
+    assert ran == ["contracts/mutations/c10.toml"], ran
+    assert "the changed mutation spec contracts/mutations/c10.toml is not killed" in said, said
+    code = load_bearing_tally.main(
+        root=root, states=lambda _: BOTH_DONE, changed=lambda _: changed, kills=lambda _, __: True
+    )
+    said = str(json.loads(capsys.readouterr().out or "{}").get("message", ""))
+    assert code == 0, said
+
+
+def test_a_range_the_tally_cannot_find_fails_closed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.128: a range with no merge base to start from is refused, never taken as empty."""
+    root = _repo(tmp_path, {1: "C.10", 2: "C.20"})
+    code = load_bearing_tally.main(root=root, states=lambda _: BOTH_DONE)
+    said = str(json.loads(capsys.readouterr().out or "{}").get("message", ""))
+    assert code != 0, said
+    assert "cannot find where HEAD left origin/develop" in said, said
