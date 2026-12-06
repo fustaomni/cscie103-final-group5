@@ -38,9 +38,9 @@ done_when = [
   { kind = "proof", test = "tests/test_ci_state.py::test_a_repository_workflow_run_on_the_head_proceeds" },
   { kind = "proof", test = "tests/test_ci_state.py::test_no_repository_workflow_run_is_refused_as_a_dropped_trigger" },
   { kind = "proof", test = "tests/test_ci_dispatch.py::test_a_dropped_trigger_is_dispatched_and_its_run_seen" },
-  { kind = "proof", test = "tests/test_ci_mirror.py::test_a_dispatched_gate_posts_its_verdict_as_a_commit_status" },
-  { kind = "proof", test = "tests/test_ci_mirror.py::test_only_a_successful_gate_posts_success" },
-  { kind = "proof", test = "tests/test_ci_mirror.py::test_the_verdict_is_posted_only_for_a_dispatch" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_whose_workflow_differs_from_the_base_posts_no_success" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_the_verdict_is_posted_only_for_a_dispatch" },
 ]
 [[steps]]
 id = "A.3"
@@ -4305,17 +4305,6 @@ done_when = [
   { kind = "proof", test = "tests/test_mutation_check_markers.py::test_a_marked_killer_that_fails_is_reported_as_failing" },
 ]
 [[steps]]
-id = "F.134"
-title = "The gate accepts a dispatched head before any caller requires it: .github/workflows/ci.yml declares an optional head input on workflow_dispatch, checks out inputs.head or the run's own commit, and posts the mirrored verdict to the same commit, so today's pr, which dispatches on the head ref with no input, keeps working, and F.131's dispatch from the base with -f head= is accepted instead of refused with HTTP 422 (owner data-engineer-platform, backup data-engineer-ingestion)"
-thread = "F"
-depends_on = ["F.111"]
-because = { "F.111" = "the pr dispatch of the gate whose input the workflow now accepts" }
-branch = "feature/ci-dispatch-head-input"
-done_when = [
-  { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_accepts_a_dispatched_head_without_requiring_it" },
-  { kind = "proof", test = "tests/test_ci_dispatch_input.py::test_the_gate_checks_out_and_reports_the_dispatched_head_or_its_own_commit" },
-]
-[[steps]]
 id = "F.138"
 title = "Every pytest marker the default run deselects has a gate that runs it: spark-marked proofs run in a test:spark task the quality gate reaches, so no proof named in a done_when exists without executing before a release (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
@@ -4464,6 +4453,32 @@ done_when = [
   { kind = "proof", test = "tests/test_obligation_plan.py::test_every_committed_obligation_is_planned" },
   { kind = "path", path = "contracts/problems.d/ERR_OBLIGATION_PLAN_UNTRACED.toml" },
   { kind = "path", path = "contracts/mutations/f152.toml" },
+]
+[[steps]]
+id = "F.131"
+title = "The hub's plan-first worktree gate and D.712 are ported into the project, so a worktree is cut only for a branch a plan step names (runs.worktree_request) and every gate dispatch runs the base branch's own ci.yml for the head commit, whose mirror posts the quality gate status only when the workflow it ran is the base's (D.712): a branch can no longer weaken ci.yml and have its own dispatch satisfy the required status on develop and main (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = []
+branch = "feature/template-sync"
+done_when = [
+  { kind = "path", path = "policies/runs/worktree_request/worktree_request.rego" },
+  { kind = "path", path = "contracts/mutations/d712.toml" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_whose_workflow_differs_from_the_base_posts_no_success" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_the_verdict_is_posted_only_for_a_dispatch" },
+  { kind = "proof", test = "tests/test_ci_mirror_dispatch.py::test_only_the_mirror_job_may_write_statuses" },
+]
+[[steps]]
+id = "F.149"
+title = "worktree:add adopts an unpublished local branch instead of refusing it: a branch origin does not hold is checked out as it stands by git worktree add <path> <branch>, a base for it is refused, and the claim after setup publishes it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/worktree-adopt"
+depends_on = ["F.144"]
+done_when = [
+  { kind = "proof", test = "tests/test_worktree_claim.py::test_an_unpublished_local_branch_is_adopted_not_recut" },
+  { kind = "proof", test = "tests/test_worktree_claim.py::test_an_adopted_branch_refuses_a_base" },
+  { kind = "path", path = "contracts/mutations/f149.toml" },
 ]
 [[decisions]]
 id = "X.1"
@@ -4701,3 +4716,8 @@ id = "D.1"
 title = "Two account groups exist, harju_readers and other_counties_readers, with GRANTs, proven by the same query from two non-admin users returning disjoint rows that sum to the job total (owner bi-analyst, backup data-architect, due Sun Nov 22)"
 state = "superseded"
 reason = "Superseded: the two reader groups are declared and judged as code by SEC-001's and SEC-004's obligations (D.14, D.15, D.31, D.33); proving them with two real people is a person's action (F.126)"
+[[decisions]]
+id = "F.134"
+title = "The gate accepts a dispatched head before any caller requires it: .github/workflows/ci.yml declares an optional head input on workflow_dispatch, checks out inputs.head or the run's own commit, and posts the mirrored verdict to the same commit, so today's pr, which dispatches on the head ref with no input, keeps working, and F.131's dispatch from the base with -f head= is accepted instead of refused with HTTP 422 (owner data-engineer-platform, backup data-engineer-ingestion)"
+state = "superseded"
+reason = "Superseded by F.131: F.134's optional head existed only until a caller required it, and F.131 is that caller; it dispatches every gate from the base with -f head= and makes the head mandatory. F.134's two proofs and three mutants are retired in contracts/test-exceptions.toml, and test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates holds the property under F.131"
