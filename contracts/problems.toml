@@ -3380,31 +3380,6 @@ title = "Every state a dispatch depends on was read"
 severity = "error"
 
 [[problems]]
-code = "ERR_WORKTREE_REQUEST_INPUT_MISSING"
-title = "The worktree request must be observed"
-severity = "error"
-
-[[problems]]
-code = "ERR_WORKTREE_REQUEST_SLUG"
-title = "A worktree slug is lowercase kebab-case"
-severity = "error"
-
-[[problems]]
-code = "ERR_WORKTREE_REQUEST_UNPLANNED"
-title = "A worktree serves a planned step"
-severity = "error"
-
-[[problems]]
-code = "ERR_WORKTREE_REQUEST_PRINCIPAL_MISSING"
-title = "A worktree request names who asked"
-severity = "error"
-
-[[problems]]
-code = "ERR_WORKTREE_REQUEST_DONE"
-title = "A worktree serves a step not yet done"
-severity = "error"
-
-[[problems]]
 code = "ERR_WORKSPACE_MEMBERS_INPUT_MISSING"
 title = "The workspace:members request is present"
 severity = "error"
