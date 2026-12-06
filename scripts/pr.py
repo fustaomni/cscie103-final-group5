@@ -1055,7 +1055,7 @@ def merge_when_green(number: int | None = None) -> MergeResult | None:
 
 # THE BASE A PULL REQUEST TARGETS, as git names the fetched copy of it (F.143).
 BASE = "origin/develop"
-_AHEAD = TypeAdapter(Annotated[int, Field(ge=0)])
+_AHEAD: TypeAdapter[int] = TypeAdapter(Annotated[int, Field(ge=0)])
 
 
 def commits_ahead() -> int:
