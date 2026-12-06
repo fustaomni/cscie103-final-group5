@@ -4,14 +4,14 @@
 [[mutants]]
 id = "refresh-early"
 file = "resources/daily_job.yml"
-before = "        - task_key: refresh\n          depends_on:\n            - task_key: reconcile"
+before = "        - task_key: refresh\n          depends_on:\n            - task_key: gold_energy_price"
 after = "        - task_key: refresh\n          depends_on:\n            - task_key: probe"
 killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task"]
 
 [[mutants]]
 id = "refresh-unchained"
 file = "resources/daily_job.yml"
-before = "          depends_on:\n            - task_key: reconcile\n"
+before = "          depends_on:\n            - task_key: gold_energy_price\n"
 after = ""
 killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task"]
 

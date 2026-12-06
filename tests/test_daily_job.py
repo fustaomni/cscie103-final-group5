@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 
 from contract_base import Reading, from_document
+from job_dag import DAG, JobDag
 from nonvacuous import nonempty
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -238,6 +239,8 @@ def test_the_dashboard_refresh_is_the_last_task() -> None:
     (job,) = from_document(_RefreshBundle, document).resources.jobs.values()
     last = nonempty(job.tasks)[-1]
     assert last.task_key == "refresh", last
-    assert [one.task_key for one in last.depends_on] == ["reconcile"], last
+    declared = from_document(JobDag, tomllib.loads((ROOT / DAG).read_text(encoding="utf-8")))
+    (refresh,) = (one for one in nonempty(declared.tasks) if one.task == last.task_key)
+    assert [one.task_key for one in last.depends_on] == list(refresh.upstream), last
     assert last.dashboard_task is not None, last
     assert last.dashboard_task.dashboard_id.startswith("${"), last.dashboard_task
