@@ -10,15 +10,14 @@ table, selects *, drops a parameter or hides the batch or the model is refused b
 from __future__ import annotations
 
 import re
-import tomllib
 from pathlib import Path
 
+from dashboard_datasets import observe
 from nonvacuous import nonempty
 from prosumers_pipeline.gold.report import REPORT_COLUMNS
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = ROOT / "src" / "prosumers_pipeline" / "dashboard" / "queries"
-CONTRACT = ROOT / "contracts" / "dashboard-datasets.toml"
 ITEM = re.compile(r"^(?P<column>[a-z_]+)(?:\s+as\s+(?P<alias>[a-z_]+))?$")
 SOURCE = re.compile(r"\b(?:from|join)\s+([a-z_.`]+)")
 
@@ -31,9 +30,9 @@ def _statement(path: Path) -> str:
 
 def test_every_dataset_reads_only_report_published_with_explicit_columns() -> None:
     """Each saved query reads report_published, names its columns and shows batch and model."""
-    declared = tomllib.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert declared["reads"] == "REPORT_PUBLISHED_ONLY", declared
-    assert declared["columns"] == "EXPLICIT", declared
+    declared = observe(ROOT)
+    assert declared.reads == "REPORT_PUBLISHED_ONLY", declared
+    assert declared.columns == "EXPLICIT", declared
     for query in nonempty(sorted(QUERIES.glob("*.sql"))):
         sql = _statement(query)
         assert SOURCE.findall(sql) == ["report_published"], (query.name, SOURCE.findall(sql))
@@ -44,6 +43,6 @@ def test_every_dataset_reads_only_report_published_with_explicit_columns() -> No
             assert found is not None, (query.name, item)
             assert found["column"] in REPORT_COLUMNS, (query.name, found["column"])
             shown.add(found["alias"] or found["column"])
-        assert set(declared["shows"]) <= shown, (query.name, shown)
-        for parameter in nonempty(declared["parameters"]):
+        assert set(declared.shows) <= shown, (query.name, shown)
+        for parameter in nonempty(declared.parameters):
             assert f":{parameter}" in sql, (query.name, parameter)
