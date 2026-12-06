@@ -15,6 +15,7 @@ from authorization_matrix import MATRIX, SecurityMatrix
 from bootstrap_identity import desired
 from contract_base import from_document
 from identities import Identity, observe
+from nonvacuous import nonempty
 from project_identity import load
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,7 +60,7 @@ def test_each_identity_holds_only_its_declared_grants() -> None:
     declared = observe(ROOT)
     matrix = _matrix()
     assert tuple(one.identity for one in declared.identities) == NAMED, declared
-    for identity in declared.identities:
+    for identity in nonempty(declared.identities):
         assert _held(identity, matrix) == _declared(identity), identity.identity
     claimed = {one.matrix_role for one in declared.identities}
     assert {role.role for role in matrix.roles} <= claimed, claimed
