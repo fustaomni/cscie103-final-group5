@@ -1,0 +1,117 @@
+{
+  "ids": [
+    "identities/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Identity": {
+        "additionalProperties": false,
+        "description": "One identity: what grants it, and the only grants it may hold.",
+        "properties": {
+          "bootstrap_group": {
+            "anyOf": [
+              {
+                "enum": [
+                  "reader_group",
+                  "deployers"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bootstrap Group"
+          },
+          "grants": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/Permit"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "identity": {
+            "minLength": 1,
+            "title": "Identity",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "human",
+              "service_principal",
+              "group"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "matrix_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Matrix Role"
+          }
+        },
+        "required": [
+          "identity",
+          "kind"
+        ],
+        "title": "Identity",
+        "type": "object"
+      },
+      "Permit": {
+        "additionalProperties": false,
+        "description": "One governed object and the actions a role may take on it.",
+        "properties": {
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "object": {
+            "title": "Object",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object",
+          "actions"
+        ],
+        "title": "Permit",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "identities/v1: contracts/identities.toml.",
+    "properties": {
+      "contract": {
+        "const": "identities/v1",
+        "default": "identities/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "identities": {
+        "items": {
+          "$ref": "#/$defs/Identity"
+        },
+        "minItems": 1,
+        "title": "Identities",
+        "type": "array"
+      }
+    },
+    "required": [
+      "identities"
+    ],
+    "title": "Identities",
+    "type": "object"
+  }
+}

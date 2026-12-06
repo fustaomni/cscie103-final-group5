@@ -1,0 +1,72 @@
+# contracts/mutations/f147.toml
+# F.147: each mutant leaves a failed template update in the project; its proof refuses each.
+
+[[mutants]]
+id = "failure-not-undone"
+file = "scripts/template_update.py"
+before = "    unrestored = _restore(Path(made.project))"
+after = '    unrestored = ""'
+killers = ["tests/test_template_update.py::test_a_failed_update_leaves_the_project_as_it_was"]
+
+[[mutants]]
+id = "tracked-files-left-changed"
+file = "scripts/template_update.py"
+before = '    restored = git("restore", "--source=HEAD", "--staged", "--worktree", "--", ".", cwd=project)'
+after = '    restored = git("status", cwd=project)'
+killers = ["tests/test_template_update.py::test_a_failed_update_leaves_the_project_as_it_was"]
+
+[[mutants]]
+id = "new-files-left-behind"
+file = "scripts/template_update.py"
+before = '    cleaned = git("clean", "-d", "--force", "--", ".", cwd=project)'
+after = '    cleaned = git("status", cwd=project)'
+killers = ["tests/test_template_update.py::test_a_failed_update_leaves_the_project_as_it_was"]
+
+[[mutants]]
+id = "ignored-files-removed"
+file = "scripts/template_update.py"
+before = '    cleaned = git("clean", "-d", "--force", "--", ".", cwd=project)'
+after = '    cleaned = git("clean", "-d", "-x", "--force", "--", ".", cwd=project)'
+killers = ["tests/test_template_update.py::test_a_failed_update_leaves_the_project_as_it_was"]
+
+[[mutants]]
+id = "index-left-staged"
+file = "scripts/template_update.py"
+before = '    restored = git("restore", "--source=HEAD", "--staged", "--worktree", "--", ".", cwd=project)'
+after = '    restored = git("restore", "--source=HEAD", "--worktree", "--", ".", cwd=project)'
+killers = ["tests/test_template_update.py::test_a_refused_commit_leaves_the_project_as_it_was"]
+
+[[mutants]]
+id = "refused-commit-not-undone"
+file = "scripts/template_update.py"
+before = '        return _undone(made, "commit_failed", failed)'
+after = '        return 1'
+killers = ["tests/test_template_update.py::test_a_refused_commit_leaves_the_project_as_it_was"]
+
+[[mutants]]
+id = "rollback-mode-unreached"
+file = "scripts/template_update.py"
+before = "    if len(args) == 2 and args[1] == ROLLBACK:"
+after = "    if False:"
+killers = ["tests/test_template_update.py::test_a_project_left_half_updated_is_rolled_back"]
+
+[[mutants]]
+id = "rollback-not-restored"
+file = "scripts/template_update.py"
+before = "    failed = _restore(Path(made.project))"
+after = '    failed = ""'
+killers = ["tests/test_template_update.py::test_a_project_left_half_updated_is_rolled_back"]
+
+[[mutants]]
+id = "any-work-taken-for-an-update"
+file = "scripts/template_update.py"
+before = "        answers_changed=diff is not None and diff.returncode == 1,"
+after = "        answers_changed=True,"
+killers = ["tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update"]
+
+[[mutants]]
+id = "policy-allows-non-update"
+file = "policies/runs/template/rollback/rollback.rego"
+before = "\tinput.template_rollback.answers_changed == false"
+after = "\tinput.template_rollback.answers_changed == null"
+killers = ["tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update"]

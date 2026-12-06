@@ -1,0 +1,23 @@
+# contracts/mutations/f12.toml
+# F.12: an identity comes to hold a grant it does not declare; the proof refuses each.
+
+[[mutants]]
+id = "deployer-gains-a-privilege"
+file = "scripts/bootstrap_identity.py"
+before = 'DEPLOYER_PRIVILEGES = ("USE_CATALOG", "CREATE_SCHEMA")'
+after = 'DEPLOYER_PRIVILEGES = ("USE_CATALOG", "CREATE_SCHEMA", "MANAGE")'
+killers = ["tests/test_identities.py::test_each_identity_holds_only_its_declared_grants"]
+
+[[mutants]]
+id = "readers-gain-a-volume"
+file = "contracts/security-matrix.toml"
+before = 'object = "volume:audit"'
+after = 'object = "volume:landing"'
+killers = ["tests/test_identities.py::test_each_identity_holds_only_its_declared_grants"]
+
+[[mutants]]
+id = "runtime-role-unclaimed"
+file = "contracts/identities.toml"
+before = 'matrix_role = "pipeline-runtime"'
+after = 'matrix_role = "pipeline"'
+killers = ["tests/test_identities.py::test_each_identity_holds_only_its_declared_grants"]

@@ -1,0 +1,41 @@
+{
+  "ids": [
+    "template-rollback/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "template-rollback/v1: a project an earlier update left half-updated, as observed.",
+    "properties": {
+      "answers_changed": {
+        "title": "Answers Changed",
+        "type": "boolean"
+      },
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "contract": {
+        "const": "template-rollback/v1",
+        "default": "template-rollback/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "project": {
+        "title": "Project",
+        "type": "string"
+      },
+      "repository": {
+        "title": "Repository",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "project",
+      "repository",
+      "branch",
+      "answers_changed"
+    ],
+    "title": "RollbackRequest",
+    "type": "object"
+  }
+}

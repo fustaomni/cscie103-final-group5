@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPLATE_ROLLBACK_NOT_A_REPOSITORY.toml
+code = "ERR_TEMPLATE_ROLLBACK_NOT_A_REPOSITORY"
+title = "The project to roll back is a git repository"
+severity = "error"

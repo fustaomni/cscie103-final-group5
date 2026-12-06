@@ -97,6 +97,10 @@
           {
             "default": "prosumers",
             "name": "schema"
+          },
+          {
+            "default": "{{job.run_id}}",
+            "name": "run_id"
           }
         ],
         "queue": {
@@ -181,9 +185,6 @@
             "min_retry_interval_millis": 300000,
             "python_wheel_task": {
               "entry_point": "gold",
-              "named_parameters": {
-                "run_id": "{{job.run_id}}"
-              },
               "package_name": "cscie103-final-group5"
             },
             "task_key": "gold_merge",

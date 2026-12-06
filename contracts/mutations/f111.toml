@@ -26,13 +26,13 @@ killers = ["tests/test_pr_head_dispatch.py::test_a_head_with_no_run_is_dispatche
 [[mutants]]
 id = "dispatched-on-base"
 file = "scripts/pr.py"
-before = '"--ref", head.branch)'
-after = '"--ref", "develop")'
+before = 'f"head={head.sha}")'
+after = 'f"head={head.base}")'
 killers = ["tests/test_pr_head_dispatch.py::test_a_head_with_no_run_is_dispatched_once"]
 
 [[mutants]]
 id = "dispatch-unreported"
 file = "scripts/pr.py"
-before = "dispatched the gate on {head.branch}\")\n            return True"
-after = "dispatched the gate on {head.branch}\")\n            return False"
+before = "dispatched it from {head.base}\")\n            return True"
+after = "dispatched it from {head.base}\")\n            return False"
 killers = ["tests/test_pr_head_dispatch.py::test_a_head_with_no_run_is_dispatched_once"]

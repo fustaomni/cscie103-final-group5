@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TEMPLATE_ROLLBACK_NOT_FEATURE.toml
+code = "ERR_TEMPLATE_ROLLBACK_NOT_FEATURE"
+title = "The rollback happens on a feature branch"
+severity = "error"
