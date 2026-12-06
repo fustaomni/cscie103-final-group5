@@ -122,3 +122,105 @@ def test_the_update_commit_names_its_plan_step(
     assert code == 0, outcome
     named = _git(project, "log", "-1", "--format=%(trailers:key=Plan-Step,valueonly)")
     assert named == STEP, named
+
+
+def _ignoring(project: Path) -> Path:
+    """The project ignoring *.log, committed, holding an ignored file a restore must keep."""
+    (project / ".gitignore").write_text("*.log\n", encoding="utf-8")
+    _commit(project, "ignore logs")
+    kept = project / "kept.log"
+    kept.write_text("kept\n", encoding="utf-8")
+    return kept
+
+
+def _half_updated(path: str, **_: object) -> None:
+    """A copier update stopping part-way: a tracked file changed, a new file made, then a raise."""
+    (Path(path) / "README.md").write_text("half-updated\n", encoding="utf-8")
+    (Path(path) / "NOTES.md").write_text("half-updated\n", encoding="utf-8")
+    raise RuntimeError("copier stopped part-way")
+
+
+def _applied(path: str, **_: object) -> None:
+    """A copier update that applies: a tracked file changed and a new file made."""
+    (Path(path) / "README.md").write_text("updated\n", encoding="utf-8")
+    (Path(path) / "NOTES.md").write_text("updated\n", encoding="utf-8")
+
+
+def _refused(project: Path, ref: str, step: str) -> str:
+    """A commit a hook refuses after the update was staged, as template-trailers-v3's was."""
+    _git(project, "add", "--all")
+    return f"a hook refused the update to {ref[:12]} naming {step}"
+
+
+def _as_it_was(project: Path, kept: Path) -> None:
+    """The last commit's files, nothing new, nothing staged, and the ignored file still there."""
+    assert (project / "README.md").read_text(encoding="utf-8") == "first\n"
+    assert not (project / "NOTES.md").exists()
+    assert kept.read_text(encoding="utf-8") == "kept\n"
+    assert _git(project, "status", "--porcelain") == ""
+
+
+def test_a_failed_update_leaves_the_project_as_it_was(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F.147: copier stopping part-way is undone before the refusal, ignored files kept."""
+    source, first, second = _template(tmp_path)
+    project = _project(tmp_path, source, first)
+    kept = _ignoring(project)
+    monkeypatch.setattr(template_update, "run_update", _half_updated)
+    code, outcome = _update(project, capsys, second)
+    assert code != 0, outcome
+    assert outcome.code == "update_failed", outcome
+    _as_it_was(project, kept)
+
+
+def test_a_refused_commit_leaves_the_project_as_it_was(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F.147: an update whose commit is refused is unstaged and undone, ignored files kept."""
+    source, first, second = _template(tmp_path)
+    project = _project(tmp_path, source, first)
+    kept = _ignoring(project)
+    monkeypatch.setattr(template_update, "run_update", _applied)
+    monkeypatch.setattr(template_update, "_commit", _refused)
+    code, outcome = _update(project, capsys, second)
+    assert code != 0, outcome
+    assert outcome.code == "commit_failed", outcome
+    _as_it_was(project, kept)
+
+
+def _rolled_back(project: Path, capsys: pytest.CaptureFixture[str]) -> tuple[int, CommandOutcome]:
+    code = template_update.main([str(project), "--rollback"])
+    return code, CommandOutcome.model_validate_json(capsys.readouterr().out)
+
+
+def test_a_project_left_half_updated_is_rolled_back(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.147: an update an earlier run left staged and uncommitted is put back, ignored kept."""
+    source, first, _ = _template(tmp_path)
+    project = _project(tmp_path, source, first)
+    kept = _ignoring(project)
+    answers = project / ".copier-answers.yml"
+    recorded = answers.read_text(encoding="utf-8")
+    answers.write_text(recorded + "# half-updated\n", encoding="utf-8")
+    _applied(str(project))
+    _git(project, "add", "--all")
+    code, outcome = _rolled_back(project, capsys)
+    assert code == 0, outcome
+    assert outcome.code == "project_rolled_back", outcome
+    assert answers.read_text(encoding="utf-8") == recorded
+    _as_it_was(project, kept)
+
+
+def test_a_rollback_refuses_changes_that_are_not_an_update(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.147: uncommitted work whose answers file matches HEAD is not an update: refused, kept."""
+    source, first, _ = _template(tmp_path)
+    project = _project(tmp_path, source, first)
+    (project / "README.md").write_text("work in progress\n", encoding="utf-8")
+    code, outcome = _rolled_back(project, capsys)
+    assert code != 0, outcome
+    assert "ERR_TEMPLATE_ROLLBACK_NOT_AN_UPDATE" in outcome.message, outcome
+    assert (project / "README.md").read_text(encoding="utf-8") == "work in progress\n"
