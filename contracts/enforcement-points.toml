@@ -213,6 +213,7 @@ points = [
   { package = "runs.template.new", kind = "task", name = "template:new" },
   { package = "runs.template.publish", kind = "task", name = "template:publish" },
   { package = "runs.template.release", kind = "task", name = "release:template" },
+  { package = "runs.template.rollback", kind = "task", name = "template:update" },
   { package = "runs.template.setup", kind = "task", name = "template:setup" },
   { package = "runs.template.update", kind = "task", name = "template:update" },
   { package = "runs.test_weakening", kind = "gate", name = "test weakening" },
