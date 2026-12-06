@@ -4444,6 +4444,17 @@ done_when = [
   { kind = "proof", test = "tests/test_int_002_run.py::test_a_run_whose_records_cannot_be_observed_fails_closed" },
   { kind = "proof", test = "tests/test_int_002_rel.py::test_a_release_with_no_run_record_fails_closed" },
 ]
+[[steps]]
+id = "F.149"
+title = "worktree:add adopts an unpublished local branch instead of refusing it: a branch origin does not hold is checked out as it stands by git worktree add <path> <branch>, a base for it is refused, and the claim after setup publishes it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/worktree-adopt"
+depends_on = ["F.144"]
+done_when = [
+  { kind = "proof", test = "tests/test_worktree_claim.py::test_an_unpublished_local_branch_is_adopted_not_recut" },
+  { kind = "proof", test = "tests/test_worktree_claim.py::test_an_adopted_branch_refuses_a_base" },
+  { kind = "path", path = "contracts/mutations/f149.toml" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
