@@ -1,0 +1,16 @@
+# contracts/mutations/a32.toml
+# A.32: a person put back as a holder is refused by the role proof, in each contract it reads.
+
+[[mutants]]
+id = "skeleton-owner-a-person"
+file = "contracts/skeleton-acceptance.toml"
+before = 'owner = "bi-analyst"'
+after = 'owner = "a team member"'
+killers = ["tests/test_owners_are_roles.py::test_every_owner_and_backup_is_a_declared_role"]
+
+[[mutants]]
+id = "smoke-backup-a-person"
+file = "contracts/smoke-test.toml"
+before = "backup = \"data-engineer-ingestion\"\nfallback = \"REDUCED-ISOLATION"
+after = "backup = \"a team member\"\nfallback = \"REDUCED-ISOLATION"
+killers = ["tests/test_owners_are_roles.py::test_every_owner_and_backup_is_a_declared_role"]
