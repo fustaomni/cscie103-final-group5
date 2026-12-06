@@ -46,11 +46,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    # NAMED because this string is what GitHub shows when selecting required
-    # status checks for branch protection. An unnamed job appears as a bare key,
-    # which is a poor thing to pick from a list when the choice gates merges.
+  quality:
+    # THE ONE REQUIRED CHECK (F.138). The ruleset requires "quality gate", and only this job
+    # carries that name. It always runs and passes only when every leg of check succeeded: a job
+    # skipped after a failed need reports success, so it never waits for its needs to fail it.
     name: quality gate
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: every gate leg succeeded
+        env:
+          RESULT: ${{ needs.check.result }}
+        run: test "$RESULT" = success
+
+  check:
+    # ONE LEG PER GATE JOB (F.138). scripts/check_all.py declares each gate's job; this matrix
+    # lists job names only, never a gate, and tests/test_gate_markers.py holds it equal to
+    # check_all's JOBS. The spark gate has its own leg: beside 128 gates on one 2-CPU runner it
+    # timed out at 1200 s.
+    name: gates (${{ matrix.job }})
+    strategy:
+      # EVERY LEG REPORTS: one failing leg does not cancel the other's evidence.
+      fail-fast: false
+      matrix:
+        job: [gate, spark]
     runs-on: ubuntu-latest
     # A JOB TIMEOUT, NOT GITHUB'S SIX-HOUR DEFAULT (D.363). Sized 20-30 % above the longest
     # measured run (~17 min, PR #263); revisit from the gate report this job now keeps.
@@ -228,8 +249,10 @@ jobs:
       # workspace -- and only here is a --no-verify bypass caught, which requires
       # that CI check strictly more than the hooks it backstops.
       - name: mise run check:ci
-        run: mise run check:ci --report .artifacts/check-report.json
+        run: mise run check:ci --job "$GATE_JOB" --report .artifacts/check-report.json
         env:
+          # THIS LEG'S GATES ONLY (F.138), passed through the environment, not into the script.
+          GATE_JOB: ${{ matrix.job }}
           # THE PARITY GATE ASKS GITHUB WHICH PULL REQUESTS MERGED (D.380), through this run's own
           # token, as check:ruleset's step reads the ruleset.
           GH_TOKEN: ${{ github.token }}
@@ -261,7 +284,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: check-report
+          name: check-report-${{ matrix.job }}
           path: .artifacts/check-report.json
           if-no-files-found: warn
 

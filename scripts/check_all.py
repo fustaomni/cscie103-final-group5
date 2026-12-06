@@ -32,7 +32,7 @@ import time
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import ClassVar, Literal
+from typing import ClassVar, Literal, get_args
 
 from pydantic import Field, model_validator
 
@@ -44,6 +44,11 @@ State = Literal["executed_passed", "executed_failed", "timed_out", "reused"]
 # every task enters one on the laptop and in CI; a FAS mode runs the same tasks in bash.
 Toolchain = Literal["nix", "mise"]
 NIX_SHELL = "IN_NIX_SHELL"
+# THE CI JOBS THE GATES RUN IN (F.138): ci.yml starts one matrix leg per name, each on its own
+# runner, and check:ci --job <name> runs that leg's gates. tests/test_gate_markers.py holds the
+# matrix equal to JOBS, so no gate is declared into a job no leg runs.
+Job = Literal["gate", "spark"]
+JOBS: tuple[str, ...] = get_args(Job)
 
 
 class GateSpec(Contract):
@@ -61,6 +66,9 @@ class GateSpec(Contract):
     # TRUE ONLY FOR A SELF-CONTAINED GATE (D.362): it shares no cache or working file with any
     # other gate, so it runs beside the sequential lane, in its own temporary root.
     concurrent: bool = False
+    # THE CI JOB THAT RUNS IT (F.138): "spark" only for the spark-marked proofs, whose JVM timed
+    # out at 1200 s while it shared one 2-CPU runner with every other gate.
+    job: Job = "gate"
 
 
 class GateRun(Contract):
@@ -1027,6 +1035,7 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=1200.0,
         concurrent=True,
+        job="spark",
     ),
     GateSpec(
         name="prereqs",
@@ -1160,18 +1169,28 @@ def selected(
     also: tuple[str, ...] = (),
     ci: bool = False,
     toolchain: Toolchain | None = None,
+    job: str | None = None,
 ) -> tuple[GateSpec, ...]:
     """The hooks' gates or all, any named (D.234), less what the toolchain cannot run (D.287)."""
     available = current_toolchain(os.environ) if toolchain is None else toolchain
     chosen = (spec for spec in specs if spec.runs_in_hooks or not hooks or spec.name in also)
     # A FULL CHECK HERE RUNS WHAT ONLY THIS MACHINE CAN (D.293); --ci drops it for CI's runner.
     chosen = (spec for spec in chosen if hooks or not ci or spec.runs_in_ci or spec.name in also)
+    # ONE CI LEG'S GATES WHEN A JOB IS NAMED (F.138); every gate otherwise.
+    chosen = (spec for spec in chosen if job is None or spec.job == job)
     return tuple(spec for spec in chosen if spec.toolchain in ("any", available))
 
 
 def _also(argv: list[str]) -> tuple[str, ...]:
     """Each gate named after --also: one the hooks skip, run here as well (D.234)."""
     return tuple(argv[at + 1] for at, word in enumerate(argv[:-1]) if word == "--also")
+
+
+def _job(argv: list[str]) -> str | None:
+    """--job <name>: only the gates one CI leg runs (F.138); absent, every gate."""
+    if "--job" not in argv[:-1]:
+        return None
+    return argv[argv.index("--job") + 1]
 
 
 def run_gate(spec: GateSpec, env: Mapping[str, str] | None = None) -> GateRun:
@@ -1255,8 +1274,13 @@ def run_check(argv: list[str], specs: tuple[GateSpec, ...]) -> int:
     offline = "--offline" in argv
     ci = "--ci" in argv
     also = _also(argv)
+    job = _job(argv)
+    if job is not None and job not in JOBS:
+        named = ", ".join(JOBS)
+        print(f"refusing to run the gates: --job {job} is not one of {named}", file=sys.stderr)
+        return 2
     toolchain = current_toolchain(os.environ)
-    gates = selected(specs, hooks=offline, ci=ci, also=also, toolchain=toolchain)
+    gates = selected(specs, hooks=offline, ci=ci, also=also, toolchain=toolchain, job=job)
     outside = [spec.name for spec in specs if spec.toolchain not in ("any", toolchain)]
     if outside:
         print(f"{toolchain} toolchain: skipping {', '.join(outside)}\n")
