@@ -43,6 +43,34 @@
         ],
         "title": "MergeSettings",
         "type": "object"
+      },
+      "ProductionPolicy": {
+        "additionalProperties": false,
+        "description": "Which refs GitHub lets deploy to production, as it reports them (F.139).",
+        "properties": {
+          "mode": {
+            "enum": [
+              "any",
+              "protected",
+              "custom"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "refs": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "ProductionPolicy",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -73,6 +101,17 @@
         },
         "title": "Observed",
         "type": "object"
+      },
+      "production": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ProductionPolicy"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       }
     },
     "required": [
