@@ -4394,6 +4394,17 @@ done_when = [
   { kind = "proof", test = "tests/test_template_update.py::test_a_project_left_half_updated_is_rolled_back" },
   { kind = "proof", test = "tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update" },
 ]
+[[steps]]
+id = "F.142"
+title = "The codebase rules live on disk: contracts/codebase-rules.toml holds every standing rule the code, its history and its deployment are held to, codebase-rules/v1 parses it at the boundary with each id once, and a file that is absent, not TOML or names a rule twice fails closed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/working-rules"
+done_when = [
+  { kind = "path", path = "contracts/codebase-rules.toml" },
+  { kind = "path", path = "contracts/mutations/f142.toml" },
+  { kind = "proof", test = "tests/test_codebase_rules.py::test_the_codebase_rules_are_read_from_disk" },
+  { kind = "proof", test = "tests/test_codebase_rules.py::test_a_rules_file_that_cannot_be_read_fails_closed" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
