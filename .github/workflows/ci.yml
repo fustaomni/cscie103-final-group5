@@ -54,7 +54,9 @@ jobs:
     runs-on: ubuntu-latest
     # A JOB TIMEOUT, NOT GITHUB'S SIX-HOUR DEFAULT (D.363). Sized 20-30 % above the longest
     # measured run (~17 min, PR #263); revisit from the gate report this job now keeps.
-    timeout-minutes: 22
+    # SIZED ABOVE THE SLOWEST HONEST RUN (F.138): the spark gate runs up to 20 minutes beside
+    # the others, and a run cancelled at its limit leaves the required check red.
+    timeout-minutes: 40
     env:
       # NO `uv run` MAY INSTALL ANYTHING. Every dependency arrives through the
       # explicit install step below, so a missing or misplaced install fails
