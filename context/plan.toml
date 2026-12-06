@@ -4444,6 +4444,18 @@ done_when = [
   { kind = "proof", test = "tests/test_int_002_run.py::test_a_run_whose_records_cannot_be_observed_fails_closed" },
   { kind = "proof", test = "tests/test_int_002_rel.py::test_a_release_with_no_run_record_fails_closed" },
 ]
+[[steps]]
+id = "F.150"
+title = "commit leaves the index equal to the commit it made: the index is committed as it stands rather than through a pathspec, so a pre-commit hook's re-stage reaches both; a path staged by someone else after staging is refused by name, and an index left behind HEAD at a named path is a failure, never committed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/commit-index"
+depends_on = ["F.144"]
+done_when = [
+  { kind = "proof", test = "tests/test_commit_index.py::test_a_hook_that_restages_a_named_path_leaves_the_index_equal_to_the_commit" },
+  { kind = "proof", test = "tests/test_commit_index.py::test_a_path_staged_after_staging_is_refused_and_nothing_is_committed" },
+  { kind = "proof", test = "tests/test_commit_index.py::test_an_index_left_behind_the_commit_is_a_failure_not_a_success" },
+  { kind = "path", path = "contracts/mutations/f150.toml" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
