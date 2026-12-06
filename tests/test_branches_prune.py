@@ -161,7 +161,8 @@ def test_a_merged_remote_and_its_local_branch_go_in_one_run() -> None:
 
     The local branch still tracked a live remote when the run proposed, so D.11 skipped it
     and the next run found it as a new stray. A local branch in use, or holding commits of
-    its own that develop lacks, still stays: deleting it would lose work.
+    its own that develop lacks, still stays: deleting it would lose work. A branch in use
+    keeps its remote copy as well (F.146).
     """
     local = (
         _local("feature/x", position="in_sync", upstream="refs/remotes/origin/feature/x"),
@@ -180,5 +181,22 @@ def test_a_merged_remote_and_its_local_branch_go_in_one_run() -> None:
     )
     remote = (_remote("feature/x"), _remote("feature/held"), _remote("feature/ahead"))
     code, deleter = _run(Inventory(local=local, remote=remote), ["--yes"])
-    remotes = [("remote", name) for name in ("feature/x", "feature/held", "feature/ahead")]
+    remotes = [("remote", name) for name in ("feature/x", "feature/ahead")]
     assert (code, deleter.deleted) == (0, [*remotes, ("local", "feature/x")])
+
+
+def test_a_remote_branch_a_worktree_holds_is_never_proposed() -> None:
+    """F.146: a lane's branch on origin is in use while a worktree holds its local branch.
+
+    A just-claimed lane sits at develop's tip, so origin reports it merged; deleting it would
+    take an open lane's published branch. A merged remote nobody holds still goes.
+    """
+    lane = _local(
+        "feature/lane",
+        position="in_sync",
+        held=HELD,
+        upstream="refs/remotes/origin/feature/lane",
+    )
+    remote = (_remote("feature/lane"), _remote("feature/shipped"))
+    code, deleter = _run(Inventory(local=(lane,), remote=remote), ["--yes"])
+    assert (code, deleter.deleted) == (0, [("remote", "feature/shipped")]), deleter.deleted
