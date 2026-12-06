@@ -36,6 +36,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 import machine_trust
+import worktree_request
 from command_outcome import CommandOutcome
 from gitenv import git as git_run
 from gitenv import scrubbed_env
@@ -168,9 +169,37 @@ def cut(root: Path, path: Path, branch: str, base: str | None) -> str:
     return ref
 
 
+def _local(branch: str) -> bool:
+    """Whether this checkout already holds `branch` as a local branch (F.149)."""
+    found = git_run("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}", cwd=ROOT)
+    return found.returncode == 0
+
+
+def adopt(root: Path, path: Path, branch: str, base: str | None) -> str:
+    """Check an existing, unpublished local branch out at `path`, never cutting it again (F.149).
+
+    git worktree add <path> <branch> checks out a branch that exists, and refuses one another
+    worktree has checked out; -b refuses it outright. cmd_add has already proven origin does not
+    hold it (D.425), so no other session owns it, and the claim after setup publishes it. A base is
+    refused: the branch already has its history.
+    """
+    if base is not None:
+        raise SystemExit(f"refusing base {base!r}: local {branch} is adopted as it stands")
+    failure = add_filled(root, path, (), branch, unprovisioned)
+    if failure is not None:
+        raise SystemExit(failure)
+    return branch
+
+
 def cmd_add(slug: str, base: str | None = None) -> int:
-    if not slug or not all(character.isalnum() or character == "-" for character in slug):
-        raise SystemExit(f"slug must be lowercase kebab-case: {slug!r}")
+    if not slug:
+        raise SystemExit("slug must be lowercase kebab-case: ''")
+    # A WORKTREE IS REQUESTED FOR A PLANNED STEP (D.135): the slug, its branch and the steps
+    # its branch serves; runs.worktree_request refuses it, and a refusal leaves nothing behind.
+    request = worktree_request.observe(slug)
+    decision, said = worktree_request.verdict(request)
+    if decision.action != "proceed":
+        raise SystemExit(f"refusing {slug!r}: {decision.reason_code}: {said}")
 
     branch = f"feature/{slug}"
     path = sibling_path(slug)
@@ -182,7 +211,7 @@ def cmd_add(slug: str, base: str | None = None) -> int:
     held = git_run("ls-remote", "--heads", "origin", f"refs/heads/{branch}")
     if held.stdout.strip():
         raise SystemExit(f"{branch}: origin already holds it, so another session owns it")
-    ref = cut(ROOT, path, branch, base)
+    ref = adopt(ROOT, path, branch, base) if _local(branch) else cut(ROOT, path, branch, base)
     print(f"created {path} on {branch}, from {ref}\n")
 
     # SETUP IS NOT OPTIONAL. Without it the worktree has no .venv, an untrusted

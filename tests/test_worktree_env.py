@@ -23,7 +23,9 @@ from pydantic import JsonValue
 
 import machine_trust
 import worktree
+import worktree_request
 from nonvacuous import nonempty
+from spine import Decision
 
 _REAL_RUN = subprocess.run
 SELECTING = ("UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV")
@@ -40,6 +42,9 @@ def test_setup_runs_without_the_callers_virtual_env(
     # THE CLAIM IS D.425's OWN PROOF: replaced here so this one never publishes to origin.
     monkeypatch.setattr(worktree, "claim", lambda path, branch: True)
     monkeypatch.setattr(worktree, "sibling_path", lambda slug: tmp_path / slug)
+    # THE REQUEST IS JUDGED FIRST (D.135); test_worktree_request.py proves its own refusals.
+    proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
+    monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
     # THE TRUSTS ARE D.427's OWN PROOFS, faked at the names cmd_add looks up; this proof is the
     # setup run's environment (D.12), which no longer follows a bare mise trust.
     trusted = machine_trust.TrustDecision(
