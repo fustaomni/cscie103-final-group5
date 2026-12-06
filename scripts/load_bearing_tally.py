@@ -21,6 +21,7 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 import obligation_plan
+import plan_files
 from command_outcome import announce
 from contract_base import Contract, from_document
 from enforcement_points import _Registry
@@ -122,8 +123,7 @@ def _defined(root: Path, relative: str) -> tuple[str, ...]:
 
 def _plan(root: Path) -> ProjectPlan:
     """The plan, parsed into project-plan/v1 at the boundary: no raw dict is read after this."""
-    text = (root / obligation_plan.PLAN).read_text(encoding="utf-8")
-    return from_document(ProjectPlan, tomllib.loads(text))
+    return plan_files.read_plan(root)
 
 
 def _specs(root: Path) -> dict[str, tuple[str, ...]]:

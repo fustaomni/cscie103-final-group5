@@ -8,6 +8,10 @@ the plan does not hold, and those whose title names another obligation (a title 
 "(<contract> <stage>, load-bearing step <n>)" must name this one). runs.obligation_plan decides:
 an obligation no step names, a mapped step the plan does not hold, a step that names another
 obligation, a mapping row for an obligation the order lacks, and an empty order are refused.
+
+BOTH WAYS (F.152). A step whose title names an obligation is mapped to it, or it is refused, so
+the plan cannot claim an obligation the mapping and the tally never count. The plan is read once,
+as project-plan/v1 through plan_files.read_plan, the reading every other plan reader uses.
 """
 
 import re
@@ -17,6 +21,7 @@ from typing import ClassVar, Literal
 
 from pydantic import Field
 
+import plan_files
 from command_outcome import announce
 from contract_base import Contract, Reading, from_document
 from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
@@ -61,10 +66,11 @@ class Obligation(Contract):
 class ObligationCoverage(Contract):
     """The mapping observed against the order and the plan, judged by runs.obligation_plan."""
 
-    CONTRACT_ID: ClassVar[str] = "obligation-coverage/v1"
-    contract: Literal["obligation-coverage/v1"] = "obligation-coverage/v1"
+    CONTRACT_ID: ClassVar[str] = "obligation-coverage/v2"
+    contract: Literal["obligation-coverage/v2"] = "obligation-coverage/v2"
     obligations: tuple[Obligation, ...]
     strays: tuple[int, ...]
+    untraced: tuple[str, ...]
 
 
 class _OrderStep(Reading):
@@ -77,15 +83,6 @@ class _Order(Reading):
     steps: tuple[_OrderStep, ...]
 
 
-class _PlanStep(Reading):
-    step_id: str = Field(alias="id")
-    title: str
-
-
-class _Plan(Reading):
-    steps: tuple[_PlanStep, ...]
-
-
 def _read(root: Path, path: str) -> str:
     return (root / path).read_text(encoding="utf-8")
 
@@ -93,6 +90,12 @@ def _read(root: Path, path: str) -> str:
 def _names_other(title: str, step: _OrderStep) -> bool:
     found = TAG.search(title)
     return found is not None and found.groups() != (step.c, step.o, str(step.n))
+
+
+def _untraced(titles: dict[str, str], named: set[tuple[int, str]]) -> tuple[str, ...]:
+    """Steps whose title names an obligation the mapping does not map to them (F.152)."""
+    found = ((sid, TAG.search(title)) for sid, title in titles.items())
+    return tuple(sid for sid, tag in found if tag and (int(tag[3]), sid) not in named)
 
 
 def _cover(step: _OrderStep, mapped: dict[int, list[str]], titles: dict[str, str]) -> Obligation:
@@ -111,14 +114,15 @@ def observe(root: Path = ROOT) -> ObligationCoverage:
     """Read the mapping, validated at the boundary, and observe it against the order and plan."""
     declared = from_document(ObligationPlan, tomllib.loads(_read(root, DECLARATION)))
     order = _Order.model_validate(tomllib.loads(_read(root, ORDER)))
-    plan = _Plan.model_validate(tomllib.loads(_read(root, PLAN)))
-    titles = {step.step_id: step.title for step in plan.steps}
+    titles = {step.id: step.title for step in plan_files.read_plan(root).steps}
     mapped: dict[int, list[str]] = {}
     for row in declared.obligations:
         mapped.setdefault(row.n, []).append(row.step)
     obligations = tuple(_cover(step, mapped, titles) for step in order.steps)
     strays = tuple(sorted(set(mapped) - {step.n for step in order.steps}))
-    return ObligationCoverage(obligations=obligations, strays=strays)
+    named = {(row.n, row.step) for row in declared.obligations}
+    untraced = _untraced(titles, named)
+    return ObligationCoverage(obligations=obligations, strays=strays, untraced=untraced)
 
 
 def judge(observed: ObligationCoverage) -> tuple[Decision, str]:

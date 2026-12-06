@@ -4453,6 +4453,18 @@ done_when = [
   { kind = "proof", test = "tests/test_template_update.py::test_a_project_left_half_updated_is_rolled_back" },
   { kind = "proof", test = "tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update" },
 ]
+[[steps]]
+id = "F.152"
+title = "The obligation mapping is checked both ways against one reading of the plan: runs.obligation_plan refuses a plan step whose title names a load-bearing obligation the mapping does not map to it (ERR_OBLIGATION_PLAN_UNTRACED), and obligation_plan and load_bearing_tally read the plan only through plan_files.read_plan as project-plan/v1 (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/obligation-link"
+depends_on = ["F.27"]
+done_when = [
+  { kind = "proof", test = "tests/test_obligation_plan.py::test_a_step_naming_an_obligation_the_mapping_omits_is_refused" },
+  { kind = "proof", test = "tests/test_obligation_plan.py::test_every_committed_obligation_is_planned" },
+  { kind = "path", path = "contracts/problems.d/ERR_OBLIGATION_PLAN_UNTRACED.toml" },
+  { kind = "path", path = "contracts/mutations/f152.toml" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
