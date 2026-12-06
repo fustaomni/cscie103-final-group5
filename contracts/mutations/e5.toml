@@ -1,0 +1,37 @@
+# contracts/mutations/e5.toml
+# E.5: the alias moves on the wrong split, on a tie, never, or not at all for the first version.
+
+[[mutants]]
+id = "test-split-picks"
+file = "src/prosumers_pipeline/promotion.py"
+before = "    if champion is not None and challenger.validation_mae >= champion.validation_mae:"
+after = "    if champion is not None and challenger.test_mae >= champion.test_mae:"
+killers = ["tests/test_promotion.py::test_a_challenger_better_on_test_but_worse_on_validation_is_not_promoted"]
+
+[[mutants]]
+id = "tie-promoted"
+file = "src/prosumers_pipeline/promotion.py"
+before = "    if champion is not None and challenger.validation_mae >= champion.validation_mae:"
+after = "    if champion is not None and challenger.validation_mae > champion.validation_mae:"
+killers = ["tests/test_promotion.py::test_a_tie_on_validation_keeps_the_champion"]
+
+[[mutants]]
+id = "alias-unmoved"
+file = "src/prosumers_pipeline/promotion.py"
+before = "    aliases.set_registered_model_alias(NAME, CHAMPION, str(challenger.version))"
+after = ""
+killers = ["tests/test_promotion.py::test_a_challenger_better_on_validation_takes_the_champion_alias"]
+
+[[mutants]]
+id = "first-version-refused"
+file = "src/prosumers_pipeline/promotion.py"
+before = "    if champion is not None and challenger.validation_mae >= champion.validation_mae:"
+after = "    if champion is None or challenger.validation_mae >= champion.validation_mae:"
+killers = ["tests/test_promotion.py::test_the_first_version_becomes_champion"]
+
+[[mutants]]
+id = "mae-sign-unchecked"
+file = "src/prosumers_pipeline/promotion.py"
+before = "    validation_mae: float = Field(ge=0)"
+after = "    validation_mae: float"
+killers = ["tests/test_promotion.py::test_a_negative_validation_mae_is_refused"]

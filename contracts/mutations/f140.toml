@@ -1,0 +1,10 @@
+# contracts/mutations/f140.toml
+# uv.lock holds filelock at or above the advisory fix (F.140): the lock is put back on the
+# vulnerable 4.2.4 that check:deps refused, and the offline floor proof notices.
+
+[[mutants]]
+id = "vulnerable-filelock-relocked"
+file = "uv.lock"
+before = "name = \"filelock\"\nversion = \"4.3.3\""
+after = "name = \"filelock\"\nversion = \"4.2.4\""
+killers = ["tests/test_deps_floor.py::test_filelock_is_locked_at_or_above_its_advisory_fix"]

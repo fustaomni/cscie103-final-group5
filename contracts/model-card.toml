@@ -1,0 +1,14 @@
+# contracts/model-card.toml
+# E.10: the sections every registered model version's card holds. The champion alias moves only
+# to a version whose card is approved (ModelCard and promote in src/prosumers_pipeline/promotion.py).
+contract = "model-card/v1"
+sections = [
+  "intended_use",
+  "training_data",
+  "feature_table_version",
+  "mae_overall",
+  "mae_by_county",
+  "mae_by_segment",
+  "limitations",
+  "approver",
+]

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from prosumers_pipeline.gold.fact import county_names, merge_fact, write_dimensions
 from prosumers_pipeline.gold.tables import create_gold, create_predictions
+from prosumers_pipeline.gold.tags import apply_tags
 from prosumers_pipeline.runtime import log, session, settings
 
 
@@ -23,6 +24,9 @@ def main() -> None:
     counties = county_names(known.county_map)
     create_gold(spark, known.names, keys=known.names.catalog is not None)
     create_predictions(spark, known.names)
+    if known.names.catalog is not None:
+        # GOVERNED TAGS WHERE THE CATALOG KEEPS THEM (D.11): a local Delta table carries none.
+        apply_tags(spark, known.names)
     counts = merge_fact(spark, known.names, known.run_id)
     write_dimensions(spark, known.names, counties)
     log(

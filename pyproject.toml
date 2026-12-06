@@ -9,6 +9,9 @@ description = "CSCI E-103 coursework: assignments, case studies, final project"
 requires-python = "==3.12.3"
 dependencies = [
     "defusedxml>=0.7.1",
+    "mlflow-skinny>=3.17.0",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
     "securesystemslib[crypto]>=1.5.1",
     "tomlkit>=0.15.1",
     "unidiff==1.0.1",
@@ -30,7 +33,6 @@ verify = "prosumers_pipeline.quality.verify:main"
 publish = "prosumers_pipeline.gold.publish:main"
 probe = "prosumers_pipeline.quality.probe:main"
 reconcile = "prosumers_pipeline.quality.reconcile:main"
-refresh = "prosumers_pipeline.gold.refresh:main"
 secure_gold = "prosumers_pipeline.gold.secure:main"
 gold_energy_price = "prosumers_pipeline.gold.extension:main"
 
@@ -100,6 +102,9 @@ dev = [
   "ipython>=9",
   "pyspark>=4.1,<4.2",
   "delta-spark>=4.1",
+  "sqlalchemy>=2.1.10",
+  "alembic>=1.20.1",
+  "sqlparse>=0.6.1",
 ]
 
 [tool.ruff]
