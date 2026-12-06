@@ -44,6 +44,6 @@ def _holders(path: str) -> list[tuple[str, str]]:
 def test_every_owner_and_backup_is_a_declared_role() -> None:
     """A.32: each owner and backup in the two contracts is a role id from contracts/roles.toml."""
     roles = set(nonempty(sorted(_role_ids())))
-    for path in HOLDING:
+    for path in nonempty(HOLDING):
         for field, holder in nonempty(_holders(path)):
             assert holder in roles, (path, field, holder)
