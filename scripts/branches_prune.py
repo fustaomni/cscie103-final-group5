@@ -126,10 +126,13 @@ def propose(inventory: Inventory) -> tuple[Candidate, ...]:
         and not branch.is_protected
         and (branch.position in WITHOUT_REMOTE or branch.upstream == INTEGRATION_UPSTREAM)
     )
+    # A LANE'S REMOTE CLAIM IS IN USE (F.146): while a worktree holds a branch, its origin copy
+    # is the lane's published claim, merged into develop or not, so it is never proposed.
+    held = {branch.name for branch in inventory.local if branch.held_by is not None}
     remote = tuple(
         Candidate(where="remote", name=branch.name, merged=branch.is_merged, held_by=None)
         for branch in inventory.remote
-        if branch.is_merged and branch.name not in PROTECTED_BRANCHES
+        if branch.is_merged and branch.name not in PROTECTED_BRANCHES and branch.name not in held
     )
     # ONE PASS, REMOTE THEN LOCAL (D.227). A local branch tracking a remote proposed here
     # still has a live upstream, so a pass judging it by position alone left it behind.

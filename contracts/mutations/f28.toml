@@ -1,0 +1,66 @@
+# contracts/mutations/f28.toml
+# Daily trigger and timing are gated before merge (F.28): each half of the gate and each
+# rule of runs.trigger_timing is reverted, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-passed"
+file = "scripts/trigger_timing.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_ops_001_pre.py::test_a_change_breaking_ops_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "malformed-passed"
+file = "scripts/trigger_timing.py"
+before = '        return _unjudged(f"{TIMING} or {JOB} cannot be validated: {failure}")'
+after = '        return 0'
+killers = ["tests/test_ops_001_pre.py::test_a_malformed_timing_declaration_fails_closed"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "python", "scripts/trigger_timing.py"),'
+after = 'command=("uv", "run", "python", "scripts/trigger_timing_unwired.py"),'
+killers = ["tests/test_ops_001_pre.py::test_the_trigger_timing_gate_runs_in_ci"]
+
+[[mutants]]
+id = "no-job-unchecked"
+file = "policies/runs/trigger_timing/trigger_timing.rego"
+before = 'input.trigger_timing.job == null'
+after = 'input.trigger_timing.job != null'
+killers = ["tests/test_ops_001_pre.py::test_each_ops_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "schedule-unchecked"
+file = "policies/runs/trigger_timing/trigger_timing.rego"
+before = 'job.quartz_cron_expression != declared.quartz_cron_expression'
+after = 'job.quartz_cron_expression == declared.quartz_cron_expression'
+killers = ["tests/test_ops_001_pre.py::test_each_ops_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "timezone-unchecked"
+file = "policies/runs/trigger_timing/trigger_timing.rego"
+before = 'job.timezone_id != declared.timezone_id'
+after = 'job.timezone_id == declared.timezone_id'
+killers = ["tests/test_ops_001_pre.py::test_a_change_breaking_ops_001_is_refused_before_merge"]
+
+[[mutants]]
+id = "pause-unchecked"
+file = "policies/runs/trigger_timing/trigger_timing.rego"
+before = 'not job.pause_status in pause_states'
+after = 'job.pause_status in pause_states'
+killers = ["tests/test_ops_001_pre.py::test_each_ops_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "concurrency-unchecked"
+file = "policies/runs/trigger_timing/trigger_timing.rego"
+before = 'job.max_concurrent_runs != declared.max_concurrent_runs'
+after = 'job.max_concurrent_runs == declared.max_concurrent_runs'
+killers = ["tests/test_ops_001_pre.py::test_each_ops_001_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "queue-unchecked"
+file = "policies/runs/trigger_timing/trigger_timing.rego"
+before = 'job.queue_enabled != true'
+after = 'job.queue_enabled == true'
+killers = ["tests/test_ops_001_pre.py::test_each_ops_001_rule_refuses_its_own_breach"]

@@ -9,6 +9,9 @@ description = "CSCI E-103 coursework: assignments, case studies, final project"
 requires-python = "==3.12.3"
 dependencies = [
     "defusedxml>=0.7.1",
+    "mlflow-skinny>=3.17.0",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
     "securesystemslib[crypto]>=1.5.1",
     "tomlkit>=0.15.1",
     "unidiff==1.0.1",
@@ -30,7 +33,8 @@ verify = "prosumers_pipeline.quality.verify:main"
 publish = "prosumers_pipeline.gold.publish:main"
 probe = "prosumers_pipeline.quality.probe:main"
 reconcile = "prosumers_pipeline.quality.reconcile:main"
-refresh = "prosumers_pipeline.gold.refresh:main"
+secure_gold = "prosumers_pipeline.gold.secure:main"
+gold_energy_price = "prosumers_pipeline.gold.extension:main"
 
 # THE PROJECT IS BUILT AND INSTALLED (A.13). Without a build system uv installs only the
 # dependencies, so the pipeline package could be imported only through a path hack. uv_build
@@ -96,6 +100,11 @@ dev = [
   "types-defusedxml>=0.7.0.20260504",
   "nbconvert>=7.17.1",
   "ipython>=9",
+  "pyspark>=4.1,<4.2",
+  "delta-spark>=4.1",
+  "sqlalchemy>=2.1.10",
+  "alembic>=1.20.1",
+  "sqlparse>=0.6.1",
 ]
 
 [tool.ruff]
@@ -206,6 +215,7 @@ testpaths = ["tests"]
 # MARKERS ARE REGISTERED, AND UNREGISTERED ONES ARE AN ERROR.
 markers = [
   "integration: requires network and Databricks credentials; excluded from the default run",
+  "spark: runs a local Spark session with Delta tables, minutes per file; excluded from the default run, run with -m spark",
   "acceptance: drives the real gateway in a sandboxed copy of this repository, faults at the OS boundary",
 ]
 
@@ -221,7 +231,7 @@ markers = [
 # -m not integration the default run is HERMETIC: `test` sits in check:offline
 #                    behind the pre-push hook, and a hook needing credentials is
 #                    a hook people bypass. CI runs the integration gate.
-addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not integration"]
+addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not integration and not spark"]
 
 # An xfail that PASSES is a failure. Otherwise a fixed bug leaves its xfail in
 # place forever and the suite reports success for a test asserting nothing.

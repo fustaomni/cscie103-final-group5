@@ -1,0 +1,79 @@
+{
+  "ids": [
+    "identity-smoke/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Identity": {
+        "additionalProperties": false,
+        "description": "One identity: the principal it acts as and the probes that prove its access.",
+        "properties": {
+          "identity": {
+            "title": "Identity",
+            "type": "string"
+          },
+          "principal": {
+            "title": "Principal",
+            "type": "string"
+          },
+          "probes": {
+            "items": {
+              "$ref": "#/$defs/Probe"
+            },
+            "title": "Probes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "identity",
+          "principal",
+          "probes"
+        ],
+        "title": "Identity",
+        "type": "object"
+      },
+      "Probe": {
+        "additionalProperties": false,
+        "description": "One access an identity is expected to have, proven by querying it.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "object": {
+            "title": "Object",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object",
+          "action"
+        ],
+        "title": "Probe",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "identity-smoke/v1: contracts/identity-smoke.toml.",
+    "properties": {
+      "contract": {
+        "const": "identity-smoke/v1",
+        "default": "identity-smoke/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "identities": {
+        "items": {
+          "$ref": "#/$defs/Identity"
+        },
+        "title": "Identities",
+        "type": "array"
+      }
+    },
+    "required": [
+      "identities"
+    ],
+    "title": "IdentitySmoke",
+    "type": "object"
+  }
+}

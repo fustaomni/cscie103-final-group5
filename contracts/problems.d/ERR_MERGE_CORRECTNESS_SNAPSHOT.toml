@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_MERGE_CORRECTNESS_SNAPSHOT.toml
+code = "ERR_MERGE_CORRECTNESS_SNAPSHOT"
+title = "The source is the whole pinned silver snapshot"
+severity = "error"

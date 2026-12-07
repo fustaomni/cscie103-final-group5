@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_FORECAST_ACCEPTANCE_KEY.toml
+code = "ERR_FORECAST_ACCEPTANCE_KEY"
+title = "A forecast is accepted once per target hour on the full grain"
+severity = "error"

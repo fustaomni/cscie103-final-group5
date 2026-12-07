@@ -1,0 +1,10 @@
+# contracts/row-statuses.toml
+# BI-002 (D.26): every report_published row carries one of three statuses (timeline p.10, p.12).
+contract = "row-statuses/v1"
+statuses = ["MATCHED", "PENDING_ACTUAL", "NO_FORECAST"]
+error_on = "MATCHED_ONLY"
+duplicate_grain_keys = 0
+predictions_kept = "EVERY_PREDICTION"
+actuals_kept = "EVERY_ACTUAL"
+energy_totals = "EQUAL_FACT_TOTALS"
+checked_as = ["harju_readers", "other_counties_readers"]

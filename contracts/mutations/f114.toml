@@ -1,0 +1,23 @@
+# contracts/mutations/f114.toml
+# F.114: README.md is the only Markdown, and every other tracked Markdown file is refused.
+
+[[mutants]]
+id = "listing-split-on-newline"
+file = "scripts/readme_render.py"
+before = '    return tuple(name for name in output.split("\0") if name)'
+after = '    return tuple(name for name in output.split("\n") if name)'
+killers = ["tests/test_readme.py::test_a_nul_terminated_listing_is_split_on_nul"]
+
+[[mutants]]
+id = "hand-written-unobserved"
+file = "scripts/readme_render.py"
+before = "    return ReadmeCheck(committed=committed, rendered=rendered, hand_written=_hand_written(root))"
+after = "    return ReadmeCheck(committed=committed, rendered=rendered, hand_written=())"
+killers = ["tests/test_readme.py::test_a_hand_written_markdown_file_is_refused"]
+
+[[mutants]]
+id = "hand-written-unjudged"
+file = "policies/runs/readme/readme.rego"
+before = "\tsome path in input.readme.hand_written"
+after = "\tsome path in input.readme.unread"
+killers = ["tests/test_readme.py::test_a_hand_written_markdown_file_is_refused"]

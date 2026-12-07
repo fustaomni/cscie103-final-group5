@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GROUP_AGREED.toml
+code = "ERR_GROUP_AGREED"
+title = "The coordinator is agreed in the channel and on the Group Information form"
+severity = "error"

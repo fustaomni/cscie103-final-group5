@@ -1,0 +1,40 @@
+# contracts/mutations/b109.toml
+# The frozen expected-coverage profile is built once, and only appended or closed (B.109):
+# each mutant re-inserts on a rebuild, reads past the training end, moves a closed valid_to,
+# or makes valid_to inclusive, and a profile proof notices.
+
+[[mutants]]
+id = "rebuild-reinserts"
+file = "src/prosumers_pipeline/quality/coverage.py"
+before = "    merge.whenNotMatchedInsertAll().execute()"
+after = "    units.write.format(\"delta\").mode(\"append\").saveAsTable(table)"
+killers = [
+  "tests/test_expected_coverage_profile.py::test_the_profile_is_built_once_and_a_rebuild_changes_no_row",
+]
+
+[[mutants]]
+id = "training-end-ignored"
+file = "src/prosumers_pipeline/quality/coverage.py"
+before = "        .where(fn.col(\"local_date\") <= fn.lit(training_end))"
+after = "        .where(fn.lit(True))"
+killers = [
+  "tests/test_expected_coverage_profile.py::test_the_profile_is_built_once_and_a_rebuild_changes_no_row",
+]
+
+[[mutants]]
+id = "closed-unit-moved"
+file = "src/prosumers_pipeline/quality/coverage.py"
+before = "        raise CoverageError(f\"{unit} is already closed at {held['valid_to']}\")"
+after = "        return"
+killers = [
+  "tests/test_expected_coverage_profile.py::test_a_unit_is_closed_with_valid_to_never_updated_in_place",
+]
+
+[[mutants]]
+id = "valid-to-inclusive"
+file = "src/prosumers_pipeline/quality/coverage.py"
+before = "(fn.col(\"valid_to\") > day)"
+after = "(fn.col(\"valid_to\") >= day)"
+killers = [
+  "tests/test_expected_coverage_profile.py::test_a_unit_is_closed_with_valid_to_never_updated_in_place",
+]

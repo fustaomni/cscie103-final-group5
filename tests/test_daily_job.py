@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 
 from contract_base import Reading, from_document
+from job_dag import DAG, JobDag
 from nonvacuous import nonempty
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -165,7 +166,8 @@ def test_every_task_depends_on_the_one_before_and_names_its_environment() -> Non
         for one in job.environments
         if any(dependency.endswith(".whl") for dependency in one.spec.dependencies)
     }
-    for task in nonempty(tasks):
+    # Every compute task runs on the wheel; the last, a dashboard task, runs none (D.5).
+    for task in nonempty(tasks[:-1]):
         assert task.environment_key in wheels, (task.task_key, sorted(wheels))
 
 
@@ -175,7 +177,8 @@ def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
     bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))["bundle"]
     assert bundle["name"] == project["name"], (bundle["name"], project["name"])
     points = project["entry-points"]["packages"]
-    for task in nonempty(_job().tasks):
+    # Every compute task names a wheel entry point; the last is the dashboard task (D.5).
+    for task in nonempty(_job().tasks[:-1]):
         wheel = task.python_wheel_task
         assert wheel is not None, task.task_key
         assert wheel.package_name == "${bundle.name}", wheel
@@ -183,7 +186,8 @@ def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
         assert callable(getattr(importlib.import_module(module), function)), wheel
 
 
-# F.2: the stages the daily DAG runs, in the order the delivery timeline gives them.
+# F.2: the stages the daily DAG runs, in the order the delivery timeline gives them, and
+# B.10: the one task of the extension, between reconcile and refresh.
 STAGES = (
     "admit_files",
     "ingest_silver",
@@ -197,6 +201,7 @@ STAGES = (
     "publish",
     "probe",
     "reconcile",
+    "gold_energy_price",
     "refresh",
 )
 
@@ -204,3 +209,90 @@ STAGES = (
 def test_the_dag_runs_every_stage_in_order() -> None:
     """F.2: each stage is one task, named once, in order; the chain proof keeps them in sequence."""
     assert tuple(task.task_key for task in nonempty(_job().tasks)) == STAGES
+
+
+class _DashboardTask(Reading):
+    dashboard_id: str
+
+
+class _Refresh(Reading):
+    task_key: str
+    depends_on: tuple[_Upstream, ...] = ()
+    dashboard_task: _DashboardTask | None = None
+
+
+class _RefreshJob(Reading):
+    tasks: tuple[_Refresh, ...] = ()
+
+
+class _RefreshJobs(Reading):
+    jobs: dict[str, _RefreshJob]
+
+
+class _RefreshBundle(Reading):
+    resources: _RefreshJobs
+
+
+def test_the_dashboard_refresh_is_the_last_task() -> None:
+    """D.5: the job ends with a dashboard task refreshing the published dashboard by variable."""
+    document = yaml.safe_load(JOB.read_text(encoding="utf-8"))
+    (job,) = from_document(_RefreshBundle, document).resources.jobs.values()
+    last = nonempty(job.tasks)[-1]
+    assert last.task_key == "refresh", last
+    declared = from_document(JobDag, tomllib.loads((ROOT / DAG).read_text(encoding="utf-8")))
+    (refresh,) = (one for one in nonempty(declared.tasks) if one.task == last.task_key)
+    assert [one.task_key for one in last.depends_on] == list(refresh.upstream), last
+    assert last.dashboard_task is not None, last
+    assert last.dashboard_task.dashboard_id.startswith("${"), last.dashboard_task
+
+
+class _Parameter(Reading):
+    name: str
+    default: str
+
+
+class _Keyworded(Reading):
+    named_parameters: dict[str, str] | None = None
+    parameters: tuple[str, ...] | None = None
+
+
+class _Told(Reading):
+    task_key: str
+    python_wheel_task: _Keyworded | None = None
+
+
+class _ToldJob(Reading):
+    parameters: tuple[_Parameter, ...] = ()
+    tasks: tuple[_Told, ...] = ()
+
+
+class _ToldJobs(Reading):
+    jobs: dict[str, _ToldJob]
+
+
+class _ToldBundle(Reading):
+    resources: _ToldJobs
+
+
+def test_the_run_id_is_a_job_parameter_that_no_wheel_task_names_again() -> None:
+    """run_id is declared once, as a job parameter whose default is {{job.run_id}}. No wheel task
+    names run_id in its named_parameters, and no wheel task takes positional parameters, to which
+    Databricks does not push job parameters down."""
+    document = yaml.safe_load(JOB.read_text(encoding="utf-8"))
+    (job,) = from_document(_ToldBundle, document).resources.jobs.values()
+    declared = [one.default for one in nonempty(job.parameters) if one.name == "run_id"]
+    assert declared == ["{{job.run_id}}"], declared
+    for task in nonempty(job.tasks):
+        wheel = task.python_wheel_task
+        if wheel is None:
+            continue
+        assert wheel.parameters is None, task.task_key
+        assert "run_id" not in (wheel.named_parameters or {}), task.task_key
+
+
+def test_a_task_reads_the_run_id_it_is_given_and_is_manual_without_one() -> None:
+    """The settings read --run_id when a task is given it and hold "manual" when it is not."""
+    settings = importlib.import_module("prosumers_pipeline.runtime").settings
+    base = ["--catalog=cscie103_final_group5", "--schema=prosumers"]
+    assert settings([*base, "--run_id=550315892394120"]).run_id == "550315892394120"
+    assert settings(base).run_id == "manual"

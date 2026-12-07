@@ -21,6 +21,16 @@ POLICY = ROOT / "policies" / "merge" / "contract_before_code"
 ENTRYPOINT = "data.merge.contract_before_code.deny"
 
 
+class Approval(Contract):
+    """The pull request that approved a contract, and the head its required checks passed on."""
+
+    pr: int
+    merged: bool
+    checks_passed: bool
+    head: str
+    passed_head: str
+
+
 class GovernedStep(Contract):
     """One plan step the range names, with the contract that governs it."""
 
@@ -28,6 +38,12 @@ class GovernedStep(Contract):
     contract: str
     state: Literal["draft", "approved"]
     approved_in_range: bool
+    approval: Approval | None = None
+    # WHAT THE STEP CHANGES AND WHAT IT NAMES (F.122): a step touching src or resources names
+    # the contracts that govern it, and every pre-merge step of those contracts is done first.
+    touches_code: bool = False
+    contracts_named: bool = True
+    pre_merge_open: tuple[str, ...] = ()
 
 
 class ContractBeforeCode(Contract):
@@ -36,6 +52,7 @@ class ContractBeforeCode(Contract):
     CONTRACT_ID: ClassVar[str] = "contract-before-code/v1"
     contract: Literal["contract-before-code/v1"] = "contract-before-code/v1"
     base: str
+    policy_ref: str | None = None
     steps: tuple[GovernedStep, ...]
 
 

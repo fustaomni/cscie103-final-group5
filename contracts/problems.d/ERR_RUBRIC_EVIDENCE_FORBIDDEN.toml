@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUBRIC_EVIDENCE_FORBIDDEN.toml
+code = "ERR_RUBRIC_EVIDENCE_FORBIDDEN"
+title = "No rubric line carries a field its evidence kind forbids"
+severity = "error"

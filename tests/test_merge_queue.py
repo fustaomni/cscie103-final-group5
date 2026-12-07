@@ -65,6 +65,7 @@ def test_a_queue_protected_base_is_enqueued_not_merged_directly(
     monkeypatch.setattr(pr, "observe_queue", lambda number: target)
     monkeypatch.setattr(pr, "enqueue", enqueued.append)
     monkeypatch.setattr(pr, "dispatch_queue_gate", lambda number, base: False)
+    monkeypatch.setattr(pr, "dispatch_head_gate", lambda number=None: False)
     monkeypatch.setattr(pr, "execute_merge", never)
     monkeypatch.setattr(pr, "await_queued_merge", lambda number: landed)
     result = pr.merge_when_green()
@@ -95,6 +96,7 @@ def test_a_pull_request_already_queued_is_awaited_not_enqueued_again(
     monkeypatch.setattr(pr, "observe_queue", lambda number: target)
     monkeypatch.setattr(pr, "enqueue", refused)
     monkeypatch.setattr(pr, "dispatch_queue_gate", lambda number, base: False)
+    monkeypatch.setattr(pr, "dispatch_head_gate", lambda number=None: False)
     monkeypatch.setattr(pr, "await_queued_merge", lambda number: landed)
     result = pr.merge_when_green()
     assert result is not None and result.merged and result.sha == MERGED, result
@@ -177,7 +179,7 @@ class _QueueReads:
 
 
 def test_a_queued_entry_without_a_run_is_dispatched(monkeypatch: pytest.MonkeyPatch) -> None:
-    """D.518: no run on the queue's ref after the grace, so the gate is dispatched there once."""
+    """D.518: no run on the queue's ref after the grace: dispatched from the base, once."""
     dispatched: list[tuple[str, ...]] = []
 
     def record(*args: str, check: bool = True) -> str:
@@ -188,7 +190,8 @@ def test_a_queued_entry_without_a_run_is_dispatched(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(pr, "gh", record)
     monkeypatch.setattr(pr, "poll_delay", lambda: 0.0)
     assert pr.dispatch_queue_gate(1, "develop", grace=0.0)
-    assert dispatched == [("workflow", "run", "ci.yml", "--ref", QUEUE_REF)], dispatched
+    queued = ("workflow", "run", "ci.yml", "--ref", "develop", "-f", "head=" + "d" * 40)
+    assert dispatched == [queued], dispatched
 
 
 def test_a_queued_entry_with_a_run_is_not_dispatched_again(

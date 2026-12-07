@@ -1,0 +1,47 @@
+{
+  "ids": [
+    "matched-evaluation/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how a forecast is scored against its actual.",
+    "properties": {
+      "actuals_per_prediction": {
+        "title": "Actuals Per Prediction",
+        "type": "integer"
+      },
+      "contract": {
+        "const": "matched-evaluation/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "grain": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Grain",
+        "type": "array"
+      },
+      "scored_on": {
+        "minLength": 1,
+        "title": "Scored On",
+        "type": "string"
+      },
+      "unmatched": {
+        "minLength": 1,
+        "title": "Unmatched",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "grain",
+      "actuals_per_prediction",
+      "scored_on",
+      "unmatched"
+    ],
+    "title": "MatchedEvaluation",
+    "type": "object"
+  }
+}

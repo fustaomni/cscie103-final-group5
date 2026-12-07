@@ -31,3 +31,22 @@ deny contains denial if {
 		"message": $"{name} is {actual} but the declared policy requires {expected}",
 	}
 }
+
+# METADATA
+# title: Production deploys from main alone
+# custom:
+#   code: ERR_REPO_CHECK_PRODUCTION_REFS
+deny contains denial if {
+	production := input.repo_check.production
+	production != null
+	not main_alone(production)
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("production deploys from %s refs %v, not from main alone", [production.mode, production.refs]),
+	}
+}
+
+main_alone(production) if {
+	production.mode == "custom"
+	production.refs == ["branch:main"]
+}

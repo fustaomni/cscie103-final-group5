@@ -1,0 +1,9 @@
+# contracts/atomic-publish.toml
+# PUB-004 (B.45): atomic single-table publish and retry (timeline, page 8).
+contract = "atomic-publish/v1"
+commit = "ONE_ATOMIC_DELTA_COMMIT"
+recheck = "BOUND_INPUTS_UNCHANGED"
+primary = "CREATE_OR_REPLACE_AS_SELECT"
+fallback = "MERGE_ON_GRAIN_KEY"
+forbidden = ["DROP_THEN_CREATE", "FILTER_REMOVAL"]
+retry = "NO_OP"

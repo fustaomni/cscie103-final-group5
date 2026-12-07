@@ -33,6 +33,7 @@ from spine import Decision, decide, declared_problems, enforce, evaluate, reason
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = "contracts/problems.toml"
+FRAGMENTS = "contracts/problems.d"
 COMMAND = "audit:problems"
 SUBJECT = "problems"
 POLICY = ROOT / "policies" / "runs" / "problems"
@@ -93,8 +94,14 @@ class ProblemInventory(Contract):
 
 
 def load(root: Path = ROOT) -> Registry:
+    """The frozen registry, then every fragment beside it, one code per fragment (F.112)."""
     path = root / REGISTRY
-    return from_document(Registry, tomllib.loads(path.read_text(encoding="utf-8")))
+    frozen = from_document(Registry, tomllib.loads(path.read_text(encoding="utf-8")))
+    fragments = tuple(
+        from_document(Problem, tomllib.loads(fragment.read_text(encoding="utf-8")))
+        for fragment in sorted((root / FRAGMENTS).glob("*.toml"))
+    )
+    return Registry(problems=(*frozen.problems, *fragments))
 
 
 def _base(root: Path) -> tuple[Problem, ...] | None:
@@ -108,10 +115,23 @@ def _base(root: Path) -> tuple[Problem, ...] | None:
     fork = git("merge-base", "HEAD", BASE_REF, cwd=root)
     if fork.returncode != 0:
         return None
-    shown = git("show", f"{fork.stdout.strip()}:{REGISTRY}", cwd=root)
+    commit = fork.stdout.strip()
+    shown = git("show", f"{commit}:{REGISTRY}", cwd=root)
     if shown.returncode != 0:
         return ()
-    return from_document(Registry, tomllib.loads(shown.stdout)).problems
+    frozen = from_document(Registry, tomllib.loads(shown.stdout)).problems
+    return frozen + _fragments_at(root, commit)
+
+
+def _fragments_at(root: Path, commit: str) -> tuple[Problem, ...]:
+    """The fragments a commit holds, read from its tree, so none is removed unseen (F.112)."""
+    tree = f"{commit}:{FRAGMENTS}"
+    listed = git("ls-tree", "--name-only", "--end-of-options", tree, cwd=root)
+    if listed.returncode != 0:
+        return ()
+    names = listed.stdout.split()
+    shown = (git("show", "--end-of-options", f"{tree}/{name}", cwd=root) for name in names)
+    return tuple(from_document(Problem, tomllib.loads(each.stdout)) for each in shown)
 
 
 def _dispatched(node: ast.AST) -> tuple[int, str] | None:
@@ -163,11 +183,11 @@ def judge(root: Path = ROOT) -> Decision:
     return decide(evaluate(observe(root), SUBJECT, POLICY, ENTRYPOINT))
 
 
-def _block(code: str, title: str) -> str:
+def _fragment(code: str, title: str) -> str:
+    """One code's own file: its path, code, rule title, and the severity its prefix fixes."""
     severity = "warning" if code.startswith("WARN_") else "error"
     lines = [
-        "",
-        "[[problems]]",
+        f"# {FRAGMENTS}/{code}.toml",
         f'code = "{code}"',
         f"title = {json.dumps(title, ensure_ascii=False)}",
         f'severity = "{severity}"',
@@ -176,15 +196,19 @@ def _block(code: str, title: str) -> str:
 
 
 def register(root: Path = ROOT) -> tuple[str, ...]:
-    """Append every declared, unregistered code with its rule's title; never rewrite one."""
+    """Write every declared, unregistered code as its own fragment; never rewrite a file.
+
+    ONE FILE PER CODE (F.112): concurrent branches that register codes add different files, so
+    they never edit the same one; the frozen registry is read, never written again.
+    """
     declared = declared_problems(root / "policies") or {}
     known = {problem.code for problem in load(root).problems}
     added = tuple(sorted(set(declared) - known))
-    if added:
-        path = root / REGISTRY
-        text = path.read_text(encoding="utf-8").rstrip(NEWLINE) + NEWLINE
-        blocks = "".join(_block(code, declared[code]) for code in added)
-        path.write_text(text + blocks, encoding="utf-8")
+    fragments = root / FRAGMENTS
+    for code in added:
+        fragments.mkdir(parents=True, exist_ok=True)
+        text = _fragment(code, declared[code])
+        (fragments / f"{code}.toml").write_text(text, encoding="utf-8")
     return added
 
 

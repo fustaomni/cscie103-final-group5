@@ -1,0 +1,31 @@
+# contracts/mutations/dashboard-queries.toml
+# Dashboard queries are saved, parameterized SQL over report_published alone (D.3): each
+# mutant loosens one saved query, and the proof refuses it.
+
+[[mutants]]
+id = "batch-unshown"
+file = "src/prosumers_pipeline/dashboard/queries/publication.sql"
+before = "  publication_id AS batch_id,"
+after = "  publication_id,"
+killers = ["tests/test_dashboard.py::test_every_dataset_reads_only_report_published_with_explicit_columns"]
+
+[[mutants]]
+id = "other-table-read"
+file = "src/prosumers_pipeline/dashboard/queries/actual_vs_forecast.sql"
+before = "FROM report_published"
+after = "FROM fact_energy_hourly"
+killers = ["tests/test_dashboard.py::test_every_dataset_reads_only_report_published_with_explicit_columns"]
+
+[[mutants]]
+id = "star-selected"
+file = "src/prosumers_pipeline/dashboard/queries/energy_vs_price.sql"
+before = "  actual_kwh,"
+after = "  *,"
+killers = ["tests/test_dashboard.py::test_every_dataset_reads_only_report_published_with_explicit_columns"]
+
+[[mutants]]
+id = "date-unparameterized"
+file = "src/prosumers_pipeline/dashboard/queries/gas_prices.sql"
+before = "WHERE local_date <= :date"
+after = "WHERE local_date <= current_date()"
+killers = ["tests/test_dashboard.py::test_every_dataset_reads_only_report_published_with_explicit_columns"]

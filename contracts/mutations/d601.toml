@@ -1,0 +1,23 @@
+# contracts/mutations/d601.toml
+# A worktree is refused for a branch whose every planned step is already done (D.601).
+
+[[mutants]]
+id = "done-never-refused"
+file = "policies/runs/worktree_request/worktree_request.rego"
+before = "\t\tstep in request.done"
+after = "\t\tstep in set()"
+killers = ["tests/test_worktree_request.py::test_a_step_whose_done_when_is_met_is_refused"]
+
+[[mutants]]
+id = "evidence-never-holds"
+file = "scripts/worktree_request.py"
+before = "        if checked and all(checked):"
+after = "        if False:"
+killers = ["tests/test_worktree_request.py::test_a_step_whose_done_when_is_met_is_refused"]
+
+[[mutants]]
+id = "done-not-observed"
+file = "scripts/worktree_request.py"
+before = "        done=done_steps(branch, root),"
+after = "        done=(),"
+killers = ["tests/test_worktree_request.py::test_a_step_whose_done_when_is_met_is_refused"]

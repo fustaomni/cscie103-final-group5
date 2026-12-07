@@ -33,9 +33,12 @@ paths, so a rejected message never leaves a half-staged index behind.
 ONLY THE NAMED PATHS ARE COMMITTED (D.343). A path someone else staged -- an IDE, a stray
 `git add` -- is refused by name once the plan allows the commit, and commit:unstage is the way
 out: it unstages named, staged paths with `git restore --staged`, never reset, so no file on
-disk changes. The commit names its paths as a pathspec too, a second protection, except while a
-merge is held (D.360): git refuses a pathspec then, and the index, already exactly the named
-paths, is committed whole as the merge commit.
+disk changes. The index is committed as it stands, never through a pathspec (F.150): a pathspec
+makes git build the commit in a temporary index, so a pre-commit hook's `git add` (lefthook's
+stage_fixed) reached the commit but not the real index, which was left behind HEAD. The second
+protection is a re-read of the index once the named paths are staged, refused by name like the
+first; a held merge (D.360) is committed the same way. A commit whose index still differs from it
+at a named path is a failure, never reported as committed.
 """
 
 from __future__ import annotations
@@ -330,10 +333,19 @@ def execute_commit(
     if code != 0:
         return _outcome("stage_failed", "could not stage: " + err, "failed", paths=list(paths))
 
-    # A HELD MERGE IS COMMITTED WHOLE (D.360). git refuses a pathspec while MERGE_HEAD exists
-    # ("cannot do a partial commit during a merge"), and by now the index holds exactly the
-    # named paths, any other refused above, so the merge's own index is the commit.
-    scope = [] if held else ["--", *paths]
+    # THE INDEX IS COMMITTED AS IT STANDS, NEVER THROUGH A PATHSPEC (F.150). A pathspec makes git
+    # build the commit in a temporary index, so a pre-commit hook's `git add` (lefthook's
+    # stage_fixed) reached the commit and not the real index, left behind HEAD; git refuses a
+    # pathspec mid-merge anyway (D.360). The second protection the pathspec gave is this re-read:
+    # once the named paths are staged, a path someone else staged meanwhile is refused by name.
+    late, unreadable = _staged(git)
+    if unreadable is not None:
+        return _outcome("index_unreadable", "could not read the index: " + unreadable, "failed")
+    strays = sorted(entry for entry in late if not _covered(entry, paths))
+    if strays:
+        listed = ", ".join(strays)
+        message = f"staged but not named, after staging: {listed}; nothing was committed"
+        return _outcome("staged_unnamed_late", message, "refused", unnamed=strays, held=held)
 
     # delete_on_close=False IS THE DOCUMENTED ANSWER TO EXACTLY THIS NEED.
     #
@@ -359,7 +371,7 @@ def execute_commit(
         # CLOSED SO GIT SEES THE WHOLE MESSAGE: an unflushed buffer would hand
         # git a truncated file, and a short commit message is worse than none.
         draft.close()
-        code, err = git(["commit", "--file", draft.name, *scope])
+        code, err = git(["commit", "--file", draft.name])
 
     if code != 0:
         return _outcome(
@@ -371,6 +383,13 @@ def execute_commit(
         )
 
     _, sha = git(["rev-parse", "HEAD"])
+    # THE INDEX MATCHES THE COMMIT, OR IT IS NOT REPORTED AS DONE (F.150): an index left behind
+    # HEAD reads as a modified worktree, which worktree:refresh and worktree:remove then refuse.
+    code, left = git(["diff", "--cached", "--name-only", "-z", "HEAD", "--", *paths])
+    stale = sorted(name for name in left.split("\0") if name) if code == 0 else [left]
+    if stale:
+        message = f"committed {sha}, but the index differs from it at: {', '.join(stale)}"
+        return _outcome("index_stale", message, "failed", branch=branch, sha=sha, stale=stale)
     subject = message.split(NEWLINE, 1)[0]
     return _outcome(
         "committed",

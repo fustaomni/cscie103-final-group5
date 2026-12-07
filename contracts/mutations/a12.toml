@@ -1,0 +1,17 @@
+# contracts/mutations/a12.toml
+# A merge needs no approving review (A.12): the policy rule and the observation it reads are each
+# reverted, one mutant at a time, and each is killed by the proof that sees a review required.
+
+[[mutants]]
+id = "review-count-ignored"
+file = "policies/runs/check_ruleset/check_ruleset.rego"
+before = 'state.required_approvals > 0'
+after = 'state.required_approvals > 10'
+killers = ["tests/test_review_rules.py::test_a_ruleset_that_requires_a_review_is_refused"]
+
+[[mutants]]
+id = "review-count-unobserved"
+file = "scripts/check_ruleset.py"
+before = 'approvals = params.required_approving_review_count'
+after = 'approvals = None'
+killers = ["tests/test_review_rules.py::test_a_ruleset_that_requires_a_review_is_refused"]

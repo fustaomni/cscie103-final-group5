@@ -29,13 +29,17 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = Path("context")
 
 
+def read_plan(root: Path = ROOT) -> ProjectPlan:
+    """The plan alone, parsed into project-plan/v1: the one reading of it (F.152)."""
+    text = (root / CONTEXT / "plan.toml").read_text(encoding="utf-8")
+    return from_document(ProjectPlan, tomllib.loads(text))
+
+
 def load(root: Path = ROOT) -> tuple[ProjectPlan, PlanTrace, IdLedger]:
     """The three files, each parsed straight into its own contract."""
     context = root / CONTEXT
     return (
-        from_document(
-            ProjectPlan, tomllib.loads((context / "plan.toml").read_text(encoding="utf-8"))
-        ),
+        read_plan(root),
         from_document(
             PlanTrace, tomllib.loads((context / "plan-trace.toml").read_text(encoding="utf-8"))
         ),

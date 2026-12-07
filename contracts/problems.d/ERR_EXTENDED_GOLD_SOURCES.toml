@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EXTENDED_GOLD_SOURCES.toml
+code = "ERR_EXTENDED_GOLD_SOURCES"
+title = "It is built only from the existing gold fact and silver prices"
+severity = "error"

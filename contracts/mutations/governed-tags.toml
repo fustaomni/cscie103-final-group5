@@ -1,0 +1,26 @@
+# contracts/mutations/governed-tags.toml
+# Governed tags classify the project's data (D.11): each mutant drops a table's county scope,
+# tags only part of the published tables, or leaves the gold task untagged, and a proof notices.
+
+[[mutants]]
+id = "report-unscoped"
+file = "src/prosumers_pipeline/gold/tags.py"
+before = "    REPORT_PUBLISHED: SCOPED,"
+after = "    REPORT_PUBLISHED: REFERENCE,"
+killers = ["tests/test_governed_tags.py::test_every_published_table_carries_its_governed_tags"]
+
+[[mutants]]
+id = "one-table-tagged"
+file = "src/prosumers_pipeline/gold/tags.py"
+before = "        for table, tags in TAGS.items()"
+after = "        for table, tags in list(TAGS.items())[:1]"
+killers = ["tests/test_governed_tags.py::test_every_published_table_carries_its_governed_tags"]
+
+[[mutants]]
+id = "task-untagged"
+file = "src/prosumers_pipeline/gold/job.py"
+before = "        apply_tags(spark, known.names)"
+after = "        pass"
+killers = [
+  "tests/test_governed_tags.py::test_the_gold_task_tags_its_tables_only_where_the_catalog_keeps_tags",
+]
