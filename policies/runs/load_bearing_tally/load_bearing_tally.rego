@@ -98,6 +98,19 @@ deny contains denial if {
 }
 
 # METADATA
+# title: Every mutation spec a pull request changes is run, and its killers kill
+# custom:
+#   code: ERR_LOAD_BEARING_TALLY_SPEC_SURVIVED
+deny contains denial if {
+	some spec in input.load_bearing_tally.changed
+	not spec.killed == true
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("the changed mutation spec %s is not killed by its named killers", [spec.path]),
+	}
+}
+
+# METADATA
 # title: The tally is the count the policy makes
 # custom:
 #   code: ERR_LOAD_BEARING_TALLY_MISCOUNTED

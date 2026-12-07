@@ -5,7 +5,7 @@
 id = "untraced-never-denied"
 file = "policies/runs/obligation_plan/obligation_plan.rego"
 before = "\tsome s in input.obligation_plan.untraced"
-after = "\tsome s in []"
+after = "\tsome s in input.obligation_plan.never_untraced"
 killers = ["tests/test_obligation_plan.py::test_a_step_naming_an_obligation_the_mapping_omits_is_refused"]
 
 [[mutants]]
