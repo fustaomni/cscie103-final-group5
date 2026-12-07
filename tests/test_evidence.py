@@ -55,7 +55,7 @@ BREACHES = [
 
 
 def _roles(ids: tuple[str, ...]) -> str:
-    rows = "".join(f'  {{ id = "{role}", title = "role" }},\n' for role in ids)
+    rows = "".join(f'  {{ id = "{role}", duty = "role" }},\n' for role in ids)
     return f"roles = [\n{rows}]\n"
 
 

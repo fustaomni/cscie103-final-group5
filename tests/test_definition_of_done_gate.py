@@ -21,11 +21,11 @@ from definition_of_done import ROLES, EvidencedEntry, OwnedStep
 GATE = ("scripts/definition_of_done.py",)
 DECLARED = (
     "roles = [\n"
-    '  { id = "data-engineer-platform", title = "platform" },\n'
-    '  { id = "data-engineer-ingestion", title = "ingestion" },\n'
+    '  { id = "data-engineer-platform", duty = "platform" },\n'
+    '  { id = "data-engineer-ingestion", duty = "ingestion" },\n'
     "]\n"
 )
-MISSING = DECLARED.replace(', title = "ingestion"', "")
+MISSING = DECLARED.replace(', duty = "ingestion"', "")
 WRONG = DECLARED.replace('id = "data-engineer-platform"', "id = 1")
 EVIDENCED = (EvidencedEntry(entry="tests/test_x.py::test_y", evidenced=True),)
 

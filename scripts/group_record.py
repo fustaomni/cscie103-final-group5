@@ -14,6 +14,7 @@ from typing import ClassVar, Literal
 
 from pydantic import Field
 
+from check_roles import RoleRegistry
 from command_outcome import announce
 from contract_base import Contract, Reading, from_document
 from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
@@ -38,14 +39,6 @@ class GroupRecord(Contract):
     roles: tuple[str, ...] = Field(min_length=1)
 
 
-class _Role(Reading):
-    id: str
-
-
-class _Roles(Reading):
-    roles: tuple[_Role, ...]
-
-
 class _Record(Reading):
     contract: str
     coordinator: str
@@ -56,7 +49,8 @@ class _Record(Reading):
 def observe(root: Path = ROOT) -> GroupRecord:
     """Read the record and the declared role ids, validated at the boundary."""
     record = from_document(_Record, tomllib.loads((root / DECLARATION).read_text(encoding="utf-8")))
-    declared = from_document(_Roles, tomllib.loads((root / ROLES).read_text(encoding="utf-8")))
+    roles_text = (root / ROLES).read_text(encoding="utf-8")
+    declared = from_document(RoleRegistry, tomllib.loads(roles_text))
     roles = [one.id for one in declared.roles]
     return from_document(GroupRecord, {**record.model_dump(mode="json"), "roles": roles})
 
