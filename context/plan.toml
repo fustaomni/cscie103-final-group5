@@ -4443,6 +4443,18 @@ done_when = [
   { kind = "proof", test = "tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update" },
 ]
 [[steps]]
+id = "F.150"
+title = "commit leaves the index equal to the commit it made: the index is committed as it stands rather than through a pathspec, so a pre-commit hook's re-stage reaches both; a path staged by someone else after staging is refused by name, and an index left behind HEAD at a named path is a failure, never committed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/commit-index"
+depends_on = ["F.144"]
+done_when = [
+  { kind = "proof", test = "tests/test_commit_index.py::test_a_hook_that_restages_a_named_path_leaves_the_index_equal_to_the_commit" },
+  { kind = "proof", test = "tests/test_commit_index.py::test_a_path_staged_after_staging_is_refused_and_nothing_is_committed" },
+  { kind = "proof", test = "tests/test_commit_index.py::test_an_index_left_behind_the_commit_is_a_failure_not_a_success" },
+  { kind = "path", path = "contracts/mutations/f150.toml" },
+]
+[[steps]]
 id = "F.152"
 title = "The obligation mapping is checked both ways against one reading of the plan: runs.obligation_plan refuses a plan step whose title names a load-bearing obligation the mapping does not map to it (ERR_OBLIGATION_PLAN_UNTRACED), and obligation_plan and load_bearing_tally read the plan only through plan_files.read_plan as project-plan/v1 (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
