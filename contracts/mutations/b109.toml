@@ -33,8 +33,8 @@ killers = [
 [[mutants]]
 id = "valid-to-inclusive"
 file = "src/prosumers_pipeline/quality/coverage.py"
-before = "(fn.col(\"valid_to\") > fn.lit(day))"
-after = "(fn.col(\"valid_to\") >= fn.lit(day))"
+before = "(fn.col(\"valid_to\") > day)"
+after = "(fn.col(\"valid_to\") >= day)"
 killers = [
   "tests/test_expected_coverage_profile.py::test_a_unit_is_closed_with_valid_to_never_updated_in_place",
 ]

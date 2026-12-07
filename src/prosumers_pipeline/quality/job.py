@@ -10,7 +10,9 @@ manifest task.
 
 from __future__ import annotations
 
-from prosumers_pipeline.quality.completeness import write_completeness
+from datetime import UTC, datetime
+
+from prosumers_pipeline.quality.completeness import LOCAL_ZONE, write_completeness
 from prosumers_pipeline.quality.joins import check_joins
 from prosumers_pipeline.runtime import log, session, settings
 from prosumers_pipeline.sources import QUARANTINE
@@ -28,4 +30,6 @@ def main() -> None:
     quarantined = spark.table(known.names.table(QUARANTINE)).groupBy("source", "rule").count()
     for row in quarantined.orderBy("source", "rule").collect():
         log(f"quarantine: {row['source']} {row['rule']} {row['count']}")
-    write_completeness(spark, known.names)
+    now = datetime.now(UTC)
+    today = now.astimezone(LOCAL_ZONE).date()
+    write_completeness(spark, known.names, as_of=today, reconciled_at=now)

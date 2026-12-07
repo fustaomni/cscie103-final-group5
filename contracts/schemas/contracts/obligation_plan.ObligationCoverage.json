@@ -1,6 +1,6 @@
 {
   "ids": [
-    "obligation-coverage/v1"
+    "obligation-coverage/v2"
   ],
   "json_schema": {
     "$defs": {
@@ -61,8 +61,8 @@
     "description": "The mapping observed against the order and the plan, judged by runs.obligation_plan.",
     "properties": {
       "contract": {
-        "const": "obligation-coverage/v1",
-        "default": "obligation-coverage/v1",
+        "const": "obligation-coverage/v2",
+        "default": "obligation-coverage/v2",
         "title": "Contract",
         "type": "string"
       },
@@ -79,11 +79,19 @@
         },
         "title": "Strays",
         "type": "array"
+      },
+      "untraced": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Untraced",
+        "type": "array"
       }
     },
     "required": [
       "obligations",
-      "strays"
+      "strays",
+      "untraced"
     ],
     "title": "ObligationCoverage",
     "type": "object"

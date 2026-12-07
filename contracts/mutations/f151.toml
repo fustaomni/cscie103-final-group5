@@ -1,0 +1,16 @@
+# contracts/mutations/f151.toml
+# F.151: the spark leg is skipped on pull_request alone, never in the queue, and the gate leg never.
+
+[[mutants]]
+id = "spark-never-runs"
+file = ".github/workflows/ci.yml"
+before = "        if: matrix.job != 'spark' || github.event_name != 'pull_request'"
+after = "        if: matrix.job != 'spark'"
+killers = ["tests/test_ci_queue_split.py::test_the_spark_gates_run_wherever_a_merge_is_decided"]
+
+[[mutants]]
+id = "gate-skipped-on-pull-requests"
+file = ".github/workflows/ci.yml"
+before = "        if: matrix.job != 'spark' || github.event_name != 'pull_request'"
+after = "        if: github.event_name != 'pull_request'"
+killers = ["tests/test_ci_queue_split.py::test_the_gate_leg_runs_on_every_event"]

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GENIE_BENCHMARKS_COUNT.toml
+code = "ERR_GENIE_BENCHMARKS_COUNT"
+title = "Three benchmark questions are declared"
+severity = "error"

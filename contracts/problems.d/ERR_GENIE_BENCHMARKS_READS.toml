@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GENIE_BENCHMARKS_READS.toml
+code = "ERR_GENIE_BENCHMARKS_READS"
+title = "The companion Genie reads only report_published"
+severity = "error"
