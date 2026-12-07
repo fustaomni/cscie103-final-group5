@@ -513,6 +513,7 @@ def _gold_task(monkeypatch: pytest.MonkeyPatch, run_id: str, names: Names = NAME
     monkeypatch.setattr(gold_job, "merge_fact", merge)
     monkeypatch.setattr(gold_job, "write_dimensions", lambda *_: trace.append("dimensions"))
     monkeypatch.setattr(gold_job, "log", lambda _: None)
+    monkeypatch.setattr(gold_job, "checkpoint", lambda _, *at: trace.append(("checkpoint", *at)))
     return trace
 
 
@@ -535,8 +536,10 @@ def test_the_gold_task_looks_its_manifest_up_and_merges_by_its_versions(
         "create_gold",
         "predictions",
         *(["tags"] if names.catalog is not None else []),
+        ("checkpoint", "gold", "before"),
         ("merge_fact", names, run_id, _fifteen(base)),
         "dimensions",
+        ("checkpoint", "gold", "after"),
     ]
     assert len({tuple(sorted(_fifteen(added).items())) for _, _, added in RUNS}) == len(RUNS)
 

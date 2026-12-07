@@ -1,0 +1,32 @@
+# contracts/mutations/f164.toml
+# evidence:compose composes the second-run, release-candidate and release records from the runs
+# their roles name (F.164): each mutant breaks one of those compositions, and the named proof
+# notices.
+
+[[mutants]]
+id = "next-diff-reads-the-rerun"
+file = "scripts/evidence_compose.py"
+before = '        later.append(_diff(reader, measured, table, snaps[1], snaps[2]))'
+after = '        later.append(_diff(reader, measured, table, snaps[0], snaps[1]))'
+killers = ["tests/test_evidence_compose.py::test_the_second_run_record_is_composed_from_three_runs"]
+
+[[mutants]]
+id = "failed-attempt-read-as-the-repair"
+file = "scripts/evidence_compose.py"
+before = '    original = next((one for one in repaired.repair_history if one.type == "ORIGINAL"), None)'
+after = '    original = next((one for one in repaired.repair_history if one.type == "REPAIR"), None)'
+killers = ["tests/test_evidence_compose.py::test_the_release_candidate_record_is_composed_from_a_failed_and_repaired_run"]
+
+[[mutants]]
+id = "rollback-names-the-release"
+file = "scripts/evidence_compose.py"
+before = '            "tag": known.previous_tag,'
+after = '            "tag": known.tag,'
+killers = ["tests/test_evidence_compose.py::test_the_release_record_is_composed_from_its_reruns_and_rollback"]
+
+[[mutants]]
+id = "missing-arguments-pass"
+file = "policies/runs/evidence_compose/evidence_compose.rego"
+before = 'count(_request.missing) > 0'
+after = 'false'
+killers = ["tests/test_evidence_compose.py::test_a_record_missing_its_arguments_is_refused"]

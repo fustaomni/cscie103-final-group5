@@ -26,8 +26,19 @@ from pyspark.sql import SparkSession
 HARJU_READERS = "harju_readers"
 OTHER_COUNTIES_READERS = "other_counties_readers"
 PIPELINE_OPERATORS = "pipeline_operators"
+# FAULT INJECTION (F.162): the writes contracts/retry-recovery.toml declares, each injectable before
+# and after it. tests/test_fault_injection.py holds these equal to the contract, which the wheel
+# does not carry. A point fires only while the run has not been repaired, so a repair passes it.
+WRITES = ("bronze", "silver", "gold", "predictions", "run_record")
+MOMENTS = ("before", "after")
+INJECTION_POINTS = tuple(f"{write}:{moment}" for write in WRITES for moment in MOMENTS)
+NO_FAULT = ""
 # A path that starts like a URI: file:/..., dbfs:/..., s3://...
 _SCHEME = re.compile(r"\s*[A-Za-z][A-Za-z0-9+.-]+:/")
+
+
+class InjectedFailureError(RuntimeError):
+    """The failure a run was asked to inject at one write, before the run's first repair."""
 
 
 @dataclass(frozen=True)
@@ -73,6 +84,8 @@ class Settings:
     groups: Groups
     auto_loader: bool
     run_id: str
+    inject_failure: str = NO_FAULT
+    repair_count: int = 0
 
 
 def settings(argv: Sequence[str] | None = None) -> Settings:
@@ -93,6 +106,8 @@ def settings(argv: Sequence[str] | None = None) -> Settings:
     parser.add_argument("--operators_group", default=PIPELINE_OPERATORS)
     parser.add_argument("--run_id", default="manual")
     parser.add_argument("--file_stream", choices=("auto_loader", "plain"), default="auto_loader")
+    parser.add_argument("--inject_failure", choices=(NO_FAULT, *INJECTION_POINTS), default=NO_FAULT)
+    parser.add_argument("--repair_count", type=int, default=0)
     known, _ = parser.parse_known_args(argv)
     # The landing folder, the checkpoints, the county map and the manifests are opened as
     # files, so each is a plain path. One --manifest may carry several paths, separated by
@@ -115,7 +130,21 @@ def settings(argv: Sequence[str] | None = None) -> Settings:
         groups=Groups(known.harju_group, known.other_group, known.operators_group),
         auto_loader=known.file_stream == "auto_loader",
         run_id=known.run_id,
+        inject_failure=known.inject_failure,
+        repair_count=known.repair_count,
     )
+
+
+def checkpoint(known: Settings, write: str, moment: str) -> None:
+    """Fail at this write when the run was asked to and has not been repaired yet (F.162).
+
+    A point contracts/retry-recovery.toml does not declare is a wiring error, refused at once.
+    """
+    point = f"{write}:{moment}"
+    if point not in INJECTION_POINTS:
+        raise ValueError(f"{point} is not an injection point retry-recovery.toml declares")
+    if known.inject_failure == point and known.repair_count == 0:
+        raise InjectedFailureError(f"injected failure {point}, before the run's first repair")
 
 
 def session() -> SparkSession:

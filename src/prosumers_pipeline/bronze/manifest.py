@@ -43,7 +43,7 @@ from delta.tables import DeltaTable
 from pyspark.sql import DataFrame, Row, SparkSession
 from pyspark.sql import functions as fn
 
-from prosumers_pipeline.runtime import Names, log, session, settings
+from prosumers_pipeline.runtime import Names, checkpoint, log, session, settings
 from prosumers_pipeline.sources import QUARANTINE, SOURCES
 
 MANIFEST = "ops_batch_manifest"
@@ -287,7 +287,10 @@ def read_pinned(
 def main() -> None:
     """Run the manifest task of the daily job."""
     spark, known = session(), settings()
-    for one in write_manifest(spark, known.names, known.run_id):
+    checkpoint(known, "run_record", "before")
+    stored = write_manifest(spark, known.names, known.run_id)
+    checkpoint(known, "run_record", "after")
+    for one in stored:
         log(
             f"manifest {one.manifest_id}: {one.source} bronze {one.bronze_version}, "
             f"silver {one.silver_version}, quarantine {one.quarantine_version}"

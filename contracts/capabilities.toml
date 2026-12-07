@@ -292,6 +292,36 @@ implementation = "scripts/ci_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "deploy:dispatch"
+version = "1.0.0"
+implementation = "scripts/deploy_dispatch.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "evidence:record"
+version = "1.0.0"
+implementation = "scripts/evidence_record.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "evidence:compose"
+version = "1.0.0"
+implementation = "scripts/evidence_compose.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deploy:rollback"
+version = "1.0.0"
+implementation = "scripts/deploy_rollback.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bundle:repair"
+version = "1.0.0"
+implementation = "scripts/bundle_repair.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "ci:report"
 version = "1.0.0"
 implementation = "scripts/ci_report.py"
