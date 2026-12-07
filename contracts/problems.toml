@@ -3125,6 +3125,26 @@ title = "A recorded run is a run of the prod daily job"
 severity = "error"
 
 [[problems]]
+code = "ERR_BUNDLE_REPAIR_INPUT_MISSING"
+title = "The repair request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_UNOBSERVED"
+title = "The run to repair was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_NOT_FAILED"
+title = "A repaired run has ended failed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_OTHER_JOB"
+title = "A repaired run is a run of the prod daily job"
+severity = "error"
+
+[[problems]]
 code = "ERR_TEST_WEAKENED_UNDECLARED"
 title = "A weakened test is declared in contracts/test-exceptions.toml"
 severity = "error"

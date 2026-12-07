@@ -956,6 +956,11 @@ description = "Save a finished prod run of the daily job as evidence: <run_id>"
 # F.159: reads the run by its id, refuses an unfinished run or another job's, writes evidence/runs.
 run = "uv run --no-sync python scripts/evidence_record.py"
 
+[tasks."bundle:repair"]
+description = "Repair a failed prod run of the daily job in place: <run_id>"
+# F.162: re-runs the run's failed tasks and their dependents, then reads the run's end as data.
+run = "uv run --no-sync python scripts/bundle_repair.py"
+
 [tasks."pr:checks"]
 description = "Re-request an app's check suite on this PR's head when a declared check never ran"
 # THE CHECK THAT NEVER REGISTERED (D.217): GitGuardian posted nothing on PR #157. Decided by
