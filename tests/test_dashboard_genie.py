@@ -60,6 +60,19 @@ def test_a_benchmark_without_its_sql_answer_is_refused(
     assert "sql_answer" in said, said
 
 
+def test_the_benchmark_accuracy_meets_its_declared_threshold(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Every benchmark question must be answered correctly; a looser threshold is refused."""
+    declared = (ROOT / DECLARATION).read_text(encoding="utf-8")
+    assert genie_benchmarks.observe(ROOT).accuracy_threshold == 1.0
+    loosened = declared.replace("accuracy_threshold = 1.0", "accuracy_threshold = 0.5", 1)
+    assert loosened != declared
+    code, said = _judged(tmp_path, loosened, capsys)
+    assert code != 0, said
+    assert "every benchmark question is answered correctly" in said, said
+
+
 def test_the_genie_benchmarks_gate_runs_in_ci() -> None:
     """Wired, not just written: one gate, selected by CI in either toolchain."""
     gates = [spec for spec in GATES if spec.command[-1:] == ("scripts/genie_benchmarks.py",)]
