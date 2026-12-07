@@ -23,6 +23,7 @@ from evidence_compose import (
     main,
     tables,
 )
+from nonvacuous import nonempty
 from prosumers_pipeline.runtime import Names
 from skeleton_gate import observe
 
@@ -81,10 +82,11 @@ def test_the_skeleton_record_is_composed_from_its_runs_and_queries(
     assert record["run_id"] == SECOND and record["commit"] == COMMIT, record
     components = sorted(one["component"] for one in record["checks"])
     assert components == sorted(observe(ROOT).components), components
-    assert all(one["passed"] and one["evidence"] for one in record["checks"]), record
+    assert all(one["passed"] and one["evidence"] for one in nonempty(record["checks"])), record
     assert set(record["table_counts"]) == {"bronze", "silver", "fact", "predictions", "report"}
     assert record["second_run_unchanged"] is True, record
-    assert all("${" not in statement for statement in workspace.statements), workspace.statements
+    statements = workspace.statements
+    assert all("${" not in statement for statement in nonempty(statements)), statements
 
 
 def test_a_run_that_is_not_recorded_is_refused(
@@ -122,9 +124,9 @@ def test_the_declared_checks_are_the_skeletons_components() -> None:
 def test_every_placeholder_names_a_known_value() -> None:
     """A query names only the tables, runs and versions evidence:compose supplies."""
     known = {*tables(Names("c", "s")), "run", "first_run", "model_versions"}
-    for record in load_queries().records:
+    for record in nonempty(load_queries().records):
         assert set(record.counted) <= known, record.counted
-        for check in record.checks:
+        for check in nonempty(record.checks):
             named = set(re.findall(r"\$\{(\w+)\}", check.sql))
             assert named <= known, (check.component, named - known)
 
@@ -221,9 +223,13 @@ def test_the_second_run_record_is_composed_from_three_runs(
     assert _printed(capsys)["code"] == "composed"
     record = json.loads((tmp_path / "evidence" / "second-run.json").read_text())
     assert [run["day"] for run in record["runs"]] == ["2016-06-01", "2016-06-01", "2016-06-02"]
-    assert all(not diff["keys_added"] and not diff["rows_inserted"] for diff in record["rerun"])
+    rerun = record["rerun"]
+    assert all(not diff["keys_added"] and not diff["rows_inserted"] for diff in nonempty(rerun)), (
+        rerun
+    )
     assert {diff["table"] for diff in record["rerun"]} == {diff["table"] for diff in record["next"]}
-    assert all(diff["days_added"] == ["2016-06-02"] for diff in record["next"]), record["next"]
+    following = record["next"]
+    assert all(diff["days_added"] == ["2016-06-02"] for diff in nonempty(following)), following
 
 
 def test_the_release_candidate_record_is_composed_from_a_failed_and_repaired_run(
@@ -281,6 +287,6 @@ def test_a_record_missing_its_arguments_is_refused(
 def test_every_measured_table_is_a_known_table() -> None:
     """Diffed, staged and deduplicated tables name only tables evidence:compose supplies."""
     known = set(tables(Names("c", "s")))
-    for record in load_queries().records:
+    for record in nonempty(load_queries().records):
         measured = (*record.diffed, *record.staged, *record.deduplicated)
         assert {one.table for one in measured} <= known, record.name
