@@ -29,7 +29,7 @@ deny contains denial if {
 	_request.declared == false
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%v is not a record contracts/evidence-queries.toml declares", [_request.record]),
+		"message": $"{_request.record} is not a record contracts/evidence-queries.toml declares",
 	}
 }
 
@@ -39,9 +39,10 @@ deny contains denial if {
 #   code: ERR_EVIDENCE_COMPOSE_UNRECORDED
 deny contains denial if {
 	count(_request.unrecorded) > 0
+	runs := _request.unrecorded
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("runs %v are not recorded under evidence/runs: run evidence:record first", [_request.unrecorded]),
+		"message": $"runs {runs} are not recorded under evidence/runs: run evidence:record first",
 	}
 }
 
@@ -51,10 +52,11 @@ deny contains denial if {
 #   code: ERR_EVIDENCE_COMPOSE_RUN_COUNT
 deny contains denial if {
 	_request.declared == true
-	count(_request.run_ids) != _request.runs_needed
+	given := count(_request.run_ids)
+	given != _request.runs_needed
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%v needs %v runs, given %v", [_request.record, _request.runs_needed, count(_request.run_ids)]),
+		"message": $"{_request.record} needs {_request.runs_needed} runs, given {given}",
 	}
 }
 
@@ -66,7 +68,7 @@ deny contains denial if {
 	not regex.match(`^[0-9a-f]{40}$`, _request.commit)
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%v is not a full commit sha", [_request.commit]),
+		"message": $"{_request.commit} is not a full commit sha",
 	}
 }
 
@@ -79,6 +81,6 @@ deny contains denial if {
 	{one | some one in _request.checked} != {one | some one in _request.components}
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("checks %v are not the components %v", [_request.checked, _request.components]),
+		"message": $"checks {_request.checked} are not the components {_request.components}",
 	}
 }
