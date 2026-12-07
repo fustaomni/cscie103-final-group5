@@ -576,8 +576,8 @@ done_when = [
 id = "F.8"
 title = "Release candidate integration checks pass: one batch agrees end to end and survives a retry (owner data-engineer-platform, backup data-engineer-ingestion, due Wed Dec 2)"
 thread = "F"
-depends_on = ["F.5"]
-because = { "F.5" = "the job-level retry and reconcile proofs the candidate batch must survive" }
+depends_on = ["F.5", "F.156"]
+because = { "F.5" = "the job-level retry and reconcile proofs the candidate batch must survive", "F.156" = "the features task the candidate batch's daily run needs to reach predictions" }
 branch = "feature/release-candidate"
 done_when = [
   { kind = "proof", test = "tests/test_evidence.py::test_the_release_candidate_checks_are_evidenced" },
@@ -4479,6 +4479,18 @@ done_when = [
   { kind = "proof", test = "tests/test_worktree_claim.py::test_an_unpublished_local_branch_is_adopted_not_recut" },
   { kind = "proof", test = "tests/test_worktree_claim.py::test_an_adopted_branch_refuses_a_base" },
   { kind = "path", path = "contracts/mutations/f149.toml" },
+]
+[[steps]]
+id = "F.156"
+title = "The daily job's features task writes the features table the score task reads: one row per target hour on the predictions grain carrying the seven features contracts/model.toml declares, each built by features/as_of.py at the forecast's cutoff block, so the daily job runs end to end from bronze to predictions (owner data-scientist-model, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["E.2", "F.2"]
+because = { "E.2" = "the as-of feature reads the table is built from", "F.2" = "the daily job DAG whose features task this step builds" }
+done_when = [
+  { kind = "proof", test = "tests/test_features_stage.py::test_the_features_task_writes_one_row_per_target_hour_with_every_declared_feature" },
+  { kind = "proof", test = "tests/test_features_stage.py::test_a_value_later_than_the_cutoff_never_reaches_the_features_table" },
+  { kind = "path", path = "contracts/mutations/f156.toml" },
 ]
 [[decisions]]
 id = "X.1"
