@@ -9,7 +9,7 @@ batch is appended (bronze/stream.py).
 from __future__ import annotations
 
 from prosumers_pipeline.bronze.stream import listed_files, run_bronze_stream
-from prosumers_pipeline.runtime import log, session, settings
+from prosumers_pipeline.runtime import checkpoint, log, session, settings
 from prosumers_pipeline.sources import SOURCES
 
 
@@ -17,6 +17,7 @@ def main() -> None:
     """Run the bronze layer of the daily job."""
     spark, known = session(), settings()
     listed = listed_files(known.manifests)
+    checkpoint(known, "bronze", "before")
     for source in SOURCES:
         table = known.names.table(source.bronze)
         run_bronze_stream(
@@ -29,3 +30,4 @@ def main() -> None:
             auto_loader=known.auto_loader,
         )
         log(f"{source.bronze}: {spark.table(table).count()} rows")
+    checkpoint(known, "bronze", "after")

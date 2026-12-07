@@ -18,6 +18,7 @@ from prosumers_pipeline.gold.fact import (
     DuplicateKeyError,
     MergeCounts,
     county_names,
+    last_version,
     merge_fact,
     write_dimensions,
 )
@@ -58,6 +59,12 @@ def _fact(spark: SparkSession, names: Names) -> list[tuple[object, ...]]:
     ]
 
 
+def _versions(spark: SparkSession, names: Names) -> dict[str, int]:
+    """The latest version of each of the three silver tables gold reads, by table name."""
+    silver = (TRAIN.silver, ELECTRICITY_PRICES.silver, GAS_PRICES.silver)
+    return {table: last_version(spark, names.table(table)) for table in silver}
+
+
 def test_an_unchanged_rerun_merges_zero_inserts_and_zero_updates(spark: SparkSession) -> None:
     """Check the first MERGE's rows and prices, then that a rerun changes no row."""
     with lakehouse.schema(spark) as names:
@@ -68,7 +75,9 @@ def test_an_unchanged_rerun_merges_zero_inserts_and_zero_updates(spark: SparkSes
             names.table(ELECTRICITY_PRICES.silver),
             [lakehouse.price_row(1, 41.0), lakehouse.price_row(2, 42.0)],
         )
-        lakehouse.insert(spark, names.table(GAS_PRICES.silver), [lakehouse.gas_row(0, 30.0)])
+        # Keep low at 30.0 and override the helper's high of 31.0 with 37.5.
+        gas = lakehouse.gas_row(0, 30.0) | {"highest_price_per_mwh": 37.5}
+        lakehouse.insert(spark, names.table(GAS_PRICES.silver), [gas])
         assert merge_fact(spark, names, "m1") == MergeCounts(inserted=3, updated=0, deleted=0)
         # Hour 0 has no price row, so the LEFT join keeps the fact row with the price NULL.
         assert _fact(spark, names) == [
@@ -76,11 +85,12 @@ def test_an_unchanged_rerun_merges_zero_inserts_and_zero_updates(spark: SparkSes
             (1, lakehouse.hour(1), 11.0, 41.0, 30.0, 1, "m1"),
             (1, lakehouse.hour(2), 12.0, 42.0, 30.0, 1, "m1"),
         ]
-        flags = {
-            (row["is_business"], row["is_consumption"])
-            for row in spark.table(names.table(FACT)).collect()
-        }
+        stored = spark.table(names.table(FACT)).collect()
+        flags = {(row["is_business"], row["is_consumption"]) for row in stored}
         assert flags == {(False, True)}, flags
+        # The high gas price is stored as well: 37.5 at each of the three hours.
+        highs = sorted((str(row["hour_local"]), row["gas_price_high_eur_mwh"]) for row in stored)
+        assert highs == [(lakehouse.hour(n), 37.5) for n in range(3)]
         again = merge_fact(spark, names, "m2")
         assert again.unchanged, again
         # A rerun writes no row, so every row keeps the manifest that last wrote it.
@@ -97,6 +107,8 @@ def test_a_correction_updates_the_total_and_a_retry_changes_nothing(spark: Spark
         assert merge_fact(spark, names, "m1") == MergeCounts(1, 0, 0)
         _train(spark, names, [record_a, record_b])
         assert merge_fact(spark, names, "m2") == MergeCounts(1, 0, 0)
+        # The versions while train holds A = 100 and B = 50, for the last step of this test.
+        before_the_correction = _versions(spark, names)
         corrected = record_a | {"target": 120.0, BLOCK: 2}
         _train(spark, names, [corrected, record_b])
         assert merge_fact(spark, names, "m3") == MergeCounts(0, 1, 0)
@@ -119,6 +131,18 @@ def test_a_correction_updates_the_total_and_a_retry_changes_nothing(spark: Spark
         lakehouse.insert(spark, names.table(TRAIN.silver), [raised | {"row_id": 99}])
         with pytest.raises(DuplicateKeyError, match="silver_train"):
             merge_fact(spark, names, "m7")
+        # INT-004, the last step of this test: a MERGE by an older version map applies the
+        # historical silver inputs to the current fact. Train now holds A = 120 twice, which
+        # stopped the MERGE above, and the fact holds A = 120 from m5. The expected result,
+        # by the versions from before the correction, is A's energy back at 100 at block 1
+        # and B's reinsertion. The test observes one insertion and one update, and checks
+        # product type, energy, block and id of the two rows. The map is built here from the
+        # tables' histories, not read from a stored manifest.
+        assert merge_fact(spark, names, "m8", before_the_correction) == MergeCounts(1, 1, 0)
+        assert [(row[0], row[2], row[5], row[6]) for row in nonempty(_fact(spark, names))] == [
+            (1, 100.0, 1, "m8"),
+            (3, 50.0, 1, "m8"),
+        ]
 
 
 def test_no_merge_target_declares_an_identity_column(spark: SparkSession) -> None:

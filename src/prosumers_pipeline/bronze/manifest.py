@@ -20,6 +20,13 @@ ONE MERGE submits the seven rows of a new id. The rows of the id are then read a
 must equal what the two readings gave, so a call returns the five projected values it read
 at the validating lookup. A stored value of another type is refused, not converted.
 
+READING BY THE MANIFEST. The dispositions and gold_merge entry points ask for the manifest
+that the settings' run_id selects (pinned) and read their manifest-listed silver inputs at
+the recorded versions (read_pinned). An id whose stored rows are not one per source is
+refused there, so neither entry point goes on to request the latest version. A read names
+a table and a version number. It does not check that the table is the one whose history
+the manifest task read.
+
 What this module does not do. It does not record the forecast issue time or the two cutoffs
 of the timeline's manifest, and it sets no task value. It does not tie a version to the
 batch that committed it: it records what the histories give when the task runs. It does not
@@ -29,13 +36,14 @@ nullability, and it reads the target's schema and its rows in separate reads.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import astuple, dataclass
 
 from delta.tables import DeltaTable
-from pyspark.sql import Row, SparkSession
+from pyspark.sql import DataFrame, Row, SparkSession
 from pyspark.sql import functions as fn
 
-from prosumers_pipeline.runtime import Names, log, session, settings
+from prosumers_pipeline.runtime import Names, checkpoint, log, session, settings
 from prosumers_pipeline.sources import QUARANTINE, SOURCES
 
 MANIFEST = "ops_batch_manifest"
@@ -212,10 +220,77 @@ def write_manifest(spark: SparkSession, names: Names, manifest_id: str) -> list[
     return stored
 
 
+def recorded_manifest(spark: SparkSession, names: Names, manifest_id: str) -> list[SourceVersions]:
+    """The stored records of an id with a complete source roster: one record per source of
+    the registry, sorted. That the records agree on the quarantine's version is checked
+    later, by pinned_versions.
+
+    Nothing is written. Refused: an id that is blank or the settings' default, a schema
+    observed at the first lookup whose six names and types do not match in order, and an id
+    whose stored rows are not exactly one per source of the registry, which includes an id
+    that holds no row.
+    """
+    refuse_no_id(manifest_id)
+    check_target(target_columns(spark, names))
+    stored = stored_versions(spark, names, manifest_id)
+    if [one.source for one in stored] != sorted(source.name for source in SOURCES):
+        raise ManifestError(
+            f"{manifest_id} holds {len(stored)} rows that are not one per source: "
+            "there is no complete manifest to read by"
+        )
+    return stored
+
+
+def pinned_versions(records: list[SourceVersions]) -> dict[str, int]:
+    """Given the records from recorded_manifest, the version the manifest holds for each
+    table, by the table's name in the schema: every source's bronze and silver table, and
+    silver_quarantine. Records that do not agree on the quarantine's version are refused.
+
+    Called with other records: after the shared-quarantine check, an unknown source raises
+    KeyError. A nonempty proper subset of registered sources sharing one quarantine version
+    gives a partial map. For registered sources sharing one quarantine version, a repeated
+    source's last values win, and the records' ids are not compared."""
+    quarantine = {one.quarantine_version for one in records}
+    if len(quarantine) != 1:
+        raise ManifestError(
+            f"the manifest's rows hold {len(quarantine)} quarantine versions, not one"
+        )
+    by_name = {source.name: source for source in SOURCES}
+    versions = {QUARANTINE: quarantine.pop()}
+    for one in records:
+        versions[by_name[one.source].bronze] = one.bronze_version
+        versions[by_name[one.source].silver] = one.silver_version
+    return versions
+
+
+def pinned(spark: SparkSession, names: Names, manifest_id: str) -> dict[str, int]:
+    """The table versions of the id's complete manifest (recorded_manifest, pinned_versions)."""
+    return pinned_versions(recorded_manifest(spark, names, manifest_id))
+
+
+def read_pinned(
+    spark: SparkSession, names: Names, table: str, versions: Mapping[str, int] | None
+) -> DataFrame:
+    """The table at the version given for it. A table the mapping reports absent raises
+    KeyError before any read is asked for.
+
+    When passed None, the table as it is now.
+    """
+    if versions is None:
+        return spark.table(names.table(table))
+    if table not in versions:
+        raise KeyError(table)
+    version = versions[table]
+    return spark.read.option("versionAsOf", version).table(names.table(table))
+
+
 def main() -> None:
     """Run the manifest task of the daily job."""
     spark, known = session(), settings()
-    for one in write_manifest(spark, known.names, known.run_id):
+    checkpoint(known, "run_record", "before")
+    stored = write_manifest(spark, known.names, known.run_id)
+    checkpoint(known, "run_record", "after")
+    for one in stored:
         log(
             f"manifest {one.manifest_id}: {one.source} bronze {one.bronze_version}, "
             f"silver {one.silver_version}, quarantine {one.quarantine_version}"

@@ -8,6 +8,19 @@ name: Deploy
 # never cancelled midway.
 on:
   workflow_dispatch:
+    # A CODE ROLLBACK IS A RELEASE TAG REDEPLOYED FROM main (F.160, OPS-009). deploy:rollback names
+    # the tag and the commit it must resolve to; empty, the run deploys main's head as before.
+    inputs:
+      release:
+        description: "A release tag on main to redeploy (deploy:rollback); empty deploys main"
+        required: false
+        default: ""
+        type: string
+      commit:
+        description: "The commit that release tag must resolve to; its quality gate is read"
+        required: false
+        default: ""
+        type: string
 
 # NO DEFAULT GRANT (F.137): each job names exactly the token scopes it needs, and nothing else.
 permissions: {}
@@ -33,7 +46,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          RELEASE_COMMIT: ${{ inputs.commit }}
         run: |
+          if [ -n "$RELEASE_COMMIT" ]; then SHA="$RELEASE_COMMIT"; fi
           runs="repos/$REPO/commits/$SHA/check-runs?check_name=quality%20gate"
           latest='[.check_runs[] | select(.status == "completed")] | sort_by(.completed_at)'
           check=$(gh api "$runs" --jq "$latest | last | .conclusion // \"\"")
@@ -62,6 +77,23 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+          ref: ${{ inputs.release != '' && format('refs/tags/{0}', inputs.release) || github.sha }}
+          fetch-depth: 0
+      - name: confirm a rollback release is a gated release tag on main
+        if: inputs.release != ''
+        env:
+          RELEASE: ${{ inputs.release }}
+          RELEASE_COMMIT: ${{ inputs.commit }}
+        run: |
+          if ! printf '%s' "$RELEASE" | grep -Eq '^v[0-9]+$'; then
+            echo "::error::$RELEASE is not a release tag"; exit 2
+          fi
+          if [ "$(git rev-parse "refs/tags/$RELEASE^{commit}")" != "$RELEASE_COMMIT" ]; then
+            echo "::error::$RELEASE does not resolve to $RELEASE_COMMIT"; exit 2
+          fi
+          if ! git merge-base --is-ancestor "$RELEASE_COMMIT" origin/main; then
+            echo "::error::$RELEASE_COMMIT is not on main"; exit 2
+          fi
       - uses: DeterminateSystems/determinate-nix-action@021c8a1bd3570eb21f5c20a054812b0c4d9ca614 # v3.22.3
       - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
       - name: enter the Nix devShell

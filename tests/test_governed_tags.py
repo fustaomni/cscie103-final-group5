@@ -67,7 +67,9 @@ def test_the_gold_task_tags_its_tables_only_where_the_catalog_keeps_tags(
 ) -> None:
     """Unity Catalog keeps governed tags; a local Delta schema has none to set."""
     names = Names(catalog, "s")
-    known = SimpleNamespace(names=names, county_map="/map.json", run_id="42")
+    known = SimpleNamespace(
+        names=names, county_map="/map.json", run_id="42", inject_failure="", repair_count=0
+    )
     counts = SimpleNamespace(inserted=0, updated=0, deleted=0)
     tagged: list[Names] = []
     monkeypatch.setattr(job, "session", lambda: object())
@@ -75,7 +77,8 @@ def test_the_gold_task_tags_its_tables_only_where_the_catalog_keeps_tags(
     monkeypatch.setattr(job, "county_names", lambda path: {})
     monkeypatch.setattr(job, "create_gold", lambda spark, names, keys: None)
     monkeypatch.setattr(job, "create_predictions", lambda spark, names: None)
-    monkeypatch.setattr(job, "merge_fact", lambda spark, names, run_id: counts)
+    monkeypatch.setattr(job, "pinned", lambda spark, names, run_id: {})
+    monkeypatch.setattr(job, "merge_fact", lambda spark, names, run_id, versions: counts)
     monkeypatch.setattr(job, "write_dimensions", lambda spark, names, counties: None)
     monkeypatch.setattr(job, "log", lambda message: None)
     monkeypatch.setattr(job, "apply_tags", lambda spark, names: tagged.append(names))

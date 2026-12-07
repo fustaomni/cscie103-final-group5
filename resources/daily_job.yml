@@ -56,6 +56,13 @@ resources:
         # not name run_id, and none names it in its named_parameters.
         - name: run_id
           default: "{{job.run_id}}"
+        # FAULT INJECTION (F.162): inject_failure names one point of contracts/retry-recovery.toml
+        # as <write>:<before|after>, and is empty by default. repair_count is the run's repair
+        # attempts, so the named point fails the first attempt and bundle:repair passes it.
+        - name: inject_failure
+          default: ""
+        - name: repair_count
+          default: "{{job.repair_count}}"
       environments:
         - environment_key: pipeline
           spec:
