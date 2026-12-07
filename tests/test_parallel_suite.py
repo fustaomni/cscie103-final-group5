@@ -18,9 +18,12 @@ def _runs_across_workers(spec: GateSpec) -> bool:
 
 
 def test_the_test_gates_run_across_workers() -> None:
-    """Both test gates spread their suite across workers, each stealing work as it frees."""
+    """Every test gate spreads its suite across workers, each stealing work as it frees.
+
+    The project adds test (spark) (F.138) to the template's two; it is held to the same rule.
+    """
     names = {spec.name for spec in _pytest_gates() if _runs_across_workers(spec)}
-    assert names == {"test", "test (integration)"}, names
+    assert names == {"test", "test (integration)", "test (spark)"}, names
 
 
 def test_no_gate_runs_the_suite_on_one_worker() -> None:

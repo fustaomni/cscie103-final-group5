@@ -1,4 +1,0 @@
-# contracts/problems.d/ERR_WORKTREE_REQUEST_PRINCIPAL_MISSING.toml
-code = "ERR_WORKTREE_REQUEST_PRINCIPAL_MISSING"
-title = "A worktree request names who asked"
-severity = "error"

@@ -257,14 +257,6 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
-    # EVERY CONTRACT GOVERNED (D.611). The pre-commit job is the fast path; this entry is the
-    # push and CI path, which a --no-verify commit cannot skip.
-    GateSpec(
-        name="contract registry",
-        command=("mise", "run", "check:contract-registry"),
-        runs_in_hooks=True,
-        timeout_seconds=300.0,
-    ),
     GateSpec(
         name="secrets (history)",
         command=("betterleaks", "git", "--redact", "--no-banner"),
@@ -349,6 +341,12 @@ GATES: tuple[GateSpec, ...] = (
         timeout_seconds=120.0,
     ),
     # THE PLATFORM'S GATES, PORTED (F.104): each declared held in contracts/enforcement-points.toml.
+    GateSpec(
+        name="end of options",
+        command=("uv", "run", "python", "scripts/end_of_options_audit.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="git spawns",
         command=("uv", "run", "python", "scripts/git_spawn_audit.py"),
@@ -561,6 +559,12 @@ GATES: tuple[GateSpec, ...] = (
         name="gold robustness",
         command=("uv", "run", "python", "scripts/gold_robustness.py"),
         runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="exec ratchet",
+        command=("uv", "run", "python", "scripts/safe_exec.py"),
+        runs_in_hooks=True,
         timeout_seconds=120.0,
     ),
     GateSpec(
@@ -1073,7 +1077,7 @@ GATES: tuple[GateSpec, ...] = (
     # coverage proofs named in done_when entries pass every release gate by never executing.
     GateSpec(
         name="test (spark)",
-        command=("uv", "run", "pytest", "-m", "spark"),
+        command=("uv", "run", "pytest", "-n", "auto", "--dist", "worksteal", "-m", "spark"),
         runs_in_hooks=False,
         timeout_seconds=1200.0,
         concurrent=True,

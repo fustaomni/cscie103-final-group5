@@ -16,6 +16,7 @@ name = "commit"
 codes = [
   "commit_failed",
   "committed",
+  "index_stale",
   "index_unreadable",
   "no_paths_named",
   "nothing_to_commit",
@@ -24,5 +25,6 @@ codes = [
   "ready_to_commit",
   "stage_failed",
   "staged_unnamed",
+  "staged_unnamed_late",
   "unconventional_subject",
 ]

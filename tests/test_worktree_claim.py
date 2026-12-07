@@ -52,8 +52,10 @@ def _fake(
     monkeypatch.setattr(worktree, "git_run", git_run)
     monkeypatch.setattr(worktree, "_git", git)
 
-    def filled(_root: Path, path: Path, branch: str | None, start: str, *_: object) -> None:
-        flags = ("--detach",) if branch is None else ("-b", branch)
+    def filled(
+        _root: Path, path: Path, branch: str | None, start: str, *_: object, adopt: bool = False
+    ) -> None:
+        flags = () if adopt else ("--detach",) if branch is None else ("-b", branch)
         calls.append(("worktree", "add", *flags, str(path), start))
         path.mkdir()
 

@@ -1,4 +1,0 @@
-# contracts/problems.d/ERR_CONTRACT_BEFORE_CODE_LATE.toml
-code = "ERR_CONTRACT_BEFORE_CODE_LATE"
-title = "The governing contract was approved before the merge-base"
-severity = "error"

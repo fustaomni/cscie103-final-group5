@@ -5,8 +5,8 @@
 [[mutants]]
 id = "lock-per-task"
 file = "scripts/run_task.py"
-before = '    target = "" if inner is None else " ".join((task, *arguments[: DISPATCH[task]]))'
-after = '    target = task if inner is None else " ".join((task, *arguments[: DISPATCH[task]]))'
+before = "    else:\n        target = \"\""
+after = "    else:\n        target = task"
 killers = [
   "tests/test_worktree_writer_lock.py::test_two_different_mutating_tasks_never_run_at_once_in_one_worktree",
 ]

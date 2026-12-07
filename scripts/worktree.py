@@ -192,7 +192,7 @@ def adopt(root: Path, path: Path, branch: str, base: str | None) -> str:
     """
     if base is not None:
         raise SystemExit(f"refusing base {base!r}: local {branch} is adopted as it stands")
-    failure = add_filled(root, path, (), branch, unprovisioned)
+    failure = add_filled(root, path, None, branch, unprovisioned, adopt=True)
     if failure is not None:
         raise SystemExit(failure)
     return branch

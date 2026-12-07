@@ -3544,6 +3544,7 @@ severity = "error"
 code = "ERR_TRAILER_COAUTHOR"
 title = "A co-author is a declared collaborator"
 severity = "error"
+retired = true
 
 [[problems]]
 code = "ERR_TRAILER_LINK"

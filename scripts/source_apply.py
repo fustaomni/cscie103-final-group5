@@ -389,6 +389,14 @@ def _write(
                 _restore(done, before)
                 return f"{target.relative_to(base)}: {failure}"
         done.append(target)
+    # RECORDED IN THE INDEX AS WELL (D.725): the nix flake and the next commit read the index,
+    # so a deletion left there broke every task in the worktree. If the index refuses, every
+    # file is put back as it was read, the deleted ones too, since done holds every target.
+    gone = [target for target, text in staged.items() if text is None]
+    recorded = _unindex(gone, base)
+    if recorded is not None:
+        _restore(done, before)
+        return recorded
     return None
 
 

@@ -266,10 +266,16 @@ def main(
         identity_decision = identity() if identity else check_identity()
         if identity_decision.action != "proceed":
             return _refuse(task, arguments, identity_decision, ledger, active)
-    key = task if inner is None else " ".join((task, *arguments[: DISPATCH[task] + 1]))
     # ONE WRITER PER WORKTREE (D.554): the lock is this worktree's, whichever task takes it; a
     # dispatcher's is the sibling target it names, never this worktree's own.
-    target = "" if inner is None else " ".join((task, *arguments[: DISPATCH[task]]))
+    # A SLUG'S OWN LOCK (F.144): worktree:refresh and worktree:continue change only the worktree
+    # their slug names, so they lock that slug alone; every other task keeps this worktree's lock.
+    if inner is not None:
+        target = " ".join((task, *arguments[: DISPATCH[task]]))
+    elif task in TARGETED:
+        target = key
+    else:
+        target = ""
     # HELD BEFORE DECIDING, UNTIL SEALED (D.149): contention is evidence; a dead run frees it.
     locks = (ledger or default_ledger()).parent / "locks"
     taken = hold(lock_path(locks, ROOT, target), key) if mutating else None

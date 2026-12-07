@@ -19,14 +19,21 @@ Provision = Callable[[Path], None]
 
 
 def add_filled(
-    root: Path, path: Path, branch: str | None, revision: str, provision: Provision
+    root: Path,
+    path: Path,
+    branch: str | None,
+    revision: str,
+    provision: Provision,
+    *,
+    adopt: bool = False,
 ) -> str | None:
     """Add path at revision unfilled, provision it, then fill it: why it failed, or None.
 
-    ONE OF GIT'S TWO MODES, NEVER A FREE-FORM OPTION (D.267): detached at the revision when
+    ONE OF GIT'S THREE MODES, NEVER A FREE-FORM OPTION (D.267): the existing branch named by
+    revision checked out as it stands when adopt is set (F.149), detached at the revision when
     branch is None, otherwise on that new branch, handed to git as -b's value.
     """
-    mode = ("--detach",) if branch is None else ("-b", branch)
+    mode: tuple[str, ...] = () if adopt else ("--detach",) if branch is None else ("-b", branch)
     added = git(
         "worktree",
         "add",

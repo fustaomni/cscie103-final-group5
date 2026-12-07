@@ -333,6 +333,22 @@ def execute_commit(
     if code != 0:
         return _outcome("stage_failed", "could not stage: " + err, "failed", paths=list(paths))
 
+    # NOTHING STAGED IS FOUND BEFORE GIT IS ASKED (D.508): diff --cached --quiet exits 0 when
+    # the index matches HEAD and 1 when it differs. A held merge is exempt: git commits a merge
+    # whose tree equals HEAD's, because the commit still records the merged parent.
+    if not held:
+        differs, unread = git(["diff", "--cached", "--quiet"])
+        if differs == 0:
+            return _outcome(
+                "nothing_to_commit",
+                "nothing to commit: every named path is already recorded on " + branch,
+                "success",
+                branch=branch,
+                paths=list(paths),
+            )
+        if differs != 1:
+            return _outcome("index_unreadable", "could not read the index: " + unread, "failed")
+
     # THE INDEX IS COMMITTED AS IT STANDS, NEVER THROUGH A PATHSPEC (F.150). A pathspec makes git
     # build the commit in a temporary index, so a pre-commit hook's `git add` (lefthook's
     # stage_fixed) reached the commit and not the real index, left behind HEAD; git refuses a
