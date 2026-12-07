@@ -35,6 +35,7 @@ def _run_while_held(
     target = held if task in run_task.TARGETED else ""
     holder = run_task._hold(run_task.lock_path(ledger.parent / "locks", ROOT, target), held)
     assert holder is not None, "the probe could not take the lock"
+    assert not isinstance(holder, run_task.Holder), f"the lock is held by {holder}"
     try:
         return main(
             [task, slug],
