@@ -3085,6 +3085,131 @@ title = "The gate workflow declares a workflow_dispatch trigger"
 severity = "error"
 
 [[problems]]
+code = "ERR_DEPLOY_DISPATCH_INPUT_MISSING"
+title = "The deploy request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_DISPATCH_UNOBSERVED"
+title = "Every state a deploy depends on was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_DISPATCH_NOT_DISPATCHABLE"
+title = "The deploy workflow declares a workflow_dispatch trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_DISPATCH_GATE_NOT_PASSED"
+title = "The quality gate passed on the head being deployed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_INPUT_MISSING"
+title = "The evidence request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_UNOBSERVED"
+title = "The run to record was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_NOT_TERMINAL"
+title = "A recorded run has reached a terminal life-cycle state"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_OTHER_JOB"
+title = "A recorded run is a run of the prod daily job"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_INPUT_MISSING"
+title = "The compose request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_UNDECLARED"
+title = "The record is declared in contracts/evidence-queries.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_UNRECORDED"
+title = "Every run the record is composed from was recorded"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_RUN_COUNT"
+title = "The record is composed from the runs it declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_COMMIT"
+title = "The deployed commit is a full sha"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_CHECKS"
+title = "The declared checks are the skeleton's components"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_ARGUMENTS"
+title = "Every argument the record needs is given"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_INPUT_MISSING"
+title = "The rollback request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_UNOBSERVED"
+title = "Every state a rollback depends on was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_NOT_RELEASE_TAG"
+title = "A rollback redeploys a release tag"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_NOT_ON_MAIN"
+title = "The release tag's commit is on main"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_NOT_DISPATCHABLE"
+title = "The rollback workflow declares a workflow_dispatch trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_GATE_NOT_PASSED"
+title = "The quality gate passed on the release being redeployed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_INPUT_MISSING"
+title = "The repair request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_UNOBSERVED"
+title = "The run to repair was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_NOT_FAILED"
+title = "A repaired run has ended failed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_OTHER_JOB"
+title = "A repaired run is a run of the prod daily job"
+severity = "error"
+
+[[problems]]
 code = "ERR_TEST_WEAKENED_UNDECLARED"
 title = "A weakened test is declared in contracts/test-exceptions.toml"
 severity = "error"

@@ -946,6 +946,31 @@ description = "Run the gate on this branch's pull request head when GitHub creat
 # D.513, ported from applied-genai-agentic-ai: dispatches ci.yml, done once its run is seen.
 run = "uv run --no-sync python scripts/ci_dispatch.py"
 
+[tasks."deploy:dispatch"]
+description = "Deploy main's head to prod through deploy.yml once the quality gate passed it"
+# F.161: dispatches deploy.yml on main, follows the run GitHub names to success or failure.
+run = "uv run --no-sync python scripts/deploy_dispatch.py"
+
+[tasks."evidence:record"]
+description = "Save a finished prod run of the daily job as evidence: <run_id>"
+# F.159: reads the run by its id, refuses an unfinished run or another job's, writes evidence/runs.
+run = "uv run --no-sync python scripts/evidence_record.py"
+
+[tasks."evidence:compose"]
+description = "Compose an evidence record: <record> <commit> --catalog C --schema S <run_id>..."
+# F.163: recorded runs plus declared defect queries, through the CLI boundary, to evidence/<record>.
+run = "uv run --no-sync python scripts/evidence_compose.py"
+
+[tasks."deploy:rollback"]
+description = "Redeploy a gated release tag on main to prod through deploy.yml: <release tag>"
+# F.160: dispatches deploy.yml on main with the tag and its commit, follows the run to its end.
+run = "uv run --no-sync python scripts/deploy_rollback.py"
+
+[tasks."bundle:repair"]
+description = "Repair a failed prod run of the daily job in place: <run_id>"
+# F.162: re-runs the run's failed tasks and their dependents, then reads the run's end as data.
+run = "uv run --no-sync python scripts/bundle_repair.py"
+
 [tasks."pr:checks"]
 description = "Re-request an app's check suite on this PR's head when a declared check never ran"
 # THE CHECK THAT NEVER REGISTERED (D.217): GitGuardian posted nothing on PR #157. Decided by

@@ -19,7 +19,7 @@ from prosumers_pipeline.bronze.manifest import pinned
 from prosumers_pipeline.gold.fact import county_names, merge_fact, write_dimensions
 from prosumers_pipeline.gold.tables import create_gold, create_predictions
 from prosumers_pipeline.gold.tags import apply_tags
-from prosumers_pipeline.runtime import log, session, settings
+from prosumers_pipeline.runtime import checkpoint, log, session, settings
 
 
 def main() -> None:
@@ -32,8 +32,10 @@ def main() -> None:
     if known.names.catalog is not None:
         # GOVERNED TAGS WHERE THE CATALOG KEEPS THEM (D.11): a local Delta table carries none.
         apply_tags(spark, known.names)
+    checkpoint(known, "gold", "before")
     counts = merge_fact(spark, known.names, known.run_id, versions)
     write_dimensions(spark, known.names, counties)
+    checkpoint(known, "gold", "after")
     log(
         f"fact_energy_hourly: inserted {counts.inserted}, updated {counts.updated}, "
         f"deleted {counts.deleted}"

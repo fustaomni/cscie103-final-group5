@@ -101,6 +101,14 @@
           {
             "default": "{{job.run_id}}",
             "name": "run_id"
+          },
+          {
+            "default": "",
+            "name": "inject_failure"
+          },
+          {
+            "default": "{{job.repair_count}}",
+            "name": "repair_count"
           }
         ],
         "queue": {
