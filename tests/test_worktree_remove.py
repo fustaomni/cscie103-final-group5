@@ -54,6 +54,8 @@ def _setup(
     monkeypatch.setattr(worktree, "git_run", git_run)
     monkeypatch.setattr(worktree, "_git", git)
     monkeypatch.setattr(worktree, "_registered", lambda path: registered)
+    # D.503's inspection probe reads git's worktree list; a branch worktree is never detached.
+    monkeypatch.setattr(worktree, "_detached", lambda path: False)
     return calls
 
 
