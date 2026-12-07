@@ -4584,7 +4584,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.163"
-title = "evidence:compose writes the record each evidence proof judges from recorded runs and read-only queries: given a record name (skeleton-run, second-run, release-candidate or release) and the run ids evidence:record saved, it runs that record's declared SQL through the Statement Execution API on a SQL warehouse as the CI principal, refuses a run that is not recorded under evidence/runs and a query that does not succeed, and writes evidence/<record>.json in the shape tests/test_skeleton_run.py and tests/test_evidence.py read, so F.1, F.6, F.8 and F.9 are evidenced by a governed task, never by hand"
+title = "evidence:compose writes evidence/skeleton-run.json from recorded runs and declared queries: given the deployed commit, the catalog and schema, and the two run ids evidence:record saved, it reads each run from evidence/runs, refuses a run that is not recorded, runs one defect query per component contracts/skeleton-acceptance.toml declares on a SQL warehouse through the Statement Execution API and the Databricks CLI boundary, halts on a query that does not succeed rather than composing from an empty answer, and writes the record tests/test_skeleton_run.py judges, so F.1 is evidenced by a governed task, never by hand"
 thread = "F"
 branch = "feature/release-candidate"
 depends_on = ["F.2", "F.21"]
@@ -4596,6 +4596,19 @@ done_when = [
   { kind = "proof", test = "tests/test_evidence_compose.py::test_the_skeleton_record_is_composed_from_its_runs_and_queries" },
   { kind = "proof", test = "tests/test_evidence_compose.py::test_a_run_that_is_not_recorded_is_refused" },
   { kind = "proof", test = "tests/test_evidence_compose.py::test_a_query_that_fails_is_refused_not_composed_empty" },
+]
+[[steps]]
+id = "F.164"
+title = "evidence:compose writes the second-run, release-candidate and release records from recorded runs and declared queries, as it writes the skeleton record: contracts/evidence-queries.toml declares each record's runs and defect queries, the snapshot diffs are read from ops_batch_manifest's versions and each table's history by version, the candidate's retry from the failed and repaired runs bundle:repair left, and the release's reruns and rollback from the runs deploy:dispatch and deploy:rollback made, so F.6, F.8 and F.9 are evidenced by a governed task, never by hand"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["F.163", "F.162", "F.160"]
+because = { "F.163" = "the composer and query runner this step extends to three more records", "F.162" = "the injected failure and repair the candidate record reads", "F.160" = "the rollback the release record reads" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f164.toml" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_the_second_run_record_is_composed_from_three_runs" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_the_release_candidate_record_is_composed_from_a_failed_and_repaired_run" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_the_release_record_is_composed_from_its_reruns_and_rollback" },
 ]
 [[decisions]]
 id = "X.1"
