@@ -108,5 +108,6 @@ def create_predictions(spark: SparkSession, names: Names) -> None:
         f"CREATE TABLE IF NOT EXISTS {names.table(PREDICTIONS)} (county INT NOT NULL, "
         "is_business BOOLEAN NOT NULL, product_type INT NOT NULL, is_consumption BOOLEAN NOT NULL, "
         "datetime TIMESTAMP_NTZ NOT NULL, forecast_kwh DOUBLE, model_version STRING, "
-        "origin_manifest_id STRING) USING DELTA"
+        "origin_manifest_id STRING, batch_id STRING, run_id STRING, accepted_at TIMESTAMP) "
+        "USING DELTA"
     )
