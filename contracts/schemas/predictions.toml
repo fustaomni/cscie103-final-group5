@@ -9,14 +9,17 @@ contract = "predictions-schema/v1"
 status = "agreed"
 format = "DELTA"
 
+# Written once per batch, keyed by the batch's manifest id (contracts/as-of-features.toml): the
+# job run is the batch, as it is for predictions.
 [tables.features]
-business_key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+business_key = ["county", "is_business", "product_type", "is_consumption", "datetime", "batch_id"]
 columns = [
   { name = "county", type = "INT", nullable = false },
   { name = "is_business", type = "BOOLEAN", nullable = false },
   { name = "product_type", type = "INT", nullable = false },
   { name = "is_consumption", type = "BOOLEAN", nullable = false },
   { name = "datetime", type = "TIMESTAMP_NTZ", nullable = false },
+  { name = "batch_id", type = "STRING", nullable = false },
   { name = "data_block_id", type = "INT", nullable = false },
   { name = "target_lag_2d", type = "DOUBLE", nullable = true },
   { name = "target_lag_7d", type = "DOUBLE", nullable = true },
