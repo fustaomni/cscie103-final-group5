@@ -25,13 +25,13 @@ writes = ["ops_manifest"]
 [[tasks]]
 task = "dispositions"
 upstream = ["manifest"]
-reads = ["silver", "ops_manifest"]
+reads = ["silver", "quarantine", "ops_manifest"]
 writes = ["quarantine"]
 
 [[tasks]]
 task = "gold_merge"
 upstream = ["dispositions"]
-reads = ["silver"]
+reads = ["silver", "ops_manifest"]
 writes = ["gold"]
 
 [[tasks]]
