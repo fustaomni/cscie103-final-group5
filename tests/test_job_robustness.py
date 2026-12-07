@@ -109,7 +109,7 @@ def test_a_repaired_run_ends_equal_to_a_clean_run(spark: SparkSession, tmp_path:
         _reconciles(spark, names)
     assert clean[0][1:2] == (3,) and len(clean[1]) == 3, clean
     repaired: list[tuple[str, bool]] = []
-    for fail_at in WRITES:
+    for fail_at in nonempty(WRITES):
         for after in (False, True):
             with lakehouse.schema(spark) as names:
                 lakehouse.prepare_gold(spark, names)
