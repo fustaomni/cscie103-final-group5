@@ -4443,6 +4443,19 @@ done_when = [
   { kind = "proof", test = "tests/test_template_update.py::test_a_rollback_refuses_changes_that_are_not_an_update" },
 ]
 [[steps]]
+id = "F.151"
+title = "The spark leg's gates run in the merge queue and on develop and main, not on every pull request push: ci.yml's check:ci step skips only the spark leg and only for pull_request, the gate leg always runs, and the quality gate still requires every leg (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/ci-queue-split"
+depends_on = ["F.138"]
+done_when = [
+  { kind = "proof", test = "tests/test_ci_queue_split.py::test_the_spark_gates_run_wherever_a_merge_is_decided" },
+  { kind = "proof", test = "tests/test_ci_queue_split.py::test_the_spark_gates_are_skipped_on_a_pull_request_push" },
+  { kind = "proof", test = "tests/test_ci_queue_split.py::test_the_gate_leg_runs_on_every_event" },
+  { kind = "proof", test = "tests/test_ci_queue_split.py::test_the_queue_still_requires_every_leg" },
+  { kind = "path", path = "contracts/mutations/f151.toml" },
+]
+[[steps]]
 id = "F.150"
 title = "commit leaves the index equal to the commit it made: the index is committed as it stands rather than through a pathspec, so a pre-commit hook's re-stage reaches both; a path staged by someone else after staging is refused by name, and an index left behind HEAD at a named path is a failure, never committed (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
