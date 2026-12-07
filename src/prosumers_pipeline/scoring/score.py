@@ -25,12 +25,14 @@ from prosumers_pipeline.runtime import Names
 GRAIN = ("county", "is_business", "product_type", "is_consumption", "datetime")
 LINEAGE = ("batch_id", "model_version", "run_id")
 REJECTED_FORECASTS = "ops_rejected_forecasts"
-_KEYS = (
-    "county INT, is_business BOOLEAN, product_type INT, is_consumption BOOLEAN, "
-    "datetime TIMESTAMP_NTZ, forecast_kwh DOUBLE, "
+# ops_rejected_forecasts as contracts/schemas/predictions.toml agrees it: every column but
+# forecast_kwh is NOT NULL, which Delta enforces on every write.
+REJECTED = (
+    "county INT NOT NULL, is_business BOOLEAN NOT NULL, product_type INT NOT NULL, "
+    "is_consumption BOOLEAN NOT NULL, datetime TIMESTAMP_NTZ NOT NULL, forecast_kwh DOUBLE, "
+    "batch_id STRING NOT NULL, model_version STRING NOT NULL, run_id STRING NOT NULL, "
+    "rejected_at TIMESTAMP NOT NULL"
 )
-# The forecast_kwh column and the lineage forecasts() adds are named in its select.
-REJECTED = _KEYS + ("batch_id STRING, model_version STRING, run_id STRING, rejected_at TIMESTAMP")
 
 
 class SignatureError(ValueError):
