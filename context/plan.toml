@@ -4528,6 +4528,46 @@ done_when = [
   { kind = "proof", test = "tests/test_gate_markers.py::test_every_spark_shard_runs_its_own_share_of_the_proofs" },
   { kind = "path", path = "contracts/mutations/f157.toml" },
 ]
+[[steps]]
+id = "F.159"
+title = "evidence:record saves a prod job run as the committed evidence its proof judges: it reads the run Databricks names by its id through the CI service principal with GET /api/2.2/jobs/runs/get, refuses a run that has not reached a terminal life-cycle state or that belongs to a job other than the prod target's daily job, and writes evidence/<record>.json validated by the same model its proof reads, so F.1, F.6, F.8 and F.9 are evidenced by a governed task before Databricks removes the run after 60 days, never by a hand-written file"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["F.2", "F.137"]
+because = { "F.2" = "the daily job whose prod runs this task records", "F.137" = "production deploys only from main, so every recorded run is a released commit" }
+done_when = [
+  { kind = "task", name = "evidence:record" },
+  { kind = "path", path = "contracts/mutations/f159.toml" },
+  { kind = "proof", test = "tests/test_evidence_record.py::test_a_terminated_run_is_recorded_as_its_evidence" },
+  { kind = "proof", test = "tests/test_evidence_record.py::test_a_run_not_yet_terminal_is_refused" },
+  { kind = "proof", test = "tests/test_evidence_record.py::test_a_run_of_another_job_is_refused" },
+]
+[[steps]]
+id = "F.160"
+title = "deploy:rollback redeploys the previous release tag to prod and the release is then restored: deploy.yml's deploy job runs on main or on a v-tag ref, the production environment's deployment rule admits only main and v* tags, and deploy:rollback dispatches deploy.yml on the previous release tag only when that tag's commit is an ancestor of main and passed the quality gate, follows the run GitHub names to its conclusion, and reports it as data, so OPS-009's code rollback is performed by a governed task"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["F.40", "F.137"]
+because = { "F.40" = "the rollback distinction declaring that a code rollback redeploys the previous release tag", "F.137" = "the main-only production deploy this step widens to release tags under the same gate" }
+done_when = [
+  { kind = "task", name = "deploy:rollback" },
+  { kind = "path", path = "contracts/mutations/f160.toml" },
+  { kind = "proof", test = "tests/test_deploy_rollback.py::test_the_previous_release_tag_is_dispatched_and_followed" },
+  { kind = "proof", test = "tests/test_deploy_rollback.py::test_a_ref_that_is_not_a_release_tag_is_refused" },
+  { kind = "proof", test = "tests/test_deploy_rollback.py::test_a_tag_main_does_not_contain_is_refused" },
+]
+[[steps]]
+id = "F.161"
+title = "deploy:dispatch runs the production deploy workflow on main in one recorded run: it refuses unless main's head passed the quality gate, dispatches .github/workflows/deploy.yml on main with return_run_details, follows the run GitHub names by its id to its conclusion, and reports the run, the deployed commit and its conclusion as data, so the prod target is deployed by a governed task and never by a hand-run gh command"
+thread = "F"
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "task", name = "deploy:dispatch" },
+  { kind = "path", path = "contracts/mutations/f158.toml" },
+  { kind = "proof", test = "tests/test_deploy_dispatch.py::test_main_is_dispatched_and_followed_to_its_conclusion" },
+  { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_head_the_gate_did_not_pass_is_refused" },
+  { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_dispatch_github_names_no_run_for_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

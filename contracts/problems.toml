@@ -3085,6 +3085,26 @@ title = "The gate workflow declares a workflow_dispatch trigger"
 severity = "error"
 
 [[problems]]
+code = "ERR_DEPLOY_DISPATCH_INPUT_MISSING"
+title = "The deploy request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_DISPATCH_UNOBSERVED"
+title = "Every state a deploy depends on was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_DISPATCH_NOT_DISPATCHABLE"
+title = "The deploy workflow declares a workflow_dispatch trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_DISPATCH_GATE_NOT_PASSED"
+title = "The quality gate passed on the head being deployed"
+severity = "error"
+
+[[problems]]
 code = "ERR_TEST_WEAKENED_UNDECLARED"
 title = "A weakened test is declared in contracts/test-exceptions.toml"
 severity = "error"

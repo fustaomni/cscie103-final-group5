@@ -946,6 +946,11 @@ description = "Run the gate on this branch's pull request head when GitHub creat
 # D.513, ported from applied-genai-agentic-ai: dispatches ci.yml, done once its run is seen.
 run = "uv run --no-sync python scripts/ci_dispatch.py"
 
+[tasks."deploy:dispatch"]
+description = "Deploy main's head to prod through deploy.yml once the quality gate passed it"
+# F.161: dispatches deploy.yml on main, follows the run GitHub names to success or failure.
+run = "uv run --no-sync python scripts/deploy_dispatch.py"
+
 [tasks."pr:checks"]
 description = "Re-request an app's check suite on this PR's head when a declared check never ran"
 # THE CHECK THAT NEVER REGISTERED (D.217): GitGuardian posted nothing on PR #157. Decided by
