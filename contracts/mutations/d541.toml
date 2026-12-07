@@ -6,7 +6,7 @@ id = "signatures-stripped"
 file = "scripts/history_scrub.py"
 before = 'EXPORT = ("fast-export", *PUSHABLE, "--show-original-ids", "--signed-commits=verbatim")'
 after = 'EXPORT = ("fast-export", *PUSHABLE, "--show-original-ids", "--signed-commits=strip")'
-killers = ["tests/test_history_scrub.py::test_an_untouched_commit_keeps_its_sha_and_signature"]
+killers = ["tests/test_history_scrub.py::test_a_signed_commit_stays_signed_after_the_rewrite"]
 
 [[mutants]]
 id = "descendants-ignored"
@@ -19,7 +19,7 @@ killers = ["tests/test_history_scrub.py::test_only_affected_commits_and_their_de
 id = "remaining-allowed"
 file = "policies/runs/history_scrub/history_scrub.rego"
 before = "\tsome line in scrub.remaining\n"
-after = "\tsome line in []\n"
+after = "\tsome line in scrub.remaining\n\tfalse\n"
 killers = ["tests/test_history_scrub.py::test_a_remaining_refused_line_denies_the_push"]
 
 [[mutants]]

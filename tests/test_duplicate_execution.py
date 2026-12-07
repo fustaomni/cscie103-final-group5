@@ -37,6 +37,22 @@ from run_task import (
 FAKE_TASK = "\n".join(("import sys", "", 'print("hello")', ""))
 
 
+def _proceed() -> spine.Decision:
+    """The toolchain and identity verdicts, injected: these proofs judge the lock, not the copy.
+
+    mutation:check runs each killer in a copy of the tree with a scrubbed environment, where
+    neither the toolchain nor the repository identity can be observed (as in the hub's D.729).
+    """
+    return spine.Decision.model_validate(
+        {
+            "contract": "decision/v1",
+            "action": "proceed",
+            "reason_code": "ALL_RULES_PASS",
+            "verdict_digest": "0" * 64,
+        }
+    )
+
+
 @pytest.fixture
 def launcher(tmp_path: Path) -> tuple[str, ...]:
     script = tmp_path / "fake_task.py"
@@ -61,6 +77,8 @@ def _run(ledger: Path, launcher: tuple[str, ...], read_only: frozenset[str]) -> 
         declared=frozenset({"ok"}),
         read_only=read_only,
         signer=None,
+        identity=_proceed,
+        toolchain=_proceed,
     )
 
 

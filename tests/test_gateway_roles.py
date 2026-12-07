@@ -105,5 +105,6 @@ def test_the_gateway_composes_the_four_roles_in_order(
             read_only=frozenset(),
             signer=None,
             toolchain=lambda: proceed,
+            identity=lambda: proceed,
         )
     assert order == ["hold", "judge", "launch", "record"]
