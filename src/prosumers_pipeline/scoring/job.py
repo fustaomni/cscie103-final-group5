@@ -17,6 +17,7 @@ from mlflow import MlflowClient
 from mlflow.models import Model as MlflowModel
 from mlflow.pyfunc import spark_udf
 from pyspark.sql import Column, SparkSession
+from pyspark.sql import functions as fn
 
 from prosumers_pipeline.baseline import NAME
 from prosumers_pipeline.promotion import CHAMPION
@@ -52,7 +53,8 @@ def main() -> None:
     """Run the scoring layer of the daily job."""
     spark, known = session(), settings()
     chosen = champion(spark)
-    features = spark.table(known.names.table(FEATURES))
+    batch = fn.col("batch_id") == known.run_id
+    features = spark.table(known.names.table(FEATURES)).where(batch)
     scored = forecasts(
         features,
         chosen,
