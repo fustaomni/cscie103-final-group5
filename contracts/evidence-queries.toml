@@ -1,0 +1,113 @@
+# contracts/evidence-queries.toml
+# F.163: what evidence:compose runs to write each evidence record a proof judges. A record names
+# how many recorded runs it needs and one check per component contracts/skeleton-acceptance.toml
+# declares. A sql check is a defect query: it passes when it returns no row (a dbt check or a
+# Dataform assertion is judged the same way). A run check reads the last recorded run; a model
+# check lists the registered model's versions and passes its defect query with them.
+# Placeholders: ${bronze} ${silver} ${fact} ${predictions} ${report} ${manifest} are the train
+# source's and the gold tables' quoted names, built from the package's own constants; ${run} and
+# ${first_run} are the last and first run ids; ${model_versions} is the quoted version list.
+contract = "evidence-queries/v1"
+
+[[records]]
+name = "skeleton-run"
+runs = 2
+model = "prosumers_baseline"
+counted = ["bronze", "silver", "fact", "predictions", "report"]
+unchanged = "Integration"
+
+[[records.checks]]
+component = "Data"
+kind = "sql"
+describe = "bronze rows missing a lineage column, or no bronze row"
+sql = """
+SELECT 'no bronze row' AS defect WHERE NOT EXISTS (SELECT 1 FROM ${bronze})
+UNION ALL
+SELECT source_file FROM ${bronze}
+WHERE source_file IS NULL OR source_file_modified_at IS NULL
+   OR source_file_sha256 IS NULL OR loaded_at IS NULL
+"""
+
+[[records.checks]]
+component = "Bronze"
+kind = "sql"
+describe = "bronze files carrying more than one content hash"
+sql = """
+SELECT source_file FROM ${bronze}
+GROUP BY source_file HAVING count(DISTINCT source_file_sha256) <> 1
+"""
+
+[[records.checks]]
+component = "Silver"
+kind = "sql"
+describe = "sources whose silver version run 2 moved, or no manifest for run 2"
+sql = """
+SELECT second.source FROM ${manifest} first JOIN ${manifest} second ON first.source = second.source
+WHERE first.manifest_id = '${first_run}' AND second.manifest_id = '${run}'
+  AND first.silver_version <> second.silver_version
+UNION ALL
+SELECT 'no manifest for run 2' WHERE NOT EXISTS (SELECT 1 FROM ${manifest} WHERE manifest_id = '${run}')
+"""
+
+[[records.checks]]
+component = "Gold"
+kind = "sql"
+describe = "the fact's energy total differing from silver's target total"
+sql = """
+SELECT 'totals differ' AS defect
+FROM (SELECT sum(target) AS total FROM ${silver}) silver_side,
+     (SELECT sum(energy_kwh) AS total FROM ${fact}) fact_side
+WHERE silver_side.total IS NULL OR fact_side.total IS NULL
+   OR abs(silver_side.total - fact_side.total) > 1e-6 * greatest(abs(silver_side.total), 1)
+"""
+
+[[records.checks]]
+component = "MLflow"
+kind = "model"
+describe = "predictions of the run naming no registered version of the baseline"
+sql = """
+SELECT model_version FROM ${predictions}
+WHERE batch_id = '${run}' AND model_version NOT IN (${model_versions})
+"""
+
+[[records.checks]]
+component = "Predictions"
+kind = "sql"
+describe = "predictions of the run missing their model version or run id, or none at all"
+sql = """
+SELECT 'no prediction for the run' WHERE NOT EXISTS (SELECT 1 FROM ${predictions} WHERE batch_id = '${run}')
+UNION ALL
+SELECT batch_id FROM ${predictions}
+WHERE batch_id = '${run}' AND (model_version IS NULL OR run_id IS NULL)
+"""
+
+[[records.checks]]
+component = "Dashboard"
+kind = "sql"
+describe = "no published report row carrying its publish and check times"
+sql = """
+SELECT 'nothing published' AS defect
+WHERE NOT EXISTS (
+  SELECT 1 FROM ${report} WHERE published_at IS NOT NULL AND checked_at IS NOT NULL
+)
+"""
+
+[[records.checks]]
+component = "Deployment"
+kind = "run"
+describe = "the bundle-deployed run of the prod daily job, by its id and page"
+sql = ""
+
+[[records.checks]]
+component = "Integration"
+kind = "sql"
+describe = "sources whose bronze, silver or quarantine version run 2 moved"
+sql = """
+SELECT second.source FROM ${manifest} first JOIN ${manifest} second ON first.source = second.source
+WHERE first.manifest_id = '${first_run}' AND second.manifest_id = '${run}'
+  AND (first.bronze_version <> second.bronze_version
+       OR first.silver_version <> second.silver_version
+       OR first.quarantine_version <> second.quarantine_version)
+UNION ALL
+SELECT 'no manifest for run 1' WHERE NOT EXISTS (SELECT 1 FROM ${manifest} WHERE manifest_id = '${first_run}')
+"""

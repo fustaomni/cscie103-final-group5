@@ -3125,6 +3125,36 @@ title = "A recorded run is a run of the prod daily job"
 severity = "error"
 
 [[problems]]
+code = "ERR_EVIDENCE_COMPOSE_INPUT_MISSING"
+title = "The compose request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_UNDECLARED"
+title = "The record is declared in contracts/evidence-queries.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_UNRECORDED"
+title = "Every run the record is composed from was recorded"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_RUN_COUNT"
+title = "The record is composed from the runs it declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_COMMIT"
+title = "The deployed commit is a full sha"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_CHECKS"
+title = "The declared checks are the skeleton's components"
+severity = "error"
+
+[[problems]]
 code = "ERR_DEPLOY_ROLLBACK_INPUT_MISSING"
 title = "The rollback request is supplied, never assumed"
 severity = "error"

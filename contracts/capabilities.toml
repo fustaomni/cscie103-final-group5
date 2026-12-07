@@ -304,6 +304,12 @@ implementation = "scripts/evidence_record.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "evidence:compose"
+version = "1.0.0"
+implementation = "scripts/evidence_compose.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "deploy:rollback"
 version = "1.0.0"
 implementation = "scripts/deploy_rollback.py"
