@@ -39,10 +39,10 @@ def champion(spark: SparkSession) -> Champion:
     """The model the Champion alias names, its signature's inputs, version and training run."""
     uri = f"models:/{NAME}@{CHAMPION}"
     held = MlflowClient().get_model_version_by_alias(NAME, CHAMPION)
-    schema = MlflowModel.load(uri).get_input_schema()
-    if schema is None:
+    signature = MlflowModel.load(uri).signature
+    if signature is None:
         raise SignatureError(f"{NAME}@{CHAMPION} carries no input signature to score against")
-    inputs = tuple(str(name) for name in schema.input_names())
+    inputs = tuple(str(name) for name in signature.inputs.input_names())
     scorer: Callable[[Column], Column] = spark_udf(spark, uri, result_type="double")
     version, run_id = str(held.version), str(held.run_id)
     return Champion(model=_Registered(scorer), inputs=inputs, version=version, run_id=run_id)
