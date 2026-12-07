@@ -47,7 +47,7 @@ deny contains denial if {
 	not "workflow_dispatch" in _request.triggers
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%v has no workflow_dispatch trigger: GitHub would refuse it", [_request.workflow]),
+		"message": $"{_request.workflow} has no workflow_dispatch trigger: GitHub would refuse it",
 	}
 }
 
@@ -58,8 +58,10 @@ deny contains denial if {
 deny contains denial if {
 	_request.gate != null
 	_request.gate != "success"
+	ref := _request.ref
+	gate := _request.gate
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("the quality gate on %v is %v, not success: nothing is deployed", [_request.ref, _request.gate]),
+		"message": $"the quality gate on {ref} is {gate}, not success: nothing is deployed",
 	}
 }
