@@ -17,12 +17,14 @@ and reported, not refused.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from pyspark.sql import Column as SparkColumn
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as fn
 
+from prosumers_pipeline.bronze.manifest import read_pinned
 from prosumers_pipeline.gold.extension import within_tolerance
 from prosumers_pipeline.runtime import Names
 from prosumers_pipeline.sources import ELECTRICITY_PRICES, GAS_PRICES, TRAIN
@@ -107,13 +109,21 @@ def _checked(
     )
 
 
-def check_joins(spark: SparkSession, names: Names) -> tuple[JoinReport, JoinReport]:
-    """Run the five checks on both joins, and the exact counts when the full load is present."""
-    train = spark.table(names.table(TRAIN.silver))
-    prices = spark.table(names.table(ELECTRICITY_PRICES.silver)).select(
+def check_joins(
+    spark: SparkSession, names: Names, versions: Mapping[str, int] | None = None
+) -> tuple[JoinReport, JoinReport]:
+    """Run the five checks on both joins, and the exact counts when train has the row count
+    of the reference full load.
+
+    With a version map, the three silver tables are read at the versions given for them (the
+    dispositions task takes them from the manifest selected by the configured run_id in that
+    namespace); when passed None, as they are now.
+    """
+    train = read_pinned(spark, names, TRAIN.silver, versions)
+    prices = read_pinned(spark, names, ELECTRICITY_PRICES.silver, versions).select(
         fn.col("hour_local").alias("price_hour")
     )
-    gas = spark.table(names.table(GAS_PRICES.silver)).select(
+    gas = read_pinned(spark, names, GAS_PRICES.silver, versions).select(
         fn.col("forecast_date").alias("gas_date")
     )
     by_hour = train.withColumn("probe", fn.col("hour_local"))
