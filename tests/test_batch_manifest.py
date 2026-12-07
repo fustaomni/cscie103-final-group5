@@ -5,16 +5,18 @@ that the first manifest of an id stands, and what a failed history read leaves (
 The target, quarantine, column and source names are written out here, not taken from the
 module, so that a module that writes only to a different target is detected.
 
-TWO SOURCES, NOT SEVEN. For this module the registry the writer reads is cut to two of its
-sources (the fixture two_sources), so a call that completes both sweeps makes ten history
-lookups of five tables, and a manifest has two rows. This keeps the time these tests add to
-the Spark gate small. No Spark test writes seven rows: the seven-source roster, which lookup
-value each version field receives, and the empty, matching, version-mismatch and listed
-malformed cases of stored rows are checked in test_manifest_task.py.
+TWO SOURCES FOR THE REAL HISTORY SWEEPS. For this module the registry the writer reads is
+cut to two of its sources (the fixture two_sources), so a call that completes both sweeps
+makes ten history lookups of five tables, and a manifest produced from those sweeps has two
+rows. This is intended to keep the time these tests add to the Spark gate small. One Spark
+test sets manifest.SOURCES back to the full registry and writes seven rows, with the
+snapshot supplied by the test. The seven-source roster, which lookup value each version
+field receives, and the empty, matching, version-mismatch and listed malformed cases of
+stored rows are checked in test_manifest_task.py.
 
 The four bronze and silver names are constructed from the two source names. The five input
 tables are one-column Delta tables with no row: the module reads their histories, and the
-tests move their versions with table-property updates. The first six Spark tests share one
+tests move their versions with table-property updates. The first seven Spark tests share one
 schema; the fixture `first` makes the first two calls of the writer, and the third test
 advances the shared input tables.
 """
@@ -22,7 +24,7 @@ advances the shared input tables.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from itertools import count
 
 import lakehouse
@@ -81,8 +83,8 @@ def spark() -> SparkSession:
 
 @pytest.fixture(scope="module")
 def two_sources() -> Iterator[None]:
-    """While this module's tests run, the registry the writer reads holds the two sources
-    named in TWO and no other."""
+    """While this fixture is active, manifest.SOURCES holds the two source entries whose names
+    are in TWO, except during the seven-record test."""
     patch = pytest.MonkeyPatch()
     kept = tuple(source for source in SOURCES if source.name in TWO)
     assert sorted(source.name for source in kept) == sorted(TWO)
@@ -197,6 +199,15 @@ def _records(manifest_id: str, rows: list[Stored]) -> list[manifest.SourceVersio
     return sorted(manifest.SourceVersions(manifest_id, *row) for row in rows)
 
 
+def _exact_types(records: list[manifest.SourceVersions]) -> None:
+    """Every record's five fields are two texts and three integers, by exact type."""
+    kinds = (str, str, int, int, int)
+    for one in nonempty(records):
+        values = [getattr(one, field.name) for field in fields(one)]
+        for value, kind in nonempty(list(zip(values, kinds, strict=True))):
+            assert type(value) is kind, one
+
+
 def test_the_module_creates_the_table_and_writes_the_first_manifest_into_it(
     spark: SparkSession, names: Names, first: First
 ) -> None:
@@ -219,6 +230,7 @@ def test_the_module_creates_the_table_and_writes_the_first_manifest_into_it(
     assert [row[0] for row in first.expected] == sorted(TWO)
     assert len({row[1:] for row in first.expected}) > 1, first.expected
     assert first.written == _records(first.manifest_id, first.expected)
+    _exact_types(first.written)
 
 
 def test_a_second_call_for_the_id_returns_the_same_records_and_commits_nothing(
@@ -227,6 +239,7 @@ def test_a_second_call_for_the_id_returns_the_same_records_and_commits_nothing(
     """Called again with nothing moved, the same records come back, ids included, the table's
     history is what it was and the id holds its two rows."""
     assert first.again == first.written
+    _exact_types(first.again)
     assert first.history_after_again == first.history
     assert first.physical_after_again == first.expected
 
@@ -305,6 +318,41 @@ def test_the_merge_inserts_only_the_rows_whose_id_and_source_hold_none(
     assert _physical(spark, names, one) == sorted([("client", 1, 2, 3), *others])
 
 
+@pytest.mark.usefixtures("first")
+def test_seven_records_go_through_the_writer_and_the_target_by_one_merge(
+    spark: SparkSession, names: Names, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The test sets manifest.SOURCES back to the full registry and compares the sorted names
+    written out here with the sorted names of the restored registry entries. It replaces
+    one_snapshot, the function that reads the registry and the histories, with a stub that
+    returns seven records, one for each of those names, in descending source-name order. The
+    rest of the writer and the Delta target are real. The call returns the seven records with
+    exact field types, the target holds their seven rows under the id, and the history
+    entries after the target's version before the call are one MERGE that reported seven
+    inserted rows."""
+    seven = (
+        "train",
+        "client",
+        "electricity_prices",
+        "gas_prices",
+        "forecast_weather",
+        "historical_weather",
+        "weather_station_to_county_mapping",
+    )
+    monkeypatch.setattr(manifest, "SOURCES", SOURCES)
+    assert sorted(seven) == sorted(source.name for source in vars(manifest)["SOURCES"])
+    one = _new_id()
+    rows = sorted((name, 40 + n, 60 + n, 9) for n, name in enumerate(seven))
+    supplied = _records(one, rows)
+    monkeypatch.setattr(manifest, "one_snapshot", lambda *_: list(reversed(supplied)))
+    before = _version(spark, names.table(TABLE))
+    returned = manifest.write_manifest(spark, names, one)
+    assert returned == supplied
+    _exact_types(returned)
+    assert _physical(spark, names, one) == rows
+    assert _history(spark, names)[before + 1 :] == [(before + 1, "MERGE", "7")]
+
+
 def test_an_error_at_the_last_history_lookup_leaves_an_existing_id_as_it_is(
     spark: SparkSession, names: Names, first: First, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -334,8 +382,16 @@ def _missing(caught: pytest.ExceptionInfo[AnalysisException]) -> str | None:
 
 
 def _tables(spark: SparkSession, names: Names) -> list[str]:
-    """The names of the tables the schema holds now, sorted."""
+    """The table names in names.schema in the current catalog, sorted. Names that carry a
+    catalog are refused: this helper does not address one."""
+    assert not names.catalog, names
     return sorted(table.name for table in spark.catalog.listTables(names.schema))
+
+
+def test_the_table_listing_refuses_names_that_carry_a_catalog(spark: SparkSession) -> None:
+    """_tables is refused for names with a catalog."""
+    with pytest.raises(AssertionError, match="some_catalog"):
+        _tables(spark, Names("some_catalog", "some_schema"))
 
 
 @pytest.mark.usefixtures("two_sources")
