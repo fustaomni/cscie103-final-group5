@@ -104,3 +104,26 @@ def test_a_missing_observation_is_provisional_then_failed_and_a_correction_is_co
     assert corrected[third][1:3] == (0, FAILED), corrected
     assert provisional[second][3] is not None, provisional
     assert corrected[second][3] == provisional[second][3], (provisional, corrected)
+
+
+@pytest.mark.spark
+def test_a_date_with_a_missing_target_is_incomplete(spark: SparkSession) -> None:
+    """A date missing a target, or with a row off the hour, is not COMPLETE: it is PROVISIONAL."""
+    day_0 = [lakehouse.train_row(n, 1.0) for n in range(24)]
+    day_1 = [lakehouse.train_row(24 + n, None if n == 3 else 2.0) for n in range(24)]
+    off_grid = lakehouse.train_row(53, 3.0) | {"hour_local": "2021-09-03 05:30:00"}
+    day_2 = [off_grid if n == 5 else lakehouse.train_row(48 + n, 3.0) for n in range(24)]
+    with lakehouse.schema(spark) as names:
+        lakehouse.prepare_gold(spark, names)
+        lakehouse.insert(spark, names.table(TRAIN.silver), [*day_0, *day_1, *day_2])
+        assert build_profile(spark, names, training_end=_day(0), version=1) == 1
+        stamp = datetime(2026, 12, 6, tzinfo=UTC)
+        write_completeness(spark, names, as_of=_day(3), reconciled_at=stamp)
+        states = _states(spark, names)
+    found = [states[_day(n)][:3] for n in range(3)]
+    hours = [local_day_hours(_day(n)) for n in range(3)]
+    assert found == [
+        (hours[0], hours[0], COMPLETE),
+        (hours[1], hours[1] - 1, PROVISIONAL),
+        (hours[2], hours[2] - 1, PROVISIONAL),
+    ], found
