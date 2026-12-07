@@ -26,3 +26,12 @@ file = "scripts/readme_render.py"
 before = "        *status_section(_observation(root)),"
 after = ""
 killers = ["tests/test_readme.py::test_the_rendered_readme_carries_the_plan_status"]
+
+# The gate stops comparing the committed README with its render; the stale-status proof refuses it.
+
+[[mutants]]
+id = "stale-unseen"
+file = "scripts/readme_render.py"
+before = "    rendered = _digest(render(root))"
+after = "    rendered = committed"
+killers = ["tests/test_readme.py::test_a_readme_whose_plan_status_is_stale_is_refused"]
