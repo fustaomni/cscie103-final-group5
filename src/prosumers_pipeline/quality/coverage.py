@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import date
 
 from delta.tables import DeltaTable
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as fn
 
 from prosumers_pipeline.runtime import Names
@@ -79,8 +79,14 @@ def close_unit(
     DeltaTable.forName(spark, table).update(condition=open_row, set={"valid_to": fn.lit(valid_to)})
 
 
+def effective_on(day: Column) -> Column:
+    """A profile row is in effect on day: effective on or before it, not closed by it."""
+    effective = fn.col("valid_from") <= day
+    still_open = fn.col("valid_to").isNull() | (fn.col("valid_to") > day)
+    return effective & still_open
+
+
 def expected_units(spark: SparkSession, names: Names, day: date) -> DataFrame:
-    """The units the profile expects on day: effective on or before it, not closed by it."""
-    effective = fn.col("valid_from") <= fn.lit(day)
-    still_open = fn.col("valid_to").isNull() | (fn.col("valid_to") > fn.lit(day))
-    return spark.table(names.table(EXPECTED_COVERAGE)).where(effective & still_open).select(*UNIT)
+    """The units the profile expects on day: the rows in effect on it."""
+    profile = spark.table(names.table(EXPECTED_COVERAGE))
+    return profile.where(effective_on(fn.lit(day))).select(*UNIT)

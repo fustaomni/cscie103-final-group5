@@ -1,59 +1,115 @@
 # src/prosumers_pipeline/quality/completeness.py
-"""ops_daily_completeness: one row per local date that has rows (B.6, in a simpler form).
+"""ops_daily_completeness: one row per business date, with its status (B.6, COV-002).
 
-The plan's B.6 asks for four statuses, PROVISIONAL, COMPLETE, CORRECTED and FAILED. This
-module writes two, COMPLETE and INCOMPLETE, so it does not complete B.6.
-
-For each date: the number of (segment, direction, hour) slots expected, the number that carry
-a target, and a status. Expected is 24 times the number of segment and direction pairs that
-have any row that date. Received counts the distinct slots that start on the hour and carry a
-target, so a row off the hourly grid never fills a slot. A date is COMPLETE when every
-expected slot carries a target, and INCOMPLETE otherwise.
-
-A segment that is missing for a whole date is not noticed, and a date with no row at all
-gets no row here.
+For each business date from the first one silver train holds up to the day before the run: the
+slots expected, which are the units the frozen profile (ops_expected_coverage, COV-001) holds in
+effect that day times the hours of the local day (23, 24 or 25), and the slots received, which
+are those units' on-the-hour rows that carry a target. A date is COMPLETE when every expected
+slot is received; short of that it is PROVISIONAL while within the late cutoff and FAILED after
+it; a FAILED date completed later is CORRECTED. A date with no row at all is still counted,
+because the profile, not the day checked, says what was expected. source_available_at is when
+a run first saw rows for the date; last_reconciled_at is the run that wrote the row.
 """
 
 from __future__ import annotations
 
-from pyspark.sql import DataFrame, SparkSession
+from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+from pyspark.sql import SparkSession
 from pyspark.sql import functions as fn
 
 from prosumers_pipeline.gold.tables import COMPLETENESS
+from prosumers_pipeline.quality.coverage import EXPECTED_COVERAGE, UNIT, effective_on
 from prosumers_pipeline.runtime import Names
 from prosumers_pipeline.sources import TRAIN
 
+PROVISIONAL = "PROVISIONAL"
 COMPLETE = "COMPLETE"
-INCOMPLETE = "INCOMPLETE"
-HOURS_PER_DAY = 24
-SEGMENT_AND_DIRECTION = ("county", "is_business", "product_type", "is_consumption")
+CORRECTED = "CORRECTED"
+FAILED = "FAILED"
+# contracts/daily-completeness.toml late_cutoff_days; a proof holds the two equal.
+LATE_CUTOFF_DAYS = 2
+LOCAL_ZONE = ZoneInfo("Europe/Tallinn")
+ROW = (
+    "business_date DATE, source_available_at TIMESTAMP, expected_record_count BIGINT, "
+    "received_record_count BIGINT, last_reconciled_at TIMESTAMP, status STRING"
+)
+Completeness = tuple[date, datetime | None, int, int, datetime, str]
 
 
 def create_completeness(spark: SparkSession, names: Names) -> None:
-    """Create ops_daily_completeness when it is missing."""
-    spark.sql(
-        f"CREATE TABLE IF NOT EXISTS {names.table(COMPLETENESS)} (local_date DATE NOT NULL, "
-        "expected_slots BIGINT, received_slots BIGINT, status STRING) USING DELTA"
-    )
+    """Create ops_daily_completeness when it is missing, its business date required."""
+    columns = ROW.replace("business_date DATE", "business_date DATE NOT NULL")
+    spark.sql(f"CREATE TABLE IF NOT EXISTS {names.table(COMPLETENESS)} ({columns}) USING DELTA")
 
 
-def completeness_rows(train: DataFrame) -> DataFrame:
-    """One row per local date of silver train, with its expected and received slots."""
-    dated = train.withColumn("local_date", fn.col("hour_local").cast("date"))
+def local_day_hours(day: date) -> int:
+    """The hours of the local day: 23 when clocks go forward, 25 when they go back, else 24."""
+    start = datetime.combine(day, time(), LOCAL_ZONE).astimezone(UTC)
+    end = datetime.combine(day + timedelta(days=1), time(), LOCAL_ZONE).astimezone(UTC)
+    return int((end - start) / timedelta(hours=1))
+
+
+def status_of(*, received: int, expected: int, previous: str | None, age_days: int) -> str:
+    """Complete when every expected slot is received; short of that, judged by the cutoff."""
+    if received == expected:
+        return CORRECTED if previous in (FAILED, CORRECTED) else COMPLETE
+    return PROVISIONAL if age_days <= LATE_CUTOFF_DAYS else FAILED
+
+
+def _expected(spark: SparkSession, names: Names, days: list[date]) -> dict[date, int]:
+    dates = spark.createDataFrame([(day,) for day in days], "business_date DATE")
+    profile = spark.table(names.table(EXPECTED_COVERAGE))
+    held = dates.join(profile, effective_on(fn.col("business_date")))
+    counted = held.groupBy("business_date").agg(fn.countDistinct(*UNIT).alias("units"))
+    units = {row["business_date"]: row["units"] for row in counted.collect()}
+    return {day: units.get(day, 0) * local_day_hours(day) for day in days}
+
+
+def _received(spark: SparkSession, names: Names, as_of: date) -> dict[date, int]:
+    train = spark.table(names.table(TRAIN.silver))
+    dated = train.withColumn("business_date", fn.col("hour_local").cast("date"))
     on_the_hour = fn.date_trunc("hour", fn.col("hour_local")) == fn.col("hour_local")
-    filled = fn.when(fn.col("target").isNotNull() & on_the_hour, fn.struct(*TRAIN.key))
-    counted = dated.groupBy("local_date").agg(
-        (fn.countDistinct(*SEGMENT_AND_DIRECTION) * HOURS_PER_DAY).alias("expected_slots"),
-        fn.countDistinct(filled).alias("received_slots"),
+    before = fn.col("business_date") < fn.lit(as_of)
+    filled = dated.where(fn.col("target").isNotNull() & on_the_hour & before)
+    profile = spark.table(names.table(EXPECTED_COVERAGE))
+    held = filled.join(profile, list(UNIT)).where(effective_on(fn.col("business_date")))
+    slots = held.groupBy("business_date").agg(
+        fn.countDistinct(*UNIT, "hour_local").alias("received")
     )
-    complete = fn.col("received_slots") == fn.col("expected_slots")
-    return counted.withColumn("status", fn.when(complete, COMPLETE).otherwise(INCOMPLETE))
+    return {row["business_date"]: row["received"] for row in slots.collect()}
 
 
-def write_completeness(spark: SparkSession, names: Names) -> None:
-    """Replace ops_daily_completeness with the rows of the dates silver train holds now."""
+def completeness_rows(
+    spark: SparkSession, names: Names, *, as_of: date, reconciled_at: datetime
+) -> list[Completeness]:
+    """One row per business date from silver train's first up to the day before as_of."""
+    train = spark.table(names.table(TRAIN.silver))
+    first = train.agg(fn.min(fn.col("hour_local").cast("date"))).collect()[0][0]
+    if first is None:
+        return []
+    days = [first + timedelta(days=n) for n in range((as_of - first).days)]
+    expected, received = _expected(spark, names, days), _received(spark, names, as_of)
+    held = {row["business_date"]: row for row in spark.table(names.table(COMPLETENESS)).collect()}
+    rows: list[Completeness] = []
+    for day in days:
+        before, got = held.get(day), received.get(day, 0)
+        available = before["source_available_at"] if before is not None else None
+        if available is None and got:
+            available = reconciled_at
+        previous = before["status"] if before is not None else None
+        age = (as_of - day).days
+        status = status_of(received=got, expected=expected[day], previous=previous, age_days=age)
+        rows.append((day, available, expected[day], got, reconciled_at, status))
+    return rows
+
+
+def write_completeness(
+    spark: SparkSession, names: Names, *, as_of: date, reconciled_at: datetime
+) -> None:
+    """Replace ops_daily_completeness with every business date's row as of this run."""
     create_completeness(spark, names)
-    rows = completeness_rows(spark.table(names.table(TRAIN.silver)))
-    rows.select("local_date", "expected_slots", "received_slots", "status").write.insertInto(
-        names.table(COMPLETENESS), overwrite=True
-    )
+    rows = completeness_rows(spark, names, as_of=as_of, reconciled_at=reconciled_at)
+    frame = spark.createDataFrame(rows, ROW)
+    frame.write.insertInto(names.table(COMPLETENESS), overwrite=True)

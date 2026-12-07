@@ -408,7 +408,9 @@ GATES: tuple[GateSpec, ...] = (
         name="load bearing tally",
         command=("uv", "run", "python", "scripts/load_bearing_tally.py"),
         runs_in_hooks=False,
-        timeout_seconds=300.0,
+        # A CHANGED MUTATION SPEC RUNS IN IT (F.128): each killer alone, up to mutation_check's
+        # 900 s a run, so the deadline covers a spec's runs, not only the count.
+        timeout_seconds=1800.0,
     ),
     GateSpec(
         name="obligation plan",

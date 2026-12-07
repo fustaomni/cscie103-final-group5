@@ -20,11 +20,14 @@ from typing import ClassVar, Literal
 
 from pydantic import Field
 
+import mutation_check
 import obligation_plan
+import plan_files
 from command_outcome import announce
 from contract_base import Contract, from_document
 from enforcement_points import _Registry
-from mutation_check import MutationSpec
+from gitenv import git
+from mutation_check import MutationEvidence, MutationSpec
 from plan_models import PathEvidence, ProjectPlan, ProofEvidence
 from plan_status import decide as decide_status
 from plan_status import gather, merged_prs_from_github
@@ -62,6 +65,11 @@ DECIDERS = frozenset({"judge", "verdict"})
 SKIPPED = re.compile(r"^pytestmark = .*\bmark\.(spark|integration|acceptance)\b", re.MULTILINE)
 
 States = Callable[[Path], Mapping[str, str]]
+# A CHANGED MUTATION SPEC IS RUN (F.128): the specs changed since HEAD left REF, and
+# whether runs.mutation passes one. Both are seams, as States is, so the proofs
+# drive the gate's own entry point on a fixture repository.
+Changed = Callable[[Path], tuple[str, ...]]
+Kills = Callable[[Path, str], bool]
 
 
 class Tallied(Contract):
@@ -81,14 +89,22 @@ class Tallied(Contract):
     canary: bool
 
 
+class ChangedSpec(Contract):
+    """One mutation spec the pull request changed, and whether its named killers kill."""
+
+    path: str = Field(min_length=1)
+    killed: bool
+
+
 class LoadBearingTally(Contract):
     """The mapping joined with plan:status's decision and Checks 1-5, judged by the policy."""
 
-    CONTRACT_ID: ClassVar[str] = "load-bearing-tally/v2"
-    contract: Literal["load-bearing-tally/v2"] = "load-bearing-tally/v2"
+    CONTRACT_ID: ClassVar[str] = "load-bearing-tally/v3"
+    contract: Literal["load-bearing-tally/v3"] = "load-bearing-tally/v3"
     obligations: tuple[Tallied, ...]
     done: int = Field(ge=0)
     checked: int = Field(ge=0)
+    changed: tuple[ChangedSpec, ...]
 
 
 def _decided(root: Path) -> Mapping[str, str]:
@@ -122,8 +138,7 @@ def _defined(root: Path, relative: str) -> tuple[str, ...]:
 
 def _plan(root: Path) -> ProjectPlan:
     """The plan, parsed into project-plan/v1 at the boundary: no raw dict is read after this."""
-    text = (root / obligation_plan.PLAN).read_text(encoding="utf-8")
-    return from_document(ProjectPlan, tomllib.loads(text))
+    return plan_files.read_plan(root)
 
 
 def _specs(root: Path) -> dict[str, tuple[str, ...]]:
@@ -274,6 +289,32 @@ def _tallied(
     )
 
 
+def _changed(root: Path) -> tuple[str, ...]:
+    """The mutation specs a pull request adds or changes since HEAD left REF."""
+    start = git("merge-base", REF, "HEAD", cwd=root)
+    if start.returncode != 0:
+        raise RuntimeError(f"cannot find where HEAD left {REF}: {start.stderr.strip()}")
+    base = start.stdout.strip()
+    listed = git("diff", "--name-only", "--diff-filter=ACMR", base, "--", SPECS, cwd=root)
+    if listed.returncode != 0:
+        raise RuntimeError(f"the range from {REF} cannot be listed: {listed.stderr.strip()}")
+    return tuple(path for path in listed.stdout.splitlines() if path.endswith(".toml"))
+
+
+def _observed(spec: MutationSpec, root: Path) -> MutationEvidence:
+    """mutation_check.observe, returning the MutationEvidence audit:evidence resolves."""
+    return mutation_check.observe(spec, root)
+
+
+def _kills(root: Path, relative: str) -> bool:
+    """Whether runs.mutation passes the spec: every named killer kills its mutant, run alone."""
+    text = (root / relative).read_text(encoding="utf-8")
+    spec = from_document(MutationSpec, tomllib.loads(text))
+    evidence = _observed(spec, root)
+    found = evaluate(evidence, "mutation", mutation_check.POLICY, mutation_check.ENTRYPOINT)
+    return decide(found).action == "proceed"
+
+
 def _meets(obligation: Tallied) -> bool:
     checks = (
         obligation.fails_closed,
@@ -285,7 +326,9 @@ def _meets(obligation: Tallied) -> bool:
     return _counted(obligation) and all(checks)
 
 
-def observe(root: Path = ROOT, states: States = _decided) -> LoadBearingTally:
+def observe(
+    root: Path = ROOT, states: States = _decided, changed: Changed = _changed, kills: Kills = _kills
+) -> LoadBearingTally:
     """Join the mapping with each step's decided state and each obligation's five checks."""
     mapping = obligation_plan.observe(root)
     decided = states(root)
@@ -297,7 +340,8 @@ def observe(root: Path = ROOT, states: States = _decided) -> LoadBearingTally:
     )
     done = sum(1 for obligation in obligations if _counted(obligation))
     checked = sum(1 for obligation in obligations if _meets(obligation))
-    return LoadBearingTally(obligations=obligations, done=done, checked=checked)
+    ran = tuple(ChangedSpec(path=path, killed=kills(root, path)) for path in changed(root))
+    return LoadBearingTally(obligations=obligations, done=done, checked=checked, changed=ran)
 
 
 def judge(observed: LoadBearingTally) -> tuple[Decision, str]:
@@ -313,10 +357,16 @@ def _unjudged(reason: str) -> int:
     return enforce(announce(COMMAND, decision, code, reasons(rejected), {}))
 
 
-def main(*, root: Path = ROOT, states: States = _decided) -> int:
+def main(
+    *,
+    root: Path = ROOT,
+    states: States = _decided,
+    changed: Changed = _changed,
+    kills: Kills = _kills,
+) -> int:
     """Count the load-bearing obligations from plan:status, refusing what cannot be read."""
     try:
-        observed = observe(root, states)
+        observed = observe(root, states, changed, kills)
     except UNOBSERVED as failure:
         reason = f"the obligation mapping or the plan status cannot be read: {failure}"
         return _unjudged(reason)
@@ -325,11 +375,12 @@ def main(*, root: Path = ROOT, states: States = _decided) -> int:
         code = refusal_code(decision, "load_bearing_tally_refused")
         return enforce(announce(COMMAND, decision, code, why, {}))
     total = len(observed.obligations)
+    ran = len(observed.changed)
     message = (
         f"{observed.done} of {total} obligations are decided done by plan:status; "
-        f"{observed.checked} meet checks 1-5"
+        f"{observed.checked} meet checks 1-5; {ran} changed mutation spec(s) run and killed"
     )
-    tally = {"done": observed.done, "checked": observed.checked, "total": total}
+    tally = {"done": observed.done, "checked": observed.checked, "total": total, "changed": ran}
     return enforce(announce(COMMAND, decision, "load_bearing_tally_kept", message, tally))
 
 
