@@ -29,13 +29,14 @@ from pathlib import Path
 from string import Template
 from typing import Literal, Protocol
 
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from command_outcome import announce
 from contract_base import Contract, Reading
 from databricks_cli import Warehouses, cli
 from evidence_record import JOB, RUNS, RecordedRun
 from library_errors import ToolFailedError, ToolOutputUnreadableError
+from nix_remediation import ActionableError
 from prosumers_pipeline.bronze.manifest import MANIFEST
 from prosumers_pipeline.gold.tables import FACT, PREDICTIONS, REPORT_PUBLISHED
 from prosumers_pipeline.runtime import Names
@@ -193,8 +194,19 @@ class DatabricksWorkspace:
         return tuple(str(one.version) for one in listing.model_versions)
 
 
-class QueryFailedError(Exception):
+class QueryFailedError(ActionableError):
     """A statement that did not succeed: the record is halted, never composed empty."""
+
+    code = "ERR_EVIDENCE_COMPOSE_QUERY_FAILED"
+
+
+QUERY_FIX = "read the statement's state in the SQL warehouse, then compose the record again"
+METRICS_READ = TypeAdapter(dict[str, str | int])
+JOB_READ = TypeAdapter(dict[str, object] | None)
+
+
+def _failed(said: str) -> QueryFailedError:
+    return QueryFailedError(said, remediation=QUERY_FIX)
 
 
 def load_queries(path: Path = QUERIES) -> EvidenceQueries:
@@ -254,13 +266,13 @@ def _state(run: RecordedRun) -> dict[str, str]:
 def _ask(reader: Workspace, statement: str, what: str) -> Rows:
     rows = reader.rows(statement)
     if rows is None:
-        raise QueryFailedError(f"the {what} query did not succeed")
+        raise _failed(f"the {what} query did not succeed")
     return rows
 
 
 def _number(rows: Rows, what: str) -> int:
     if len(rows) != 1 or not rows[0] or rows[0][0] is None:
-        raise QueryFailedError(f"the {what} query answered no number")
+        raise _failed(f"the {what} query answered no number")
     return int(float(rows[0][0]))
 
 
@@ -270,11 +282,11 @@ def _versions(reader: Workspace, table: str, runs: Sequence[int]) -> list[Snapsh
     A run that wrote nothing keeps the snapshot before it; the first run must have written.
     """
     rows = _ask(reader, HISTORY.substitute(table=table), f"{table} history")
-    commits: list[tuple[int, str, dict[str, str], str]] = []
+    commits: list[tuple[int, str, dict[str, str | int], str]] = []
     for row in rows:
         version = int(str(row[VERSION]))
-        metrics = json.loads(row[METRICS] or "{}") if len(row) > METRICS else {}
-        job = json.loads(row[JOB_COLUMN] or "null") if len(row) > JOB_COLUMN else None
+        metrics = METRICS_READ.validate_json(row[METRICS] or "{}") if len(row) > METRICS else {}
+        job = JOB_READ.validate_json(row[JOB_COLUMN] or "null") if len(row) > JOB_COLUMN else None
         runs_of = " ".join(str(one) for one in job.values()) if isinstance(job, dict) else ""
         commits.append((version, str(row[OPERATION] or ""), metrics, runs_of))
     commits.sort()
@@ -290,11 +302,11 @@ def _versions(reader: Workspace, table: str, runs: Sequence[int]) -> list[Snapsh
             written["updated"] += int(metrics.get("numTargetRowsUpdated", 0))
             written["deleted"] += int(metrics.get("numTargetRowsDeleted", 0))
             written["deleted"] += int(metrics.get("numDeletedRows", 0))
-        version = max((one[0] for one in mine), default=previous)
-        if version is None:
-            raise QueryFailedError(f"run {run_id} wrote no version of {table} to start from")
-        snapshots.append((version, written))
-        previous = version
+        latest = max((one[0] for one in mine), default=previous)
+        if latest is None:
+            raise _failed(f"run {run_id} wrote no version of {table} to start from")
+        snapshots.append((latest, written))
+        previous = latest
     return snapshots
 
 
@@ -313,7 +325,7 @@ def _diff(
     )
     rows = _ask(reader, statement, f"{measured.table} diff")
     if len(rows) != 1 or len(rows[0]) != DIFF_COLUMNS:
-        raise QueryFailedError(f"the {measured.table} diff answered no single row")
+        raise _failed(f"the {measured.table} diff answered no single row")
     added, removed, changed, delta, days = rows[0]
     return {
         "table": measured.table,
@@ -358,12 +370,12 @@ def _skeleton(
             full = f"{known.catalog}.{known.schema}.{spec.model}"
             listed = reader.model_versions(full)
             if listed is None:
-                raise QueryFailedError(f"the versions of {full} could not be read")
+                raise _failed(f"the versions of {full} could not be read")
             versions = listed
             values["model_versions"] = _quoted(versions)
         rows = reader.rows(Template(check.sql).substitute(values))
         if rows is None:
-            raise QueryFailedError(f"the {check.component} query did not succeed")
+            raise _failed(f"the {check.component} query did not succeed")
         passed = not rows and (check.kind != "model" or bool(versions))
         evidence = f"{check.describe}: {len(rows)} defect row(s)"
         if check.kind == "model":
@@ -423,7 +435,7 @@ def _release_candidate(
     clean, repaired = runs[spec.roles[0]], runs[spec.roles[1]]
     original = next((one for one in repaired.repair_history if one.type == "ORIGINAL"), None)
     if original is None or original.state is None:
-        raise QueryFailedError(f"run {repaired.run_id} records no original attempt to repair")
+        raise _failed(f"run {repaired.run_id} records no original attempt to repair")
     stages = []
     for measured in spec.staged:
         statement = STAGE.substitute(
@@ -431,7 +443,7 @@ def _release_candidate(
         )
         rows = _ask(reader, statement, f"{measured.table} stage")
         if len(rows) != 1 or len(rows[0]) != STAGE_COLUMNS:
-            raise QueryFailedError(f"the {measured.table} stage answered no single row")
+            raise _failed(f"the {measured.table} stage answered no single row")
         stages.append(
             {"table": measured.table, "rows": int(rows[0][0] or 0), "keys": int(rows[0][1] or 0)}
         )

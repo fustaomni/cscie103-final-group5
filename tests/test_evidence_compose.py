@@ -124,11 +124,13 @@ def test_the_declared_checks_are_the_skeletons_components() -> None:
 def test_every_placeholder_names_a_known_value() -> None:
     """A query names only the tables, runs and versions evidence:compose supplies."""
     known = {*tables(Names("c", "s")), "run", "first_run", "model_versions"}
-    for record in nonempty(load_queries().records):
+    records = load_queries().records
+    for record in nonempty(records):
         assert set(record.counted) <= known, record.counted
-        for check in nonempty(record.checks):
-            named = set(re.findall(r"\$\{(\w+)\}", check.sql))
-            assert named <= known, (check.component, named - known)
+    checks = [check for record in records for check in record.checks]
+    for check in nonempty(checks):
+        named = set(re.findall(r"\$\{(\w+)\}", check.sql))
+        assert named <= known, (check.component, named - known)
 
 
 def test_an_absent_request_is_refused_by_the_policy() -> None:
@@ -239,7 +241,10 @@ def test_the_release_candidate_record_is_composed_from_a_failed_and_repaired_run
     _record(tmp_path, 9301)
     failed = {"life_cycle_state": "TERMINATED", "result_state": "FAILED"}
     passed = {"life_cycle_state": "TERMINATED", "result_state": "SUCCESS"}
-    attempts = [{"type": "ORIGINAL", "state": failed}, {"type": "REPAIR", "state": passed}]
+    attempts: list[dict[str, object]] = [
+        {"type": "ORIGINAL", "state": failed},
+        {"type": "REPAIR", "state": passed},
+    ]
     _record(tmp_path, 9302, attempts)
     history = _history((1, 9301, "MERGE", {}), (2, 9302, "MERGE", {}))
     workspace = ScriptedWorkspace(history, {(1, 2): UNCHANGED})
