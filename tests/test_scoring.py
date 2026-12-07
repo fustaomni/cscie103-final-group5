@@ -12,9 +12,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 import lakehouse
-import pandas as pd
 import pytest
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import Column, DataFrame, SparkSession
 
 import forecast_acceptance
 import scoring_binding
@@ -42,8 +41,8 @@ AT = datetime(2026, 12, 6, tzinfo=UTC)
 class _Doubling:
     """A model standing in for the Champion: each forecast is twice its input x."""
 
-    def predict(self, frame: pd.DataFrame) -> list[float]:
-        return [2.0 * value for value in frame["x"]]
+    def predict(self, inputs: Column) -> Column:
+        return inputs.getField("x") * 2.0
 
 
 @pytest.fixture(scope="module")

@@ -11,14 +11,12 @@ changes nothing in either table.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
-import pandas as pd
 from delta.tables import DeltaTable
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as fn
 
 from prosumers_pipeline.gold.tables import PREDICTIONS, create_predictions
@@ -31,10 +29,7 @@ _KEYS = (
     "county INT, is_business BOOLEAN, product_type INT, is_consumption BOOLEAN, "
     "datetime TIMESTAMP_NTZ, forecast_kwh DOUBLE, "
 )
-SCORED = _KEYS + (
-    "model_version STRING, origin_manifest_id STRING, batch_id STRING, run_id STRING, "
-    "accepted_at TIMESTAMP"
-)
+# The forecast_kwh column and the lineage forecasts() adds are named in its select.
 REJECTED = _KEYS + ("batch_id STRING, model_version STRING, run_id STRING, rejected_at TIMESTAMP")
 
 
@@ -43,9 +38,9 @@ class SignatureError(ValueError):
 
 
 class Model(Protocol):
-    """The part of a loaded MLflow pyfunc model that scoring uses."""
+    """The registered model as Spark scores with it: a struct of its inputs in, a double out."""
 
-    def predict(self, frame: pd.DataFrame) -> Sequence[float]: ...
+    def predict(self, inputs: Column) -> Column: ...
 
 
 @dataclass(frozen=True)
@@ -70,18 +65,19 @@ def forecasts(
     missing = [name for name in (*GRAIN, *champion.inputs) if name not in features.columns]
     if missing:
         raise SignatureError(f"the scoring input lacks {', '.join(missing)}")
-    rows = features.select(*GRAIN, *champion.inputs).collect()
-    inputs = [[row[name] for name in champion.inputs] for row in rows]
-    frame = pd.DataFrame(inputs, columns=list(champion.inputs))
-    predicted = [float(value) for value in champion.model.predict(frame)]
-    if len(predicted) != len(rows):
-        raise SignatureError(f"the model gave {len(predicted)} forecasts for {len(rows)} rows")
-    lineage = (champion.version, origin_manifest_id, batch_id, champion.run_id, accepted_at)
-    data = [
-        (*(row[name] for name in GRAIN), value, *lineage)
-        for row, value in zip(rows, predicted, strict=True)
-    ]
-    return features.sparkSession.createDataFrame(data, SCORED)
+    inputs = fn.struct(*(fn.col(f"`{name}`") for name in champion.inputs))
+    lineage = {
+        "model_version": champion.version,
+        "origin_manifest_id": origin_manifest_id,
+        "batch_id": batch_id,
+        "run_id": champion.run_id,
+    }
+    return features.select(
+        *GRAIN,
+        champion.model.predict(inputs).cast("double").alias("forecast_kwh"),
+        *(fn.lit(value).alias(name) for name, value in lineage.items()),
+        fn.lit(accepted_at).cast("timestamp").alias("accepted_at"),
+    )
 
 
 def create_rejected(spark: SparkSession, names: Names) -> None:

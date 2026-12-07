@@ -9,13 +9,14 @@ batch_id and origin_manifest_id are its run id, as the gold task's manifest id i
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-import mlflow
-import pandas as pd
 from mlflow import MlflowClient
-from mlflow.pyfunc import PyFuncModel
+from mlflow.models import Model as MlflowModel
+from mlflow.pyfunc import spark_udf
+from pyspark.sql import Column, SparkSession
 
 from prosumers_pipeline.baseline import NAME
 from prosumers_pipeline.promotion import CHAMPION
@@ -26,31 +27,31 @@ from prosumers_pipeline.scoring.score import Champion, SignatureError, forecasts
 
 @dataclass(frozen=True)
 class _Registered:
-    """A loaded pyfunc model, answering one float per input row whatever shape it returns."""
+    """The registered model as a Spark UDF: one double per row, scored on the executors."""
 
-    model: PyFuncModel
+    scorer: Callable[[Column], Column]
 
-    def predict(self, frame: pd.DataFrame) -> list[float]:
-        answered = pd.DataFrame(self.model.predict(frame))
-        return [float(value) for value in answered.iloc[:, 0]]
+    def predict(self, inputs: Column) -> Column:
+        return self.scorer(inputs)
 
 
-def champion() -> Champion:
+def champion(spark: SparkSession) -> Champion:
     """The model the Champion alias names, its signature's inputs, version and training run."""
+    uri = f"models:/{NAME}@{CHAMPION}"
     held = MlflowClient().get_model_version_by_alias(NAME, CHAMPION)
-    model = mlflow.pyfunc.load_model(f"models:/{NAME}@{CHAMPION}")
-    schema = model.metadata.get_input_schema()
+    schema = MlflowModel.load(uri).get_input_schema()
     if schema is None:
         raise SignatureError(f"{NAME}@{CHAMPION} carries no input signature to score against")
-    inputs = tuple(schema.input_names())
+    inputs = tuple(str(name) for name in schema.input_names())
+    scorer: Callable[[Column], Column] = spark_udf(spark, uri, result_type="double")
     version, run_id = str(held.version), str(held.run_id)
-    return Champion(model=_Registered(model), inputs=inputs, version=version, run_id=run_id)
+    return Champion(model=_Registered(scorer), inputs=inputs, version=version, run_id=run_id)
 
 
 def main() -> None:
     """Run the scoring layer of the daily job."""
     spark, known = session(), settings()
-    chosen = champion()
+    chosen = champion(spark)
     features = spark.table(known.names.table(FEATURES))
     scored = forecasts(
         features,
