@@ -951,6 +951,11 @@ description = "Deploy main's head to prod through deploy.yml once the quality ga
 # F.161: dispatches deploy.yml on main, follows the run GitHub names to success or failure.
 run = "uv run --no-sync python scripts/deploy_dispatch.py"
 
+[tasks."evidence:record"]
+description = "Save a finished prod run of the daily job as evidence: <run_id>"
+# F.159: reads the run by its id, refuses an unfinished run or another job's, writes evidence/runs.
+run = "uv run --no-sync python scripts/evidence_record.py"
+
 [tasks."pr:checks"]
 description = "Re-request an app's check suite on this PR's head when a declared check never ran"
 # THE CHECK THAT NEVER REGISTERED (D.217): GitGuardian posted nothing on PR #157. Decided by

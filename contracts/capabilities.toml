@@ -298,6 +298,12 @@ implementation = "scripts/deploy_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "evidence:record"
+version = "1.0.0"
+implementation = "scripts/evidence_record.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "ci:report"
 version = "1.0.0"
 implementation = "scripts/ci_report.py"

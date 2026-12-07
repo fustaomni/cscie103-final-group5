@@ -3105,6 +3105,26 @@ title = "The quality gate passed on the head being deployed"
 severity = "error"
 
 [[problems]]
+code = "ERR_EVIDENCE_RECORD_INPUT_MISSING"
+title = "The evidence request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_UNOBSERVED"
+title = "The run to record was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_NOT_TERMINAL"
+title = "A recorded run has reached a terminal life-cycle state"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_OTHER_JOB"
+title = "A recorded run is a run of the prod daily job"
+severity = "error"
+
+[[problems]]
 code = "ERR_TEST_WEAKENED_UNDECLARED"
 title = "A weakened test is declared in contracts/test-exceptions.toml"
 severity = "error"
