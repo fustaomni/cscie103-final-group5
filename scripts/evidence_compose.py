@@ -202,7 +202,7 @@ class QueryFailedError(ActionableError):
 
 QUERY_FIX = "read the statement's state in the SQL warehouse, then compose the record again"
 METRICS_READ = TypeAdapter(dict[str, str | int])
-JOB_READ = TypeAdapter(dict[str, object] | None)
+JOB_READ = TypeAdapter[dict[str, object] | None](dict[str, object] | None)
 
 
 def _failed(said: str) -> QueryFailedError:
