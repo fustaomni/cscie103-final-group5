@@ -1,9 +1,10 @@
 # contracts/mutations/d360.toml
-# D.360: while a merge is held, commit drops the pathspec git refuses and commits the index whole.
+# D.360: while a merge is held, commit passes no pathspec, which git refuses, and commits the index
+# whole. Since F.150 every commit is made that way, so the mutant sits on the one commit call.
 
 [[mutants]]
 id = "merge-keeps-pathspec"
 file = "scripts/commit.py"
-before = "    scope = [] if held else [\"--\", *paths]"
-after = "    scope = [\"--\", *paths]"
+before = "        code, err = git([\"commit\", \"--file\", draft.name])"
+after = "        code, err = git([\"commit\", \"--file\", draft.name, \"--\", *paths])"
 killers = ["tests/test_commit_merge.py::test_a_held_merge_concludes_as_a_merge_commit_with_its_plan_step"]

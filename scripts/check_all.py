@@ -310,6 +310,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # ASK GENIE, GATED (D.13): report_published only, every benchmark graded on its SQL answer.
+    GateSpec(
+        name="genie benchmarks",
+        command=("uv", "run", "python", "scripts/genie_benchmarks.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # THE PLATFORM'S GATES, PORTED (F.104): each declared held in contracts/enforcement-points.toml.
     GateSpec(
         name="git spawns",
@@ -401,7 +408,9 @@ GATES: tuple[GateSpec, ...] = (
         name="load bearing tally",
         command=("uv", "run", "python", "scripts/load_bearing_tally.py"),
         runs_in_hooks=False,
-        timeout_seconds=300.0,
+        # A CHANGED MUTATION SPEC RUNS IN IT (F.128): each killer alone, up to mutation_check's
+        # 900 s a run, so the deadline covers a spec's runs, not only the count.
+        timeout_seconds=1800.0,
     ),
     GateSpec(
         name="obligation plan",

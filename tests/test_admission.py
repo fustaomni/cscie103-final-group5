@@ -8,6 +8,7 @@ be identical, value for value, so a row Python admits is the row Spark lands.
 from __future__ import annotations
 
 import csv
+import hashlib
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -16,7 +17,9 @@ from lakehouse import session
 from pyspark.sql import SparkSession
 
 from prosumers_pipeline.bronze import StagedFile, admit
+from prosumers_pipeline.bronze.listing import admit_files
 from prosumers_pipeline.bronze.stream import admit as spark_admit
+from prosumers_pipeline.sources import TRAIN
 
 # THE REPOSITORY KEEPS NO CSV OUTSIDE docs/ (.gitignore), so the staged file is written per run.
 ROWS = (
@@ -59,3 +62,25 @@ def test_python_and_spark_parse_the_fixture_to_identical_records(
     from_python = _from_python(staged_csv)
     assert len(from_python) == len(ROWS) - 1
     assert from_python == from_spark, (from_python, from_spark)
+
+
+def test_candidates_equal_admitted_plus_rejected_plus_aliases(tmp_path: Path) -> None:
+    """One frozen listing: the listed file is admitted, its copy is an alias, the rest rejected."""
+    full = ",".join(TRAIN.header) + "\n" + ",".join("1" for _ in TRAIN.header) + "\n"
+    files = {
+        "train.csv": full,
+        "train_copy.csv": full,
+        "client.csv": full.replace("1", "2"),
+        "gas.csv": "\n".join(ROWS) + "\n",
+    }
+    for name, text in files.items():
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    sha = {name: hashlib.sha256(text.encode("utf-8")).hexdigest() for name, text in files.items()}
+    listed = {"train.csv": sha["train.csv"], "gas.csv": sha["gas.csv"]}
+    admission = admit_files(TRAIN, tmp_path, listed)
+    assert len(admission.candidates) == len(files), admission
+    assert admission.decided == admission.candidates, admission
+    assert set(admission.admitted) == {str(tmp_path / "train.csv")}, admission
+    assert set(admission.aliases) == {str(tmp_path / "train_copy.csv")}, admission
+    assert "no manifest lists it" in admission.rejected[str(tmp_path / "client.csv")], admission
+    assert "declares others" in admission.rejected[str(tmp_path / "gas.csv")], admission

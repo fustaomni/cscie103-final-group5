@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_OBLIGATION_PLAN_UNTRACED.toml
+code = "ERR_OBLIGATION_PLAN_UNTRACED"
+title = "Every step whose title names an obligation is mapped to it"
+severity = "error"

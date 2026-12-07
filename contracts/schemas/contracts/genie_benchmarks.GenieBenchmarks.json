@@ -1,0 +1,71 @@
+{
+  "ids": [
+    "genie-benchmarks/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Benchmark": {
+        "additionalProperties": false,
+        "description": "One benchmark question and the SQL whose result set is its correct answer.",
+        "properties": {
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "sql_answer": {
+            "minLength": 1,
+            "title": "Sql Answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "sql_answer"
+        ],
+        "title": "Benchmark",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "The committed declaration of what the companion Genie reads and how it is graded.",
+    "properties": {
+      "accuracy_threshold": {
+        "title": "Accuracy Threshold",
+        "type": "number"
+      },
+      "benchmarks": {
+        "items": {
+          "$ref": "#/$defs/Benchmark"
+        },
+        "minItems": 1,
+        "title": "Benchmarks",
+        "type": "array"
+      },
+      "contract": {
+        "const": "genie-benchmarks/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "grading": {
+        "minLength": 1,
+        "title": "Grading",
+        "type": "string"
+      },
+      "reads": {
+        "minLength": 1,
+        "title": "Reads",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "reads",
+      "grading",
+      "accuracy_threshold",
+      "benchmarks"
+    ],
+    "title": "GenieBenchmarks",
+    "type": "object"
+  }
+}

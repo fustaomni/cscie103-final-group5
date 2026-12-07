@@ -27,12 +27,22 @@ ORDERED = (
 )
 PLANNED = (
     'contract = "project-plan/v1"\n'
+    "[[threads]]\n"
+    'id = "C"\n'
+    'title = "Data architecture"\n'
+    "[[threads]]\n"
+    'id = "F"\n'
+    'title = "Orchestration"\n'
     "[[steps]]\n"
     'id = "C.1"\n'
     'title = "The contracts gate holds"\n'
+    'thread = "C"\n'
+    'done_when = [{ kind = "path", path = "contracts" }]\n'
     "[[steps]]\n"
     'id = "F.110"\n'
     'title = "A test is never weakened (GOV-002 PRE, load-bearing step 2)"\n'
+    'thread = "F"\n'
+    'done_when = [{ kind = "path", path = "contracts" }]\n'
 )
 MAPPED = (
     'contract = "obligation-plan/v1"\n'
@@ -43,11 +53,11 @@ MAPPED = (
 )
 
 
-def _repo(root: Path, mapped: str | None, ordered: str = ORDERED) -> Path:
+def _repo(root: Path, mapped: str | None, ordered: str = ORDERED, planned: str = PLANNED) -> Path:
     (root / "contracts").mkdir(parents=True)
     (root / "context").mkdir(parents=True)
     (root / ORDER).write_text(ordered, encoding="utf-8")
-    (root / PLAN).write_text(PLANNED, encoding="utf-8")
+    (root / PLAN).write_text(planned, encoding="utf-8")
     if mapped is not None:
         (root / DECLARATION).write_text(mapped, encoding="utf-8")
     return root
@@ -99,6 +109,25 @@ def test_a_mapping_row_the_order_lacks_is_refused(
     code, said = _gated(_repo(tmp_path, stray), capsys)
     assert code != 0, said
     assert "the mapping names obligation 3, which the order does not hold" in said, said
+
+
+def test_a_step_naming_an_obligation_the_mapping_omits_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.152: a step whose title names an obligation is mapped to it, or the plan is refused."""
+    claimed = PLANNED + (
+        "[[steps]]\n"
+        'id = "C.2"\n'
+        'title = "The contracts gate is enforced (GOV-001 PRE, load-bearing step 1)"\n'
+        'thread = "C"\n'
+        'done_when = [{ kind = "path", path = "contracts" }]\n'
+    )
+    code, said = _gated(_repo(tmp_path / "untraced", MAPPED, planned=claimed), capsys)
+    assert code != 0, said
+    assert "plan step C.2 names an obligation the mapping does not map to it" in said, said
+    traced = MAPPED.replace("]\n", '  { n = 1, step = "C.2" },\n]\n')
+    code, said = _gated(_repo(tmp_path / "traced", traced, planned=claimed), capsys)
+    assert code == 0, said
 
 
 def test_an_empty_order_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
