@@ -310,6 +310,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # ASK GENIE, GATED (D.13): report_published only, every benchmark graded on its SQL answer.
+    GateSpec(
+        name="genie benchmarks",
+        command=("uv", "run", "python", "scripts/genie_benchmarks.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # THE PLATFORM'S GATES, PORTED (F.104): each declared held in contracts/enforcement-points.toml.
     GateSpec(
         name="git spawns",
