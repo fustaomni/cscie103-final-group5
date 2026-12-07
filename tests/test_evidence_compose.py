@@ -34,16 +34,19 @@ ARGS = ["skeleton-run", COMMIT, "--catalog", "c", "--schema", "s", str(FIRST), s
 
 
 class FakeWorkspace:
-    """Every defect query finds nothing; counts are 5; one statement can be made to fail."""
+    """Defect queries find nothing unless one is made defective; counts are 5; one can fail."""
 
-    def __init__(self, failing: str | None = None) -> None:
+    def __init__(self, failing: str | None = None, defective: str | None = None) -> None:
         self.failing = failing
+        self.defective = defective
         self.statements: list[str] = []
 
     def rows(self, statement: str) -> Rows | None:
         self.statements.append(statement)
         if self.failing and self.failing in statement:
             return None
+        if self.defective and self.defective in statement:
+            return (("defect",),)
         return (("5",),) if statement.startswith("SELECT count(*)") else ()
 
     def model_versions(self, full_name: str) -> tuple[str, ...] | None:
@@ -87,6 +90,20 @@ def test_the_skeleton_record_is_composed_from_its_runs_and_queries(
     assert record["second_run_unchanged"] is True, record
     statements = workspace.statements
     assert all("${" not in statement for statement in nonempty(statements)), statements
+
+
+def test_a_defect_row_fails_its_check_in_the_composed_record(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    """A defect query that returns a row is recorded as a failed check, never as passed."""
+    _record_runs(tmp_path, FIRST, SECOND)
+    workspace = FakeWorkspace(defective="sum(energy_kwh)")
+    assert main(ARGS, workspace=workspace, root=tmp_path) == 0
+    assert _printed(capsys)["code"] == "composed"
+    record = json.loads((tmp_path / "evidence" / "skeleton-run.json").read_text())
+    (gold,) = [one for one in record["checks"] if one["component"] == "Gold"]
+    assert gold["passed"] is False, gold
+    assert "1 defect row(s)" in gold["evidence"], gold
 
 
 def test_a_run_that_is_not_recorded_is_refused(

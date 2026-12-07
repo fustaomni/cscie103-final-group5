@@ -4530,7 +4530,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.159"
-title = "evidence:record saves a prod job run as the committed evidence its proof judges: it reads the run Databricks names by its id through the CI service principal with GET /api/2.2/jobs/runs/get, refuses a run that has not reached a terminal life-cycle state or that belongs to a job other than the prod target's daily job, and writes evidence/<record>.json validated by the same model its proof reads, so F.1, F.6, F.8 and F.9 are evidenced by a governed task before Databricks removes the run after 60 days, never by a hand-written file"
+title = "evidence:record saves a prod job run as the committed evidence its proof judges: it reads the run Databricks names by its id through the CI service principal with GET /api/2.2/jobs/runs/get, refuses a run that has not reached a terminal life-cycle state or that belongs to a job other than the prod target's daily job, and writes evidence/<record>.json validated by the same model its proof reads, so F.1, F.6, F.8 and F.9 are evidenced by a governed task before Databricks removes the run after 60 days, never by a hand-written file (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/release-candidate"
 depends_on = ["F.2", "F.137"]
@@ -4544,7 +4544,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.160"
-title = "deploy:rollback redeploys the previous release tag to prod and the release is then restored, without widening production: deploy.yml still runs only on main in the production environment, takes an optional release tag and its expected commit as inputs, its gate reads the quality gate on that commit, and its deploy job checks out the tag and refuses unless the tag matches v[0-9]+, resolves to the expected commit and is an ancestor of main; deploy:rollback dispatches deploy.yml on main with those inputs only for a v-tag main contains that passed the quality gate, follows the run GitHub names to its conclusion, and reports it as data, so OPS-009's code rollback is performed by a governed task while F.137's main-only guards and F.139's branch:main environment rule stay unchanged"
+title = "deploy:rollback redeploys the previous release tag to prod and the release is then restored, without widening production: deploy.yml still runs only on main in the production environment, takes an optional release tag and its expected commit as inputs, its gate reads the quality gate on that commit, and its deploy job checks out the tag and refuses unless the tag matches v[0-9]+, resolves to the expected commit and is an ancestor of main; deploy:rollback dispatches deploy.yml on main with those inputs only for a v-tag main contains that passed the quality gate, follows the run GitHub names to its conclusion, and reports it as data, so OPS-009's code rollback is performed by a governed task while F.137's main-only guards and F.139's branch:main environment rule stay unchanged (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/release-candidate"
 depends_on = ["F.40", "F.137"]
@@ -4570,7 +4570,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.162"
-title = "A failure can be injected into one prod run and repaired: the daily job declares an inject_failure parameter, empty by default, and a repair_count parameter bound to {{job.repair_count}}; a stage named in inject_failure raises before or after its write only while repair_count is 0, any name contracts/retry-recovery.toml does not declare is refused, and bundle:repair repairs that run by its id, so F.8's candidate batch fails once and is repaired to a run equal to a clean one"
+title = "A failure can be injected into one prod run and repaired: the daily job declares an inject_failure parameter, empty by default, and a repair_count parameter bound to {{job.repair_count}}; a stage named in inject_failure raises before or after its write only while repair_count is 0, any name contracts/retry-recovery.toml does not declare is refused, and bundle:repair repairs that run by its id, so F.8's candidate batch fails once and is repaired to a run equal to a clean one (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/release-candidate"
 depends_on = ["F.2", "F.5"]
@@ -4584,7 +4584,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.163"
-title = "evidence:compose writes evidence/skeleton-run.json from recorded runs and declared queries: given the deployed commit, the catalog and schema, and the two run ids evidence:record saved, it reads each run from evidence/runs, refuses a run that is not recorded, runs one defect query per component contracts/skeleton-acceptance.toml declares on a SQL warehouse through the Statement Execution API and the Databricks CLI boundary, halts on a query that does not succeed rather than composing from an empty answer, and writes the record tests/test_skeleton_run.py judges, so F.1 is evidenced by a governed task, never by hand"
+title = "evidence:compose writes evidence/skeleton-run.json from recorded runs and declared queries: given the deployed commit, the catalog and schema, and the two run ids evidence:record saved, it reads each run from evidence/runs, refuses a run that is not recorded, runs one defect query per component contracts/skeleton-acceptance.toml declares on a SQL warehouse through the Statement Execution API and the Databricks CLI boundary, halts on a query that does not succeed rather than composing from an empty answer, and writes the record tests/test_skeleton_run.py judges, so F.1 is evidenced by a governed task, never by hand (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/release-candidate"
 depends_on = ["F.2", "F.21"]
@@ -4599,7 +4599,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.164"
-title = "evidence:compose writes the second-run, release-candidate and release records from recorded runs and declared queries, as it writes the skeleton record: contracts/evidence-queries.toml declares each record's runs and defect queries, the snapshot diffs are read from ops_batch_manifest's versions and each table's history by version, the candidate's retry from the failed and repaired runs bundle:repair left, and the release's reruns and rollback from the runs deploy:dispatch and deploy:rollback made, so F.6, F.8 and F.9 are evidenced by a governed task, never by hand"
+title = "evidence:compose writes the second-run, release-candidate and release records from recorded runs and declared queries, as it writes the skeleton record: contracts/evidence-queries.toml declares each record's runs and defect queries, the snapshot diffs are read from ops_batch_manifest's versions and each table's history by version, the candidate's retry from the failed and repaired runs bundle:repair left, and the release's reruns and rollback from the runs deploy:dispatch and deploy:rollback made, so F.6, F.8 and F.9 are evidenced by a governed task, never by hand (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/release-candidate"
 depends_on = ["F.163", "F.162", "F.160"]
@@ -4609,6 +4609,45 @@ done_when = [
   { kind = "proof", test = "tests/test_evidence_compose.py::test_the_second_run_record_is_composed_from_three_runs" },
   { kind = "proof", test = "tests/test_evidence_compose.py::test_the_release_candidate_record_is_composed_from_a_failed_and_repaired_run" },
   { kind = "proof", test = "tests/test_evidence_compose.py::test_the_release_record_is_composed_from_its_reruns_and_rollback" },
+]
+[[steps]]
+id = "F.165"
+title = "secrets:check reads, by name only, the secrets deploy.yml references and refuses while any is set neither on the repository nor on its production environment, because GitHub resolves an unset secret to an empty string and the deploy would fail later inside the job; no value is ever read, printed or recorded (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/secrets-check"
+depends_on = ["F.161"]
+because = { "F.161" = "the deploy:dispatch whose production run needs these secrets set" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f165.toml" },
+  { kind = "proof", test = "tests/test_secrets_check.py::test_every_referenced_secret_set_passes" },
+  { kind = "proof", test = "tests/test_secrets_check.py::test_an_unset_referenced_secret_is_refused_by_name" },
+  { kind = "proof", test = "tests/test_secrets_check.py::test_a_listing_that_cannot_be_read_is_refused_not_passed" },
+]
+[[steps]]
+id = "F.166"
+title = "pr:logs reads the pull request it is named, on that pull request's own head, and ci:state names only an open pull request: given a number, pr:logs resolves it through gh pr view to its head branch and sha and reads only runs on that sha, refusing a number it cannot resolve; with no number it reads the current branch as now; ci:state reports a branch whose latest pull request is merged or closed as having no open pull request (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/pr-logs-named"
+depends_on = ["F.164"]
+because = { "F.164" = "the release-candidate carrier this step is planned on" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f166.toml" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_named_pull_request_is_read_on_its_own_head" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_number_that_names_no_pull_request_is_refused" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_no_number_reads_the_current_branch" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_merged_pull_request_is_not_reported_as_open" },
+]
+[[steps]]
+id = "F.167"
+title = "Every gate's command-outcome envelope names a command a person can run: a gate whose envelope command is not a declared mise task is refused by name, and scripts/commit.py no longer says it only plans, since execute_commit stages and commits (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/gate-command-names"
+depends_on = ["F.164"]
+because = { "F.164" = "the release-candidate carrier this step is planned on" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f167.toml" },
+  { kind = "proof", test = "tests/test_gate_command_names.py::test_every_gate_envelope_names_a_declared_task" },
+  { kind = "proof", test = "tests/test_gate_command_names.py::test_an_undeclared_envelope_command_is_refused_by_name" },
 ]
 [[decisions]]
 id = "X.1"

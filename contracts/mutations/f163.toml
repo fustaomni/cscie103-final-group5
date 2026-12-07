@@ -29,4 +29,4 @@ id = "defects-ignored"
 file = "scripts/evidence_compose.py"
 before = "        passed = not rows and (check.kind != \"model\" or bool(versions))"
 after = "        passed = True"
-killers = ["tests/test_evidence_compose.py::test_the_skeleton_record_is_composed_from_its_runs_and_queries"]
+killers = ["tests/test_evidence_compose.py::test_a_defect_row_fails_its_check_in_the_composed_record"]
