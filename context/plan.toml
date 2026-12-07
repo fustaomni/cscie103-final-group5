@@ -4649,6 +4649,54 @@ done_when = [
   { kind = "proof", test = "tests/test_gate_command_names.py::test_every_gate_envelope_names_a_declared_task" },
   { kind = "proof", test = "tests/test_gate_command_names.py::test_an_undeclared_envelope_command_is_refused_by_name" },
 ]
+[[steps]]
+id = "F.168"
+title = "ci:state is declared read-only in contracts/task-effects.toml, so a GitHub status read takes no worktree lock and runs while pr holds the worktree, as pr:logs, repo:history and source:search already do (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/ci-state-read-only"
+depends_on = ["F.164"]
+because = { "F.164" = "the release-candidate carrier this step is planned on" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f168.toml" },
+  { kind = "proof", test = "tests/test_ci_state_read_only.py::test_ci_state_is_declared_read_only" },
+  { kind = "proof", test = "tests/test_ci_state_read_only.py::test_ci_state_runs_while_a_mutating_task_holds_the_worktree" },
+]
+[[steps]]
+id = "F.169"
+title = "repo:check declares and verifies the repository's Actions workflow permissions: contracts/repository-settings.json declares default_workflow_permissions read and can_approve_pull_request_reviews true, which the README refresh's pull request needs (F.117, D.712), repo:check reads both back from GitHub's actions/permissions/workflow and refuses any difference by name, and repo:configure applies them (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/actions-workflow-permissions"
+depends_on = ["F.117"]
+because = { "F.117" = "the README refresh whose pull request GitHub refuses while Actions may not open pull requests" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f169.toml" },
+  { kind = "proof", test = "tests/test_repo_check.py::test_the_actions_workflow_permissions_are_declared_and_verified" },
+  { kind = "proof", test = "tests/test_repo_check.py::test_an_actions_permission_that_differs_is_refused_by_name" },
+]
+[[steps]]
+id = "F.170"
+title = "sync run from a linked worktree never switches that worktree to develop: scripts/sync.py catches develop up in the worktree that holds it, through the same fast-forward inside its holder it already uses for any held long-lived branch, so sync from a feature worktree no longer fails with develop is already used by worktree, and a dirty holder is still reported, never forced (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/sync-from-linked-worktree"
+depends_on = ["F.133"]
+because = { "F.133" = "the explicit fetch and fast-forward sync makes, which this step runs in develop's holder" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f170.toml" },
+  { kind = "proof", test = "tests/test_sync_catch_up.py::test_sync_from_a_linked_worktree_never_switches" },
+  { kind = "proof", test = "tests/test_sync_catch_up.py::test_sync_from_a_linked_worktree_brings_develop_current" },
+]
+[[steps]]
+id = "F.171"
+title = "Every plan writer refuses an invalid spec as data: plan:add and plan:amend validate their spec inside the command boundary, so a spec with an undeclared field, a missing field or unparseable TOML ends as a typed command-outcome refusal naming each error's location and message, never a Python traceback (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/plan-spec-refused-as-data"
+depends_on = ["F.126"]
+because = { "F.126" = "the plan whose writers this step makes refuse as data" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f171.toml" },
+  { kind = "proof", test = "tests/test_plan_spec_refusal.py::test_a_spec_with_an_undeclared_field_is_refused_as_data" },
+  { kind = "proof", test = "tests/test_plan_spec_refusal.py::test_an_unparseable_spec_is_refused_as_data" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
