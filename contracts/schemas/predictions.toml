@@ -1,0 +1,62 @@
+# contracts/schemas/predictions.toml
+# The predictions layer's physical Delta schema (C.1, contracts/schemas/layers.toml): the three
+# tables the scoring package writes. features is what the features task writes and the score task
+# reads (contracts/job-dag.toml); predictions holds one accepted forecast per target hour (ML-006,
+# ML-007); ops_rejected_forecasts logs a later batch's forecast for an accepted key. All three sit
+# on the predictions grain of contracts/gold-shapes.toml. A grain column is never null: the grain
+# is the MERGE key, and a null key would match nothing and be inserted again on every rerun.
+contract = "predictions-schema/v1"
+status = "agreed"
+format = "DELTA"
+
+[tables.features]
+business_key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+columns = [
+  { name = "county", type = "INT", nullable = false },
+  { name = "is_business", type = "BOOLEAN", nullable = false },
+  { name = "product_type", type = "INT", nullable = false },
+  { name = "is_consumption", type = "BOOLEAN", nullable = false },
+  { name = "datetime", type = "TIMESTAMP_NTZ", nullable = false },
+  { name = "data_block_id", type = "INT", nullable = false },
+  { name = "target_lag_2d", type = "DOUBLE", nullable = true },
+  { name = "target_lag_7d", type = "DOUBLE", nullable = true },
+  { name = "installed_capacity", type = "DOUBLE", nullable = true },
+  { name = "euros_per_mwh", type = "DOUBLE", nullable = true },
+  { name = "lowest_price_per_mwh", type = "DOUBLE", nullable = true },
+  { name = "forecast_temperature", type = "DOUBLE", nullable = true },
+  { name = "hour_of_day", type = "INT", nullable = false },
+]
+checks = [
+  { name = "hour_of_day_is_a_clock_hour", expression = "hour_of_day BETWEEN 0 AND 23" },
+]
+
+[tables.predictions]
+business_key = ["county", "is_business", "product_type", "is_consumption", "datetime"]
+columns = [
+  { name = "county", type = "INT", nullable = false },
+  { name = "is_business", type = "BOOLEAN", nullable = false },
+  { name = "product_type", type = "INT", nullable = false },
+  { name = "is_consumption", type = "BOOLEAN", nullable = false },
+  { name = "datetime", type = "TIMESTAMP_NTZ", nullable = false },
+  { name = "forecast_kwh", type = "DOUBLE", nullable = true },
+  { name = "model_version", type = "STRING", nullable = false },
+  { name = "origin_manifest_id", type = "STRING", nullable = false },
+  { name = "batch_id", type = "STRING", nullable = false },
+  { name = "run_id", type = "STRING", nullable = false },
+  { name = "accepted_at", type = "TIMESTAMP", nullable = false },
+]
+
+[tables.ops_rejected_forecasts]
+business_key = ["county", "is_business", "product_type", "is_consumption", "datetime", "batch_id"]
+columns = [
+  { name = "county", type = "INT", nullable = false },
+  { name = "is_business", type = "BOOLEAN", nullable = false },
+  { name = "product_type", type = "INT", nullable = false },
+  { name = "is_consumption", type = "BOOLEAN", nullable = false },
+  { name = "datetime", type = "TIMESTAMP_NTZ", nullable = false },
+  { name = "forecast_kwh", type = "DOUBLE", nullable = true },
+  { name = "batch_id", type = "STRING", nullable = false },
+  { name = "model_version", type = "STRING", nullable = false },
+  { name = "run_id", type = "STRING", nullable = false },
+  { name = "rejected_at", type = "TIMESTAMP", nullable = false },
+]
