@@ -66,3 +66,15 @@ deny contains denial if {
 		"message": $"the mapping names obligation {n}, which the order does not hold",
 	}
 }
+
+# METADATA
+# title: Every step whose title names an obligation is mapped to it
+# custom:
+#   code: ERR_OBLIGATION_PLAN_UNTRACED
+deny contains denial if {
+	some s in input.obligation_plan.untraced
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"plan step {s} names an obligation the mapping does not map to it",
+	}
+}
