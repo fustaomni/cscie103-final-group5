@@ -13,9 +13,138 @@ import pytest
 
 import group_record
 from check_all import GATES, selected
+from contract_base import Reading
 from group_record import DECLARATION, ROLES
 
 GATE = ("scripts/group_record.py",)
+
+# F.9: THE RELEASE AND ITS ROLLBACK, JUDGED FROM THE COMMITTED RECORD. develop is promoted to
+# main, prod reruns day N and N+1 with no duplicate keys, and the code rollback the
+# rollback-distinction contract declares (PREVIOUS_RELEASE_TAG) redeploys the previous release
+# once, then the release is restored.
+RELEASE = Path(__file__).resolve().parent.parent / "evidence" / "release.json"
+SHA_DIGITS = set("0123456789abcdef")
+
+
+class _ProdRun(Reading):
+    run_id: int
+    day: str
+    life_cycle_state: str
+    result_state: str
+
+
+class _Deploy(Reading):
+    tag: str
+    commit: str
+    run: _ProdRun
+
+
+class _Release(Reading):
+    tag: str
+    commit: str
+    previous_tag: str
+    previous_commit: str
+    day: str
+    next_day: str
+    runs: tuple[_ProdRun, ...]
+    duplicate_keys: dict[str, int]
+    rollback: _Deploy
+    restored: _Deploy
+
+
+def _ok(run: _ProdRun) -> bool:
+    return (run.life_cycle_state, run.result_state) == ("TERMINATED", "SUCCESS")
+
+
+def _release_problems(record: _Release) -> list[str]:
+    """Everything that keeps this record from proving F.9, each named."""
+    problems: list[str] = []
+    for name in ("commit", "previous_commit"):
+        sha = getattr(record, name)
+        if len(sha) != 40 or not set(sha) <= SHA_DIGITS:
+            problems.append(f"{name} {sha!r} is not a full sha")
+    if record.tag == record.previous_tag or record.commit == record.previous_commit:
+        problems.append("the release and the previous release are the same")
+    if tuple(run.day for run in record.runs) != (record.day, record.next_day):
+        problems.append("prod did not rerun day N then N+1")
+    problems += [f"prod run {run.run_id} did not succeed" for run in record.runs if not _ok(run)]
+    if not record.duplicate_keys:
+        problems.append("no table was checked for duplicates")
+    problems += [
+        f"{table} holds {count} duplicate key(s)"
+        for table, count in record.duplicate_keys.items()
+        if count
+    ]
+    back = record.rollback
+    previous = (record.previous_tag, record.previous_commit)
+    if (back.tag, back.commit) != previous or not _ok(back.run):
+        problems.append("the previous release was not redeployed")
+    again = record.restored
+    if (again.tag, again.commit) != (record.tag, record.commit) or not _ok(again.run):
+        problems.append("the release was not restored")
+    return problems
+
+
+def _release() -> _Release:
+    def ran(n: int, day: str) -> _ProdRun:
+        return _ProdRun(run_id=n, day=day, life_cycle_state="TERMINATED", result_state="SUCCESS")
+
+    return _Release(
+        tag="v1.1.0",
+        commit="b" * 40,
+        previous_tag="v1.0.0",
+        previous_commit="a" * 40,
+        day="2016-06-01",
+        next_day="2016-06-02",
+        runs=(ran(1, "2016-06-01"), ran(2, "2016-06-02")),
+        duplicate_keys={"gold_daily": 0},
+        rollback=_Deploy(tag="v1.0.0", commit="a" * 40, run=ran(3, "2016-06-02")),
+        restored=_Deploy(tag="v1.1.0", commit="b" * 40, run=ran(4, "2016-06-02")),
+    )
+
+
+def test_the_release_and_its_rollback_are_evidenced() -> None:
+    """F.9: the committed record shows the release, its clean reruns, one rollback and restore."""
+    assert RELEASE.is_file(), "evidence/release.json records no release yet"
+    record = _Release.model_validate_json(RELEASE.read_text(encoding="utf-8"))
+    assert _release_problems(record) == [], _release_problems(record)
+
+
+@pytest.mark.parametrize(
+    ("broken", "named"),
+    [
+        ({"commit": "main"}, "not a full sha"),
+        ({"previous_tag": "v1.1.0", "previous_commit": "b" * 40}, "are the same"),
+        ({"next_day": "2016-06-03"}, "did not rerun day N then N+1"),
+        ({"duplicate_keys": {"gold_daily": 2}}, "duplicate key"),
+        ({"duplicate_keys": {}}, "checked for duplicates"),
+    ],
+)
+def test_a_release_record_that_proves_nothing_is_refused(
+    broken: dict[str, object], named: str
+) -> None:
+    """F.9: an unpinned release, no new release, missed days or duplicates never pass."""
+    found = _release_problems(_release().model_copy(update=broken))
+    assert any(named in problem for problem in found), found
+
+
+@pytest.mark.parametrize(
+    ("leg", "update", "named"),
+    [
+        ("rollback", {"tag": "v1.1.0", "commit": "b" * 40}, "was not redeployed"),
+        ("restored", {"tag": "v1.0.0", "commit": "a" * 40}, "was not restored"),
+    ],
+)
+def test_a_rollback_that_is_not_the_previous_release_is_refused(
+    leg: str, update: dict[str, object], named: str
+) -> None:
+    """F.9: the rollback redeploys the previous release tag, and the release comes back."""
+    record = _release()
+    changed = getattr(record, leg).model_copy(update=update)
+    found = _release_problems(record.model_copy(update={leg: changed}))
+    assert any(named in problem for problem in found), found
+
+
 ROLE_IDS = (
     "data-engineer-platform",
     "data-engineer-ingestion",
