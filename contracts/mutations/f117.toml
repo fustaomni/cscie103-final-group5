@@ -1,6 +1,35 @@
 # contracts/mutations/f117.toml
 # README.md shows collaborators the plan's live status (F.117): the declared default branch is
-# changed, and the proof that verifies it against GitHub kills the mutant.
+# changed, and the proof that verifies it against GitHub kills the mutant. The refresh after every
+# merge to develop is reverted part by part, one mutant at a time, and each is killed.
+
+[[mutants]]
+id = "trigger-moved-off-develop"
+file = ".github/workflows/readme-refresh.yml"
+before = "    branches: [develop]"
+after = "    branches: [main]"
+killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merge_to_develop"]
+
+[[mutants]]
+id = "render-dropped"
+file = ".github/workflows/readme-refresh.yml"
+before = "          mise run readme:render"
+after = "          true"
+killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merge_to_develop"]
+
+[[mutants]]
+id = "enqueued-by-github-token"
+file = ".github/workflows/readme-refresh.yml"
+before = '          gh workflow run ci.yml --ref develop -f head="$(git rev-parse HEAD)"'
+after = "          gh pr merge --auto --merge"
+killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merge_to_develop"]
+
+[[mutants]]
+id = "loop-guard-dropped"
+file = ".github/workflows/readme-refresh.yml"
+before = '            echo "refresh=false" >> "$GITHUB_OUTPUT"'
+after = '            echo "refresh=true" >> "$GITHUB_OUTPUT"'
+killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merge_to_develop"]
 
 [[mutants]]
 id = "default-branch-not-main"
