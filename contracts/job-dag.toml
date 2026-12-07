@@ -14,12 +14,12 @@ writes = ["bronze"]
 task = "ingest_silver"
 upstream = ["admit_files"]
 reads = ["bronze"]
-writes = ["silver"]
+writes = ["silver", "quarantine"]
 
 [[tasks]]
 task = "manifest"
 upstream = ["ingest_silver"]
-reads = ["silver"]
+reads = ["bronze", "silver", "quarantine"]
 writes = ["ops_manifest"]
 
 [[tasks]]
