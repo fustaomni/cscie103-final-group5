@@ -31,7 +31,7 @@ deny contains denial if {
 	_request.run == null
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("run %v could not be read: nothing is recorded unread", [_request.run_id]),
+		"message": $"run {_request.run_id} could not be read: nothing is recorded unread",
 	}
 }
 
@@ -42,9 +42,10 @@ deny contains denial if {
 deny contains denial if {
 	_request.run != null
 	not _request.run.state.life_cycle_state in _terminal
+	state := _request.run.state.life_cycle_state
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("run %v is %v, not finished", [_request.run_id, _request.run.state.life_cycle_state]),
+		"message": $"run {_request.run_id} is {state}, not finished",
 	}
 }
 
@@ -57,6 +58,6 @@ deny contains denial if {
 	_request.run.run_name != _request.job
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("run %v is of %v, not %v", [_request.run_id, _request.run.run_name, _request.job]),
+		"message": $"run {_request.run_id} is of {_request.run.run_name}, not {_request.job}",
 	}
 }
