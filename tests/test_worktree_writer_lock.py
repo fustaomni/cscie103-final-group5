@@ -19,6 +19,7 @@ import pytest
 
 import run_task
 from run_task import main, read_only_tasks
+from spine import Decision
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
@@ -37,6 +38,27 @@ SLOW = NEWLINE.join(
     )
 )
 FAST = NEWLINE.join(("print('ran')", ""))
+# The verdict a child process builds for itself: monkeypatch never reaches a fresh interpreter.
+PROCEED = (
+    "PROCEED = Decision.model_validate({'contract': 'decision/v1', 'action': 'proceed',"
+    " 'reason_code': 'ALL_RULES_PASS', 'verdict_digest': '0' * 64})"
+)
+
+
+def _proceed() -> Decision:
+    """The toolchain and identity verdicts, injected: these proofs judge the lock, not the copy.
+
+    mutation:check runs each killer in a copy of the tree with a scrubbed environment, where
+    neither the toolchain nor the repository identity can be observed (as in the hub's D.729).
+    """
+    return Decision.model_validate(
+        {
+            "contract": "decision/v1",
+            "action": "proceed",
+            "reason_code": "ALL_RULES_PASS",
+            "verdict_digest": "0" * 64,
+        }
+    )
 
 
 def _script(tmp_path: Path, name: str, text: str) -> tuple[str, ...]:
@@ -60,6 +82,8 @@ def _run(ledger: Path, task: str, launcher: tuple[str, ...]) -> int:
         declared=TASKS,
         read_only=frozenset(),
         signer=None,
+        identity=_proceed,
+        toolchain=_proceed,
     )
 
 
@@ -124,8 +148,11 @@ def test_a_killed_holder_frees_the_worktree(tmp_path: Path) -> None:
             "import pathlib, sys",
             f"sys.path.insert(0, {str(SCRIPTS)!r})",
             "from run_task import main",
+            "from spine import Decision",
+            PROCEED,
             f"main([{HOLDER!r}], ledger=pathlib.Path({str(ledger)!r}), launcher={slow!r},"
-            f" declared=frozenset({sorted(TASKS)!r}), read_only=frozenset(), signer=None)",
+            f" declared=frozenset({sorted(TASKS)!r}), read_only=frozenset(), signer=None,"
+            " identity=lambda: PROCEED, toolchain=lambda: PROCEED)",
         )
     )
     child = subprocess.Popen([sys.executable, "-c", program])
