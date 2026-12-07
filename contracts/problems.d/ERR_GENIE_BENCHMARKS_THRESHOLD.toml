@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GENIE_BENCHMARKS_THRESHOLD.toml
+code = "ERR_GENIE_BENCHMARKS_THRESHOLD"
+title = "Every benchmark question is answered correctly"
+severity = "error"

@@ -248,7 +248,12 @@ jobs:
       # do check:prereqs and check:env-parity run, because they need a live
       # workspace -- and only here is a --no-verify bypass caught, which requires
       # that CI check strictly more than the hooks it backstops.
+      # THE SPARK PROOFS RUN IN THE QUEUE, NOT ON EVERY PULL REQUEST PUSH (F.151). The queue tests
+      # each pull request on the current base before it merges, so the spark leg still gates every
+      # merge, and develop and main still run it on push. Skipped for pull_request alone, because a
+      # skipped step reports success: any wider condition would pass the queue without the proofs.
       - name: mise run check:ci
+        if: matrix.job != 'spark' || github.event_name != 'pull_request'
         run: mise run check:ci --job "$GATE_JOB" --report .artifacts/check-report.json
         env:
           # THIS LEG'S GATES ONLY (F.138), passed through the environment, not into the script.

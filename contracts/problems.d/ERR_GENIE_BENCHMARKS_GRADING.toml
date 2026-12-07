@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GENIE_BENCHMARKS_GRADING.toml
+code = "ERR_GENIE_BENCHMARKS_GRADING"
+title = "Every benchmark is graded against its SQL answer"
+severity = "error"

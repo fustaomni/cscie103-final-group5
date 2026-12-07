@@ -155,6 +155,7 @@ points = [
   { package = "runs.new_insight", kind = "gate", name = "new insight" },
   { package = "runs.report_snapshot", kind = "gate", name = "report snapshot" },
   { package = "runs.dashboard_datasets", kind = "gate", name = "dashboard datasets" },
+  { package = "runs.genie_benchmarks", kind = "gate", name = "genie benchmarks" },
   { package = "runs.row_statuses", kind = "gate", name = "row statuses" },
   { package = "runs.first_publication", kind = "gate", name = "first publication" },
   { package = "runs.security_rubric", kind = "gate", name = "security rubric" },

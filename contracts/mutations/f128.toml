@@ -155,3 +155,31 @@ file = "scripts/load_bearing_tally.py"
 before = '    SyntaxError,'
 after = '    ZeroDivisionError,'
 killers = ["tests/test_load_bearing_tally.py::test_check_evidence_the_tally_cannot_read_fails_closed"]
+
+[[mutants]]
+id = "changed-spec-never-denied"
+file = "policies/runs/load_bearing_tally/load_bearing_tally.rego"
+before = "\tnot spec.killed == true"
+after = "\tspec.killed == \"never\""
+killers = ["tests/test_load_bearing_tally.py::test_a_changed_mutation_spec_is_run_by_the_gate"]
+
+[[mutants]]
+id = "changed-specs-unrun"
+file = "scripts/load_bearing_tally.py"
+before = "    ran = tuple(ChangedSpec(path=path, killed=kills(root, path)) for path in changed(root))"
+after = "    ran: tuple[ChangedSpec, ...] = ()"
+killers = ["tests/test_load_bearing_tally.py::test_a_changed_mutation_spec_is_run_by_the_gate"]
+
+[[mutants]]
+id = "unfound-range-runs-nothing"
+file = "scripts/load_bearing_tally.py"
+before = "        raise RuntimeError(f\"cannot find where HEAD left {REF}: {start.stderr.strip()}\")"
+after = "        return ()"
+killers = ["tests/test_load_bearing_tally.py::test_a_range_the_tally_cannot_find_fails_closed"]
+
+[[mutants]]
+id = "changed-run-uncounted"
+file = "scripts/load_bearing_tally.py"
+before = "    ran = len(observed.changed)"
+after = "    ran = 0"
+killers = ["tests/test_load_bearing_tally.py::test_a_changed_mutation_spec_is_run_by_the_gate"]

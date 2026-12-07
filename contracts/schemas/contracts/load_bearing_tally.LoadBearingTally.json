@@ -1,9 +1,30 @@
 {
   "ids": [
-    "load-bearing-tally/v2"
+    "load-bearing-tally/v3"
   ],
   "json_schema": {
     "$defs": {
+      "ChangedSpec": {
+        "additionalProperties": false,
+        "description": "One mutation spec the pull request changed, and whether its named killers kill.",
+        "properties": {
+          "killed": {
+            "title": "Killed",
+            "type": "boolean"
+          },
+          "path": {
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "killed"
+        ],
+        "title": "ChangedSpec",
+        "type": "object"
+      },
       "Tallied": {
         "additionalProperties": false,
         "description": "One obligation, the steps that deliver it, and the state plan:status decided for each.",
@@ -88,14 +109,21 @@
     "additionalProperties": false,
     "description": "The mapping joined with plan:status's decision and Checks 1-5, judged by the policy.",
     "properties": {
+      "changed": {
+        "items": {
+          "$ref": "#/$defs/ChangedSpec"
+        },
+        "title": "Changed",
+        "type": "array"
+      },
       "checked": {
         "minimum": 0,
         "title": "Checked",
         "type": "integer"
       },
       "contract": {
-        "const": "load-bearing-tally/v2",
-        "default": "load-bearing-tally/v2",
+        "const": "load-bearing-tally/v3",
+        "default": "load-bearing-tally/v3",
         "title": "Contract",
         "type": "string"
       },
@@ -115,7 +143,8 @@
     "required": [
       "obligations",
       "done",
-      "checked"
+      "checked",
+      "changed"
     ],
     "title": "LoadBearingTally",
     "type": "object"
