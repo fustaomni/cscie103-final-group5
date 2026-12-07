@@ -82,7 +82,10 @@ def test_the_injection_points_are_the_contracts() -> None:
 def test_every_declared_write_is_wired_before_and_after() -> None:
     """Each declared write is guarded on both sides in the entry point that makes it."""
     assert set(WIRED) == set(WRITES), WIRED
-    for write, module in WIRED.items():
-        text = (PACKAGE / module).read_text(encoding="utf-8")
-        for moment in ("before", "after"):
-            assert f'checkpoint(known, "{write}", "{moment}")' in text, (module, write, moment)
+    guarded = {
+        f"{write}:{moment}"
+        for write, module in WIRED.items()
+        for moment in ("before", "after")
+        if f'checkpoint(known, "{write}", "{moment}")' in (PACKAGE / module).read_text("utf-8")
+    }
+    assert guarded == set(INJECTION_POINTS), sorted(set(INJECTION_POINTS) - guarded)

@@ -36,7 +36,7 @@ deny contains denial if {
 	_request.run == null
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("run %v could not be read: nothing is repaired unread", [_request.run_id]),
+		"message": $"run {_request.run_id} could not be read: nothing is repaired unread",
 	}
 }
 
@@ -47,13 +47,11 @@ deny contains denial if {
 deny contains denial if {
 	_request.run != null
 	not _repairable
+	life := _request.run.state.life_cycle_state
+	result := object.get(_request.run.state, "result_state", null)
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("run %v is %v/%v, not a failed run", [
-			_request.run_id,
-			_request.run.state.life_cycle_state,
-			object.get(_request.run.state, "result_state", null),
-		]),
+		"message": $"run {_request.run_id} is {life}/{result}, not a failed run",
 	}
 }
 
@@ -66,6 +64,6 @@ deny contains denial if {
 	_request.run.run_name != _request.job
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("run %v is of %v, not %v", [_request.run_id, _request.run.run_name, _request.job]),
+		"message": $"run {_request.run_id} is of {_request.run.run_name}, not {_request.job}",
 	}
 }
