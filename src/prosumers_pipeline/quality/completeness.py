@@ -13,12 +13,14 @@ a run first saw rows for the date; last_reconciled_at is the run that wrote the 
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as fn
 
+from prosumers_pipeline.bronze.manifest import read_pinned
 from prosumers_pipeline.gold.tables import COMPLETENESS
 from prosumers_pipeline.quality.coverage import EXPECTED_COVERAGE, UNIT, effective_on
 from prosumers_pipeline.runtime import Names
@@ -67,8 +69,10 @@ def _expected(spark: SparkSession, names: Names, days: list[date]) -> dict[date,
     return {day: units.get(day, 0) * local_day_hours(day) for day in days}
 
 
-def _received(spark: SparkSession, names: Names, as_of: date) -> dict[date, int]:
-    train = spark.table(names.table(TRAIN.silver))
+def _received(
+    spark: SparkSession, names: Names, as_of: date, versions: Mapping[str, int] | None
+) -> dict[date, int]:
+    train = read_pinned(spark, names, TRAIN.silver, versions)
     dated = train.withColumn("business_date", fn.col("hour_local").cast("date"))
     on_the_hour = fn.date_trunc("hour", fn.col("hour_local")) == fn.col("hour_local")
     before = fn.col("business_date") < fn.lit(as_of)
@@ -82,15 +86,25 @@ def _received(spark: SparkSession, names: Names, as_of: date) -> dict[date, int]
 
 
 def completeness_rows(
-    spark: SparkSession, names: Names, *, as_of: date, reconciled_at: datetime
+    spark: SparkSession,
+    names: Names,
+    *,
+    as_of: date,
+    reconciled_at: datetime,
+    versions: Mapping[str, int] | None = None,
 ) -> list[Completeness]:
-    """One row per business date from silver train's first up to the day before as_of."""
-    train = spark.table(names.table(TRAIN.silver))
+    """One row per business date from silver train's first up to the day before as_of.
+
+    With a version map, silver train is read at the version given for it; when passed None,
+    as it is now.
+    """
+    train = read_pinned(spark, names, TRAIN.silver, versions)
     first = train.agg(fn.min(fn.col("hour_local").cast("date"))).collect()[0][0]
     if first is None:
         return []
     days = [first + timedelta(days=n) for n in range((as_of - first).days)]
-    expected, received = _expected(spark, names, days), _received(spark, names, as_of)
+    expected = _expected(spark, names, days)
+    received = _received(spark, names, as_of, versions)
     held = {row["business_date"]: row for row in spark.table(names.table(COMPLETENESS)).collect()}
     rows: list[Completeness] = []
     for day in days:
@@ -106,10 +120,17 @@ def completeness_rows(
 
 
 def write_completeness(
-    spark: SparkSession, names: Names, *, as_of: date, reconciled_at: datetime
+    spark: SparkSession,
+    names: Names,
+    *,
+    as_of: date,
+    reconciled_at: datetime,
+    versions: Mapping[str, int] | None = None,
 ) -> None:
     """Replace ops_daily_completeness with every business date's row as of this run."""
     create_completeness(spark, names)
-    rows = completeness_rows(spark, names, as_of=as_of, reconciled_at=reconciled_at)
+    rows = completeness_rows(
+        spark, names, as_of=as_of, reconciled_at=reconciled_at, versions=versions
+    )
     frame = spark.createDataFrame(rows, ROW)
     frame.write.insertInto(names.table(COMPLETENESS), overwrite=True)
