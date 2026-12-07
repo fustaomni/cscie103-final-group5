@@ -1,0 +1,16 @@
+# contracts/mutations/f152.toml
+# F.152: a step whose title names an obligation the mapping omits is refused, never passed.
+
+[[mutants]]
+id = "untraced-never-denied"
+file = "policies/runs/obligation_plan/obligation_plan.rego"
+before = "\tsome s in input.obligation_plan.untraced"
+after = "\tsome s in []"
+killers = ["tests/test_obligation_plan.py::test_a_step_naming_an_obligation_the_mapping_omits_is_refused"]
+
+[[mutants]]
+id = "mapped-steps-reported-instead"
+file = "scripts/obligation_plan.py"
+before = "    return tuple(sid for sid, tag in found if tag and (int(tag[3]), sid) not in named)"
+after = "    return tuple(sid for sid, tag in found if tag and (int(tag[3]), sid) in named)"
+killers = ["tests/test_obligation_plan.py::test_a_step_naming_an_obligation_the_mapping_omits_is_refused"]

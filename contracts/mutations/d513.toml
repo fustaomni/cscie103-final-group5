@@ -26,14 +26,14 @@ killers = ["tests/test_ci_dispatch.py::test_an_absent_request_is_refused_by_the_
 [[mutants]]
 id = "dispatch-not-sent"
 file = "scripts/ci_dispatch.py"
-before = 'gh(["workflow", "run", Path(WORKFLOW).name, "--ref", branch])'
-after = 'None'
+before = 'made = _run_id(*gh(_dispatch(base, head)))'
+after = 'made = None'
 killers = ["tests/test_ci_dispatch.py::test_a_dropped_trigger_is_dispatched_and_its_run_seen"]
 
 [[mutants]]
 id = "acceptance-trusted"
 file = "scripts/ci_dispatch.py"
-before = 'if _gate_ran(runs_on_head(gh, head)):'
+before = 'if _gate_ran(_dispatched_run(gh, made)):'
 after = 'if True:'
 killers = ["tests/test_ci_dispatch.py::test_a_dispatch_whose_run_never_appears_halts"]
 
