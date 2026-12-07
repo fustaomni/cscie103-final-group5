@@ -19,9 +19,10 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from bounded import Exited, run
 from command_outcome import announce
 from contract_base import Contract, Reading
+from databricks_cli import cli
+from library_errors import ToolFailedError, ToolOutputUnreadableError
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +32,6 @@ POLICY = ROOT / "policies" / "runs" / "evidence_record"
 ENTRYPOINT = "data.runs.evidence_record.deny"
 JOB = "prosumers-daily"
 RUNS = Path("evidence") / "runs"
-CLI_DEADLINE = 120.0
 
 Get = Callable[[int], tuple[int, str]]
 
@@ -77,10 +77,12 @@ class RecordRequest(Contract):
 
 
 def _get(run_id: int) -> tuple[int, str]:
-    argv = ["databricks", "jobs", "get-run", str(run_id), "-o", "json"]
-    result = run(argv, deadline=CLI_DEADLINE, cwd=ROOT)
-    ended = result.termination
-    return (ended.code if isinstance(ended, Exited) else -1), result.stdout
+    """jobs get-run through the CLI boundary: the run as validated, or a failed read."""
+    try:
+        found = cli(RecordedRun, "jobs", "get-run", str(run_id), "-o", "json")
+    except (ToolFailedError, ToolOutputUnreadableError):
+        return 1, ""
+    return 0, found.model_dump_json()
 
 
 def _read(get: Get, run_id: int) -> RecordedRun | None:
