@@ -1,0 +1,47 @@
+# contracts/mutations/f156.toml
+# The features task writes one row per target hour with every declared feature, read as of its
+# cutoff, once per batch (F.156). Each mutant breaks one of those; a planned proof kills it.
+
+# The spine keeps every lagged hour instead of the target day's: more rows than target hours.
+
+[[mutants]]
+id = "spine-not-the-target-day"
+file = "src/prosumers_pipeline/features/assemble.py"
+before = "    rows = lag_2d.where(fn.to_date(HOUR) == fn.lit(newest_day[0]))"
+after = "    rows = lag_2d"
+killers = [
+  "tests/test_features_stage.py::test_the_features_task_writes_one_row_per_target_hour_with_every_declared_feature",
+]
+
+# Installed capacity is never joined: a declared feature is missing from every row.
+
+[[mutants]]
+id = "capacity-unjoined"
+file = "src/prosumers_pipeline/features/assemble.py"
+before = '    rows = rows.withColumn("_client_date", snapshot).join(client, keys, "left")'
+after = '    rows = rows.withColumn("_client_date", snapshot).withColumn(capacity, fn.lit(None))'
+killers = [
+  "tests/test_features_stage.py::test_the_features_task_writes_one_row_per_target_hour_with_every_declared_feature",
+]
+
+# The client is read one block past the cutoff: the block-2 correction leaks into the batch.
+
+[[mutants]]
+id = "client-read-past-the-cutoff"
+file = "src/prosumers_pipeline/features/assemble.py"
+before = "    client = as_of(spark, names.table(CLIENT.bronze), CLIENT, cutoff).select("
+after = "    client = as_of(spark, names.table(CLIENT.bronze), CLIENT, cutoff + 1).select("
+killers = [
+  "tests/test_features_stage.py::test_a_value_later_than_the_cutoff_never_reaches_the_features_table",
+]
+
+# The batch is appended instead of inserted once: a rerun writes every row twice.
+
+[[mutants]]
+id = "batch-appended-not-merged"
+file = "src/prosumers_pipeline/scoring/features.py"
+before = '    target.merge(rows.alias("s"), on).whenNotMatchedInsertAll().execute()'
+after = '    rows.write.format("delta").mode("append").saveAsTable(names.table(FEATURES))'
+killers = [
+  "tests/test_features_stage.py::test_the_features_task_writes_one_row_per_target_hour_with_every_declared_feature",
+]
