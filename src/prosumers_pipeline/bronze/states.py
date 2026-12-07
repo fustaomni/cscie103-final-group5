@@ -34,9 +34,13 @@ class FileStates:
 
 def identify(files: Sequence[tuple[str, bytes]]) -> FileStates:
     """Content-addressed file identity: the same bytes at a second path are an alias."""
+    return identify_digests([(path, hashlib.sha256(data).hexdigest()) for path, data in files])
+
+
+def identify_digests(files: Sequence[tuple[str, str]]) -> FileStates:
+    """File identity from each path's SHA-256: a digest seen at a second path is an alias."""
     states = FileStates()
-    for path, data in files:
-        sha = hashlib.sha256(data).hexdigest()
+    for path, sha in files:
         if sha in states.payloads:
             states.aliases[path] = sha
             continue
