@@ -117,6 +117,8 @@ def test_the_rendered_readme_carries_the_plan_status() -> None:
 
 def test_a_readme_whose_plan_status_is_stale_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     """F.117: a plan status newer than the committed README is drift the readme gate refuses."""
+    # NO GIT IN THE TALLY'S COPY: the F.114 listing is fixed here, and proven by its own test.
+    monkeypatch.setattr(readme_render, "_hand_written", lambda _root: ())
     assert readme_render.main([], root=ROOT) == 0
     newer = readme_render.observation_from(
         '{"ref": "origin/develop", "commit": "' + "b" * 40 + '", '
