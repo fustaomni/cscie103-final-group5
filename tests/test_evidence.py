@@ -13,6 +13,7 @@ import pytest
 
 import group_record
 from check_all import GATES, selected
+from contract_base import Reading
 from group_record import DECLARATION, ROLES
 
 GATE = ("scripts/group_record.py",)
@@ -52,6 +53,154 @@ BREACHES = [
         id="agreed",
     ),
 ]
+
+# F.6: THE SECOND-RUN DEMO, JUDGED FROM ITS COMMITTED RECORD. Databricks removes a run after 60
+# days, so the record is saved. The daily job runs day N twice, then N+1. A MERGE that changes
+# nothing still commits a Delta version, so a rerun is judged by its rows and its history's
+# operation metrics, never by its version count.
+SECOND_RUN = Path(__file__).resolve().parent.parent / "evidence" / "second-run.json"
+HEX = set("0123456789abcdef")
+
+
+class _DayRun(Reading):
+    run_id: int
+    day: str
+    life_cycle_state: str
+    result_state: str
+
+
+class _TableDiff(Reading):
+    table: str
+    keys_added: int
+    keys_removed: int
+    values_changed: int
+    total_delta: float
+    rows_inserted: int
+    rows_updated: int
+    rows_deleted: int
+    days_added: tuple[str, ...]
+
+
+class _SecondRun(Reading):
+    commit: str
+    day: str
+    next_day: str
+    runs: tuple[_DayRun, ...]
+    rerun: tuple[_TableDiff, ...]
+    next: tuple[_TableDiff, ...]
+
+
+def _second_run_problems(record: _SecondRun) -> list[str]:
+    """Everything that keeps this record from proving F.6, each named."""
+    problems: list[str] = []
+    if len(record.commit) != 40 or not set(record.commit) <= HEX:
+        problems.append(f"the deployed commit {record.commit!r} is not a full sha")
+    days = tuple(run.day for run in record.runs)
+    if days != (record.day, record.day, record.next_day):
+        problems.append(f"the runs cover {days}, not day N twice then N+1")
+    for run in record.runs:
+        if (run.life_cycle_state, run.result_state) != ("TERMINATED", "SUCCESS"):
+            ended = f"{run.life_cycle_state}/{run.result_state}"
+            problems.append(f"run {run.run_id} is {ended}")
+    if not record.rerun or not record.next:
+        problems.append("the snapshot diff names no table")
+    for diff in record.rerun:
+        moved = (diff.keys_added, diff.keys_removed, diff.values_changed, diff.total_delta)
+        written = (diff.rows_inserted, diff.rows_updated, diff.rows_deleted)
+        if any(moved) or any(written) or diff.days_added:
+            problems.append(f"the rerun of day N changed {diff.table}")
+    if {diff.table for diff in record.rerun} != {diff.table for diff in record.next}:
+        problems.append("the rerun and N+1 diffs name different tables")
+    for diff in record.next:
+        if diff.keys_removed or diff.values_changed or diff.rows_deleted:
+            problems.append(f"N+1 removed or rewrote rows of {diff.table}")
+        if set(diff.days_added) - {record.next_day}:
+            problems.append(f"N+1 added days other than {record.next_day} to {diff.table}")
+    if not any(diff.keys_added and diff.days_added for diff in record.next):
+        problems.append(f"no table gained day {record.next_day}")
+    return problems
+
+
+def _second_run() -> _SecondRun:
+    diff = {
+        "keys_added": 0,
+        "keys_removed": 0,
+        "values_changed": 0,
+        "total_delta": 0.0,
+        "rows_inserted": 0,
+        "rows_updated": 0,
+        "rows_deleted": 0,
+        "days_added": (),
+    }
+    grew = {**diff, "keys_added": 24, "rows_inserted": 24, "total_delta": 24.0}
+    return _SecondRun(
+        commit="a" * 40,
+        day="2016-06-01",
+        next_day="2016-06-02",
+        runs=tuple(
+            _DayRun(run_id=n, day=day, life_cycle_state="TERMINATED", result_state="SUCCESS")
+            for n, day in enumerate(("2016-06-01", "2016-06-01", "2016-06-02"), start=1)
+        ),
+        rerun=(_TableDiff(table="gold_daily", **diff),),
+        next=(_TableDiff(table="gold_daily", **{**grew, "days_added": ("2016-06-02",)}),),
+    )
+
+
+def test_the_second_run_snapshot_diff_is_evidenced() -> None:
+    """F.6: the committed record shows day N run twice unchanged, then N+1 adding only N+1."""
+    assert SECOND_RUN.is_file(), "evidence/second-run.json records no second-run demo yet"
+    record = _SecondRun.model_validate_json(SECOND_RUN.read_text(encoding="utf-8"))
+    assert _second_run_problems(record) == [], _second_run_problems(record)
+
+
+@pytest.mark.parametrize(
+    ("broken", "named"),
+    [
+        ({"commit": "develop"}, "not a full sha"),
+        ({"next_day": "2016-06-01"}, "not day N twice then N+1"),
+        ({"rerun": ()}, "names no table"),
+    ],
+)
+def test_a_second_run_record_that_proves_nothing_is_refused(
+    broken: dict[str, object], named: str
+) -> None:
+    """F.6: an unpinned commit, the wrong days or an empty diff never pass."""
+    found = _second_run_problems(_second_run().model_copy(update=broken))
+    assert any(named in problem for problem in found), found
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "named"),
+    [
+        ("rows_updated", 3, "rerun of day N changed"),
+        ("values_changed", 1, "rerun of day N changed"),
+        ("days_added", ("2016-06-01",), "rerun of day N changed"),
+    ],
+)
+def test_a_rerun_that_writes_anything_is_refused(field: str, value: object, named: str) -> None:
+    """F.6: a rerun that inserts, updates or moves a value is named, whatever its version."""
+    record = _second_run()
+    changed = record.rerun[0].model_copy(update={field: value})
+    found = _second_run_problems(record.model_copy(update={"rerun": (changed,)}))
+    assert any(named in problem for problem in found), found
+
+
+@pytest.mark.parametrize(
+    ("update", "named"),
+    [
+        ({"keys_removed": 1}, "removed or rewrote"),
+        ({"days_added": ("2016-06-02", "2016-05-31")}, "added days other than"),
+        ({"keys_added": 0, "days_added": ()}, "no table gained"),
+    ],
+)
+def test_an_n_plus_one_run_that_touches_more_than_its_day_is_refused(
+    update: dict[str, object], named: str
+) -> None:
+    """F.6: N+1 that rewrites history, adds another day or adds nothing is named."""
+    record = _second_run()
+    changed = record.next[0].model_copy(update=update)
+    found = _second_run_problems(record.model_copy(update={"next": (changed,)}))
+    assert any(named in problem for problem in found), found
 
 
 def _roles(ids: tuple[str, ...]) -> str:
