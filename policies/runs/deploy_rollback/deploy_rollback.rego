@@ -34,7 +34,7 @@ deny contains denial if {
 	count(_unobserved) > 0
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%v could not be read: a rollback is never decided unread", [_unobserved]),
+		"message": $"{_unobserved} could not be read: a rollback is never decided unread",
 	}
 }
 
@@ -44,9 +44,10 @@ deny contains denial if {
 #   code: ERR_DEPLOY_ROLLBACK_NOT_RELEASE_TAG
 deny contains denial if {
 	not regex.match(`^v[0-9]+$`, _request.release)
+	tag := _request.release
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%v is not a release tag (v<number>): only a release is redeployed", [_request.release]),
+		"message": $"{tag} is not a release tag (v<number>): only a release is redeployed",
 	}
 }
 
@@ -58,7 +59,7 @@ deny contains denial if {
 	_request.contained == false
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%v resolves to %v, which main does not contain", [_request.release, _request.commit]),
+		"message": $"{_request.release} resolves to {_request.commit}, which main does not contain",
 	}
 }
 
@@ -71,7 +72,7 @@ deny contains denial if {
 	not "workflow_dispatch" in _request.triggers
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%v has no workflow_dispatch trigger: GitHub would refuse it", [_request.workflow]),
+		"message": $"{_request.workflow} has no workflow_dispatch trigger: GitHub would refuse it",
 	}
 }
 
@@ -82,8 +83,10 @@ deny contains denial if {
 deny contains denial if {
 	_request.gate != null
 	_request.gate != "success"
+	release := _request.release
+	gate := _request.gate
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("the quality gate on %v is %v, not success: nothing is redeployed", [_request.release, _request.gate]),
+		"message": $"the quality gate on {release} is {gate}, not success: nothing is redeployed",
 	}
 }
