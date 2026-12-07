@@ -115,6 +115,20 @@ def test_the_rendered_readme_carries_the_plan_status() -> None:
     assert "## Plan status" in rendered, rendered[:400]
 
 
+def test_a_readme_whose_plan_status_is_stale_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    """F.117: a plan status newer than the committed README is drift the readme gate refuses."""
+    assert readme_render.main([], root=ROOT) == 0
+    newer = readme_render.observation_from(
+        '{"ref": "origin/develop", "commit": "' + "b" * 40 + '", '
+        '"observed_at": "2099-01-01T00:00:00+00:00", '
+        '"status": {"ref": "origin/develop", "steps": {"F.117": {"state": "done"}}}}'
+    )
+    monkeypatch.setattr(readme_render, "_observation", lambda _root: newer)
+    observed = readme_render.observe(ROOT)
+    assert observed.committed != observed.rendered, observed
+    assert readme_render.main([], root=ROOT) != 0
+
+
 def test_the_readme_gate_runs_in_ci() -> None:
     """A.11: wired, not just written: one gate, selected by CI in either toolchain."""
     gates = [spec for spec in GATES if spec.command[-1:] == ("scripts/readme_render.py",)]

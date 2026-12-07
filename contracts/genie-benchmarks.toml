@@ -1,0 +1,18 @@
+# contracts/genie-benchmarks.toml
+# D.13: Ask Genie on the published dashboard reads report_published only and is graded on SQL.
+contract = "genie-benchmarks/v1"
+reads = "REPORT_PUBLISHED_ONLY"
+grading = "SQL_ANSWER_RESULT_MATCH"
+accuracy_threshold = 1.0
+
+[[benchmarks]]
+question = "What was the total actual energy on the latest published date?"
+sql_answer = "SELECT SUM(actual_kwh) AS actual_kwh FROM report_published WHERE local_date = (SELECT MAX(local_date) FROM report_published)"
+
+[[benchmarks]]
+question = "Which county had the largest absolute forecast error on the latest published date?"
+sql_answer = "SELECT county_name, SUM(ABS(error_kwh)) AS abs_error_kwh FROM report_published WHERE local_date = (SELECT MAX(local_date) FROM report_published) GROUP BY county_name ORDER BY abs_error_kwh DESC LIMIT 1"
+
+[[benchmarks]]
+question = "Which model version produced the forecasts of the latest publication?"
+sql_answer = "SELECT DISTINCT origin_model_version AS model_version FROM report_published WHERE publication_id = (SELECT MAX_BY(publication_id, published_at) FROM report_published)"
