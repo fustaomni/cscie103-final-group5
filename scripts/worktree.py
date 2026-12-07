@@ -36,10 +36,12 @@ from pathlib import Path
 from pydantic import ValidationError
 
 import machine_trust
+import worktree_adopt
 import worktree_request
 from command_outcome import CommandOutcome
 from gitenv import git as git_run
 from gitenv import scrubbed_env
+from nix_remediation import ActionableError
 from plan_files import branch_steps, merge_message
 from pr import _push_env
 from setup_env import setup_environment
@@ -138,9 +140,14 @@ def claim(path: Path, branch: str) -> None:
     refspec = f"{branch}:refs/heads/{branch}"
     pushed = git_run("push", "--quiet", "origin", refspec, cwd=path, extra_env=_push_env())
     if pushed.returncode != 0:
+        # BOTH STREAMS (D.543): the pre-push hook speaks on git's stdout, git on its stderr.
+        from worktree_claim import explained, observe
+
+        refusal = observe(branch, pushed.returncode, pushed.stdout, pushed.stderr)
         raise SystemExit(
             f"{branch} could not be claimed on origin: git push exited {pushed.returncode}: "
             f"{pushed.stderr.strip()}; remove {path}, then retry"
+            f"{explained(refusal)}"
         )
 
 
@@ -163,7 +170,7 @@ def cut(root: Path, path: Path, branch: str, base: str | None) -> str:
             raise SystemExit(f"refusing base {base!r}: {ref} does not exist on origin")
     # FILLED, NEVER CHECKED OUT (D.500): a checkout's reset moves a ref in the new tree, whose
     # reference-transaction hook needs the environment that setup gives it.
-    failure = add_filled(root, path, ("-b", branch), ref, unprovisioned)
+    failure = add_filled(root, path, branch, ref, unprovisioned)
     if failure is not None:
         raise SystemExit(failure)
     return ref
@@ -191,10 +198,90 @@ def adopt(root: Path, path: Path, branch: str, base: str | None) -> str:
     return branch
 
 
+def provision(path: Path) -> tuple[list[str], bool]:
+    """Trust every config mise loads in a new checkout, then set it up (D.427, D.634).
+
+    Shared by worktree:add and clone:fresh. Returns the configs left untrusted, in which case
+    setup never ran, and whether setup succeeded.
+    """
+    # THE NEW CHECKOUT MANAGES ITS OWN ENVIRONMENT: uv locates it from the working
+    # directory, so the caller's VIRTUAL_ENV is removed, not inherited (D.12).
+    env = setup_environment(os.environ)
+    # EVERY CONFIG mise LOADS HERE, GATED, THEN TRUSTED BY ITS OWN PATH (D.427). A bare mise
+    # trust reached mise.toml alone, so on FAS mise.ood.toml stayed untrusted and setup ran
+    # under nix develop, which FAS does not have.
+    decisions = (_trust(path), *machine_trust.trust_environments(path))
+    untrusted = [decision.config for decision in decisions if not decision.trusted]
+    if untrusted:
+        return untrusted, False
+    if subprocess.run(["mise", "run", "setup"], cwd=path, check=False, env=env).returncode != 0:
+        return [], False
+    return [], True
+
+
+class AdoptRefusedError(ActionableError):
+    """A branch worktree:adopt will not continue: origin lacks it, or its local copy diverged."""
+
+    code = "ERR_WORKTREE_ADOPT_REFUSED"
+
+
+def cmd_adopt(slug: str) -> int:
+    """Continue a branch origin holds in a new worktree at origin's tip that tracks it (D.564).
+
+    ADOPTED, NEVER CUT: D.425 still refuses worktree:add for a branch origin holds, so an open pull
+    request's branch comes back into a fresh clone only through here, at what origin holds.
+    """
+    # DECIDED BEFORE GIT RUNS, as worktree:add is (D.135): the slug crosses the trust boundary,
+    # so the typed request and runs.worktree_request judge it before anything is fetched.
+    request = worktree_request.observe(slug)
+    decision, said = worktree_request.verdict(request)
+    if decision.action != "proceed":
+        raise AdoptRefusedError(
+            f"refusing {slug!r}: {decision.reason_code}: {said}",
+            remediation="name a slug runs.worktree_request allows",
+        )
+    branch = f"feature/{slug}"
+    upstream = f"origin/{branch}"
+    path = sibling_path(slug)
+    # OBSERVED HERE, DECIDED BY runs.worktree_adopt (D.564): a refusal is a policy decision
+    # with its registered code, never a branch on prose.
+    listed = git_run("ls-remote", "--heads", "origin", f"refs/heads/{branch}")
+    held = bool(listed.stdout.strip())
+    diverged = False
+    if held:
+        _git("fetch", "origin", branch)
+        local = git_run("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
+        if local.returncode == 0:
+            contained = git_run("merge-base", "--is-ancestor", local.stdout.strip(), upstream)
+            diverged = contained.returncode != 0
+    adoption = worktree_adopt.Adoption(branch=branch, held=held, diverged=diverged)
+    decided, said = worktree_adopt.judge(adoption)
+    if decided.action != "proceed":
+        raise AdoptRefusedError(
+            f"refusing {branch}: {said}",
+            remediation=f"worktree:add {slug} starts a new branch; push a diverged one first",
+        )
+    failure = add_filled(ROOT, path, branch, upstream, unprovisioned)
+    if failure is not None:
+        raise AdoptRefusedError(
+            f"{branch} could not be added at {path}: {failure}",
+            remediation=f"remove {path} if it is left behind, then adopt again",
+        )
+    _git("branch", f"--set-upstream-to={upstream}", branch, cwd=path)
+    print(f"adopted {branch} at {upstream} in {path}\\n")
+    # SETUP IS NOT OPTIONAL, as for worktree:add: without it the worktree cannot gate a commit.
+    refused, ready = provision(path)
+    if refused or not ready:
+        print(f"setup did not complete in {path}; remove it: mise run run worktree:remove {slug}")
+        return 1
+    print(f"next:\\n  cd {path}")
+    return 0
+
+
 def cmd_add(slug: str, base: str | None = None) -> int:
     if not slug:
         raise SystemExit("slug must be lowercase kebab-case: ''")
-    # A WORKTREE IS REQUESTED FOR A PLANNED STEP (D.135): the slug, its branch and the steps
+    # DECIDED BEFORE GIT RUNS (D.135): the typed request names who asked and the planned steps
     # its branch serves; runs.worktree_request refuses it, and a refusal leaves nothing behind.
     request = worktree_request.observe(slug)
     decision, said = worktree_request.verdict(request)
@@ -217,19 +304,12 @@ def cmd_add(slug: str, base: str | None = None) -> int:
     # SETUP IS NOT OPTIONAL. Without it the worktree has no .venv, an untrusted
     # mise.toml and no hooks, so the gate cannot run and a commit is refused.
     print("running setup in the new worktree...")
-    # THE NEW WORKTREE MANAGES ITS OWN ENVIRONMENT: uv locates it from the working
-    # directory, so the caller's VIRTUAL_ENV is removed, not inherited (D.12).
-    env = setup_environment(os.environ)
-    # EVERY CONFIG mise LOADS HERE, GATED, THEN TRUSTED BY ITS OWN PATH (D.427). A bare mise
-    # trust reached mise.toml alone, so on FAS mise.ood.toml stayed untrusted and setup ran
-    # under nix develop, which FAS does not have.
-    decisions = (_trust(path), *machine_trust.trust_environments(path))
-    untrusted = [decision.config for decision in decisions if not decision.trusted]
-    if untrusted:
-        print(f"\n{', '.join(untrusted)}: not trusted, so setup was not run. Remove the worktree:")
+    refused, ready = provision(path)
+    if refused:
+        print(f"\n{', '.join(refused)}: not trusted, so setup was not run. Remove the worktree:")
         print(f"  mise run run worktree:remove {slug}")
         return 1
-    if subprocess.run(["mise", "run", "setup"], cwd=path, check=False, env=env).returncode != 0:
+    if not ready:
         print(
             f"\nsetup failed in {path}. The worktree exists but is not usable. "
             f"Fix setup there, or remove it:\n  mise run worktree:remove {slug}",
@@ -246,7 +326,14 @@ def cmd_add(slug: str, base: str | None = None) -> int:
 
 def _resolve(ref: str) -> str | None:
     """The commit a ref names, peeled through an annotated tag, or None (D.503)."""
-    found = git_run("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", cwd=ROOT)
+    found = git_run(
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        "--end-of-options",
+        f"{ref}^{{commit}}",
+        cwd=ROOT,
+    )
     return found.stdout.strip() if found.returncode == 0 else None
 
 
@@ -271,7 +358,7 @@ def cmd_inspect(slug: str, ref: str) -> int:
     commit = _resolve(ref)
     if commit is None:
         raise SystemExit(f"refusing: {ref} names no commit in this repository")
-    failure = add_filled(ROOT, path, ("--detach",), commit, unprovisioned)
+    failure = add_filled(ROOT, path, None, commit, unprovisioned)
     if failure is not None:
         raise SystemExit(f"refusing: {failure}")
     print(f"inspecting {ref} ({commit[:12]}) at {path}, detached, with no setup")
@@ -317,7 +404,16 @@ def _retrust_if_rewritten(path: Path, before: str) -> None:
     Under paranoid mode mise binds trust to a config's content, so a merge that rewrites
     mise.toml leaves the checkout untrusted, and every task in it refused.
     """
-    diff = git_run("diff", "--quiet", before, "HEAD", "--", "mise.toml", cwd=path)
+    diff = git_run(
+        "diff",
+        "--quiet",
+        "--end-of-options",
+        before,
+        "HEAD",
+        "--",
+        "mise.toml",
+        cwd=path,
+    )
     if diff.returncode == 0:
         return
     decision = _trust(path)
@@ -461,10 +557,17 @@ def _kept(branch: str, why: str) -> int:
 def _delete_branch(branch: str) -> int:
     """branch -d, never -D, and only once origin/develop contains the branch (D.229)."""
     # -d JUDGES A PUSHED BRANCH AGAINST ITS UPSTREAM, so it proves a push, never a merge.
-    proven = git_run("merge-base", "--is-ancestor", branch, DEVELOP, cwd=ROOT)
+    proven = git_run(
+        "merge-base",
+        "--is-ancestor",
+        "--end-of-options",
+        branch,
+        DEVELOP,
+        cwd=ROOT,
+    )
     if proven.returncode != 0:
         return _kept(branch, f"{DEVELOP} does not contain it")
-    result = git_run("branch", "-d", branch, cwd=ROOT)
+    result = git_run("branch", "-d", "--end-of-options", branch, cwd=ROOT)
     if result.returncode != 0:
         return _kept(branch, f"git branch -d refused: {result.stderr.strip()}")
 
@@ -497,7 +600,7 @@ def _orphan_differs(path: Path, branch: str, root: Path = ROOT) -> str | None:
     tree = ("--work-tree", str(path))
     with tempfile.TemporaryDirectory() as scratch:
         index = Path(scratch) / "index"
-        read = git_run(*tree, "read-tree", branch, cwd=root, index=index)
+        read = git_run(*tree, "read-tree", "--end-of-options", branch, cwd=root, index=index)
         if read.returncode != 0:
             return f"{branch} could not be read: {read.stderr.strip()}"
         git_run(*tree, "update-index", "-q", "--refresh", cwd=root, index=index)
@@ -581,6 +684,8 @@ def main() -> int:
     match sys.argv[1:]:
         case ["list"]:
             return cmd_list()
+        case ["adopt", slug]:
+            return cmd_adopt(slug)
         case ["add", slug]:
             return cmd_add(slug)
         case ["add", slug, base]:
@@ -597,4 +702,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

@@ -1,0 +1,71 @@
+{
+  "ids": [
+    "end-of-options-inventory/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "CallerValue": {
+        "additionalProperties": false,
+        "description": "One git call given a caller's value, and whether options ended before it.",
+        "properties": {
+          "function": {
+            "title": "Function",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "options_ended": {
+            "title": "Options Ended",
+            "type": "boolean"
+          },
+          "parameter": {
+            "title": "Parameter",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "line",
+          "function",
+          "parameter",
+          "options_ended"
+        ],
+        "title": "CallerValue",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "end-of-options-inventory/v1: every git call under scripts/ given a caller's value.",
+    "properties": {
+      "calls": {
+        "items": {
+          "$ref": "#/$defs/CallerValue"
+        },
+        "title": "Calls",
+        "type": "array"
+      },
+      "contract": {
+        "const": "end-of-options-inventory/v1",
+        "default": "end-of-options-inventory/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "files_scanned": {
+        "title": "Files Scanned",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "files_scanned",
+      "calls"
+    ],
+    "title": "EndOfOptionsInventory",
+    "type": "object"
+  }
+}

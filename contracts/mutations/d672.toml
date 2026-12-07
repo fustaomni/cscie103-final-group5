@@ -1,0 +1,27 @@
+# contracts/mutations/d672.toml
+# D.672: clone:port holds a branch whose fresh tip already contains the old tip.
+
+[[mutants]]
+id = "ancestry-ignored"
+file = "scripts/clone_port.py"
+before = '    if not dirty and _contains(fresh, tip, held):'
+after = '    if False:'
+killers = ["tests/test_clone_port.py::test_an_empty_commit_the_fresh_clone_holds_by_ancestry_is_skipped"]
+
+[[mutants]]
+id = "missing-tip-refused"
+file = "scripts/clone_port.py"
+before = '    if found.returncode in (1, 128):'
+after = '    if found.returncode == 1:'
+killers = [
+  "tests/test_clone_port.py::test_a_branch_whose_old_tip_the_fresh_clone_lacks_is_judged_by_tree",
+]
+
+[[mutants]]
+id = "missing-tip-held"
+file = "scripts/clone_port.py"
+before = '    if found.returncode == 0:'
+after = '    if found.returncode != 1:'
+killers = [
+  "tests/test_clone_port.py::test_a_diverged_branch_is_refused_by_name_and_nothing_is_written",
+]

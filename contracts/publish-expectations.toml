@@ -11,6 +11,8 @@ gates = [
   "test",
   "policy",
   "policy decisions",
+  "roles",
+  "contract registry",
   "repo hygiene",
   "contract registry",
   "secrets (history)",

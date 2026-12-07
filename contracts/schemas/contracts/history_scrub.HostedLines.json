@@ -1,0 +1,29 @@
+{
+  "ids": [
+    "hosted-lines/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "hosted-lines/v1: lines a hosted text may not keep, each a pattern searched per line.",
+    "properties": {
+      "contract": {
+        "const": "hosted-lines/v1",
+        "default": "hosted-lines/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "refused": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Refused",
+        "type": "array"
+      }
+    },
+    "required": [
+      "refused"
+    ],
+    "title": "HostedLines",
+    "type": "object"
+  }
+}

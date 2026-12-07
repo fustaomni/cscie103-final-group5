@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CONTRACT_BEFORE_CODE_DRAFT.toml
+code = "ERR_CONTRACT_BEFORE_CODE_DRAFT"
+title = "The governing contract is approved"
+severity = "error"

@@ -1,0 +1,31 @@
+{
+  "ids": [
+    "repository-identity/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "repository-identity/v1: the repository declared, and the one origin names, as host/path.",
+    "properties": {
+      "contract": {
+        "const": "repository-identity/v1",
+        "default": "repository-identity/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "title": "Declared",
+        "type": "string"
+      },
+      "observed": {
+        "title": "Observed",
+        "type": "string"
+      }
+    },
+    "required": [
+      "declared",
+      "observed"
+    ],
+    "title": "RepositoryIdentity",
+    "type": "object"
+  }
+}

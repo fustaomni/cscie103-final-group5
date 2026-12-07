@@ -37,8 +37,8 @@ def test_a_dispatched_read_only_task_takes_no_lock(
     tmp_path: Path, launcher: tuple[str, ...]
 ) -> None:
     """D.491: a read-only dispatch takes no lock, so even its own key held never refuses it."""
-    own = "sibling:run cs1090a-recsys source:read"
-    held = run_task._hold(run_task.lock_path(tmp_path / "locks", ROOT, own))
+    own = "sibling:run cs1090a-recsys"
+    held = run_task._hold(run_task.lock_path(tmp_path / "locks", ROOT, own), own)
     assert held is not None, "the probe could not take the lock"
     args = ["sibling:run", "cs1090a-recsys", "source:read", "a.py"]
     known, reads = frozenset({"sibling:run"}), frozenset({"source:read"})
@@ -49,8 +49,8 @@ def test_a_dispatched_read_only_task_takes_no_lock(
 def test_dispatches_of_different_tasks_never_refuse_each_other(
     tmp_path: Path, launcher: tuple[str, ...]
 ) -> None:
-    """D.491: a dispatch of one mutating task runs while a dispatch of another holds a lock."""
-    held = run_task._hold(run_task.lock_path(tmp_path / "locks", ROOT, "sibling:run"))
+    """D.554: a dispatch locks the sibling it names, so a held hub worktree never refuses it."""
+    held = run_task._hold(run_task.lock_path(tmp_path / "locks", ROOT), "commit")
     assert held is not None, "the probe could not take the lock"
     args = ["sibling:run", "cs1090a-recsys", "plan:trace"]
     known, reads = frozenset({"sibling:run"}), frozenset[str]()

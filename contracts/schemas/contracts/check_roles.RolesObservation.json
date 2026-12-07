@@ -1,0 +1,76 @@
+{
+  "ids": [
+    "roles/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Claim": {
+        "additionalProperties": false,
+        "description": "One owner or backup, named where the rule reads it.",
+        "properties": {
+          "field": {
+            "enum": [
+              "owner",
+              "backup"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "where",
+          "field",
+          "role"
+        ],
+        "title": "Claim",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "roles/v1: the declared roles, and every owner and backup a contract or title names.",
+    "properties": {
+      "contract": {
+        "const": "roles/v1",
+        "default": "roles/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "contract_claims": {
+        "items": {
+          "$ref": "#/$defs/Claim"
+        },
+        "title": "Contract Claims",
+        "type": "array"
+      },
+      "declared": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "title_claims": {
+        "items": {
+          "$ref": "#/$defs/Claim"
+        },
+        "title": "Title Claims",
+        "type": "array"
+      }
+    },
+    "required": [
+      "declared",
+      "contract_claims",
+      "title_claims"
+    ],
+    "title": "RolesObservation",
+    "type": "object"
+  }
+}

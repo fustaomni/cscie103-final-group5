@@ -65,7 +65,14 @@ def _files(root: Path, sha: str) -> tuple[str, ...]:
     # FIRST PARENT: git shows no files for a merge by default; against its first parent
     # they are what the merge brought into the branch. A single-parent commit is unchanged.
     shown = git(
-        "show", "--name-only", "-z", "--format=", "--diff-merges=first-parent", sha, cwd=root
+        "show",
+        "--name-only",
+        "-z",
+        "--format=",
+        "--diff-merges=first-parent",
+        "--end-of-options",
+        sha,
+        cwd=root,
     )
     if shown.returncode != 0:
         # A LISTING GIT REFUSED IS NO EMPTY LISTING (D.268).
@@ -76,12 +83,20 @@ def _files(root: Path, sha: str) -> tuple[str, ...]:
 def history(root: Path, revision: str, limit: int, grep: str | None = None) -> RepoHistory:
     """The newest `limit` commits reachable from `revision`."""
     grepped = (f"--grep={grep}",) if grep else ()
-    found = git("rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}", cwd=root)
+    # A REVISION IS NEVER AN OPTION (D.267): git keeps parsing options past positional
+    # arguments, so --output=<path> would open and truncate that path. Refused as data first.
+    if revision.startswith("-"):
+        raise ValueError(f"{revision} is option-shaped: a revision never starts with a dash")
+    found = git(
+        "rev-parse", "--verify", "--quiet", "--end-of-options", f"{revision}^{{commit}}", cwd=root
+    )
     if found.returncode != 0:
         raise ValueError(f"{revision} names no commit")
     pinned = found.stdout.strip()
     # ONE MORE THAN ASKED (D.268): its presence is git's own answer that the read was cut short.
-    logged = git("log", f"-n{limit + 1}", *grepped, FORMAT, pinned, "--", cwd=root)
+    logged = git(
+        "log", f"-n{limit + 1}", *grepped, FORMAT, "--end-of-options", pinned, "--", cwd=root
+    )
     if logged.returncode != 0:
         raise ValueError(logged.stderr.strip() or f"git log exited {logged.returncode}")
     records = logged.stdout.split(RECORD)[1:]
@@ -117,6 +132,21 @@ def history(root: Path, revision: str, limit: int, grep: str | None = None) -> R
     )
 
 
+def _usage(argument: str, message: str) -> int:
+    """A malformed invocation, refused as command-outcome/v1 data, never as prose (D.145)."""
+    envelope = CommandOutcome.model_validate(
+        {
+            "command": "repo:history",
+            "outcome": "refused",
+            "code": "usage_invalid",
+            "message": message,
+            "data": {"argument": argument},
+        }
+    )
+    print(json.dumps(envelope.model_dump(), indent=2))
+    return envelope.exit_code
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """repo:history [revision] [--limit N]."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -124,18 +154,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     if "--limit" in args:
         at = args.index("--limit")
         if at + 1 >= len(args) or not args[at + 1].isdigit() or int(args[at + 1]) < 1:
-            raise SystemExit("--limit needs a positive number")
+            return _usage("--limit", "--limit needs a positive number")
         limit = int(args[at + 1])
         del args[at : at + 2]
     grep = None
     if "--grep" in args:
         at = args.index("--grep")
         if at + 1 >= len(args) or not args[at + 1]:
-            raise SystemExit("--grep needs a pattern")
+            return _usage("--grep", "--grep needs a pattern")
         grep = args[at + 1]
         del args[at : at + 2]
     if len(args) > 1:
-        raise SystemExit("usage: mise run run repo:history [revision] [--limit N] [--grep P]")
+        return _usage(
+            "revision", "usage: mise run run repo:history [revision] [--limit N] [--grep P]"
+        )
     revision = args[0] if args else "HEAD"
     try:
         read = history(ROOT, revision, limit, grep)
@@ -164,4 +196,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

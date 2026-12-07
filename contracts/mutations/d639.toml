@@ -1,0 +1,30 @@
+# contracts/mutations/d639.toml
+# D.639: a checkout is deleted only when none of its work would be lost, and only with --yes.
+
+[[mutants]]
+id = "dirty-worktree-unseen"
+file = "scripts/clone_retire.py"
+before = '    return shown.returncode != 0 or bool(shown.stdout.strip())'
+after = '    return False'
+killers = ["tests/test_clone_retire.py::test_a_dirty_worktree_is_refused"]
+
+[[mutants]]
+id = "unpushed-branch-unseen"
+file = "scripts/clone_retire.py"
+before = '            held.append(name)'
+after = '            continue'
+killers = ["tests/test_clone_retire.py::test_a_branch_whose_work_origin_lacks_is_refused"]
+
+[[mutants]]
+id = "dry-run-deletes"
+file = "scripts/clone_retire.py"
+before = '    if args.yes:'
+after = '    if True:'
+killers = ["tests/test_clone_retire.py::test_a_dry_run_deletes_nothing"]
+
+[[mutants]]
+id = "rewrite-unpaired"
+file = "scripts/clone_retire.py"
+before = '        found = index.get(key, ())'
+after = '        found = ()'
+killers = ["tests/test_clone_retire.py::test_work_origin_holds_only_as_rewritten_does_not_stop_the_retirement"]

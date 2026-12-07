@@ -17,7 +17,7 @@ import pytest
 
 import gitenv
 
-# LONGER THAN GIT'S DEFAULTS (F.113, from D.651): 100 ms for one reference, 1 s for packed-refs.
+# LONGER THAN GIT'S DEFAULTS (D.651): 100 ms for one reference, 1 s for packed-refs.
 HELD_FOR = 1.5
 IDENTITY = {
     "GIT_AUTHOR_NAME": "proof",
@@ -31,7 +31,7 @@ def _repository(tmp_path: Path) -> tuple[Path, str]:
     """A files-backend repository with one commit, made without hooks or a checkout."""
     repo = tmp_path / "repo"
     gitenv.git("init", "-q", "--ref-format=files", str(repo), cwd=tmp_path)
-    tree = gitenv.git("write-tree", cwd=repo).stdout.strip()
+    tree = gitenv.git("mktree", cwd=repo, stdin="").stdout.strip()
     sha = gitenv.git("commit-tree", tree, "-m", "seed", cwd=repo, extra_env=IDENTITY)
     return repo, sha.stdout.strip()
 
@@ -46,7 +46,7 @@ def _held(lock: Path) -> threading.Timer:
 
 
 def test_a_held_reference_lock_is_waited_for(tmp_path: Path) -> None:
-    """F.113: a ref another worktree is updating is waited for, not refused as cannot lock ref."""
+    """D.651: a ref another worktree is updating is waited for, not refused as cannot lock ref."""
     repo, sha = _repository(tmp_path)
     timer = _held(repo / ".git" / "refs" / "heads" / "held.lock")
     updated = gitenv.git("update-ref", "refs/heads/held", sha, cwd=repo)
@@ -55,7 +55,7 @@ def test_a_held_reference_lock_is_waited_for(tmp_path: Path) -> None:
 
 
 def test_a_held_packed_refs_lock_is_waited_for(tmp_path: Path) -> None:
-    """F.113: a prune rewriting packed-refs is waited for by a deletion that must rewrite it too."""
+    """D.651: a prune rewriting packed-refs is waited for by a deletion that must rewrite it too."""
     repo, sha = _repository(tmp_path)
     gitenv.git("update-ref", "refs/heads/packed", sha, cwd=repo)
     gitenv.git("pack-refs", "--all", cwd=repo)

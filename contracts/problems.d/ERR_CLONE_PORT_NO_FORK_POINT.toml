@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_PORT_NO_FORK_POINT.toml
+code = "ERR_CLONE_PORT_NO_FORK_POINT"
+title = "A branch has no fork point the old checkout recorded"
+severity = "error"

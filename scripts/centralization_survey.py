@@ -186,7 +186,8 @@ def _head(root: Path) -> str:
 
 def _fetched(root: Path, branch: str) -> str | None:
     """origin's branch tip after a fetch, or None when origin cannot be fetched (D.493)."""
-    if git_run("fetch", "--quiet", "origin", branch, cwd=root).returncode != 0:
+    fetched = git_run("fetch", "--quiet", "--end-of-options", "origin", branch, cwd=root)
+    if fetched.returncode != 0:
         return None
     ref = f"refs/remotes/origin/{branch}"
     read = git_run("rev-parse", "--verify", "--end-of-options", ref, cwd=root)
@@ -269,4 +270,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

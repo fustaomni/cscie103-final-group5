@@ -76,7 +76,7 @@ def test_a_worktree_is_filled_with_no_ref_update_before_its_environment(tmp_path
 
     repo = _repo(tmp_path)
     target = tmp_path / "filled"
-    failure = add_filled(repo, target, ("--detach",), "HEAD", _provision)
+    failure = add_filled(repo, target, None, "HEAD", _provision)
     assert failure is None, failure
     assert (target / "lefthook.yml").is_file()
     assert _git(target, "diff", "--quiet", "HEAD").returncode == 0

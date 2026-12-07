@@ -1,0 +1,28 @@
+# contracts/command-codes.toml
+# D.220: every declared command lists every outcome code it emits; CommandOutcome refuses another.
+contract = "command-codes/v1"
+
+# Every command may end with these: the gateway's run outcome and the boundary's last resort.
+framework = [
+  "internal_error",
+  "stopped",
+  "task_failed",
+  "task_pending",
+  "task_succeeded",
+]
+
+[[commands]]
+name = "commit"
+codes = [
+  "commit_failed",
+  "committed",
+  "index_unreadable",
+  "no_paths_named",
+  "nothing_to_commit",
+  "path_not_found",
+  "protected_branch",
+  "ready_to_commit",
+  "stage_failed",
+  "staged_unnamed",
+  "unconventional_subject",
+]

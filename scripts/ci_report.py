@@ -305,4 +305,6 @@ def main(argv: Sequence[str] | None = None, gh: Gh = _gh, keep: Path | None = No
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))
