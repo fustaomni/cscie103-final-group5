@@ -78,6 +78,27 @@ def test_the_ci_legs_partition_the_ci_gates() -> None:
     assert _ci_gates("spark") == ["test (spark)"], _ci_gates("spark")
 
 
+def test_every_spark_shard_runs_its_own_share_of_the_proofs() -> None:
+    """F.157: the spark leg runs as numbered shards, each naming its group to pytest-split."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    check = yaml.safe_load(text)["jobs"]["check"]
+    matrix = check["strategy"]["matrix"]
+    excluded = matrix.get("exclude", [])
+    legs = [
+        (job, shard)
+        for job in matrix["job"]
+        for shard in matrix["shard"]
+        if {"job": job, "shard": shard} not in excluded
+    ]
+    spark = sorted(shard for job, shard in legs if job == "spark")
+    assert len(spark) > 1 and spark == list(range(1, len(spark) + 1)), legs
+    assert [shard for job, shard in legs if job == "gate"] == [1], legs
+    gate = next(step for step in check["steps"] if step.get("name") == "mise run check:ci")
+    addopts = gate["env"]["PYTEST_ADDOPTS"]
+    assert f"--splits {len(spark)} --group" in addopts, addopts
+    assert "matrix.shard" in addopts and "matrix.job == 'spark'" in addopts, addopts
+
+
 def test_an_unknown_job_is_refused_before_any_gate_runs() -> None:
     """F.138: a misspelt --job would select no gate and pass; it is refused instead."""
     assert run_check(["check_all.py", "--ci", "--job", "sparks"], GATES) == 2
