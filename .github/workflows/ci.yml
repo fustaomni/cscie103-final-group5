@@ -66,12 +66,21 @@ jobs:
     # lists job names only, never a gate, and tests/test_gate_markers.py holds it equal to
     # check_all's JOBS. The spark gate has its own leg: beside 128 gates on one 2-CPU runner it
     # timed out at 1200 s.
-    name: gates (${{ matrix.job }})
+    name: gates (${{ matrix.job }} ${{ matrix.shard }})
     strategy:
       # EVERY LEG REPORTS: one failing leg does not cancel the other's evidence.
       fail-fast: false
+      # THE SPARK LEG RUNS AS SHARDS (F.157). Its one gate passed 1200 s with 65 proofs on one
+      # runner; pytest-split gives each shard its share by the durations in .test_durations. The
+      # gate leg runs once. The job names stay check_all's JOBS (tests/test_gate_markers.py).
       matrix:
         job: [gate, spark]
+        shard: [1, 2, 3]
+        exclude:
+          - job: gate
+            shard: 2
+          - job: gate
+            shard: 3
     runs-on: ubuntu-latest
     # A JOB TIMEOUT, NOT GITHUB'S SIX-HOUR DEFAULT (D.363). Sized 20-30 % above the longest
     # measured run (~17 min, PR #263); revisit from the gate report this job now keeps.
@@ -258,6 +267,10 @@ jobs:
         env:
           # THIS LEG'S GATES ONLY (F.138), passed through the environment, not into the script.
           GATE_JOB: ${{ matrix.job }}
+          # THIS SHARD'S SHARE OF THE SPARK PROOFS (F.157): pytest reads PYTEST_ADDOPTS on every
+          # run, and pytest-split keeps the group named here; the gate leg adds nothing.
+          PYTEST_ADDOPTS: >-
+            ${{ matrix.job == 'spark' && format('--splits 3 --group {0}', matrix.shard) || '' }}
           # THE PARITY GATE ASKS GITHUB WHICH PULL REQUESTS MERGED (D.380), through this run's own
           # token, as check:ruleset's step reads the ruleset.
           GH_TOKEN: ${{ github.token }}
@@ -289,7 +302,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: check-report-${{ matrix.job }}
+          name: check-report-${{ matrix.job }}-${{ matrix.shard }}
           path: .artifacts/check-report.json
           if-no-files-found: warn
 

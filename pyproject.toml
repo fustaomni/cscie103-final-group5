@@ -53,6 +53,9 @@ module-name = "prosumers_pipeline"
 dev = [
   "mypy>=1.14",
   "pytest>=8.3",
+  # THE SPARK LEG'S SHARDS (F.157): --splits N --group K runs one share, balanced by the
+  # durations recorded in .test_durations; a test with none recorded counts as the average.
+  "pytest-split>=0.11.0",
   "ruff>=0.9",
   # AMBIENT PROCESS STATE, MADE A VALIDATED SNAPSHOT.
   #
