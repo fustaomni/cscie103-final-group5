@@ -10,7 +10,7 @@ silver names are constructed from the source names.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import astuple, replace
+from dataclasses import astuple, fields, replace
 from types import SimpleNamespace
 from typing import cast
 
@@ -235,6 +235,7 @@ INVALID_ROWS = (
     _row(bronze_version=True),
     _row(silver_version="2"),
     _row(silver_version=2.0),
+    _row(silver_version=2.5),
     _row(silver_version=True),
     _row(quarantine_version="3"),
     _row(quarantine_version=None),
@@ -251,8 +252,8 @@ def test_a_valid_stored_row_gives_a_record_of_two_texts_and_three_integers() -> 
 
 @pytest.mark.parametrize("row", INVALID_ROWS)
 def test_a_stored_value_of_another_type_is_refused_and_not_converted(row: Row) -> None:
-    """In each of the five fields in turn: a number or null where text belongs, and text, a
-    fraction, null or a Boolean where an integer belongs."""
+    """Thirteen rows, each with one value of another type: an integer or null in the id, an
+    integer in the source, and text, null, a float (2.0 and 2.5) or a Boolean in a version."""
     with pytest.raises(manifest.ManifestError, match="not two texts and three integers"):
         manifest.stored_record(row)
 
@@ -392,6 +393,15 @@ def _around_the_merge(
     return trace
 
 
+def _exact_types(records: Records) -> None:
+    """Every record's five fields are two texts and three integers, by exact type."""
+    kinds = (str, str, int, int, int)
+    for one in nonempty(records):
+        values = [getattr(one, field.name) for field in fields(one)]
+        for value, kind in nonempty(list(zip(values, kinds, strict=True))):
+            assert type(value) is kind, one
+
+
 def test_a_new_id_is_inserted_once_and_the_records_read_back_are_returned(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -399,7 +409,9 @@ def test_a_new_id_is_inserted_once_and_the_records_read_back_are_returned(
     the call returns."""
     found = _whole()
     trace = _around_the_merge(monkeypatch, found, [], _whole(), SIX)
-    assert manifest.write_manifest(NO_SPARK, NAMES, "batch-1") == _whole()
+    returned = manifest.write_manifest(NO_SPARK, NAMES, "batch-1")
+    assert returned == _whole()
+    _exact_types(returned)
     assert trace == ["lookup", found, "lookup"]
 
 
@@ -410,7 +422,9 @@ def test_an_id_that_holds_its_rows_is_returned_without_an_insert(
     second lookup."""
     found = _whole()
     trace = _around_the_merge(monkeypatch, found, _whole(), [], SIX)
-    assert manifest.write_manifest(NO_SPARK, NAMES, "batch-1") == _whole()
+    returned = manifest.write_manifest(NO_SPARK, NAMES, "batch-1")
+    assert returned == _whole()
+    _exact_types(returned)
     assert trace == ["lookup"]
 
 
