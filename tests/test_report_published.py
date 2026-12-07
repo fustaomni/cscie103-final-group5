@@ -74,6 +74,9 @@ def _forecast(n: int, value: float) -> dict[str, object]:
         "forecast_kwh": value,
         "model_version": "v1",
         "origin_manifest_id": "scored",
+        "batch_id": "b1",
+        "run_id": "r1",
+        "accepted_at": "2024-01-01 00:00:00",
     }
 
 
