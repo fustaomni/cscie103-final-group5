@@ -77,10 +77,22 @@ deny contains denial if {
 # custom:
 #   code: ERR_EVIDENCE_COMPOSE_CHECKS
 deny contains denial if {
-	_request.declared == true
+	_request.checks_required == true
 	{one | some one in _request.checked} != {one | some one in _request.components}
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": $"checks {_request.checked} are not the components {_request.components}",
+	}
+}
+
+# METADATA
+# title: Every argument the record needs is given
+# custom:
+#   code: ERR_EVIDENCE_COMPOSE_ARGUMENTS
+deny contains denial if {
+	count(_request.missing) > 0
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"{_request.record} needs {_request.missing}",
 	}
 }

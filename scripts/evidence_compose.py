@@ -1,16 +1,21 @@
 # scripts/evidence_compose.py
-"""evidence:compose -- write an evidence record from recorded runs and declared queries (F.163).
+"""evidence:compose -- write an evidence record from recorded runs and declared queries.
 
-THE RECORD A PROOF JUDGES IS COMPOSED, NEVER TYPED. tests/test_skeleton_run.py judges
-evidence/skeleton-run.json. This composes it from the runs evidence:record saved under
-evidence/runs and from the checks contracts/evidence-queries.toml declares, one per component
-contracts/skeleton-acceptance.toml names.
+THE RECORD A PROOF JUDGES IS COMPOSED, NEVER TYPED (F.163, F.164). Four records are declared in
+contracts/evidence-queries.toml: skeleton-run (F.1), second-run (F.6), release-candidate (F.8)
+and release (F.9). Each names the runs it is composed from, by role, and the queries it runs.
+The runs are the ones evidence:record saved under evidence/runs.
 
 DECIDE, THEN QUERY, THEN WRITE. runs.evidence_compose refuses a record the contract does not
-declare, a run that is not recorded, too few runs, a commit that is not a full sha, and checks
-that are not the skeleton's components. A query runs on a SQL warehouse through the Statement
-Execution API (inline JSON_ARRAY), through the Databricks CLI boundary (D.454). A query that
-does not succeed halts the task: a record is never composed from an empty answer.
+declare, a run that is not recorded, the wrong number of runs, a commit that is not a full sha,
+a missing argument the record needs, and skeleton checks that are not its components. Queries
+run on a SQL warehouse through the Statement Execution API (inline JSON_ARRAY), through the
+Databricks CLI boundary (D.454). A query that does not succeed halts the task: a record is
+never composed from an empty answer.
+
+A SNAPSHOT IS A VERSION, NEVER A TIME. Commit timestamps are not a reliable order, so a run's
+snapshot of a table is the latest version its job wrote, read from DESCRIBE HISTORY's job
+column, and diffs compare VERSION AS OF those versions.
 """
 
 from __future__ import annotations
@@ -19,7 +24,7 @@ import argparse
 import json
 import sys
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from string import Template
 from typing import Literal, Protocol
@@ -46,10 +51,34 @@ ENTRYPOINT = "data.runs.evidence_compose.deny"
 QUERIES = ROOT / "contracts" / "evidence-queries.toml"
 EVIDENCE = Path("evidence")
 ROW_LIMIT = 1000
-# A count names one of tables()'s quoted names, never input: the identifier is allow-listed.
+# Every statement below names one of tables()'s quoted names, never input: identifiers are
+# allow-listed, so no query is built by string formatting (ruff S608).
 COUNT = Template("SELECT count(*) FROM ${table}")
+HISTORY = Template("DESCRIBE HISTORY ${table}")
+DIFF = Template(
+    "WITH before AS (SELECT * FROM ${table} VERSION AS OF ${before}),"
+    " after AS (SELECT * FROM ${table} VERSION AS OF ${after}),"
+    " added AS (SELECT * FROM after LEFT ANTI JOIN before USING (${key}))"
+    " SELECT"
+    " (SELECT count(*) FROM added),"
+    " (SELECT count(*) FROM before LEFT ANTI JOIN after USING (${key})),"
+    " (SELECT count(*) FROM before JOIN after USING (${key})"
+    "  WHERE NOT (before.${value} <=> after.${value})),"
+    " coalesce((SELECT sum(${value}) FROM after), 0)"
+    " - coalesce((SELECT sum(${value}) FROM before), 0),"
+    " (SELECT coalesce(array_join(array_sort(collect_set(CAST(${day} AS STRING))), ','), '')"
+    "  FROM added)"
+)
+STAGE = Template("SELECT count(*), count(DISTINCT ${key}) FROM ${table} WHERE ${day} = '${on}'")
+DUPLICATES = Template(
+    "SELECT count(*) FROM (SELECT ${key} FROM ${table} GROUP BY ${key} HAVING count(*) > 1)"
+)
+# DESCRIBE HISTORY's columns, in the order Databricks documents; new ones are only appended.
+VERSION, OPERATION, JOB_COLUMN, METRICS = 0, 4, 6, 12
+DIFF_COLUMNS, STAGE_COLUMNS = 5, 2
 
 Rows = tuple[tuple[str | None, ...], ...]
+Snapshot = tuple[int, dict[str, int]]
 
 
 class Check(Reading):
@@ -59,13 +88,26 @@ class Check(Reading):
     sql: str
 
 
+class Measured(Reading):
+    """One table a record diffs, stages or checks for duplicates, and how its rows are keyed."""
+
+    table: str
+    key: str
+    value: str = ""
+    day: str = ""
+
+
 class RecordQueries(Reading):
     name: str
-    runs: int
-    model: str
-    counted: tuple[str, ...]
-    unchanged: str
-    checks: tuple[Check, ...]
+    roles: tuple[str, ...]
+    needs: tuple[str, ...] = ()
+    model: str = ""
+    counted: tuple[str, ...] = ()
+    unchanged: str = ""
+    checks: tuple[Check, ...] = ()
+    diffed: tuple[Measured, ...] = ()
+    staged: tuple[Measured, ...] = ()
+    deduplicated: tuple[Measured, ...] = ()
 
 
 class EvidenceQueries(Reading):
@@ -84,6 +126,8 @@ class ComposeRequest(Contract):
     unrecorded: tuple[int, ...]
     components: tuple[str, ...]
     checked: tuple[str, ...]
+    checks_required: bool = True
+    missing: tuple[str, ...] = ()
 
 
 class Workspace(Protocol):
@@ -149,6 +193,10 @@ class DatabricksWorkspace:
         return tuple(str(one.version) for one in listing.model_versions)
 
 
+class QueryFailedError(Exception):
+    """A statement that did not succeed: the record is halted, never composed empty."""
+
+
 def load_queries(path: Path = QUERIES) -> EvidenceQueries:
     """contracts/evidence-queries.toml, validated at the boundary."""
     return EvidenceQueries.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
@@ -184,6 +232,11 @@ def _arguments(argv: Sequence[str]) -> argparse.Namespace | None:
     parser.add_argument("commit")
     parser.add_argument("--catalog", required=True)
     parser.add_argument("--schema", required=True)
+    parser.add_argument("--day", default="")
+    parser.add_argument("--next-day", dest="next_day", default="")
+    parser.add_argument("--tag", default="")
+    parser.add_argument("--previous-tag", dest="previous_tag", default="")
+    parser.add_argument("--previous-commit", dest="previous_commit", default="")
     parser.add_argument("runs", nargs="+", type=int)
     try:
         return parser.parse_args(list(argv))
@@ -191,46 +244,106 @@ def _arguments(argv: Sequence[str]) -> argparse.Namespace | None:
         return None
 
 
-def main(
-    argv: Sequence[str] | None = None,
-    *,
-    workspace: Workspace | None = None,
-    root: Path = ROOT,
-) -> int:
-    """evidence:compose <record> <commit> --catalog C --schema S <run_id>... -- one record."""
-    known = _arguments(sys.argv[1:] if argv is None else argv)
-    if known is None:
-        usage = "usage: evidence:compose <record> <commit> --catalog C --schema S <run_id>..."
-        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, usage)
-        return enforce(announce(COMMAND, stopped, "usage", usage, {}))
-    declared = {one.name: one for one in load_queries().records}
-    spec = declared.get(known.record)
-    runs = {run_id: _recorded(root, run_id) for run_id in known.runs}
-    request = ComposeRequest(
-        record=known.record,
-        declared=spec is not None,
-        commit=known.commit,
-        runs_needed=0 if spec is None else spec.runs,
-        run_ids=tuple(known.runs),
-        unrecorded=tuple(run_id for run_id, run in runs.items() if run is None),
-        components=observe(ROOT).components,
-        checked=() if spec is None else tuple(check.component for check in spec.checks),
-    )
-    observed = request.model_dump(mode="json")
-    found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
-    decision = decide(found)
-    last = runs[known.runs[-1]]
-    if decision.action != "proceed" or spec is None or last is None:
-        code = refusal_code(decision, "compose_refused")
-        return enforce(announce(COMMAND, decision, code, reasons(found), observed))
-    reader = workspace or DatabricksWorkspace()
-    names = Names(known.catalog, known.schema)
-    values = {
-        **tables(names),
-        "run": str(known.runs[-1]),
-        "first_run": str(known.runs[0]),
-        "model_versions": "''",
+def _state(run: RecordedRun) -> dict[str, str]:
+    return {
+        "life_cycle_state": run.state.life_cycle_state,
+        "result_state": run.state.result_state or "",
     }
+
+
+def _ask(reader: Workspace, statement: str, what: str) -> Rows:
+    rows = reader.rows(statement)
+    if rows is None:
+        raise QueryFailedError(f"the {what} query did not succeed")
+    return rows
+
+
+def _number(rows: Rows, what: str) -> int:
+    if len(rows) != 1 or not rows[0] or rows[0][0] is None:
+        raise QueryFailedError(f"the {what} query answered no number")
+    return int(float(rows[0][0]))
+
+
+def _versions(reader: Workspace, table: str, runs: Sequence[int]) -> list[Snapshot]:
+    """Each run's snapshot of the table: the latest version its job wrote, and what it wrote.
+
+    A run that wrote nothing keeps the snapshot before it; the first run must have written.
+    """
+    rows = _ask(reader, HISTORY.substitute(table=table), f"{table} history")
+    commits: list[tuple[int, str, dict[str, str], str]] = []
+    for row in rows:
+        version = int(str(row[VERSION]))
+        metrics = json.loads(row[METRICS] or "{}") if len(row) > METRICS else {}
+        job = json.loads(row[JOB_COLUMN] or "null") if len(row) > JOB_COLUMN else None
+        runs_of = " ".join(str(one) for one in job.values()) if isinstance(job, dict) else ""
+        commits.append((version, str(row[OPERATION] or ""), metrics, runs_of))
+    commits.sort()
+    snapshots: list[Snapshot] = []
+    previous: int | None = None
+    for run_id in runs:
+        mine = [one for one in commits if str(run_id) in one[3].split()]
+        written = {"inserted": 0, "updated": 0, "deleted": 0}
+        for _, operation, metrics, _ in mine:
+            written["inserted"] += int(metrics.get("numTargetRowsInserted", 0))
+            if operation in {"WRITE", "STREAMING UPDATE", "CREATE TABLE AS SELECT"}:
+                written["inserted"] += int(metrics.get("numOutputRows", 0))
+            written["updated"] += int(metrics.get("numTargetRowsUpdated", 0))
+            written["deleted"] += int(metrics.get("numTargetRowsDeleted", 0))
+            written["deleted"] += int(metrics.get("numDeletedRows", 0))
+        version = max((one[0] for one in mine), default=previous)
+        if version is None:
+            raise QueryFailedError(f"run {run_id} wrote no version of {table} to start from")
+        snapshots.append((version, written))
+        previous = version
+    return snapshots
+
+
+def _diff(
+    reader: Workspace, measured: Measured, table: str, before: Snapshot, after: Snapshot
+) -> dict[str, object]:
+    """The keys, values, total and days that moved between two snapshots of one table."""
+    written = after[1]
+    statement = DIFF.substitute(
+        table=table,
+        before=before[0],
+        after=after[0],
+        key=measured.key,
+        value=measured.value,
+        day=measured.day,
+    )
+    rows = _ask(reader, statement, f"{measured.table} diff")
+    if len(rows) != 1 or len(rows[0]) != DIFF_COLUMNS:
+        raise QueryFailedError(f"the {measured.table} diff answered no single row")
+    added, removed, changed, delta, days = rows[0]
+    return {
+        "table": measured.table,
+        "keys_added": int(added or 0),
+        "keys_removed": int(removed or 0),
+        "values_changed": int(changed or 0),
+        "total_delta": float(delta or 0),
+        "rows_inserted": written["inserted"],
+        "rows_updated": written["updated"],
+        "rows_deleted": written["deleted"],
+        "days_added": [one for one in (days or "").split(",") if one],
+    }
+
+
+Builder = Callable[
+    [RecordQueries, argparse.Namespace, dict[str, RecordedRun], dict[str, str], Workspace],
+    dict[str, object],
+]
+
+
+def _skeleton(
+    spec: RecordQueries,
+    known: argparse.Namespace,
+    runs: dict[str, RecordedRun],
+    values: dict[str, str],
+    reader: Workspace,
+) -> dict[str, object]:
+    first, last = runs[spec.roles[0]], runs[spec.roles[-1]]
+    values = {**values, "run": str(last.run_id), "first_run": str(first.run_id)}
+    values["model_versions"] = "''"
     outcomes: list[dict[str, object]] = []
     for check in spec.checks:
         if check.kind == "run":
@@ -245,45 +358,201 @@ def main(
             full = f"{known.catalog}.{known.schema}.{spec.model}"
             listed = reader.model_versions(full)
             if listed is None:
-                return _halt(f"the versions of {full} could not be read", observed)
+                raise QueryFailedError(f"the versions of {full} could not be read")
             versions = listed
             values["model_versions"] = _quoted(versions)
         rows = reader.rows(Template(check.sql).substitute(values))
         if rows is None:
-            return _halt(f"the {check.component} query did not succeed", observed)
+            raise QueryFailedError(f"the {check.component} query did not succeed")
         passed = not rows and (check.kind != "model" or bool(versions))
         evidence = f"{check.describe}: {len(rows)} defect row(s)"
         if check.kind == "model":
             evidence += f"; versions {list(versions)}"
         outcomes.append({"component": check.component, "passed": passed, "evidence": evidence})
-    counts: dict[str, int] = {}
-    for table in spec.counted:
-        rows = reader.rows(COUNT.substitute(table=values[table]))
-        if rows is None or len(rows) != 1 or rows[0][0] is None:
-            return _halt(f"the {table} row count did not succeed", observed)
-        counts[table] = int(rows[0][0])
+    counts = {
+        table: _number(_ask(reader, COUNT.substitute(table=values[table]), table), table)
+        for table in spec.counted
+    }
     unchanged = next(one["passed"] for one in outcomes if one["component"] == spec.unchanged)
-    record = {
+    return {
         "run_id": last.run_id,
         "commit": known.commit,
-        "state": {
-            "life_cycle_state": last.state.life_cycle_state,
-            "result_state": last.state.result_state or "",
-        },
+        "state": _state(last),
         "checks": outcomes,
         "table_counts": counts,
         "second_run_unchanged": unchanged,
     }
+
+
+def _second_run(
+    spec: RecordQueries,
+    known: argparse.Namespace,
+    runs: dict[str, RecordedRun],
+    values: dict[str, str],
+    reader: Workspace,
+) -> dict[str, object]:
+    ordered = [runs[role] for role in spec.roles]
+    days = (known.day, known.day, known.next_day)
+    rerun: list[dict[str, object]] = []
+    later: list[dict[str, object]] = []
+    for measured in spec.diffed:
+        table = values[measured.table]
+        snaps = _versions(reader, table, [run.run_id for run in ordered])
+        rerun.append(_diff(reader, measured, table, snaps[0], snaps[1]))
+        later.append(_diff(reader, measured, table, snaps[1], snaps[2]))
+    return {
+        "commit": known.commit,
+        "day": known.day,
+        "next_day": known.next_day,
+        "runs": [
+            {"run_id": run.run_id, "day": day, **_state(run)}
+            for run, day in zip(ordered, days, strict=True)
+        ],
+        "rerun": rerun,
+        "next": later,
+    }
+
+
+def _release_candidate(
+    spec: RecordQueries,
+    known: argparse.Namespace,
+    runs: dict[str, RecordedRun],
+    values: dict[str, str],
+    reader: Workspace,
+) -> dict[str, object]:
+    clean, repaired = runs[spec.roles[0]], runs[spec.roles[1]]
+    original = next((one for one in repaired.repair_history if one.type == "ORIGINAL"), None)
+    if original is None or original.state is None:
+        raise QueryFailedError(f"run {repaired.run_id} records no original attempt to repair")
+    stages = []
+    for measured in spec.staged:
+        statement = STAGE.substitute(
+            table=values[measured.table], key=measured.key, day=measured.day, on=known.day
+        )
+        rows = _ask(reader, statement, f"{measured.table} stage")
+        if len(rows) != 1 or len(rows[0]) != STAGE_COLUMNS:
+            raise QueryFailedError(f"the {measured.table} stage answered no single row")
+        stages.append(
+            {"table": measured.table, "rows": int(rows[0][0] or 0), "keys": int(rows[0][1] or 0)}
+        )
+    differing = []
+    for measured in spec.diffed:
+        table = values[measured.table]
+        snaps = _versions(reader, table, [clean.run_id, repaired.run_id])
+        moved = _diff(reader, measured, table, snaps[0], snaps[1])
+        if moved["keys_added"] or moved["keys_removed"] or moved["values_changed"]:
+            differing.append(measured.table)
+    failed = {
+        "run_id": repaired.run_id,
+        "life_cycle_state": original.state.life_cycle_state,
+        "result_state": original.state.result_state or "",
+    }
+    return {
+        "commit": known.commit,
+        "day": known.day,
+        "run": {"run_id": clean.run_id, **_state(clean)},
+        "stages": stages,
+        "retry": {
+            "failed": failed,
+            "repaired": {"run_id": repaired.run_id, **_state(repaired)},
+            "tables_differing": differing,
+        },
+    }
+
+
+def _release(
+    spec: RecordQueries,
+    known: argparse.Namespace,
+    runs: dict[str, RecordedRun],
+    values: dict[str, str],
+    reader: Workspace,
+) -> dict[str, object]:
+    day, later, back, again = (runs[role] for role in spec.roles)
+    duplicates = {}
+    for measured in spec.deduplicated:
+        statement = DUPLICATES.substitute(table=values[measured.table], key=measured.key)
+        duplicates[measured.table] = _number(
+            _ask(reader, statement, measured.table), measured.table
+        )
+
+    def prod(run: RecordedRun, on: str) -> dict[str, object]:
+        return {"run_id": run.run_id, "day": on, **_state(run)}
+
+    return {
+        "tag": known.tag,
+        "commit": known.commit,
+        "previous_tag": known.previous_tag,
+        "previous_commit": known.previous_commit,
+        "day": known.day,
+        "next_day": known.next_day,
+        "runs": [prod(day, known.day), prod(later, known.next_day)],
+        "duplicate_keys": duplicates,
+        "rollback": {
+            "tag": known.previous_tag,
+            "commit": known.previous_commit,
+            "run": prod(back, known.next_day),
+        },
+        "restored": {"tag": known.tag, "commit": known.commit, "run": prod(again, known.next_day)},
+    }
+
+
+BUILDERS: dict[str, Builder] = {
+    "skeleton-run": _skeleton,
+    "second-run": _second_run,
+    "release-candidate": _release_candidate,
+    "release": _release,
+}
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    workspace: Workspace | None = None,
+    root: Path = ROOT,
+) -> int:
+    """evidence:compose <record> <commit> --catalog C --schema S [--day ...] <run_id>..."""
+    known = _arguments(sys.argv[1:] if argv is None else argv)
+    if known is None:
+        usage = "usage: evidence:compose <record> <commit> --catalog C --schema S <run_id>..."
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, usage)
+        return enforce(announce(COMMAND, stopped, "usage", usage, {}))
+    declared = {one.name: one for one in load_queries().records}
+    spec = declared.get(known.record)
+    recorded = {run_id: _recorded(root, run_id) for run_id in known.runs}
+    request = ComposeRequest(
+        record=known.record,
+        declared=spec is not None and known.record in BUILDERS,
+        commit=known.commit,
+        runs_needed=0 if spec is None else len(spec.roles),
+        run_ids=tuple(known.runs),
+        unrecorded=tuple(run_id for run_id, run in recorded.items() if run is None),
+        components=observe(ROOT).components,
+        checked=() if spec is None else tuple(check.component for check in spec.checks),
+        checks_required=spec is not None and bool(spec.checks),
+        missing=()
+        if spec is None
+        else tuple(need for need in spec.needs if not getattr(known, need)),
+    )
+    observed = request.model_dump(mode="json")
+    found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
+    decision = decide(found)
+    present = [recorded[run_id] for run_id in known.runs]
+    if decision.action != "proceed" or spec is None or None in present:
+        code = refusal_code(decision, "compose_refused")
+        return enforce(announce(COMMAND, decision, code, reasons(found), observed))
+    runs = {role: run for role, run in zip(spec.roles, present, strict=True) if run is not None}
+    reader = workspace or DatabricksWorkspace()
+    values = tables(Names(known.catalog, known.schema))
+    try:
+        record = BUILDERS[known.record](spec, known, runs, values, reader)
+    except QueryFailedError as failed:
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, str(failed))
+        return enforce(announce(COMMAND, stopped, "query_failed", str(failed), observed))
     target = root / EVIDENCE / f"{known.record}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     message = f"{known.record} composed from runs {list(known.runs)} at {EVIDENCE / target.name}"
     return enforce(announce(COMMAND, decision, "composed", message, {**observed, "record": record}))
-
-
-def _halt(reason: str, observed: dict[str, object]) -> int:
-    stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
-    return enforce(announce(COMMAND, stopped, "query_failed", reason, observed))
 
 
 if __name__ == "__main__":

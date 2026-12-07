@@ -3155,6 +3155,11 @@ title = "The declared checks are the skeleton's components"
 severity = "error"
 
 [[problems]]
+code = "ERR_EVIDENCE_COMPOSE_ARGUMENTS"
+title = "Every argument the record needs is given"
+severity = "error"
+
+[[problems]]
 code = "ERR_DEPLOY_ROLLBACK_INPUT_MISSING"
 title = "The rollback request is supplied, never assumed"
 severity = "error"

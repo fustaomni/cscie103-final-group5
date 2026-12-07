@@ -11,7 +11,7 @@ contract = "evidence-queries/v1"
 
 [[records]]
 name = "skeleton-run"
-runs = 2
+roles = ["first", "second"]
 model = "prosumers_baseline"
 counted = ["bronze", "silver", "fact", "predictions", "report"]
 unchanged = "Integration"
@@ -111,3 +111,73 @@ WHERE first.manifest_id = '${first_run}' AND second.manifest_id = '${run}'
 UNION ALL
 SELECT 'no manifest for run 1' WHERE NOT EXISTS (SELECT 1 FROM ${manifest} WHERE manifest_id = '${first_run}')
 """
+
+# F.164: the second-run demo (F.6). Day N runs twice, then N+1; each table is diffed between the
+# versions the runs' jobs wrote, keyed as its grain is keyed.
+[[records]]
+name = "second-run"
+roles = ["day", "rerun", "next"]
+needs = ["day", "next_day"]
+
+[[records.diffed]]
+table = "silver"
+key = "county, is_business, product_type, is_consumption, hour_local"
+value = "target"
+day = "to_date(hour_local)"
+
+[[records.diffed]]
+table = "fact"
+key = "county, is_business, product_type, is_consumption, hour_local"
+value = "energy_kwh"
+day = "to_date(hour_local)"
+
+# F.164: the release candidate (F.8). One batch day is followed through its stages by its rows and
+# keys; the same day is run clean, then failed by inject_failure and repaired by bundle:repair, and
+# the repaired tables are diffed against the clean run's.
+[[records]]
+name = "release-candidate"
+roles = ["clean", "repaired"]
+needs = ["day"]
+
+[[records.staged]]
+table = "bronze"
+key = "county, is_business, product_type, is_consumption, datetime"
+day = "to_date(datetime)"
+
+[[records.staged]]
+table = "silver"
+key = "county, is_business, product_type, is_consumption, hour_local"
+day = "to_date(hour_local)"
+
+[[records.staged]]
+table = "fact"
+key = "county, is_business, product_type, is_consumption, hour_local"
+day = "to_date(hour_local)"
+
+[[records.diffed]]
+table = "silver"
+key = "county, is_business, product_type, is_consumption, hour_local"
+value = "target"
+day = "to_date(hour_local)"
+
+[[records.diffed]]
+table = "fact"
+key = "county, is_business, product_type, is_consumption, hour_local"
+value = "energy_kwh"
+day = "to_date(hour_local)"
+
+# F.164: the release (F.9). Prod reruns day N and N+1 on the release, the previous release is
+# redeployed by deploy:rollback and run, then the release is restored and run; no grain holds a
+# key twice.
+[[records]]
+name = "release"
+roles = ["day", "next", "rollback", "restored"]
+needs = ["day", "next_day", "tag", "previous_tag", "previous_commit"]
+
+[[records.deduplicated]]
+table = "silver"
+key = "county, is_business, product_type, is_consumption, hour_local"
+
+[[records.deduplicated]]
+table = "fact"
+key = "county, is_business, product_type, is_consumption, hour_local"

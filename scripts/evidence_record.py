@@ -47,6 +47,13 @@ class TaskRun(Reading):
     state: RunState
 
 
+class RepairAttempt(Reading):
+    """One attempt of a run: the original, or a repair bundle:repair made (F.164)."""
+
+    type: str = ""
+    state: RunState | None = None
+
+
 class RecordedRun(Reading):
     """A job run as Databricks serves it by its id, kept to what the evidence proofs read."""
 
@@ -58,6 +65,7 @@ class RecordedRun(Reading):
     end_time: int = 0
     run_page_url: str = ""
     tasks: tuple[TaskRun, ...] = ()
+    repair_history: tuple[RepairAttempt, ...] = ()
 
 
 class RecordRequest(Contract):
