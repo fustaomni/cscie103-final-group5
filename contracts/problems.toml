@@ -3125,6 +3125,36 @@ title = "A recorded run is a run of the prod daily job"
 severity = "error"
 
 [[problems]]
+code = "ERR_DEPLOY_ROLLBACK_INPUT_MISSING"
+title = "The rollback request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_UNOBSERVED"
+title = "Every state a rollback depends on was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_NOT_RELEASE_TAG"
+title = "A rollback redeploys a release tag"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_NOT_ON_MAIN"
+title = "The release tag's commit is on main"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_NOT_DISPATCHABLE"
+title = "The rollback workflow declares a workflow_dispatch trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_GATE_NOT_PASSED"
+title = "The quality gate passed on the release being redeployed"
+severity = "error"
+
+[[problems]]
 code = "ERR_BUNDLE_REPAIR_INPUT_MISSING"
 title = "The repair request is supplied, never assumed"
 severity = "error"

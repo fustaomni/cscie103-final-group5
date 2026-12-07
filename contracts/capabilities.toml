@@ -304,6 +304,12 @@ implementation = "scripts/evidence_record.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "deploy:rollback"
+version = "1.0.0"
+implementation = "scripts/deploy_rollback.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "bundle:repair"
 version = "1.0.0"
 implementation = "scripts/bundle_repair.py"
