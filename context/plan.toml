@@ -4517,6 +4517,17 @@ done_when = [
   { kind = "proof", test = "tests/test_features_stage.py::test_a_value_later_than_the_cutoff_never_reaches_the_features_table" },
   { kind = "path", path = "contracts/mutations/f156.toml" },
 ]
+[[steps]]
+id = "F.157"
+title = "The spark proofs fit their gate's deadline as they grow: ci.yml runs the spark leg as three shards and pytest-split gives each shard its own share by the durations recorded in .test_durations, so no shard reaches the 1200 s gate deadline that evicted #413 and #414 from the merge queue, while the gate leg runs once and the matrix's job names still equal check_all's JOBS (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["F.151"]
+because = { "F.151" = "F.151 runs the spark leg in the merge queue, where its single run now exceeds the gate deadline" }
+done_when = [
+  { kind = "proof", test = "tests/test_gate_markers.py::test_every_spark_shard_runs_its_own_share_of_the_proofs" },
+  { kind = "path", path = "contracts/mutations/f157.toml" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

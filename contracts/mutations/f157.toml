@@ -1,0 +1,17 @@
+# contracts/mutations/f157.toml
+# F.157: the spark leg runs as three shards, each naming its group to pytest-split. The shards
+# collapse to one, or a shard runs a different split than the matrix holds, and the proof notices.
+
+[[mutants]]
+id = "shards-collapsed"
+file = ".github/workflows/ci.yml"
+before = "        shard: [1, 2, 3]"
+after = "        shard: [1]"
+killers = ["tests/test_gate_markers.py::test_every_spark_shard_runs_its_own_share_of_the_proofs"]
+
+[[mutants]]
+id = "split-count-drifted"
+file = ".github/workflows/ci.yml"
+before = "format('--splits 3 --group {0}', matrix.shard)"
+after = "format('--splits 2 --group {0}', matrix.shard)"
+killers = ["tests/test_gate_markers.py::test_every_spark_shard_runs_its_own_share_of_the_proofs"]
