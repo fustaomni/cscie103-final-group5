@@ -23,6 +23,7 @@ from pyspark.sql import Column as SparkColumn
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as fn
 
+from prosumers_pipeline.bronze.manifest import read_pinned
 from prosumers_pipeline.gold.tables import (
     DIM_COUNTY,
     DIM_DATE,
@@ -117,20 +118,29 @@ def one_row_per_key(frame: DataFrame, key: tuple[str, ...], what: str) -> None:
         raise DuplicateKeyError(f"{what} holds {doubled} keys more than once")
 
 
-def fact_rows(spark: SparkSession, names: Names, manifest_id: str) -> DataFrame:
-    """The rows the fact should hold now, computed from silver.
+def fact_rows(
+    spark: SparkSession,
+    names: Names,
+    manifest_id: str,
+    versions: Mapping[str, int] | None = None,
+) -> DataFrame:
+    """The source rows for the fact MERGE, computed from silver.
+
+    With a version map, the three silver tables are read at the versions given for them,
+    which the gold_merge task takes from the manifest selected by the configured run_id in
+    that namespace (INT-004). When passed None, they are read as they are now.
 
     The price is joined on hour_local and on nothing else (B4); the gas prices on the date.
     Both joins are LEFT: a train row with no price keeps its row, with the price NULL.
     """
-    train = spark.table(names.table(TRAIN.silver))
+    train = read_pinned(spark, names, TRAIN.silver, versions)
     one_row_per_key(train, TRAIN.key, TRAIN.silver)
-    prices = spark.table(names.table(ELECTRICITY_PRICES.silver)).select(
+    prices = read_pinned(spark, names, ELECTRICITY_PRICES.silver, versions).select(
         fn.col("hour_local").alias("price_hour"),
         fn.col("euros_per_mwh").alias("electricity_price_eur_mwh"),
     )
     one_row_per_key(prices, ("price_hour",), "the price side of the price join")
-    gas = spark.table(names.table(GAS_PRICES.silver)).select(
+    gas = read_pinned(spark, names, GAS_PRICES.silver, versions).select(
         fn.col("forecast_date").alias("gas_date"),
         fn.col("lowest_price_per_mwh").alias("gas_price_low_eur_mwh"),
         fn.col("highest_price_per_mwh").alias("gas_price_high_eur_mwh"),
@@ -158,8 +168,16 @@ def fact_rows(spark: SparkSession, names: Names, manifest_id: str) -> DataFrame:
     )
 
 
-def merge_fact(spark: SparkSession, names: Names, manifest_id: str) -> MergeCounts:
+def merge_fact(
+    spark: SparkSession,
+    names: Names,
+    manifest_id: str,
+    versions: Mapping[str, int] | None = None,
+) -> MergeCounts:
     """Bring the fact to what silver holds now, and report what the MERGE wrote.
+
+    With a version map, silver is read at the versions given (fact_rows); when passed None,
+    as it is now.
 
     A matched row is updated when its row_hash or its max_data_block_id differs. A higher
     block that leaves the measures unchanged therefore still moves the row's block, so
@@ -174,7 +192,7 @@ def merge_fact(spark: SparkSession, names: Names, manifest_id: str) -> MergeCoun
         DeltaTable.forName(spark, fact)
         .alias("f")
         .merge(
-            fact_rows(spark, names, manifest_id).alias("s"),
+            fact_rows(spark, names, manifest_id, versions).alias("s"),
             " AND ".join(f"f.{name} = s.{name}" for name in KEY),
         )
         .whenMatchedUpdate(
