@@ -13,7 +13,7 @@
 resources:
   jobs:
     prosumers_arrival:
-      name: prosumers-arrival
+      name: prosumers-arrival${var.job_suffix}
       max_concurrent_runs: 1
       trigger:
         pause_status: PAUSED

@@ -22,6 +22,7 @@ from pydantic import ValidationError
 from command_outcome import announce
 from contract_base import Contract, Reading
 from databricks_cli import cli
+from environment_portability import deployed_job
 from library_errors import ToolFailedError, ToolOutputUnreadableError
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
@@ -30,7 +31,7 @@ COMMAND = "evidence:record"
 SUBJECT = "evidence_record"
 POLICY = ROOT / "policies" / "runs" / "evidence_record"
 ENTRYPOINT = "data.runs.evidence_record.deny"
-JOB = "prosumers-daily"
+JOB = deployed_job("prosumers-daily")
 RUNS = Path("evidence") / "runs"
 
 Get = Callable[[int], tuple[int, str]]

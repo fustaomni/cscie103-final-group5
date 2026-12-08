@@ -464,6 +464,11 @@
       "description": "Databricks serverless environment version. AUTHORITATIVE: this value determines the Python interpreter the server runs, and contracts/environment-versions.json maps it to the local .python-version. check:env-parity fails the build when the two disagree.",
       "value": "5"
     },
+    "job_suffix": {
+      "default": "",
+      "description": "Appended to every job name (F.178). Empty by default; prod sets _gh so the group's jobs never share a name with a teammate's jobs in the shared workspace. Presets offer name_prefix only, and production mode refuses it, so the suffix is a variable.",
+      "value": ""
+    },
     "owner_email": {
       "default": "fixture-user@example.invalid",
       "description": "Where job failure notifications go. NOT the deployer: on_failure was the deploying user's address, which sends CI failures to the service principal -- an identity with no inbox. A notification nobody receives is worse than none, because it looks like coverage.\nNO DEFAULT, DELIBERATELY. An address here would be personal data committed to the repository, which the PII scanner correctly reports. Each target supplies its own: a placeholder for fixture capture, the real address via BUNDLE_VAR_owner_email when deploying.",
