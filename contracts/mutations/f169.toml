@@ -13,6 +13,16 @@ killers = [
 ]
 
 [[mutants]]
+id = "workflow-not-put"
+file = "scripts/repo_configure.py"
+before = '    _wrote(gh, ["api", WORKFLOW, "-X", "PUT", *fields], WORKFLOW)'
+after = "    _ = fields"
+killers = [
+  "tests/test_repo_settings.py::test_the_workflow_permissions_are_put_as_declared",
+  "tests/test_repo_settings.py::test_settings_and_ruleset_are_applied_then_verified",
+]
+
+[[mutants]]
 id = "workflow-endpoint-wrong"
 file = "scripts/repo_check.py"
 before = 'WORKFLOW = f"{SETTINGS}/actions/permissions/workflow"'
