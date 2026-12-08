@@ -4563,7 +4563,7 @@ thread = "F"
 branch = "feature/release-candidate"
 done_when = [
   { kind = "task", name = "deploy:dispatch" },
-  { kind = "path", path = "contracts/mutations/f158.toml" },
+  { kind = "path", path = "contracts/mutations/f161.toml" },
   { kind = "proof", test = "tests/test_deploy_dispatch.py::test_main_is_dispatched_and_followed_to_its_conclusion" },
   { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_head_the_gate_did_not_pass_is_refused" },
   { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_dispatch_github_names_no_run_for_is_refused" },
