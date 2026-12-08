@@ -1750,6 +1750,390 @@ run = "uv run --no-sync python scripts/source_outline.py"
 description = "Count the obligations done and meeting Checks 1-5, refusing any held obligation failing one"
 run = "uv run --no-sync python scripts/load_bearing_tally.py"
 
+[tasks."admission-completeness:gate"]
+description = "Run the admission-completeness:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/admission_completeness.py"
+
+[tasks."admission-validation:gate"]
+description = "Run the admission-validation:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/admission_validation.py"
+
+[tasks."architecture-diagram:gate"]
+description = "Run the architecture-diagram:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/architecture_diagram.py"
+
+[tasks."as-of-features:gate"]
+description = "Run the as-of-features:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/as_of_features.py"
+
+[tasks."atomic-publish:gate"]
+description = "Run the atomic-publish:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/atomic_publish.py"
+
+[tasks."availability-cutoffs:gate"]
+description = "Run the availability-cutoffs:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/availability_cutoffs.py"
+
+[tasks."batch-outcomes:gate"]
+description = "Run the batch-outcomes:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/batch_outcomes.py"
+
+[tasks."benchmark-correctness:gate"]
+description = "Run the benchmark-correctness:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/benchmark_correctness.py"
+
+[tasks."bronze-contract:gate"]
+description = "Run the bronze-contract:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/bronze_contract.py"
+
+[tasks."bundle:names"]
+description = "Run the bundle:names gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/bundle_names.py"
+
+[tasks."candidate-listing:gate"]
+description = "Run the candidate-listing:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/candidate_listing.py"
+
+[tasks."canonical-grain:gate"]
+description = "Run the canonical-grain:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/canonical_grain.py"
+
+[tasks."contracts:gate"]
+description = "Run the contracts:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/contracts_gate.py"
+
+[tasks."correction-winner:gate"]
+description = "Run the correction-winner:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/correction_winner.py"
+
+[tasks."course-submission:gate"]
+description = "Run the course-submission:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/course_submission.py"
+
+[tasks."current-state-conservation:gate"]
+description = "Run the current-state-conservation:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/current_state_conservation.py"
+
+[tasks."daily-completeness:gate"]
+description = "Run the daily-completeness:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/daily_completeness.py"
+
+[tasks."daily-deadline:gate"]
+description = "Run the daily-deadline:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/daily_deadline.py"
+
+[tasks."dashboard-datasets:gate"]
+description = "Run the dashboard-datasets:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/dashboard_datasets.py"
+
+[tasks."dashboard-publish:gate"]
+description = "Run the dashboard-publish:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/dashboard_publish.py"
+
+[tasks."definition-of-done:gate"]
+description = "Run the definition-of-done:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/definition_of_done.py"
+
+[tasks."dr-reconstruction:gate"]
+description = "Run the dr-reconstruction:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/dr_reconstruction.py"
+
+[tasks."environment-portability:gate"]
+description = "Run the environment-portability:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/environment_portability.py"
+
+[tasks."expected-coverage:gate"]
+description = "Run the expected-coverage:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/expected_coverage.py"
+
+[tasks."extended-gold:gate"]
+description = "Run the extended-gold:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/extended_gold.py"
+
+[tasks."file-identity:gate"]
+description = "Run the file-identity:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/file_identity.py"
+
+[tasks."filter-replacement:gate"]
+description = "Run the filter-replacement:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/filter_replacement.py"
+
+[tasks."first-publication:gate"]
+description = "Run the first-publication:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/first_publication.py"
+
+[tasks."forecast-acceptance:gate"]
+description = "Run the forecast-acceptance:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/forecast_acceptance.py"
+
+[tasks."forecast-eligibility:gate"]
+description = "Run the forecast-eligibility:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/forecast_eligibility.py"
+
+[tasks."freeze-exception:gate"]
+description = "Run the freeze-exception:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/freeze_exception.py"
+
+[tasks."genie-benchmarks:gate"]
+description = "Run the genie-benchmarks:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/genie_benchmarks.py"
+
+[tasks."gold-robustness:gate"]
+description = "Run the gold-robustness:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/gold_robustness.py"
+
+[tasks."grader-handoff:gate"]
+description = "Run the grader-handoff:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/grader_handoff.py"
+
+[tasks."group-record:gate"]
+description = "Run the group-record:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/group_record.py"
+
+[tasks."idempotency:gate"]
+description = "Run the idempotency:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/idempotency.py"
+
+[tasks."identity-smoke:gate"]
+description = "Run the identity-smoke:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/identity_smoke.py"
+
+[tasks."incremental-streams:gate"]
+description = "Run the incremental-streams:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/incremental_streams.py"
+
+[tasks."integration-deadline:gate"]
+description = "Run the integration-deadline:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/integration_deadline.py"
+
+[tasks."job-dag:gate"]
+description = "Run the job-dag:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/job_dag.py"
+
+[tasks."load-bearing:order"]
+description = "Run the load-bearing:order gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/load_bearing_order.py"
+
+[tasks."matched-evaluation:gate"]
+description = "Run the matched-evaluation:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/matched_evaluation.py"
+
+[tasks."material-joins:gate"]
+description = "Run the material-joins:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/material_joins.py"
+
+[tasks."merge-correctness:gate"]
+description = "Run the merge-correctness:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/merge_correctness.py"
+
+[tasks."model-promotion:gate"]
+description = "Run the model-promotion:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/model_promotion.py"
+
+[tasks."model-reconstruction:gate"]
+description = "Run the model-reconstruction:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/model_reconstruction.py"
+
+[tasks."model-reproducibility:gate"]
+description = "Run the model-reproducibility:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/model_reproducibility.py"
+
+[tasks."mutation:anchors"]
+description = "Run the mutation:anchors gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/mutation_anchors.py"
+
+[tasks."names:gate"]
+description = "Run the names:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/no_names.py"
+
+[tasks."new-insight:gate"]
+description = "Run the new-insight:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/new_insight.py"
+
+[tasks."numbered-materialization:gate"]
+description = "Run the numbered-materialization:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/numbered_materialization.py"
+
+[tasks."obligation-plan:gate"]
+description = "Run the obligation-plan:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/obligation_plan.py"
+
+[tasks."onboarding:gate"]
+description = "Run the onboarding:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/onboarding.py"
+
+[tasks."parser-parity:gate"]
+description = "Run the parser-parity:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/parser_parity.py"
+
+[tasks."price-policy:gate"]
+description = "Run the price-policy:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/price_policy.py"
+
+[tasks."probe-identity:gate"]
+description = "Run the probe-identity:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/probe_identity.py"
+
+[tasks."publish-ledger:gate"]
+description = "Run the publish-ledger:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/publish_ledger.py"
+
+[tasks."quality-routing:gate"]
+description = "Run the quality-routing:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/quality_routing.py"
+
+[tasks."query-commitment:gate"]
+description = "Run the query-commitment:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/query_commitment.py"
+
+[tasks."record-dispositions:gate"]
+description = "Run the record-dispositions:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/record_dispositions.py"
+
+[tasks."record-identity:gate"]
+description = "Run the record-identity:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/record_identity.py"
+
+[tasks."recovery-objectives:gate"]
+description = "Run the recovery-objectives:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/recovery_objectives.py"
+
+[tasks."refresh-runs:gate"]
+description = "Run the refresh-runs:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/refresh_runs.py"
+
+[tasks."refresh-verdict:gate"]
+description = "Run the refresh-verdict:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/refresh_verdict.py"
+
+[tasks."regional-matrix:gate"]
+description = "Run the regional-matrix:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/regional_matrix.py"
+
+[tasks."report-grain:gate"]
+description = "Run the report-grain:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/report_grain.py"
+
+[tasks."report-snapshot:gate"]
+description = "Run the report-snapshot:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/report_snapshot.py"
+
+[tasks."result-equivalence:gate"]
+description = "Run the result-equivalence:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/result_equivalence.py"
+
+[tasks."retry-recovery:gate"]
+description = "Run the retry-recovery:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/retry_recovery.py"
+
+[tasks."rollback-distinction:gate"]
+description = "Run the rollback-distinction:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/rollback_distinction.py"
+
+[tasks."row-filter:gate"]
+description = "Run the row-filter:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/row_filter.py"
+
+[tasks."row-statuses:gate"]
+description = "Run the row-statuses:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/row_statuses.py"
+
+[tasks."rubric-acceptance:gate"]
+description = "Run the rubric-acceptance:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/rubric_acceptance.py"
+
+[tasks."run-budget:gate"]
+description = "Run the run-budget:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/run_budget.py"
+
+[tasks."run-coordination:gate"]
+description = "Run the run-coordination:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/run_coordination.py"
+
+[tasks."schema-migration:gate"]
+description = "Run the schema-migration:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/schema_migration.py"
+
+[tasks."scoring-binding:gate"]
+description = "Run the scoring-binding:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/scoring_binding.py"
+
+[tasks."security-hold:gate"]
+description = "Run the security-hold:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/security_hold.py"
+
+[tasks."security-matrix:gate"]
+description = "Run the security-matrix:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/authorization_matrix.py"
+
+[tasks."security-rubric:gate"]
+description = "Run the security-rubric:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/security_rubric.py"
+
+[tasks."shared-evidence:gate"]
+description = "Run the shared-evidence:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/shared_evidence.py"
+
+[tasks."snapshot-manifest:gate"]
+description = "Run the snapshot-manifest:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/snapshot_manifest.py"
+
+[tasks."source-approval:gate"]
+description = "Run the source-approval:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/source_approval_gate.py"
+
+[tasks."source-evidence:gate"]
+description = "Run the source-evidence:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/source_evidence.py"
+
+[tasks."source-lifecycle:gate"]
+description = "Run the source-lifecycle:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/source_lifecycle.py"
+
+[tasks."staging-validation:gate"]
+description = "Run the staging-validation:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/staging_validation.py"
+
+[tasks."storage-layout:gate"]
+description = "Run the storage-layout:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/storage_layout.py"
+
+[tasks."stream-offsets:gate"]
+description = "Run the stream-offsets:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/stream_offsets.py"
+
+[tasks."temporal-split:gate"]
+description = "Run the temporal-split:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/temporal_split.py"
+
+[tasks."test-weakening:gate"]
+description = "Run the test-weakening:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/weakening.py"
+
+[tasks."time-identity:gate"]
+description = "Run the time-identity:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/time_identity.py"
+
+[tasks."trigger-timing:gate"]
+description = "Run the trigger-timing:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/trigger_timing.py"
+
+[tasks."viewer-ids:gate"]
+description = "Run the viewer-ids:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/viewer_ids.py"
+
+[tasks."violation-quarantine:gate"]
+description = "Run the violation-quarantine:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/violation_quarantine.py"
+
+[tasks."walking-skeleton:gate"]
+description = "Run the walking-skeleton:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/skeleton_gate.py"
+
+[tasks."gate:command-names"]
+description = "Refuse a gate whose command-outcome envelope names a task mise.toml does not declare"
+run = "uv run --no-sync python scripts/gate_command_names.py"
+
 [tasks."mutation:check"]
 description = "Fail unless every named killer kills its mutant, one killer at a time"
 usage = "arg \"<spec>\" help=\"TOML spec: [[mutants]] with id, file, before, after and killers\""
