@@ -111,6 +111,17 @@ def _tail(output: str) -> tuple[str, ...]:
     return tuple(lines[-TAIL_LINES:])
 
 
+def _provision(copy: Path) -> None:
+    """The copy's .venv is this interpreter's environment, as snapshot_gate's is (D.174).
+
+    runtime_contract holds a governed entrypoint to ROOT/.venv, and a copy of the listed files
+    has none, so every killer that ran a script through command_outcome.boundary was stopped
+    before the behaviour it judges. uv documents a symlinked .venv; the link names the very
+    environment the killers already run in, so nothing else the contract checks changes.
+    """
+    (copy / ".venv").symlink_to(Path(sys.prefix).resolve(), target_is_directory=True)
+
+
 def _run(copy: Path, killer: str) -> KillerRun:
     """One killer, alone, in the copy: its pytest exit code is the fact.
 
@@ -180,6 +191,7 @@ def observe(spec: MutationSpec, root: Path = ROOT) -> MutationEvidence:
             if source.is_file():
                 (copy / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, copy / name)
+        _provision(copy)
         baseline = tuple(_run(copy, killer) for killer in killers)
         observed = []
         for mutant in spec.mutants:
@@ -264,4 +276,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

@@ -1,0 +1,23 @@
+# contracts/mutations/d562.toml
+# D.562: a hosted text loses exactly its refused lines, is read back, and kept revisions are judged.
+
+[[mutants]]
+id = "read-back-skipped"
+file = "scripts/history_scrub.py"
+before = '        if host.read(text) != kept:'
+after = '        if False:'
+killers = ["tests/test_history_scrub.py::test_a_failed_edit_is_a_typed_refusal"]
+
+[[mutants]]
+id = "clean-text-edited"
+file = "scripts/history_scrub.py"
+before = '        if kept == text.body:'
+after = '        if False:'
+killers = ["tests/test_history_scrub.py::test_a_clean_text_is_never_edited"]
+
+[[mutants]]
+id = "revisions-never-judged"
+file = "scripts/history_scrub.py"
+before = '        if any(_hosted_body(old, declared, text.id) != old for old in host.revisions(text))'
+after = '        if False'
+killers = ["tests/test_history_scrub.py::test_a_revision_still_holding_a_refused_line_is_reported"]

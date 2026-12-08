@@ -1,0 +1,44 @@
+# contracts/mutations/d541.toml
+# D.541: the scrub rewrites only refused lines and pushes once, leased. Each mutant drops a part.
+
+[[mutants]]
+id = "signatures-stripped"
+file = "scripts/history_scrub.py"
+before = 'EXPORT = ("fast-export", *PUSHABLE, "--show-original-ids", "--signed-commits=verbatim")'
+after = 'EXPORT = ("fast-export", *PUSHABLE, "--show-original-ids", "--signed-commits=strip")'
+killers = ["tests/test_history_scrub.py::test_a_signed_commit_stays_signed_after_the_rewrite"]
+
+[[mutants]]
+id = "descendants-ignored"
+file = "scripts/history_scrub.py"
+before = '        if sha in marked or marked.intersection(parents):'
+after = '        if sha in marked:'
+killers = ["tests/test_history_scrub.py::test_only_affected_commits_and_their_descendants_are_rewritten"]
+
+[[mutants]]
+id = "remaining-allowed"
+file = "policies/runs/history_scrub/history_scrub.rego"
+before = "\tsome line in scrub.remaining\n"
+after = "\tsome line in scrub.remaining\n\tfalse\n"
+killers = ["tests/test_history_scrub.py::test_a_remaining_refused_line_denies_the_push"]
+
+[[mutants]]
+id = "tree-unchecked"
+file = "policies/runs/history_scrub/history_scrub.rego"
+before = "\tref.tree_before != ref.tree_after\n"
+after = "\tfalse\n"
+killers = ["tests/test_history_scrub.py::test_a_changed_tree_denies_the_push"]
+
+[[mutants]]
+id = "lease-unpinned"
+file = "scripts/history_scrub.py"
+before = '    leases = tuple(f"--force-with-lease={ref.name}:{ref.before}" for ref in changed)'
+after = '    leases = tuple(f"--force-with-lease={ref.name}" for ref in changed)'
+killers = ["tests/test_history_scrub.py::test_the_push_is_one_atomic_lease_per_changed_ref"]
+
+[[mutants]]
+id = "not-atomic"
+file = "scripts/history_scrub.py"
+before = '    return ("push", "--atomic", *leases, remote, *specs)'
+after = '    return ("push", *leases, remote, *specs)'
+killers = ["tests/test_history_scrub.py::test_the_push_is_one_atomic_lease_per_changed_ref"]

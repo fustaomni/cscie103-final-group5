@@ -13,13 +13,14 @@ WHAT THIS FIXES. Every commit in this repository was made by hand as
                     time, so a protected-branch commit or an unformatted file
                     was caught late or not at all.
 
-THIS MODULE PLANS; IT DOES NOT YET ACT.
+THIS MODULE DECIDES, THEN ACTS.
 
 plan_commit answers one question -- may this commit proceed, and with what --
-and returns the answer as a command-outcome/v1 envelope. Running git is a
-separate concern with its own tests, written next. Splitting them keeps the
-decision pure and testable without a repository, and means a caller can show
-what WOULD happen before anything is staged.
+and returns the answer as a command-outcome/v1 envelope without touching git, so
+the decision is testable without a repository and a caller can show what WOULD
+happen before anything is staged. execute_commit consults that plan first and,
+only when it allows the commit, stages the named paths and commits them through
+the hooks; a refusal from the plan is returned untouched and git is never run.
 
 NAMED PATHS, NEVER -A. `git add -A` swept a stray zero-byte file into a commit
 earlier in this project; scripts/check_repo_hygiene.py exists because of it.
@@ -333,6 +334,22 @@ def execute_commit(
     if code != 0:
         return _outcome("stage_failed", "could not stage: " + err, "failed", paths=list(paths))
 
+    # NOTHING STAGED IS FOUND BEFORE GIT IS ASKED (D.508): diff --cached --quiet exits 0 when
+    # the index matches HEAD and 1 when it differs. A held merge is exempt: git commits a merge
+    # whose tree equals HEAD's, because the commit still records the merged parent.
+    if not held:
+        differs, unread = git(["diff", "--cached", "--quiet"])
+        if differs == 0:
+            return _outcome(
+                "nothing_to_commit",
+                "nothing to commit: every named path is already recorded on " + branch,
+                "success",
+                branch=branch,
+                paths=list(paths),
+            )
+        if differs != 1:
+            return _outcome("index_unreadable", "could not read the index: " + unread, "failed")
+
     # THE INDEX IS COMMITTED AS IT STANDS, NEVER THROUGH A PATHSPEC (F.150). A pathspec makes git
     # build the commit in a temporary index, so a pre-commit hook's `git add` (lefthook's
     # stage_fixed) reached the commit and not the real index, left behind HEAD; git refuses a
@@ -459,4 +476,6 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

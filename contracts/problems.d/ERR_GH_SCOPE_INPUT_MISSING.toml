@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GH_SCOPE_INPUT_MISSING.toml
+code = "ERR_GH_SCOPE_INPUT_MISSING"
+title = "A gh token scope change was judged without its observation"
+severity = "error"

@@ -1,0 +1,9 @@
+# contracts/mutations/d220.toml
+# D.220: a declared command emits only the codes it declares.
+
+[[mutants]]
+id = "undeclared-code-accepted"
+file = "scripts/command_outcome.py"
+before = "        if declared is not None and self.code not in declared:"
+after = "        if declared is not None and self.code in declared:"
+killers = ["tests/test_command_codes.py::test_an_undeclared_command_code_is_refused"]

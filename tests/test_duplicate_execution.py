@@ -11,6 +11,7 @@ not declared read-only is treated as mutating.
 from __future__ import annotations
 
 import fcntl
+import os
 import sys
 from pathlib import Path
 
@@ -23,15 +24,33 @@ from run_task import (
     ENTRYPOINT,
     POLICY,
     ROOT,
+    Holder,
     RunRequest,
     RunSummary,
     _declared,
+    _hold,
     lock_path,
     main,
     read_only_tasks,
 )
 
 FAKE_TASK = "\n".join(("import sys", "", 'print("hello")', ""))
+
+
+def _proceed() -> spine.Decision:
+    """The toolchain and identity verdicts, injected: these proofs judge the lock, not the copy.
+
+    mutation:check runs each killer in a copy of the tree with a scrubbed environment, where
+    neither the toolchain nor the repository identity can be observed (as in the hub's D.729).
+    """
+    return spine.Decision.model_validate(
+        {
+            "contract": "decision/v1",
+            "action": "proceed",
+            "reason_code": "ALL_RULES_PASS",
+            "verdict_digest": "0" * 64,
+        }
+    )
 
 
 @pytest.fixture
@@ -58,6 +77,8 @@ def _run(ledger: Path, launcher: tuple[str, ...], read_only: frozenset[str]) -> 
         declared=frozenset({"ok"}),
         read_only=read_only,
         signer=None,
+        identity=_proceed,
+        toolchain=_proceed,
     )
 
 
@@ -65,7 +86,7 @@ def test_a_mutating_task_already_running_is_refused_before_it_starts(
     tmp_path: Path, launcher: tuple[str, ...], capsys: pytest.CaptureFixture[str]
 ) -> None:
     ledger = tmp_path / "runs" / "ledger.jsonl"
-    lock = lock_path(ledger.parent / "locks", ROOT, "ok")
+    lock = lock_path(ledger.parent / "locks", ROOT)
     lock.parent.mkdir(parents=True)
     with lock.open("a", encoding="utf-8") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
@@ -83,7 +104,7 @@ def test_a_read_only_task_runs_while_the_lock_is_held(
     tmp_path: Path, launcher: tuple[str, ...], capsys: pytest.CaptureFixture[str]
 ) -> None:
     ledger = tmp_path / "runs" / "ledger.jsonl"
-    lock = lock_path(ledger.parent / "locks", ROOT, "ok")
+    lock = lock_path(ledger.parent / "locks", ROOT)
     lock.parent.mkdir(parents=True)
     with lock.open("a", encoding="utf-8") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
@@ -98,16 +119,17 @@ def test_the_lock_is_released_when_a_run_ends(
 ) -> None:
     ledger = tmp_path / "runs" / "ledger.jsonl"
     assert _run(ledger, launcher, frozenset()) == 0, capsys.readouterr().out
-    lock = lock_path(ledger.parent / "locks", ROOT, "ok")
+    lock = lock_path(ledger.parent / "locks", ROOT)
     with lock.open("a", encoding="utf-8") as probe:
         # NON-BLOCKING: a lock still held after the run raises BlockingIOError here.
         fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
 def test_each_worktree_has_its_own_lock(tmp_path: Path) -> None:
-    first = lock_path(tmp_path, tmp_path / "first", "commit")
-    assert first != lock_path(tmp_path, tmp_path / "second", "commit"), first
-    assert first != lock_path(tmp_path, tmp_path / "first", "pr"), first
+    first = lock_path(tmp_path, tmp_path / "first")
+    assert first != lock_path(tmp_path, tmp_path / "second"), first
+    # ONE WRITER PER WORKTREE (D.554): every task in it takes this one lock, by its real path.
+    assert first == lock_path(tmp_path, tmp_path / "second" / ".." / "first"), first
 
 
 def test_the_policy_refuses_a_mutating_task_it_cannot_hold() -> None:
@@ -121,3 +143,31 @@ def test_every_read_only_task_is_declared() -> None:
     read_only = read_only_tasks(ROOT)
     undeclared = set(nonempty(read_only)) - _declared(ROOT)
     assert undeclared == set(), undeclared
+
+
+def test_the_lock_records_its_holder(tmp_path: Path) -> None:
+    """D.509: the run holding a worktree's lock writes its task, pid and start into it."""
+    lock = lock_path(tmp_path, ROOT)
+    held = _hold(lock, "commit")
+    assert held is not None, "the lock could not be taken"
+    assert not isinstance(held, Holder), held
+    try:
+        holder = Holder.model_validate_json(lock.read_text(encoding="utf-8"))
+    finally:
+        held.close()
+    assert (holder.task, holder.pid) == ("commit", os.getpid()), holder
+    assert holder.started_at, holder
+
+
+def test_a_refused_contender_is_told_who_holds_the_lock(tmp_path: Path) -> None:
+    """D.509: a contender is refused with the holder it reads back, never a bare refusal."""
+    lock = lock_path(tmp_path, ROOT)
+    held = _hold(lock, "commit")
+    assert held is not None, "the lock could not be taken"
+    assert not isinstance(held, Holder), held
+    try:
+        contender = _hold(lock, "pr")
+    finally:
+        held.close()
+    assert isinstance(contender, Holder), contender
+    assert (contender.task, contender.pid) == ("commit", os.getpid()), contender

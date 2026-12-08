@@ -93,7 +93,8 @@ def parse_porcelain(raw: str) -> tuple[Change, ...]:
 
 
 def _count(cwd: Path, revisions: str) -> int:
-    return int(git("rev-list", "--count", revisions, cwd=cwd).stdout.strip())
+    counted = git("rev-list", "--count", "--end-of-options", revisions, cwd=cwd)
+    return int(counted.stdout.strip())
 
 
 def _observed(worktree: Worktree) -> WorktreeReport | None:
@@ -172,4 +173,6 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

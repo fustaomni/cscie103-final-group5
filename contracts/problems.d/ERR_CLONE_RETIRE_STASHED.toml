@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_RETIRE_STASHED.toml
+code = "ERR_CLONE_RETIRE_STASHED"
+title = "The stash is empty"
+severity = "error"

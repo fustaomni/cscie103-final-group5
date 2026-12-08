@@ -23,6 +23,40 @@ from pydantic import ValidationError
 from runtime_contract import RuntimeContract, enforce
 
 
+def test_every_entry_point_enforces_the_runtime_contract() -> None:
+    """D.74: boundary checks the runtime contract first, and every entry point ends in boundary.
+
+    The contract raises when a process runs on the wrong interpreter, but nothing called it.
+    The one place every entry point already passes through is command_outcome.boundary, so the
+    check belongs there, before entry() runs.
+    """
+    import ast
+
+    root = Path(__file__).resolve().parent.parent
+    source = (root / "scripts" / "command_outcome.py").read_text(encoding="utf-8")
+    boundaries = [
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.FunctionDef) and node.name == "boundary"
+    ]
+    assert len(boundaries) == 1, boundaries
+    called = {
+        ast.unparse(node.func) for node in ast.walk(boundaries[0]) if isinstance(node, ast.Call)
+    }
+    assert "runtime_contract.enforce" in called, sorted(called)
+    guard = 'if __name__ == "__main__":'
+    entries = [
+        path
+        for path in sorted((root / "scripts").glob("*.py"))
+        if guard in path.read_text(encoding="utf-8")
+    ]
+    assert entries, "no entry point was found under scripts/"
+    bypassing = [
+        path.name for path in entries if "boundary(" not in path.read_text(encoding="utf-8")
+    ]
+    assert bypassing == [], bypassing
+
+
 def test_this_process_satisfies_the_contract() -> None:
     """The suite runs under uv, so it must pass. If it does not, everything else
     in this file is measuring the wrong interpreter."""

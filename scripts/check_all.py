@@ -25,12 +25,14 @@ does not replace them, and there is no second copy of the list to drift.
 
 from __future__ import annotations
 
+import fcntl
 import os
 import sys
 import tempfile
 import time
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from typing import ClassVar, Literal, get_args
 
@@ -38,6 +40,7 @@ from pydantic import Field, model_validator
 
 from bounded import Exited, TimedOut, run
 from contract_base import Contract
+from project_identity import load as load_identity
 
 State = Literal["executed_passed", "executed_failed", "timed_out", "reused"]
 # THE TOOLCHAIN A GATE RUNS IN (D.287): nix develop marks its shells with this variable, and
@@ -49,6 +52,10 @@ NIX_SHELL = "IN_NIX_SHELL"
 # matrix equal to JOBS, so no gate is declared into a job no leg runs.
 Job = Literal["gate", "spark"]
 JOBS: tuple[str, ...] = get_args(Job)
+# ONE MACHINE-WIDE LOCK FOR HEAVY GATES (D.525): in the user cache, which every worktree on this
+# machine shares; a nix shell gives each terminal its own TMPDIR, so a temporary lock would not.
+# Its folder is the declared project name, never a copy of it (D.52).
+GATE_LOCK = Path.home() / ".cache" / load_identity().name / "heavy-gates.lock"
 
 
 class GateSpec(Contract):
@@ -69,6 +76,12 @@ class GateSpec(Contract):
     # THE CI JOB THAT RUNS IT (F.138): "spark" only for the spark-marked proofs, whose JVM timed
     # out at 1200 s while it shared one 2-CPU runner with every other gate.
     job: Job = "gate"
+    # TRUE FOR A GATE THAT LOADS THE WHOLE SUITE OR A LARGE MODEL (D.525): it runs only while it
+    # holds GATE_LOCK, so concurrent worktrees take turns rather than time out against each other.
+    heavy: bool = False
+    # TRUE FOR A GATE THAT CALLS DATABRICKS (D.128): check confirms the credential before any such
+    # gate starts, so a missing login fails once, up front, not inside a gate's own deadline.
+    needs_databricks: bool = False
 
 
 class GateRun(Contract):
@@ -180,11 +193,13 @@ GATES: tuple[GateSpec, ...] = (
     ),
     GateSpec(
         name="test",
-        command=("uv", "run", "pytest", "-q"),
+        # ACROSS WORKERS, STEALING WORK (D.520): one core held a 387 s suite.
+        command=("uv", "run", "pytest", "-q", "-n", "auto", "--dist", "worksteal"),
         runs_in_hooks=True,
         # D.462: at least twice the slowest run recorded in contracts/gate-runtimes.toml.
         timeout_seconds=1500.0,
         concurrent=True,
+        heavy=True,
     ),
     # Policy gets the same treatment as the Python: well-formed and tested, then
     # evaluated against the actual repo. Both are offline.
@@ -197,6 +212,22 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="policy decisions",
         command=("uv", "run", "python", "scripts/evaluate_policies.py"),
+        runs_in_hooks=True,
+        timeout_seconds=300.0,
+    ),
+    # NO PERSON NAMED (D.539). The pre-commit job is the fast path; this entry is the push and CI
+    # path, which a --no-verify commit cannot skip.
+    GateSpec(
+        name="roles",
+        command=("mise", "run", "check:roles"),
+        runs_in_hooks=True,
+        timeout_seconds=300.0,
+    ),
+    # EVERY CONTRACT GOVERNED (D.611). The pre-commit job is the fast path; this entry is the
+    # push and CI path, which a --no-verify commit cannot skip.
+    GateSpec(
+        name="contract registry",
+        command=("mise", "run", "check:contract-registry"),
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
@@ -223,14 +254,6 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="repo hygiene",
         command=("uv", "run", "python", "scripts/check_repo_hygiene.py"),
-        runs_in_hooks=True,
-        timeout_seconds=300.0,
-    ),
-    # EVERY CONTRACT GOVERNED (D.611). The pre-commit job is the fast path; this entry is the
-    # push and CI path, which a --no-verify commit cannot skip.
-    GateSpec(
-        name="contract registry",
-        command=("mise", "run", "check:contract-registry"),
         runs_in_hooks=True,
         timeout_seconds=300.0,
     ),
@@ -319,6 +342,12 @@ GATES: tuple[GateSpec, ...] = (
     ),
     # THE PLATFORM'S GATES, PORTED (F.104): each declared held in contracts/enforcement-points.toml.
     GateSpec(
+        name="end of options",
+        command=("uv", "run", "python", "scripts/end_of_options_audit.py"),
+        runs_in_hooks=True,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
         name="git spawns",
         command=("uv", "run", "python", "scripts/git_spawn_audit.py"),
         runs_in_hooks=False,
@@ -345,6 +374,13 @@ GATES: tuple[GateSpec, ...] = (
     GateSpec(
         name="bundle names",
         command=("uv", "run", "python", "scripts/bundle_names.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    # EVERY ENVELOPE NAMES A RUNNABLE COMMAND (F.167): runs.gate_command_names.
+    GateSpec(
+        name="gate command names",
+        command=("uv", "run", "python", "scripts/gate_command_names.py"),
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
@@ -530,6 +566,12 @@ GATES: tuple[GateSpec, ...] = (
         name="gold robustness",
         command=("uv", "run", "python", "scripts/gold_robustness.py"),
         runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
+    GateSpec(
+        name="exec ratchet",
+        command=("uv", "run", "python", "scripts/safe_exec.py"),
+        runs_in_hooks=True,
         timeout_seconds=120.0,
     ),
     GateSpec(
@@ -931,6 +973,7 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=600.0,
         concurrent=True,
+        heavy=True,
     ),
     # SOURCE LIFECYCLE, ENFORCED (step, B.16): every Enefit source holds one approval record,
     # and APPROVED carries its committed profile and approved schema hash (ING-010).
@@ -1030,17 +1073,18 @@ GATES: tuple[GateSpec, ...] = (
     # The integration-marked tests, deselected from the hermetic `test` gate.
     GateSpec(
         name="test (integration)",
-        command=("uv", "run", "pytest", "-m", "integration"),
+        command=("uv", "run", "pytest", "-m", "integration", "-n", "auto", "--dist", "worksteal"),
         runs_in_hooks=False,
         timeout_seconds=1200.0,
         concurrent=True,
+        heavy=True,
     ),
     # THE SPARK-MARKED PROOFS (F.138), deselected from `test` because each module starts a local
     # Spark session with Delta tables. Without this gate the bronze, silver, gold, quality and
     # coverage proofs named in done_when entries pass every release gate by never executing.
     GateSpec(
         name="test (spark)",
-        command=("uv", "run", "pytest", "-m", "spark"),
+        command=("uv", "run", "pytest", "-n", "auto", "--dist", "worksteal", "-m", "spark"),
         runs_in_hooks=False,
         timeout_seconds=1200.0,
         concurrent=True,
@@ -1202,10 +1246,27 @@ def _job(argv: list[str]) -> str | None:
     return argv[argv.index("--job") + 1]
 
 
+@contextmanager
+def _heavy_turn(spec: GateSpec) -> Iterator[None]:
+    """A heavy gate's turn on this machine, waited for before its deadline starts (D.525)."""
+    if not spec.heavy:
+        yield
+        return
+    GATE_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with GATE_LOCK.open("a", encoding="utf-8") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
 def run_gate(spec: GateSpec, env: Mapping[str, str] | None = None) -> GateRun:
     """Run one gate under its own deadline; a timeout is its own state, never a pass (R2, R3)."""
-    started = time.monotonic()
-    result = run(list(spec.command), deadline=spec.timeout_seconds, cwd=Path.cwd(), env=env)
+    # A TURN'S WAIT NEVER SPENDS THE DEADLINE (D.525): its clock starts once the turn is held.
+    with _heavy_turn(spec):
+        started = time.monotonic()
+        result = run(list(spec.command), deadline=spec.timeout_seconds, cwd=Path.cwd(), env=env)
     ended = result.termination
     if isinstance(ended, TimedOut):
         state: State = "timed_out"
@@ -1278,6 +1339,18 @@ def _report_path(argv: list[str]) -> Path | None:
     return Path(argv[argv.index("--report") + 1])
 
 
+def credential_confirmed() -> bool:
+    """Whether the Databricks CLI proves an identity now: the one call every such gate needs."""
+    from databricks_cli import call
+    from library_errors import ToolFailedError
+
+    try:
+        call("current-user", "me")
+    except ToolFailedError:
+        return False
+    return True
+
+
 def run_check(argv: list[str], specs: tuple[GateSpec, ...]) -> int:
     """Run the selected gates, the report's path proven writable before the first one."""
     offline = "--offline" in argv
@@ -1309,6 +1382,15 @@ def run_check(argv: list[str], specs: tuple[GateSpec, ...]) -> int:
             print(f"refusing to run the gates: {refusal}", file=sys.stderr)
             return 2
 
+    needing = [spec.name for spec in gates if spec.needs_databricks]
+    if needing and not offline and not credential_confirmed():
+        print(
+            f"refusing to run {', '.join(needing)}: no Databricks credential is confirmed; "
+            "run databricks auth login, then check again",
+            file=sys.stderr,
+        )
+        return 2
+
     runs = list(run_gates(gates, workers=os.cpu_count() or 1))
 
     if report is not None:
@@ -1335,4 +1417,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

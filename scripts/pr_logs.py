@@ -257,17 +257,56 @@ def explain(run_id: int) -> tuple[tuple[FailedStep, ...], tuple[str, ...]]:
     return tuple(steps), tuple(not_successful)
 
 
+class _Head(Reading):
+    """gh pr view <number> --json headRefName,headRefOid: the branch and the sha it heads."""
+
+    head_ref_name: str = Field(alias="headRefName")
+    head_ref_oid: str = Field(alias="headRefOid")
+
+
+def _stopped(
+    code: str,
+    message: str,
+    ledger: Path | None,
+    signer: Signer | Literal["published"] | None,
+) -> int:
+    """A request pr:logs cannot read, refused by its code and recorded like every reading."""
+    outcome = CommandOutcome.model_validate(
+        {"command": "pr:logs", "outcome": "refused", "code": code, "message": message, "data": {}}
+    )
+    append(outcome, ledger=ledger, signer=resolve(signer))
+    print(json.dumps(outcome.model_dump(), indent=2))
+    return outcome.exit_code
+
+
 def main(
     ledger: Path | None = None,
     signer: Signer | Literal["published"] | None = "published",
+    argv: list[str] | None = None,
 ) -> int:
     """pr:logs -- the branch's latest failed CI run, as data, recorded."""
-    branch = git("rev-parse", "--abbrev-ref", "HEAD", cwd=ROOT).stdout.strip()
+    args = [] if argv is None else list(argv)
+    if len(args) > 1 or not all(arg.isdigit() for arg in args):
+        return _stopped("usage", "usage: mise run run pr:logs [number]", ledger, signer)
+    if args:
+        try:
+            head = _Head.model_validate_json(
+                _gh("pr", "view", args[0], "--json", "headRefName,headRefOid")
+            )
+        # gh FAILING OR ANSWERING WHAT IS NOT ITS JSON: the number names no pull request.
+        except (ValueError, SystemExit):
+            message = f"#{args[0]} names no pull request gh can read"
+            return _stopped("pull_request_unresolved", message, ledger, signer)
+        branch, sha = head.head_ref_name, head.head_ref_oid
+    else:
+        branch = git("rev-parse", "--abbrev-ref", "HEAD", cwd=ROOT).stdout.strip()
+        sha = git("rev-parse", "HEAD", cwd=ROOT).stdout.strip()
+    # ONLY RUNS ON THE HEAD (F.166): a failure on an older head is not this head's failure.
     listed = _gh(
         "run",
         "list",
-        "--branch",
-        branch,
+        "--commit",
+        sha,
         "--status",
         "failure",
         "--limit",
@@ -321,5 +360,12 @@ def main(
     return outcome.exit_code
 
 
+def _entry() -> int:
+    """pr:logs [number]: the arguments mise passes are read here, and nowhere else."""
+    return main(argv=sys.argv[1:])
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, _entry))

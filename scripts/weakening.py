@@ -92,7 +92,7 @@ class _Mutations(Reading):
 
 def _tree(ref: str, prefix: str, root: Path) -> dict[str, str]:
     """Every path under prefix at ref, with the blob it names."""
-    listed = git("ls-tree", "-r", ref, "--", prefix, cwd=root)
+    listed = git("ls-tree", "-r", "--end-of-options", ref, "--", prefix, cwd=root)
     if listed.returncode != 0:
         raise ValueError(f"{ref} cannot be listed: {listed.stderr.strip()}")
     entries: dict[str, str] = {}
@@ -104,7 +104,7 @@ def _tree(ref: str, prefix: str, root: Path) -> dict[str, str]:
 
 def _show(ref: str, path: str, root: Path) -> str:
     """The text of path at ref."""
-    shown = git("show", f"{ref}:{path}", cwd=root)
+    shown = git("show", "--end-of-options", f"{ref}:{path}", cwd=root)
     if shown.returncode != 0:
         raise ValueError(f"{ref}:{path} cannot be read: {shown.stderr.strip()}")
     return str(shown.stdout)
@@ -192,7 +192,7 @@ def judge(
 
 def _merge_base(root: Path, base: str) -> str | None:
     """The commit HEAD left base at, where a pull request's three-dot diff starts."""
-    found = git("merge-base", base, "HEAD", cwd=root)
+    found = git("merge-base", "--end-of-options", base, "HEAD", cwd=root)
     return str(found.stdout).strip() if found.returncode == 0 else None
 
 
@@ -226,4 +226,8 @@ def at_deploy(target: str, *, root: Path = ROOT, bases: dict[str, str] | None = 
 
 
 if __name__ == "__main__":
-    raise SystemExit(at_deploy(sys.argv[1]) if len(sys.argv) > 1 else main())
+    from command_outcome import boundary
+
+    raise SystemExit(
+        boundary(__file__, lambda: at_deploy(sys.argv[1]) if len(sys.argv) > 1 else main())
+    )

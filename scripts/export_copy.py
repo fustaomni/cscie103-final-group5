@@ -50,7 +50,14 @@ class ExportCopy(Contract):
 
 def latest_tag(root: Path, assignment: str) -> str | None:
     """The newest <assignment>-vN tag, in version order so v10 follows v9."""
-    listed = git("tag", "--list", f"{assignment}-v*", "--sort=-v:refname", cwd=root).stdout.split()
+    listed = git(
+        "tag",
+        "--list",
+        "--sort=-v:refname",
+        "--end-of-options",
+        f"{assignment}-v*",
+        cwd=root,
+    ).stdout.split()
     return listed[0] if listed else None
 
 
@@ -128,4 +135,6 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

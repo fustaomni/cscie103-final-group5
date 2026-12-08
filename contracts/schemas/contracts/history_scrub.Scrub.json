@@ -1,0 +1,130 @@
+{
+  "ids": [
+    "history-scrub/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "RefChange": {
+        "additionalProperties": false,
+        "description": "One branch or tag: the commit and tree it held before the scrub and after it.",
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tree_after": {
+            "title": "Tree After",
+            "type": "string"
+          },
+          "tree_before": {
+            "title": "Tree Before",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "before",
+          "after",
+          "tree_before",
+          "tree_after"
+        ],
+        "title": "RefChange",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "history-scrub/v1: what the scrub found, expected, rewrote and left behind.",
+    "properties": {
+      "affected": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Affected",
+        "type": "array"
+      },
+      "contract": {
+        "const": "history-scrub/v1",
+        "default": "history-scrub/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "expected": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Expected",
+        "type": "array"
+      },
+      "host_signatures": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Host Signatures",
+        "type": "array"
+      },
+      "lost_signatures": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Lost Signatures",
+        "type": "array"
+      },
+      "refs": {
+        "items": {
+          "$ref": "#/$defs/RefChange"
+        },
+        "title": "Refs",
+        "type": "array"
+      },
+      "remaining": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Remaining",
+        "type": "array"
+      },
+      "residue": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Residue",
+        "type": "array"
+      },
+      "rewritten": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Rewritten",
+        "type": "array"
+      },
+      "uncovered": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Uncovered",
+        "type": "array"
+      }
+    },
+    "required": [
+      "refs",
+      "affected",
+      "expected",
+      "rewritten",
+      "remaining",
+      "lost_signatures"
+    ],
+    "title": "Scrub",
+    "type": "object"
+  }
+}

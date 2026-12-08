@@ -14,14 +14,20 @@ from pathlib import Path
 
 import pytest
 
-from check_ruleset import LISTING, PRODUCER, main
+from check_ruleset import LISTING, PRODUCER, _declared_messages, main
 
 ROOT = Path(__file__).resolve().parent.parent
 DECLARED = ROOT / "contracts" / "ruleset-develop-and-main.json"
 GUARD = {
     "enforcement": "active",
     "conditions": {"ref_name": {"include": ["~ALL"]}},
-    "rules": [{"type": "non_fast_forward"}],
+    "rules": [
+        {"type": "non_fast_forward"},
+        *(
+            {"type": "commit_message_pattern", "parameters": rule.model_dump(mode="json")}
+            for rule in _declared_messages()
+        ),
+    ],
 }
 NODES = [
     {"name": "develop-and-main-protection", "bypassActors": {"totalCount": 0}},
