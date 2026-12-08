@@ -1,12 +1,12 @@
 {
   "ids": [
-    "repository-settings-state/v2"
+    "repository-settings-state/v3"
   ],
   "json_schema": {
     "$defs": {
-      "MergeSettings": {
+      "DeclaredSettings": {
         "additionalProperties": false,
-        "description": "The merge settings and the default branch the repository must hold, strictly typed.",
+        "description": "Every value repo:check compares: the merge settings and the workflow permissions.",
         "properties": {
           "allow_auto_merge": {
             "title": "Allow Auto Merge",
@@ -24,8 +24,20 @@
             "title": "Allow Squash Merge",
             "type": "boolean"
           },
+          "can_approve_pull_request_reviews": {
+            "title": "Can Approve Pull Request Reviews",
+            "type": "boolean"
+          },
           "default_branch": {
             "title": "Default Branch",
+            "type": "string"
+          },
+          "default_workflow_permissions": {
+            "enum": [
+              "read",
+              "write"
+            ],
+            "title": "Default Workflow Permissions",
             "type": "string"
           },
           "delete_branch_on_merge": {
@@ -39,9 +51,11 @@
           "allow_squash_merge",
           "allow_rebase_merge",
           "delete_branch_on_merge",
-          "default_branch"
+          "default_branch",
+          "default_workflow_permissions",
+          "can_approve_pull_request_reviews"
         ],
-        "title": "MergeSettings",
+        "title": "DeclaredSettings",
         "type": "object"
       },
       "ProductionPolicy": {
@@ -74,16 +88,16 @@
       }
     },
     "additionalProperties": false,
-    "description": "repository-settings-state/v2: the declared settings and what GitHub reported.",
+    "description": "repository-settings-state/v3: the declared settings and what GitHub reported.",
     "properties": {
       "contract": {
-        "const": "repository-settings-state/v2",
-        "default": "repository-settings-state/v2",
+        "const": "repository-settings-state/v3",
+        "default": "repository-settings-state/v3",
         "title": "Contract",
         "type": "string"
       },
       "declared": {
-        "$ref": "#/$defs/MergeSettings"
+        "$ref": "#/$defs/DeclaredSettings"
       },
       "observed": {
         "additionalProperties": {
