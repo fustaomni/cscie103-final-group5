@@ -4757,6 +4757,16 @@ done_when = [
   { kind = "proof", test = "tests/test_source_units_refusal.py::test_a_missing_file_is_refused_naming_its_path" },
 ]
 [[steps]]
+id = "F.179"
+title = "repo:state refuses a git rev-list that failed, naming the worktree, the revisions and git's error, instead of crashing on int(''): repo_report._count reads the exit code before the count, so one worktree git cannot count in under concurrent gates is named evidence, never a ValueError that fails every gate running beside it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/rev-list-count"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f179.toml" },
+  { kind = "proof", test = "tests/test_repo_report_count.py::test_a_failed_rev_list_is_refused_naming_the_worktree" },
+  { kind = "proof", test = "tests/test_repo_report_count.py::test_a_counted_worktree_reports_its_counts" },
+]
+[[steps]]
 id = "F.177"
 title = "workspace:inventory reads every aspect of the shared Databricks workspace read-only from the group: the workspace tree (notebooks, files, directories, Git folders), jobs, clusters, instance pools, cluster policies, pipelines, SQL warehouses, dashboards, queries, alerts, experiments, registered models, Unity Catalog catalogs, schemas, tables, volumes and external locations, users, groups and service principals, and every teammate's bundle deployment, each through databricks_cli.cli under a default-deny allowlist of list and get verbs judged by runs.workspace_inventory, refusing any other verb before a call and refusing an answer it cannot read by naming the command, so the group sees what teammates already deployed before its own deploy and an unreadable kind never reads as an empty one (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
