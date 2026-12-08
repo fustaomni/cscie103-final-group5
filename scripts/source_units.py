@@ -76,6 +76,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     path, names = Path(args[0]), tuple(args[1:])
     try:
         units = read_units(path, names)
+    # A PATH IT CANNOT READ IS AN OUTCOME (F.174), as an unknown unit is: never a traceback.
+    except OSError as unreadable:
+        envelope = CommandOutcome.model_validate(
+            {
+                "command": "source:units",
+                "outcome": "refused",
+                "code": "file_unreadable",
+                "message": f"cannot read {path}: {unreadable.strerror or unreadable}",
+                "data": {"file": str(path), "names": list(names)},
+            }
+        )
     except LookupError as missing:
         envelope = CommandOutcome.model_validate(
             {
