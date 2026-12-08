@@ -1,0 +1,9 @@
+# contracts/mutations/d638.toml
+# D.638: a clone made for work lands on develop, whatever the host names as its default.
+
+[[mutants]]
+id = "lands-on-the-default"
+file = "scripts/clone_fresh.py"
+before = '        INTEGRATION,'
+after = '        "main",'
+killers = ["tests/test_clone_fresh.py::test_a_fresh_clone_is_on_develop_whatever_the_default"]

@@ -1,0 +1,137 @@
+# contracts/schemas/silver.toml
+# Physical Delta schema derived from the data-engineer-ingestion role's deployed Silver DDL at d94c676.
+# Business keys specify row grain. The nullability and CHECK rules follow the DDL.
+# silver_quarantine records rejected rows and has no source business grain of its own.
+contract = "silver-schema/v1"
+status = "agreed"
+format = "DELTA"
+source_commit = "d94c676"
+ddl_sha256 = "a06972e3c80d9b257af17340d99a4ce662c6d5b0f1853b62965268933c1e656a"
+
+[tables.silver_train]
+business_key = ["county", "is_business", "product_type", "is_consumption", "hour_local"]
+columns = [
+  { name = "county", type = "INT", nullable = false },
+  { name = "is_business", type = "INT", nullable = false },
+  { name = "product_type", type = "INT", nullable = false },
+  { name = "is_consumption", type = "INT", nullable = false },
+  { name = "hour_local", type = "TIMESTAMP_NTZ", nullable = false },
+  { name = "target", type = "DOUBLE", nullable = true },
+  { name = "data_block_id", type = "INT", nullable = false },
+  { name = "row_id", type = "BIGINT", nullable = true },
+  { name = "prediction_unit_id", type = "INT", nullable = true },
+  { name = "source_file_sha256", type = "STRING", nullable = true },
+]
+checks = [
+  { name = "flags_are_0_or_1", expression = "is_business IN (0, 1) AND is_consumption IN (0, 1)" },
+  { name = "target_is_not_negative", expression = "target IS NULL OR target >= 0" },
+]
+
+[tables.silver_client]
+business_key = ["county", "is_business", "product_type", "date"]
+columns = [
+  { name = "product_type", type = "INT", nullable = false },
+  { name = "county", type = "INT", nullable = false },
+  { name = "eic_count", type = "INT", nullable = true },
+  { name = "installed_capacity", type = "DOUBLE", nullable = true },
+  { name = "is_business", type = "INT", nullable = false },
+  { name = "date", type = "DATE", nullable = false },
+  { name = "data_block_id", type = "INT", nullable = false },
+  { name = "source_file_sha256", type = "STRING", nullable = true },
+]
+
+[tables.silver_electricity_prices]
+business_key = ["forecast_date"]
+columns = [
+  { name = "forecast_date", type = "TIMESTAMP_NTZ", nullable = false },
+  { name = "euros_per_mwh", type = "DOUBLE", nullable = true },
+  { name = "origin_date", type = "TIMESTAMP_NTZ", nullable = true },
+  { name = "data_block_id", type = "INT", nullable = false },
+  { name = "hour_local", type = "TIMESTAMP_NTZ", nullable = true },
+  { name = "source_file_sha256", type = "STRING", nullable = true },
+]
+
+[tables.silver_gas_prices]
+business_key = ["forecast_date"]
+columns = [
+  { name = "forecast_date", type = "DATE", nullable = false },
+  { name = "lowest_price_per_mwh", type = "DOUBLE", nullable = true },
+  { name = "highest_price_per_mwh", type = "DOUBLE", nullable = true },
+  { name = "origin_date", type = "DATE", nullable = true },
+  { name = "data_block_id", type = "INT", nullable = false },
+  { name = "source_file_sha256", type = "STRING", nullable = true },
+]
+
+[tables.silver_forecast_weather]
+business_key = ["latitude", "longitude", "origin_datetime", "hours_ahead"]
+columns = [
+  { name = "latitude", type = "DOUBLE", nullable = false },
+  { name = "longitude", type = "DOUBLE", nullable = false },
+  { name = "origin_datetime", type = "TIMESTAMP_NTZ", nullable = false },
+  { name = "hours_ahead", type = "INT", nullable = false },
+  { name = "temperature", type = "DOUBLE", nullable = true },
+  { name = "dewpoint", type = "DOUBLE", nullable = true },
+  { name = "cloudcover_high", type = "DOUBLE", nullable = true },
+  { name = "cloudcover_low", type = "DOUBLE", nullable = true },
+  { name = "cloudcover_mid", type = "DOUBLE", nullable = true },
+  { name = "cloudcover_total", type = "DOUBLE", nullable = true },
+  { name = "10_metre_u_wind_component", type = "DOUBLE", nullable = true },
+  { name = "10_metre_v_wind_component", type = "DOUBLE", nullable = true },
+  { name = "data_block_id", type = "INT", nullable = false },
+  { name = "forecast_datetime", type = "TIMESTAMP_NTZ", nullable = true },
+  { name = "direct_solar_radiation", type = "DOUBLE", nullable = true },
+  { name = "surface_solar_radiation_downwards", type = "DOUBLE", nullable = true },
+  { name = "snowfall", type = "DOUBLE", nullable = true },
+  { name = "total_precipitation", type = "DOUBLE", nullable = true },
+  { name = "source_file_sha256", type = "STRING", nullable = true },
+]
+
+[tables.silver_historical_weather]
+business_key = ["latitude", "longitude", "datetime"]
+columns = [
+  { name = "datetime", type = "TIMESTAMP_NTZ", nullable = false },
+  { name = "temperature", type = "DOUBLE", nullable = true },
+  { name = "dewpoint", type = "DOUBLE", nullable = true },
+  { name = "rain", type = "DOUBLE", nullable = true },
+  { name = "snowfall", type = "DOUBLE", nullable = true },
+  { name = "surface_pressure", type = "DOUBLE", nullable = true },
+  { name = "cloudcover_total", type = "DOUBLE", nullable = true },
+  { name = "cloudcover_low", type = "DOUBLE", nullable = true },
+  { name = "cloudcover_mid", type = "DOUBLE", nullable = true },
+  { name = "cloudcover_high", type = "DOUBLE", nullable = true },
+  { name = "windspeed_10m", type = "DOUBLE", nullable = true },
+  { name = "winddirection_10m", type = "DOUBLE", nullable = true },
+  { name = "shortwave_radiation", type = "DOUBLE", nullable = true },
+  { name = "direct_solar_radiation", type = "DOUBLE", nullable = true },
+  { name = "diffuse_radiation", type = "DOUBLE", nullable = true },
+  { name = "latitude", type = "DOUBLE", nullable = false },
+  { name = "longitude", type = "DOUBLE", nullable = false },
+  { name = "data_block_id", type = "INT", nullable = false },
+  { name = "source_file_sha256", type = "STRING", nullable = true },
+]
+
+[tables.silver_weather_station_to_county_mapping]
+business_key = ["latitude", "longitude"]
+columns = [
+  { name = "county_name", type = "STRING", nullable = true },
+  { name = "longitude", type = "DOUBLE", nullable = false },
+  { name = "latitude", type = "DOUBLE", nullable = false },
+  { name = "county", type = "INT", nullable = true },
+  { name = "data_block_id", type = "INT", nullable = false },
+  { name = "source_file_sha256", type = "STRING", nullable = true },
+]
+
+[tables.silver_quarantine]
+business_key = []
+columns = [
+  { name = "source", type = "STRING", nullable = true },
+  { name = "rule", type = "STRING", nullable = true },
+  { name = "business_key", type = "STRING", nullable = true },
+  { name = "data_block_id", type = "INT", nullable = true },
+  { name = "record", type = "STRING", nullable = true },
+  { name = "raw_record", type = "STRING", nullable = true },
+  { name = "_corrupt_record", type = "STRING", nullable = true },
+  { name = "source_file", type = "STRING", nullable = true },
+  { name = "source_file_sha256", type = "STRING", nullable = true },
+  { name = "quarantined_at", type = "TIMESTAMP", nullable = true },
+]

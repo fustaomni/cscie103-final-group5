@@ -114,4 +114,6 @@ def init(*, root: Path = ROOT) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(init())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, init))

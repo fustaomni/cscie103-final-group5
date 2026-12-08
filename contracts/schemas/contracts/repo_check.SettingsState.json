@@ -1,61 +1,60 @@
 {
   "ids": [
-    "repository-settings-state/v2"
+    "repository-settings-state/v4"
   ],
   "json_schema": {
     "$defs": {
-      "MergeSettings": {
+      "ProductionPolicy": {
         "additionalProperties": false,
-        "description": "The merge settings and the default branch the repository must hold, strictly typed.",
+        "description": "Which refs GitHub lets deploy to production, as it reports them (F.139).",
         "properties": {
-          "allow_auto_merge": {
-            "title": "Allow Auto Merge",
-            "type": "boolean"
-          },
-          "allow_merge_commit": {
-            "title": "Allow Merge Commit",
-            "type": "boolean"
-          },
-          "allow_rebase_merge": {
-            "title": "Allow Rebase Merge",
-            "type": "boolean"
-          },
-          "allow_squash_merge": {
-            "title": "Allow Squash Merge",
-            "type": "boolean"
-          },
-          "default_branch": {
-            "title": "Default Branch",
+          "mode": {
+            "enum": [
+              "any",
+              "protected",
+              "custom"
+            ],
+            "title": "Mode",
             "type": "string"
           },
-          "delete_branch_on_merge": {
-            "title": "Delete Branch On Merge",
-            "type": "boolean"
+          "refs": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Refs",
+            "type": "array"
           }
         },
         "required": [
-          "allow_auto_merge",
-          "allow_merge_commit",
-          "allow_squash_merge",
-          "allow_rebase_merge",
-          "delete_branch_on_merge",
-          "default_branch"
+          "mode"
         ],
-        "title": "MergeSettings",
+        "title": "ProductionPolicy",
         "type": "object"
       }
     },
     "additionalProperties": false,
-    "description": "repository-settings-state/v2: the declared settings and what GitHub reported.",
+    "description": "repository-settings-state/v4: the declared settings and what GitHub reported.",
     "properties": {
       "contract": {
-        "const": "repository-settings-state/v2",
-        "default": "repository-settings-state/v2",
+        "const": "repository-settings-state/v4",
+        "default": "repository-settings-state/v4",
         "title": "Contract",
         "type": "string"
       },
       "declared": {
-        "$ref": "#/$defs/MergeSettings"
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "title": "Declared",
+        "type": "object"
       },
       "observed": {
         "additionalProperties": {
@@ -73,6 +72,17 @@
         },
         "title": "Observed",
         "type": "object"
+      },
+      "production": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ProductionPolicy"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       }
     },
     "required": [

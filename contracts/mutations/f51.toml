@@ -1,0 +1,31 @@
+# contracts/mutations/f51.toml
+# The snapshot manifest holds where the run executes (F.51, INT-004 RUN):
+# each part of the runtime check is broken, one mutant at a time, and each is killed by its proof.
+
+[[mutants]]
+id = "refusal-exits-zero"
+file = "scripts/snapshot_manifest_run.py"
+before = '        return enforce(announce(COMMAND, decision, code, why, {}))'
+after = '        return 0'
+killers = ["tests/test_int_004_run.py::test_a_run_breaking_int_004_is_refused"]
+
+[[mutants]]
+id = "unread-exits-zero"
+file = "scripts/snapshot_manifest_run.py"
+before = '        return _unjudged(f"the snapshot manifest for {target} cannot be observed: {failure}")'
+after = '        return 0'
+killers = ["tests/test_int_004_run.py::test_a_run_whose_snapshot_manifest_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "unread-escapes"
+file = "scripts/snapshot_manifest_run.py"
+before = 'UNOBSERVED: tuple[type[Exception], ...] = (OSError, ValueError, KeyError)'
+after = 'UNOBSERVED: tuple[type[Exception], ...] = (OSError,)'
+killers = ["tests/test_int_004_run.py::test_a_run_whose_snapshot_manifest_cannot_be_observed_fails_closed"]
+
+[[mutants]]
+id = "judgment-skipped"
+file = "scripts/snapshot_manifest_run.py"
+before = '    if decision.action != "proceed":'
+after = '    if False:'
+killers = ["tests/test_int_004_run.py::test_a_run_breaking_int_004_is_refused"]

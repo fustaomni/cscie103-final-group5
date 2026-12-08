@@ -13,6 +13,8 @@ from pathlib import Path
 import pytest
 
 import worktree
+import worktree_request
+from spine import Decision
 
 SHA = "4d1602ab2561875a2ab57a1b531255083cc8da30"
 
@@ -21,13 +23,17 @@ class _StoppedError(Exception):
     """Raised where setup would begin, so a proof ends before anything runs."""
 
 
-def _fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, held: str) -> list[tuple[str, ...]]:
+def _fake(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, held: str, local: bool = False
+) -> list[tuple[str, ...]]:
     calls: list[tuple[str, ...]] = []
 
     def git_run(*args: str, **_: object) -> subprocess.CompletedProcess[str]:
         calls.append(args)
         if args[:2] == ("ls-remote", "--heads"):
             return subprocess.CompletedProcess(list(args), 0, held, "")
+        if args[:3] == ("rev-parse", "--verify", "--quiet"):
+            return subprocess.CompletedProcess(list(args), 0 if local else 1, "", "")
         raise AssertionError(f"the fake git does not recognise git_run{args}")
 
     def git(*args: str, **_: object) -> str:
@@ -46,13 +52,20 @@ def _fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, held: str) -> list[tu
     monkeypatch.setattr(worktree, "git_run", git_run)
     monkeypatch.setattr(worktree, "_git", git)
 
-    def filled(_root: Path, path: Path, flags: tuple[str, ...], start: str, *_: object) -> None:
+    def filled(
+        _root: Path, path: Path, branch: str | None, start: str, *_: object, adopt: bool = False
+    ) -> None:
+        flags = () if adopt else ("--detach",) if branch is None else ("-b", branch)
         calls.append(("worktree", "add", *flags, str(path), start))
         path.mkdir()
 
     monkeypatch.setattr(worktree, "setup_environment", stopped)
     # PATCHED WHERE WORKTREE USES IT (D.425): the real add_filled registered hub-fresh in ROOT.
     monkeypatch.setattr(worktree, "add_filled", filled)
+    # THE REQUEST IS AUTHORIZED AT ITS SEAM (D.135): these proofs are about the claim, and
+    # test_worktree_request.py proves the request's own refusals.
+    proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
+    monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
     return calls
 
 
@@ -149,3 +162,101 @@ def test_a_refused_claim_names_the_push_exit_and_stderr(
     monkeypatch.setattr(worktree, "git_run", git_run)
     with pytest.raises(SystemExit, match=r"exited 128: fatal: permission denied"):
         worktree.claim(tmp_path, "feature/fresh")
+
+
+def test_an_unpublished_local_branch_is_adopted_not_recut(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F.149: a local branch origin lacks is checked out as it stands, then claimed."""
+    from types import SimpleNamespace
+
+    calls = _fake(tmp_path, monkeypatch, "", local=True)
+    claimed: list[str] = []
+
+    def claim(_path: Path, branch: str) -> bool:
+        claimed.append(branch)
+        return True
+
+    trusted = SimpleNamespace(config="mise.toml", trusted=True)
+    monkeypatch.setattr(worktree, "setup_environment", dict)
+    monkeypatch.setattr(worktree, "_trust", lambda _path: trusted)
+    monkeypatch.setattr("machine_trust.trust_environments", lambda _path: ())
+    monkeypatch.setattr("subprocess.run", lambda *a, **_: subprocess.CompletedProcess(a, 0))
+    monkeypatch.setattr(worktree, "claim", claim)
+    assert worktree.cmd_add("kept") == 0
+    added = [call for call in calls if call[:2] == ("worktree", "add")]
+    assert added == [("worktree", "add", str(tmp_path / "hub-kept"), "feature/kept")], calls
+    assert claimed == ["feature/kept"], claimed
+
+
+def test_an_adopted_branch_refuses_a_base(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """F.149: a local branch already has its history, so no base is put under it."""
+    from nonvacuous import nonempty
+
+    calls = _fake(tmp_path, monkeypatch, "", local=True)
+    with pytest.raises(SystemExit, match="is adopted as it stands"):
+        worktree.cmd_add("kept", "feature/elsewhere")
+    assert not any(call[:2] == ("worktree", "add") for call in nonempty(calls)), calls
+
+
+# LEFTHOOK'S OWN SHAPE (D.543): its header box carries the same glove as a failed job, so only
+# the lines after "summary:" name jobs. Escapes keep the glyphs exact and the source ASCII.
+SUMMARY = (
+    "\u2502 \U0001f94a lefthook  v2.1.10   hook:  pre-push \u2502\n"
+    "summary: (done in 12.66 seconds)\n"
+    "\u2714\ufe0f fast-forward only (0.90 seconds)\n"
+    "\U0001f94a gate (offline) (12.66 seconds)\n"
+    "\U0001f94a declared trailers (0.31 seconds)\n"
+)
+GIT_SAID = "error: failed to push some refs to 'github.com:owner/hub.git'\n"
+HOOK_SAID = "ERR_PUSH_ANCESTRY_UNKNOWN: fetch and merge first\n"
+
+
+def _refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stdout: str, stderr: str) -> str:
+    """The claim's push refused with these streams; what the refusal says."""
+
+    def git_run(*args: str, **_: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(list(args), 1, stdout, stderr)
+
+    monkeypatch.setenv("GIT_SSH_COMMAND", "ssh")
+    monkeypatch.setattr(worktree, "git_run", git_run)
+    with pytest.raises(SystemExit) as refused:
+        worktree.claim(tmp_path, "feature/fresh")
+    return str(refused.value)
+
+
+def test_a_refused_claim_carries_the_hook_stdout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.543: git keeps the pre-push hook's stdout apart, and the hook's reason is there."""
+    said = _refused(tmp_path, monkeypatch, HOOK_SAID, GIT_SAID)
+    assert "ERR_PUSH_ANCESTRY_UNKNOWN: fetch and merge first" in said, said
+
+
+def test_a_refused_claim_carries_git_stderr(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.543: git's own stderr stays in the refusal beside the hook's stdout."""
+    said = _refused(tmp_path, monkeypatch, SUMMARY, GIT_SAID)
+    assert "failed to push some refs" in said, said
+
+
+def test_a_refused_claim_names_each_failed_hook_job(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.543: every job lefthook's summary marks failed is named, and no other line."""
+    import worktree_claim
+
+    refusal = worktree_claim.observe("feature/fresh", 1, SUMMARY, GIT_SAID)
+    assert refusal.failed_jobs == ("gate (offline)", "declared trailers"), refusal
+    said = _refused(tmp_path, monkeypatch, SUMMARY, GIT_SAID)
+    assert "hook jobs failed: gate (offline), declared trailers" in said, said
+
+
+def test_a_refusal_with_neither_stream_is_denied() -> None:
+    """D.543: a refused push that said nothing is refused as unexplained, never as a reason."""
+    import worktree_claim
+
+    decision = worktree_claim.judge(worktree_claim.observe("feature/fresh", 1, "", ""))
+    assert decision.action == "refuse", decision
+    assert decision.reason_code == "ERR_WORKTREE_CLAIM_UNEXPLAINED", decision

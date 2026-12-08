@@ -4,6 +4,59 @@
   ],
   "json_schema": {
     "$defs": {
+      "ListedSchema": {
+        "additionalProperties": false,
+        "description": "One schema workspace:inventory lists, with the owner Unity Catalog records for it.",
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "owner"
+        ],
+        "title": "ListedSchema",
+        "type": "object"
+      },
+      "Resolved": {
+        "additionalProperties": false,
+        "description": "One bundle target as it deploys: its schema, its job names and the identity it runs as.",
+        "properties": {
+          "jobs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Jobs",
+            "type": "array"
+          },
+          "run_as": {
+            "title": "Run As",
+            "type": "string"
+          },
+          "schema_name": {
+            "title": "Schema Name",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "schema_name",
+          "jobs",
+          "run_as"
+        ],
+        "title": "Resolved",
+        "type": "object"
+      },
       "ResourceValue": {
         "additionalProperties": false,
         "description": "One string a bundle resource file sets, with the key it is set under.",
@@ -82,6 +135,34 @@
         },
         "title": "Declared",
         "type": "array"
+      },
+      "foreign_schemas": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Foreign Schemas",
+        "type": "array"
+      },
+      "listed": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ListedSchema"
+        },
+        "title": "Listed",
+        "type": "array"
+      },
+      "resolved": {
+        "additionalProperties": {
+          "$ref": "#/$defs/Resolved"
+        },
+        "title": "Resolved",
+        "type": "object"
+      },
+      "schema_name": {
+        "default": "",
+        "title": "Schema Name",
+        "type": "string"
       },
       "values": {
         "items": {

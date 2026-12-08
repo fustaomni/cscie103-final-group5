@@ -42,7 +42,7 @@ deny contains denial if {
 	not request.exclusive
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%s is already running in this worktree: it never runs twice at once", [
+		"message": sprintf("%s refused: another mutating task holds this worktree, which takes one writer at a time", [
 			request.task,
 		]),
 	}

@@ -68,6 +68,7 @@ class CiStateRequest(Contract):
 class _Pull(Reading):
     number: int
     head_ref_oid: str = Field(alias="headRefOid")
+    state: str
 
 
 class _Permissions(Reading):
@@ -104,11 +105,13 @@ def _gh(args: list[str]) -> tuple[int, str]:
 
 
 def _pull(gh: Gh) -> _Pull | None:
-    code, out = gh(["pr", "view", "--json", "number,headRefOid"])
+    code, out = gh(["pr", "view", "--json", "number,headRefOid,state"])
     try:
-        return _Pull.model_validate_json(out) if code == 0 else None
+        pull = _Pull.model_validate_json(out) if code == 0 else None
     except ValidationError:
         return None
+    # ONLY AN OPEN PULL REQUEST IS THE BRANCH'S (F.166): gh names a merged one by its branch too.
+    return pull if pull is not None and pull.state == "OPEN" else None
 
 
 def _permissions(gh: Gh) -> _Permissions | None:
@@ -189,4 +192,6 @@ def main(
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

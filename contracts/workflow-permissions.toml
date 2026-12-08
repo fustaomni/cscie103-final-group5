@@ -5,6 +5,27 @@
 # Nothing is allowed by omission, and no zizmor suppression is honoured.
 
 [[allowed]]
+workflow = ".github/workflows/readme-refresh.yml"
+job = "refresh"
+scope = "contents"
+access = "write"
+reason = "pushes the README-only branch rendered from plan:status after a merge to develop (F.117)"
+
+[[allowed]]
+workflow = ".github/workflows/readme-refresh.yml"
+job = "refresh"
+scope = "pull-requests"
+access = "write"
+reason = "opens the README pull request and closes the one it replaces; never enables auto-merge (F.117)"
+
+[[allowed]]
+workflow = ".github/workflows/readme-refresh.yml"
+job = "refresh"
+scope = "actions"
+access = "write"
+reason = "dispatches ci.yml on the README head, the one event GITHUB_TOKEN may start (D.712, F.117)"
+
+[[allowed]]
 workflow = ".github/workflows/ci.yml"
 scope = "contents"
 access = "read"
@@ -25,9 +46,25 @@ reason = "posts a dispatched gate's own result as the quality gate commit status
 
 [[allowed]]
 workflow = ".github/workflows/deploy.yml"
+job = "deploy"
 scope = "contents"
 access = "read"
+environment = "production"
 reason = "actions/checkout reads the release on main for the prod deploy; it writes nothing to GitHub (D.523)"
+
+[[allowed]]
+workflow = ".github/workflows/deploy.yml"
+job = "gate"
+scope = "checks"
+access = "read"
+reason = "reads the quality gate check run on the commit being deployed; it writes nothing (F.137)"
+
+[[allowed]]
+workflow = ".github/workflows/deploy.yml"
+job = "gate"
+scope = "statuses"
+access = "read"
+reason = "reads the quality gate status a dispatched run posted on that commit; it writes nothing (F.137)"
 
 [[allowed]]
 workflow = ".github/workflows/bootstrap.yml"

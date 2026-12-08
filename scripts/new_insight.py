@@ -1,0 +1,78 @@
+# scripts/new_insight.py
+"""Enforce REL-004: the new insight and its innovation are declared as built (F.44).
+
+The declaration fixes what the deck may claim: a within-hour Spearman correlation, framed as
+descriptive and never causal, with a 95% day-block bootstrap interval, reproduced from its saved
+query and batch_id; and one extension, the next-day imbalance risk, adding exactly one gold
+table. A change that loosens any of these is refused before merge.
+"""
+
+import tomllib
+from pathlib import Path
+from typing import ClassVar, Literal
+
+from pydantic import Field
+
+from command_outcome import announce
+from contract_base import Contract, from_document
+from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
+
+ROOT = Path(__file__).resolve().parent.parent
+SUBJECT = "new_insight"
+POLICY = ROOT / "policies" / "runs" / "new_insight"
+ENTRYPOINT = "data.runs.new_insight.deny"
+DECLARATION = "contracts/new-insight.toml"
+COMMAND = "new-insight:gate"
+
+
+class NewInsight(Contract):
+    """The committed declaration of the insight, its interval and its one extension."""
+
+    CONTRACT_ID: ClassVar[str] = "new-insight/v1"
+    contract: Literal["new-insight/v1"]
+    statistic: str = Field(min_length=1)
+    framing: str = Field(min_length=1)
+    interval: str = Field(min_length=1)
+    reproduced_by: tuple[str, ...]
+    extension: str = Field(min_length=1)
+    new_gold_tables: int
+
+
+def observe(root: Path = ROOT) -> NewInsight:
+    """Read the declaration, validated at the boundary."""
+    return from_document(
+        NewInsight,
+        tomllib.loads((root / DECLARATION).read_text(encoding="utf-8")),
+    )
+
+
+def judge(observed: NewInsight) -> tuple[Decision, str]:
+    """Ask the policy, which alone decides."""
+    found = evaluate(observed, SUBJECT, POLICY, ENTRYPOINT)
+    return decide(found), reasons(found)
+
+
+def _unjudged(reason: str) -> int:
+    rejected = schema_verdict(SUBJECT, NewInsight, reason)
+    decision = decide(rejected)
+    return enforce(announce(COMMAND, decision, "insight_invalid", reasons(rejected), {}))
+
+
+def main(*, root: Path = ROOT) -> int:
+    """Judge the committed insight declaration, refusing what cannot be read."""
+    try:
+        observed = observe(root)
+    except (OSError, ValueError) as failure:
+        return _unjudged(f"{DECLARATION} cannot be validated: {failure}")
+    decision, why = judge(observed)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "insight_refused")
+        return enforce(announce(COMMAND, decision, code, why, {}))
+    message = "the insight is a descriptive within-hour Spearman with one gold extension"
+    return enforce(announce(COMMAND, decision, "insight_kept", message, {}))
+
+
+if __name__ == "__main__":
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

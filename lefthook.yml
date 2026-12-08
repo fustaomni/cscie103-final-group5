@@ -57,6 +57,10 @@ pre-commit:
     # catching is a commit touching something else while a manifest is already gone or edited.
     - name: course files
       run: mise run check:course-files
+    # NO PERSON NAMED, EVERY COMMIT, NO GLOB (D.539): an owner or backup that is not a declared role
+    # can arrive in any contract or plan title, whatever else the commit touches.
+    - name: roles
+      run: mise run check:roles
     # EVERY CONTRACT GOVERNED, EVERY COMMIT, NO GLOB (D.611): a contract edited after its approval
     # returns to draft whatever else the commit touches.
     - name: contract registry
@@ -83,6 +87,10 @@ pre-push:
     - name: fast-forward only
       run: mise run hook:fast-forward
       use_stdin: true
+    # ONLY THE CURRENT HISTORY LEAVES THIS MACHINE (D.635): a checkout whose HEAD does not descend
+    # from contracts/lineage.toml's epoch was cut before the rewrite, and is refused here.
+    - name: lineage epoch
+      run: mise run hook:lineage
     # A CLEAN PASS FOR THIS TREE IS REUSED (D.519); any other tree runs the offline gate.
     - name: gate (offline)
       run: mise run hook:gate

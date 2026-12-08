@@ -1,0 +1,23 @@
+# contracts/mutations/d676.toml
+# D.676: a diverged branch is carried beside the fresh one only when asked, never over it.
+
+[[mutants]]
+id = "flag-ignored-by-policy"
+file = "policies/runs/clone_port/clone_port.rego"
+before = "\tnot porting.carry_diverged"
+after = "\ttrue"
+killers = ["tests/test_clone_port.py::test_a_diverged_branch_is_carried_beside_the_fresh_one_when_asked"]
+
+[[mutants]]
+id = "carried-over-the-fresh-branch"
+file = "scripts/clone_port.py"
+before = '    return Carried(**(item.model_dump() | {"branch": f"{item.branch}-carried"}))'
+after = '    return item'
+killers = ["tests/test_clone_port.py::test_a_diverged_branch_is_carried_beside_the_fresh_one_when_asked"]
+
+[[mutants]]
+id = "always-asked"
+file = "scripts/clone_port.py"
+before = '    observed = observe(args.checkout, args.fresh, carry_diverged=args.carry_diverged)'
+after = '    observed = observe(args.checkout, args.fresh, carry_diverged=True)'
+killers = ["tests/test_clone_port.py::test_a_diverged_branch_is_still_refused_without_the_flag"]

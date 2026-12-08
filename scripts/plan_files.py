@@ -29,13 +29,17 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = Path("context")
 
 
+def read_plan(root: Path = ROOT) -> ProjectPlan:
+    """The plan alone, parsed into project-plan/v1: the one reading of it (F.152)."""
+    text = (root / CONTEXT / "plan.toml").read_text(encoding="utf-8")
+    return from_document(ProjectPlan, tomllib.loads(text))
+
+
 def load(root: Path = ROOT) -> tuple[ProjectPlan, PlanTrace, IdLedger]:
     """The three files, each parsed straight into its own contract."""
     context = root / CONTEXT
     return (
-        from_document(
-            ProjectPlan, tomllib.loads((context / "plan.toml").read_text(encoding="utf-8"))
-        ),
+        read_plan(root),
         from_document(
             PlanTrace, tomllib.loads((context / "plan-trace.toml").read_text(encoding="utf-8"))
         ),
@@ -88,7 +92,7 @@ def commit_subject(ref: str, root: Path = ROOT) -> str | None:
     THE HISTORY IS QUOTED, NEVER AUTHORED: a backfilled source is checked
     against the commit it cites, so a paraphrase cannot pass for a quotation.
     """
-    shown = git("show", "-s", "--format=%s", f"{ref}^{{commit}}", cwd=root)
+    shown = git("show", "-s", "--format=%s", "--end-of-options", f"{ref}^{{commit}}", cwd=root)
     return shown.stdout.rstrip("\n") if shown.returncode == 0 else None
 
 
@@ -126,4 +130,6 @@ def main(root: Path = ROOT) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

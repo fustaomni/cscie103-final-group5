@@ -19,6 +19,6 @@ killers = ["tests/test_worktree_remove.py::test_an_absent_worktree_whose_branch_
 [[mutants]]
 id = "branch-forced"
 file = "scripts/worktree.py"
-before = '    result = git_run("branch", "-d", branch, cwd=ROOT)'
-after = '    result = git_run("branch", "-D", branch, cwd=ROOT)'
+before = '    result = git_run("branch", "-d", "--end-of-options", branch, cwd=ROOT)'
+after = '    result = git_run("branch", "-D", "--end-of-options", branch, cwd=ROOT)'
 killers = ["tests/test_worktree_remove.py::test_an_unmerged_branch_is_never_forced"]

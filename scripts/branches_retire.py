@@ -89,7 +89,15 @@ class GitRetirer:
         self.root = root
 
     def tag(self, name: str, tip: str, message: str) -> bool:
-        tagged = git("tag", "--annotate", name, tip, "--message", message, cwd=self.root)
+        tagged = git(
+            "tag",
+            "--annotate",
+            f"--message={message}",
+            "--end-of-options",
+            name,
+            tip,
+            cwd=self.root,
+        )
         return tagged.returncode == 0
 
     def push_tag(self, name: str) -> bool:
@@ -97,24 +105,33 @@ class GitRetirer:
 
     def delete_local(self, branch: str) -> bool:
         # -D ONLY HERE, AND ONLY ONCE THE ARCHIVE TAG HOLDS THE TIP: nothing is lost by name.
-        return git("branch", "-D", branch, cwd=self.root).returncode == 0
+        return git("branch", "-D", "--end-of-options", branch, cwd=self.root).returncode == 0
 
     def delete_remote(self, branch: str, expected: str) -> bool:
         # A LEASE ON THE TIP THAT WAS SEEN (D.424): the server deletes the ref only while it still
         # names that commit, so a push made since by another session is never lost.
         lease = f"--force-with-lease=refs/heads/{branch}:{expected}"
-        return git("push", lease, REMOTE, "--delete", branch, cwd=self.root).returncode == 0
+        deleted = git("push", lease, REMOTE, "--delete", f"refs/heads/{branch}", cwd=self.root)
+        return deleted.returncode == 0
 
 
 def _rev(ref: str) -> str | None:
     """The commit a ref names, or None when it does not exist."""
-    result = git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", cwd=ROOT)
+    result = git(
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        "--end-of-options",
+        f"{ref}^{{commit}}",
+        cwd=ROOT,
+    )
     return result.stdout.strip() if result.returncode == 0 else None
 
 
 def _contains(tip: str, other: str, *, root: Path = ROOT) -> bool:
     """Whether tip's history holds other, as git merge-base --is-ancestor answers (D.424)."""
-    return git("merge-base", "--is-ancestor", other, tip, cwd=root).returncode == 0
+    found = git("merge-base", "--is-ancestor", "--end-of-options", other, tip, cwd=root)
+    return found.returncode == 0
 
 
 def observe_repository(branch: str, step: str) -> Observed:
@@ -229,4 +246,6 @@ def main(
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

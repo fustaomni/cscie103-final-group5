@@ -1,0 +1,16 @@
+# contracts/mutations/d547.toml
+# D.547: a claim is held, never merged. Each mutant reopens one way a claim was pruned.
+
+[[mutants]]
+id = "claim-at-tip-pruned"
+file = "scripts/branches_prune.py"
+before = "        and not branch.at_integration_tip"
+after = "        and True"
+killers = ["tests/test_branches_prune.py::test_a_branch_at_develops_tip_is_not_proposed"]
+
+[[mutants]]
+id = "held-remote-pruned"
+file = "scripts/branches_prune.py"
+before = "        and branch.name not in held"
+after = "        and True"
+killers = ["tests/test_branches_prune.py::test_a_remote_branch_a_worktree_holds_is_not_proposed"]

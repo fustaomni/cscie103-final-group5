@@ -312,6 +312,21 @@ title = "The subject is exactly this repository's environment"
 severity = "error"
 
 [[problems]]
+code = "ERR_END_OF_OPTIONS_INPUT_MISSING"
+title = "The git calls must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_END_OF_OPTIONS_NOTHING_SCANNED"
+title = "Something must have been scanned"
+severity = "error"
+
+[[problems]]
+code = "ERR_END_OF_OPTIONS_MISSING"
+title = "A caller's value reaches git only after its options end"
+severity = "error"
+
+[[problems]]
 code = "ERR_GIT_SPAWNS_INPUT_MISSING"
 title = "The git spawns must be observed"
 severity = "error"
@@ -1315,6 +1330,21 @@ severity = "error"
 [[problems]]
 code = "ERR_SOURCE_APPLY_TOML_UNPARSEABLE"
 title = "Every TOML file the spec leaves behind parses"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_PATH_SYMLINK"
+title = "No path passes through a symlink"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_PRE_IMAGE_CHANGED"
+title = "A file is written only while it holds the bytes read before deciding"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_WRITE_FAILED"
+title = "A write that fails part way leaves every file as it was"
 severity = "error"
 
 [[problems]]
@@ -2440,6 +2470,11 @@ title = "The settings observation is supplied, never assumed"
 severity = "error"
 
 [[problems]]
+code = "ERR_REPO_CHECK_PRODUCTION_REFS"
+title = "Production deploys from main alone"
+severity = "error"
+
+[[problems]]
 code = "ERR_REPO_CHECK_SETTING_DIFFERS"
 title = "Every merge setting GitHub shows is the declared value"
 severity = "error"
@@ -3080,6 +3115,131 @@ title = "The gate workflow declares a workflow_dispatch trigger"
 severity = "error"
 
 [[problems]]
+code = "ERR_DEPLOY_DISPATCH_INPUT_MISSING"
+title = "The deploy request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_DISPATCH_UNOBSERVED"
+title = "Every state a deploy depends on was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_DISPATCH_NOT_DISPATCHABLE"
+title = "The deploy workflow declares a workflow_dispatch trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_DISPATCH_GATE_NOT_PASSED"
+title = "The quality gate passed on the head being deployed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_INPUT_MISSING"
+title = "The evidence request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_UNOBSERVED"
+title = "The run to record was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_NOT_TERMINAL"
+title = "A recorded run has reached a terminal life-cycle state"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_RECORD_OTHER_JOB"
+title = "A recorded run is a run of the prod daily job"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_INPUT_MISSING"
+title = "The compose request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_UNDECLARED"
+title = "The record is declared in contracts/evidence-queries.toml"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_UNRECORDED"
+title = "Every run the record is composed from was recorded"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_RUN_COUNT"
+title = "The record is composed from the runs it declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_COMMIT"
+title = "The deployed commit is a full sha"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_CHECKS"
+title = "The declared checks are the skeleton's components"
+severity = "error"
+
+[[problems]]
+code = "ERR_EVIDENCE_COMPOSE_ARGUMENTS"
+title = "Every argument the record needs is given"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_INPUT_MISSING"
+title = "The rollback request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_UNOBSERVED"
+title = "Every state a rollback depends on was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_NOT_RELEASE_TAG"
+title = "A rollback redeploys a release tag"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_NOT_ON_MAIN"
+title = "The release tag's commit is on main"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_NOT_DISPATCHABLE"
+title = "The rollback workflow declares a workflow_dispatch trigger"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEPLOY_ROLLBACK_GATE_NOT_PASSED"
+title = "The quality gate passed on the release being redeployed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_INPUT_MISSING"
+title = "The repair request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_UNOBSERVED"
+title = "The run to repair was read"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_NOT_FAILED"
+title = "A repaired run has ended failed"
+severity = "error"
+
+[[problems]]
+code = "ERR_BUNDLE_REPAIR_OTHER_JOB"
+title = "A repaired run is a run of the prod daily job"
+severity = "error"
+
+[[problems]]
 code = "ERR_TEST_WEAKENED_UNDECLARED"
 title = "A weakened test is declared in contracts/test-exceptions.toml"
 severity = "error"
@@ -3185,9 +3345,50 @@ title = "No batch shows COMPLETE before its writes finish"
 severity = "error"
 
 [[problems]]
+code = "ERR_ROLES_INPUT_MISSING"
+title = "The roles observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLE_CLAUSE_UNDECLARED"
+title = "A plan title's owner and backup clauses name declared roles"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLE_OWNER_UNDECLARED"
+title = "A contract's owner and backup are declared roles"
+severity = "error"
+
+[[problems]]
+code = "ERR_TOOLCHAIN_UNOBSERVED"
+title = "The toolchain is observed, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TOOL_OUTSIDE_STORE"
+title = "Every tool resolves inside the Nix store"
+severity = "error"
+
+[[problems]]
+code = "ERR_TOOL_NOT_IN_DEVSHELL"
+title = "The devShell provides every declared tool"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEVSHELL_UNDECLARED"
+title = "The declaration names every devShell package"
+severity = "error"
+
+[[problems]]
+code = "ERR_TOOL_BELOW_MINIMUM"
+title = "Every tool meets its declared minimum"
+severity = "error"
+
+[[problems]]
 code = "ERR_RETRY_RECOVERY_COMPARES"
 title = "A retry compares checksums and the bronze count"
 severity = "error"
+retired = true
 
 [[problems]]
 code = "ERR_SOURCE_LIFECYCLE_STATES"
@@ -3468,6 +3669,7 @@ severity = "error"
 code = "ERR_TRAILER_COAUTHOR"
 title = "A co-author is a declared collaborator"
 severity = "error"
+retired = true
 
 [[problems]]
 code = "ERR_TRAILER_LINK"
@@ -3475,8 +3677,75 @@ title = "No trailer carries a link"
 severity = "error"
 
 [[problems]]
+code = "ERR_WORKTREE_CLAIM_INPUT_MISSING"
+title = "The claim refusal must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_CLAIM_UNEXPLAINED"
+title = "A refused claim must say why"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_CLAIM_REFUSED"
+title = "A refused claim names every failed hook job"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_UNOBSERVED"
+retired = true
+title = "The history is observed and rewritten by git, never guessed"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_INPUT_MISSING"
+title = "The scrub must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_LINE_REMAINS"
+title = "No refused line remains"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_TREE_CHANGED"
+title = "Every ref keeps its tree"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_UNEXPECTED"
+title = "Only the expected commits are rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_SIGNATURE_LOST"
+title = "Only rewritten commits lose a signature"
+retired = true
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_SIGNATURE_UNRESTORED"
+title = "No commit signed before the rewrite is unsigned after it"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_UNCOVERED"
+title = "Origin holds no ref the mirror lacks"
+severity = "error"
+
+[[problems]]
 code = "ERR_TRAILER_UNDECLARED"
 title = "Every trailer key is declared"
+severity = "error"
+
+[[problems]]
+code = "ERR_GATE_COMMAND_NAMES_INPUT_MISSING"
+title = "The observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_GATE_COMMAND_UNDECLARED"
+title = "Every envelope command is a task mise.toml declares"
 severity = "error"
 
 [[problems]]
@@ -3712,6 +3981,11 @@ severity = "error"
 [[problems]]
 code = "ERR_ENV_PATH_HARDCODED"
 title = "A resource reaches a workspace or volume path only through a variable"
+severity = "error"
+
+[[problems]]
+code = "ERR_ENV_SCHEMA_FOREIGN"
+title = "No target deploys the bundle's schema into a schema the bundle did not create"
 severity = "error"
 
 [[problems]]
@@ -3970,6 +4244,196 @@ title = "Validation runs inside the task's 60 min timeout"
 severity = "error"
 
 [[problems]]
+code = "ERR_REPORT_SNAPSHOT_COUNT"
+title = "A snapshot holds exactly one publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_HOLDS"
+title = "The report holds only the latest committed batch"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_TIME"
+title = "The integration gate closes at 19:00"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_ZONE"
+title = "The integration gate is kept in America/New_York time"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_ARTIFACTS"
+title = "Every required artifact is named before the gate"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_RECORD"
+title = "Each run record stores its commit, model version and query hashes"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_CUTOFF"
+title = "Every artifact predates the run that uses it"
+severity = "error"
+
+[[problems]]
+code = "ERR_INTEGRATION_DEADLINE_LATE"
+title = "An artifact that arrives late is first used by the next run"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_MODEL_VERSION"
+title = "A NULL origin_model_version marks only a NO_FORECAST row"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_PUBLICATION"
+title = "Each snapshot's publication_id equals its batch_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_STATISTIC"
+title = "The insight is a within-hour Spearman correlation"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_FRAMING"
+title = "The insight is framed as descriptive, never causal"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_INTERVAL"
+title = "Its interval is a 95% day-block bootstrap"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_REPRODUCED"
+title = "The insight is reproduced from its saved query and batch_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_EXTENSION"
+title = "The extension is the next-day imbalance risk"
+severity = "error"
+
+[[problems]]
+code = "ERR_NEW_INSIGHT_GOLD_TABLES"
+title = "The extension adds exactly one gold table"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_SECURITY"
+title = "The snapshot's security state is recorded apart from it"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_STAGER"
+title = "Only the job identity writes report_staging"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_BINDING"
+title = "Each attempt is bound to its manifest, fingerprints and security hash"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_VERDICT"
+title = "The verdict row holds all eight checks"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_PUBLISH"
+title = "Only an all-true verdict is published"
+severity = "error"
+
+[[problems]]
+code = "ERR_STAGING_VALIDATION_OTHERWISE"
+title = "Any false check rejects the attempt"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_TIME_ZONE"
+title = "The session time zone is UTC"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPORT_SNAPSHOT_VERIFIED"
+title = "The snapshot is verified before it is committed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_STATUSES"
+title = "Every row carries one of the three statuses"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_ERROR"
+title = "The error is computed only on MATCHED rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_DUPLICATES"
+title = "No grain key repeats in report_published"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_PREDICTIONS"
+title = "Every prediction is kept, pending its actual"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_ACTUALS"
+title = "Every actual is kept, with or without a forecast"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_TOTALS"
+title = "Energy totals equal the fact totals"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROW_STATUSES_READERS"
+title = "The statuses are checked as both regional test users"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_CHARTS"
+title = "The dashboard has exactly the six named charts"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_COLUMNS"
+title = "Every dataset names its columns explicitly"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_FORECASTS"
+title = "Forecasts come only from the daily scoring task"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_PARAMETERS"
+title = "Date and county are dataset parameters"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_QUERIES"
+title = "Every dataset is a saved SQL query"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_READS"
+title = "Every dataset reads only report_published"
+severity = "error"
+
+[[problems]]
+code = "ERR_DASHBOARD_DATASETS_SHOWS"
+title = "Every dataset shows batch_id and model_version"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_ADMISSION"
 title = "Admission is per source, never one global cutoff"
 severity = "error"
@@ -3985,8 +4449,408 @@ title = "Corrections to old dates still land in gold"
 severity = "error"
 
 [[problems]]
+code = "ERR_RESULT_EQUIVALENCE_PROOF"
+title = "Equality is proven by EXCEPT ALL in both directions"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_COLUMNS"
+title = "The proof compares key, values, status and lineage"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_METADATA"
+title = "Metadata is checked apart from the business columns"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_FINGERPRINT"
+title = "The fingerprint is a diagnostic, never the proof"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_NULLS"
+title = "The fingerprint keeps nulls"
+severity = "error"
+
+[[problems]]
+code = "ERR_RESULT_EQUIVALENCE_ZONE"
+title = "The fingerprint reads time in UTC"
+severity = "error"
+
+[[problems]]
 code = "ERR_AVAILABILITY_CUTOFFS_DECLARED"
 title = "Each batch manifest declares feature_cutoff_block and reporting_cutoff_block"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_COMMIT"
+title = "The report is published in one atomic Delta commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_RECHECK"
+title = "A re-check just before the commit finds every bound input unchanged"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_PRIMARY"
+title = "The primary publish is CREATE OR REPLACE TABLE AS SELECT"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_FALLBACK"
+title = "The fallback is a MERGE on the grain key"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_FORBIDDEN"
+title = "A publish never drops then creates, and never removes the filter"
+severity = "error"
+
+[[problems]]
+code = "ERR_ATOMIC_PUBLISH_RETRY"
+title = "A retry of the same publication is a no-op"
+severity = "error"
+
+[[problems]]
+code = "ERR_OBLIGATION_PLAN_EMPTY"
+title = "The load-bearing order holds obligations to plan"
+severity = "error"
+
+[[problems]]
+code = "ERR_OBLIGATION_PLAN_UNPLANNED"
+title = "Every obligation is named by a plan step"
+severity = "error"
+
+[[problems]]
+code = "ERR_OBLIGATION_PLAN_ABSENT"
+title = "Every mapped step is a step the plan holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_OBLIGATION_PLAN_MISLABELED"
+title = "A mapped step whose title names an obligation names this one"
+severity = "error"
+
+[[problems]]
+code = "ERR_OBLIGATION_PLAN_STRAY"
+title = "The mapping names only obligations the order holds"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_EMPTY"
+title = "The load-bearing order holds obligations to count"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_UNPLANNED"
+title = "Every obligation is named by a plan step"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_UNDECIDED"
+title = "plan:status decided every mapped step"
+severity = "error"
+
+[[problems]]
+code = "ERR_LOAD_BEARING_TALLY_MISCOUNTED"
+title = "The tally is the count the policy makes"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_MERGED"
+title = "The four batch IDs are kept apart and never merged"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_HELD"
+title = "While a batch is held nothing is served"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_QUERYABLE"
+title = "Under a security hold nothing is currently queryable"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_CURRENCY"
+title = "Viewer currency is judged against the currently queryable batch"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_UNAVAILABLE"
+title = "No queryable batch shows UNAVAILABLE, never current or verified"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_HOLD"
+title = "Any security hold fails security acceptance whatever a cache shows"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_EVIDENCE"
+title = "Viewer evidence is the schedule run history and the session publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_VIEWER_IDS_ROLLBACK"
+title = "A rollback is a new publication with its own verification"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_FOLDED"
+title = "Daily refresh and recovery are two verdicts, never folded"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_ON_TIME"
+title = "On time means both viewers are fresh by the 11:30 PM refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_CATCH_UP"
+title = "A late viewer is recovered only by a successful 06:30 catch-up"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_ATTEMPT"
+title = "A schedule is only an attempt, never evidence of a refresh"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_REWRITTEN"
+title = "published_at and the deadlines are never rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_REFRESH_VERDICT_ACCEPTANCE"
+title = "The BI item passes only with data, security and refresh on three unattended runs"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_ALLOWLIST"
+title = "The exporter writes only the allowlisted fields"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_OTHER_FIELDS"
+title = "Every field outside the allowlist is dropped"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_RAW_PROBE"
+title = "Raw probe rows and per-county counts stay at the restricted level"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_COUNTY"
+title = "No county identifier or value reaches the shared level"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_LEVELS"
+title = "Evidence has two levels, shared and restricted"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_LOCATION"
+title = "The shared level lives in repo docs/evidence/ with no login"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_SHARED"
+title = "The shared level holds only allowlisted rows and salted commitments"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_RESTRICTED"
+title = "Each user's per-county result sits in a Volume readable only by that user's group"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_COUNTY"
+title = "No per-county value enters the repo"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_EXPORT"
+title = "Each export lists generated_by, executed_as, classification and readers, reviewed"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_TRACE"
+title = "A teammate who did not write the evaluator traces it from the shared level alone"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_HOLD"
+title = "The security-hold trace shows PUBLISHED and SECURITY_HOLD, never VERIFIED"
+severity = "error"
+
+[[problems]]
+code = "ERR_GRADER_HANDOFF_OUTCOME"
+title = "A batch outcome is six separate fields, never one SUCCESS"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_COMMITMENT"
+title = "Each result is shared as a salted SHA-256 commitment"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_RECOMPUTE"
+title = "An authorized reviewer recomputes the commitment from its statement_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_SHARED_EVIDENCE_SCHEMA"
+title = "The shared file's schema differs from the allowlist by nothing"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_CAPTURE"
+title = "Each security query runs through the Statement Execution API as the test user"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_RECORD"
+title = "The canonical record is written at once to the restricted Volume"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_FIELDS"
+title = "The record names the statement, executor, warehouse, publication, policy and rows"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_ROWS"
+title = "Result rows are in a fixed order and typed JSON, each carrying its publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_HASH"
+title = "The commitment is SHA-256 of the salt and the canonical record"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_SHARED"
+title = "The shared level holds only the commitment"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_REVIEW"
+title = "The reviewer recomputes the commitment and matches the statement in query history"
+severity = "error"
+
+[[problems]]
+code = "ERR_QUERY_COMMITMENT_SUPPLIED"
+title = "An arbitrary supplied hash is never accepted"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_AUTHORITY"
+title = "The ledger holds at most one authoritative row per publication_id"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_FIRST_STATE"
+title = "The publish task writes PUBLISHED and NOT_PROBED right after the commit"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_MISSING_ROW"
+title = "The next run inserts a ledger row a crash left missing"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_UNPROBED"
+title = "A NOT_PROBED batch is probed before any new work"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_REPUBLISH"
+title = "A published batch is never published again"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_PROBE"
+title = "A failed probe leaves the batch PUBLISHED on SECURITY_HOLD"
+severity = "error"
+
+[[problems]]
+code = "ERR_PUBLISH_LEDGER_REFRESH"
+title = "A failed refresh leaves the batch PUBLISHED and REFRESH_INCOMPLETE"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_TIMING"
+title = "The probe runs right after the publish commit, before reconcile_run"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_PRINCIPAL"
+title = "Each region's probe runs as its own service principal"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_QUERY"
+title = "Both probes run the same publication_id, county, COUNT(*) query"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_ISOLATION"
+title = "The Harju probe sees only Harju and the other probe only the rest"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_COUNTS"
+title = "Each probe's counts equal the staged counts for its group"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_FAILURE"
+title = "A failed probe revokes SELECT from both groups and records SECURITY_HOLD"
+severity = "error"
+
+[[problems]]
+code = "ERR_PROBE_IDENTITY_MANUAL"
+title = "A pending manual check is never reported verified"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_ENTRY"
+title = "A failed probe revokes SELECT and records its reason and window"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_REMEDIATION"
+title = "Remediation is a pull request whose seven cases pass on prosumers_ci"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_REVERIFY"
+title = "Re-verification re-grants SELECT to the two probe principals only"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_FAILED_REVERIFY"
+title = "A failed re-verification revokes again and keeps the schedule paused"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_RESTORE"
+title = "Access is restored only by the bundle's grants and both users' rerun"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_REPLACEMENT"
+title = "A successful replacement job alone never restores access"
+severity = "error"
+
+[[problems]]
+code = "ERR_SECURITY_HOLD_TRANSITIONS"
+title = "Every transition is logged with its reason, operator and evidence"
 severity = "error"
 
 [[problems]]
@@ -4457,4 +5321,94 @@ severity = "error"
 [[problems]]
 code = "ERR_DAILY_COMPLETENESS_STATUSES"
 title = "A day is PROVISIONAL, COMPLETE, CORRECTED or FAILED"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_INPUT_MISSING"
+title = "The worktree request must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_PRINCIPAL_MISSING"
+title = "A worktree request names who asked"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_SLUG"
+title = "A worktree slug is lowercase kebab-case"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_UNPLANNED"
+title = "A worktree serves a planned step"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_REMAP_INPUT_MISSING"
+title = "The commit map must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_REMAP_UNMATCHED"
+title = "Every citation has a rewrite"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_REMAP_AMBIGUOUS"
+title = "A citation has exactly one rewrite"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_PROGRAM_UNPINNED"
+title = "A program is given as an absolute path"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_RATCHET_EXCEEDED"
+title = "No script gains a direct subprocess call"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_RATCHET_INPUT_MISSING"
+title = "The subprocess inventory must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_RATCHET_NOTHING_SCANNED"
+title = "The ratchet examined at least one script"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_REQUEST_INPUT_MISSING"
+title = "The exec request must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPOSITORY_IDENTITY_INPUT_MISSING"
+title = "The repository identity must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPOSITORY_IDENTITY_MISMATCH"
+title = "Origin is the declared repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPOSITORY_IDENTITY_UNOBSERVED"
+title = "The checkout has an origin"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_REINTRODUCED"
+title = "History a merge brings in carries no refused trailer"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_LINK_ALLOWED"
+title = "Every branch refuses a commit whose trailer value opens with a link"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_DONE"
+title = "A worktree serves a step not yet done"
 severity = "error"

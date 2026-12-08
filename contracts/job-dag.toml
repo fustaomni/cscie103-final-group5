@@ -14,24 +14,24 @@ writes = ["bronze"]
 task = "ingest_silver"
 upstream = ["admit_files"]
 reads = ["bronze"]
-writes = ["silver"]
+writes = ["silver", "quarantine"]
 
 [[tasks]]
 task = "manifest"
 upstream = ["ingest_silver"]
-reads = ["silver"]
+reads = ["bronze", "silver", "quarantine"]
 writes = ["ops_manifest"]
 
 [[tasks]]
 task = "dispositions"
 upstream = ["manifest"]
-reads = ["silver", "ops_manifest"]
+reads = ["silver", "quarantine", "ops_manifest"]
 writes = ["quarantine"]
 
 [[tasks]]
 task = "gold_merge"
 upstream = ["dispositions"]
-reads = ["silver"]
+reads = ["silver", "ops_manifest"]
 writes = ["gold"]
 
 [[tasks]]
@@ -77,7 +77,13 @@ reads = ["report_published", "probe_results"]
 writes = ["reconciliation"]
 
 [[tasks]]
-task = "refresh"
+task = "gold_energy_price"
 upstream = ["reconcile"]
+reads = ["gold"]
+writes = ["gold_energy_price_hourly"]
+
+[[tasks]]
+task = "refresh"
+upstream = ["gold_energy_price"]
 reads = ["report_published"]
 writes = []

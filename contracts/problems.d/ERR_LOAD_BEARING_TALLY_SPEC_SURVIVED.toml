@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LOAD_BEARING_TALLY_SPEC_SURVIVED.toml
+code = "ERR_LOAD_BEARING_TALLY_SPEC_SURVIVED"
+title = "Every mutation spec a pull request changes is run, and its killers kill"
+severity = "error"

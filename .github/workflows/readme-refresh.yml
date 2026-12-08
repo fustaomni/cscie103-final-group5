@@ -1,0 +1,124 @@
+# .github/workflows/readme-refresh.yml
+# README.md SHOWS THE PLAN'S LIVE STATUS (F.117). After every merge to develop this workflow
+# observes the plan there with plan:status, renders README.md from that observation, and when
+# the render changed opens a README-only pull request and dispatches the gate on its head.
+#
+# THE GATE IS DISPATCHED, NOT TRIGGERED (D.712). A pull request opened with GITHUB_TOKEN starts no
+# pull_request run, but a workflow_dispatch is the one event that token may start: ci.yml runs
+# from develop with the head as its input, and its mirror posts the verdict the ruleset requires.
+#
+# NO QUEUE ADMISSION BY GITHUB_TOKEN. A merge group that token creates starts no merge_group run,
+# so its entry would hold the queue's head until the check timeout and stall every other pull
+# request. Nothing here enables auto-merge; pr admits the README pull request like any other.
+#
+# A PUSH THAT ONLY REFRESHED THE README REFRESHES NOTHING. Its merge changes no step's state, so
+# the workflow stops before rendering and a README pull request never begets another.
+name: README refresh
+
+on:
+  push:
+    branches: [develop]
+
+permissions: {}
+
+concurrency:
+  # ONE REFRESH AT A TIME, NEVER CANCELLED: a later merge's refresh renders the later plan.
+  group: readme-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: readme refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write  # pushes the README branch
+      pull-requests: write  # opens the README pull request; plan:status reads merged ones
+      actions: write  # dispatches ci.yml on the README head (D.712)
+    env:
+      UV_NO_SYNC: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: skip a push that only refreshed the README
+        id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          changed="$(git diff --name-only "$BEFORE" "$AFTER" \
+            | grep -v -x -e README.md -e context/plan-observation.json || true)"
+          if [ -n "$changed" ]; then
+            echo "refresh=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "refresh=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: DeterminateSystems/determinate-nix-action@021c8a1bd3570eb21f5c20a054812b0c4d9ca614 # v3.22.3
+        if: steps.scope.outputs.refresh == 'true'
+
+      - name: restore the Nix store
+        if: steps.scope.outputs.refresh == 'true'
+        uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
+          save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+        if: steps.scope.outputs.refresh == 'true'
+
+      - name: enter the Nix devShell
+        if: steps.scope.outputs.refresh == 'true'
+        run: nix develop --command true
+
+      - name: install dependencies
+        if: steps.scope.outputs.refresh == 'true'
+        run: mise run deps:install
+
+      - name: observe the plan on develop
+        if: steps.scope.outputs.refresh == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mise run plan:status
+
+      - name: render README.md from that observation
+        if: steps.scope.outputs.refresh == 'true'
+        run: |
+          latest="$(ls -1 .artifacts/plan-status/*.json | sort | tail -n 1)"
+          cp "$latest" context/plan-observation.json
+          mise run readme:render
+
+      - name: open the README pull request and dispatch its gate
+        if: steps.scope.outputs.refresh == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: feature/readme-plan-status
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README.md already shows the plan's live status"
+            exit 0
+          fi
+          gh auth setup-git
+          git switch --create "$BRANCH"
+          git add README.md context/plan-observation.json
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --message "docs(readme): show the plan's live status" \
+            --message "Plan-Step: F.117"
+          committed="$(git rev-parse HEAD)"
+          open="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')"
+          for number in $open; do
+            gh pr close "$number"
+          done
+          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            git push origin --delete "$BRANCH"
+          fi
+          git push origin "$committed:refs/heads/$BRANCH"
+          gh pr create --base develop --head "$BRANCH" \
+            --title "docs(readme): show the plan's live status" \
+            --body "README.md rendered from plan:status on develop (F.117)."
+          gh workflow run ci.yml --ref develop -f head="$committed"

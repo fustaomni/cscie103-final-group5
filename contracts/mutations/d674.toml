@@ -1,0 +1,16 @@
+# contracts/mutations/d674.toml
+# D.674: an undeclared scope is refused before gh is asked, and a change is confirmed by reading back.
+
+[[mutants]]
+id = "undeclared-rule-blind"
+file = "policies/runs/gh_scope/gh_scope.rego"
+before = "\tnot request.scope in request.declared"
+after = "\tfalse"
+killers = ["tests/test_gh_scope.py::test_an_undeclared_scope_is_refused"]
+
+[[mutants]]
+id = "scopes-not-read-back"
+file = "scripts/gh_scope.py"
+before = '    after = (read or token_scopes)()'
+after = '    after = request.before'
+killers = ["tests/test_gh_scope.py::test_a_granted_scope_is_read_back"]

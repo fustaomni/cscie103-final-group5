@@ -1,0 +1,16 @@
+# contracts/mutations/f171.toml
+# F.171: plan:add and plan:amend refuse a bad spec as data; each handler's removal must bite.
+
+[[mutants]]
+id = "add-invalid-escapes"
+file = "scripts/plan_edit.py"
+before = '        return _report(command, "refused", "spec_invalid", first, {"errors": _errors(error)})'
+after = "        raise error"
+killers = ["tests/test_plan_spec_refusal.py::test_a_spec_with_an_undeclared_field_is_refused_as_data"]
+
+[[mutants]]
+id = "amend-unparseable-escapes"
+file = "scripts/plan_edit.py"
+before = '        return _report(command, "refused", "spec_unparseable", reason, {"path": named[0]})'
+after = "        raise malformed"
+killers = ["tests/test_plan_spec_refusal.py::test_an_unparseable_spec_is_refused_as_data"]

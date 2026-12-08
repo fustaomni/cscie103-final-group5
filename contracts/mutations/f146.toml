@@ -1,0 +1,16 @@
+# contracts/mutations/f146.toml
+# F.146: each mutant lets a held lane's remote branch be proposed; its proof refuses each.
+
+[[mutants]]
+id = "held-remote-proposed"
+file = "scripts/branches_prune.py"
+before = "        and branch.name not in held"
+after = "        and branch.name not in ()"
+killers = ["tests/test_branches_prune.py::test_a_remote_branch_a_worktree_holds_is_never_proposed"]
+
+[[mutants]]
+id = "unheld-taken-for-held"
+file = "scripts/branches_prune.py"
+before = "    held = {branch.name for branch in inventory.local if branch.held_by is not None}"
+after = "    held = {branch.name for branch in inventory.local if branch.held_by is None}"
+killers = ["tests/test_branches_prune.py::test_a_remote_branch_a_worktree_holds_is_never_proposed"]

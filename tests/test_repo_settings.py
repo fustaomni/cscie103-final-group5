@@ -37,8 +37,14 @@ SHOWN = json.dumps(
         "allow_squash_merge": False,
         "allow_rebase_merge": False,
         "delete_branch_on_merge": True,
-        "default_branch": "develop",
+        "default_branch": "main",
     }
+)
+
+
+WORKFLOW = "repos/{owner}/{repo}/actions/permissions/workflow"
+WORKFLOW_SHOWN = json.dumps(
+    {"default_workflow_permissions": "read", "can_approve_pull_request_reviews": True}
 )
 
 
@@ -69,7 +75,7 @@ def test_settings_and_ruleset_are_applied_then_verified(
     """The settings are patched, both declared rulesets put, and the read-back verified (D.302)."""
     _stale(tmp_path)
     calls: list[tuple[str, ...]] = []
-    answer = _gh(_answers({SETTINGS: SHOWN}))
+    answer = _gh(_answers({SETTINGS: SHOWN, WORKFLOW: WORKFLOW_SHOWN}))
 
     def gh(args: Sequence[str]) -> str | None:
         calls.append(tuple(args))
@@ -77,7 +83,8 @@ def test_settings_and_ruleset_are_applied_then_verified(
 
     assert main(root=tmp_path, declared=DECLARED, gh=gh) == 0
     writes = [call for call in calls if "-X" in call]
-    assert [call[call.index("-X") + 1] for call in writes] == ["PATCH", "PUT", "PUT"], writes
+    methods = [call[call.index("-X") + 1] for call in writes]
+    assert methods == ["PATCH", "PUT", "PUT", "PUT"], writes
     assert writes[2][-1].endswith("ruleset-every-branch.json"), writes
     assert str(RULESET) in writes[1], writes
     outcome = json.loads(capsys.readouterr().out)
@@ -90,7 +97,8 @@ def test_a_ruleset_read_back_wrong_is_refused(
 ) -> None:
     """Applied is not verified: a read-back runs.check_ruleset refuses fails the task."""
     _stale(tmp_path)
-    gh = _gh(_answers({SETTINGS: SHOWN, f"{LISTING}/7": _ruleset(strict=False, queue=None)}))
+    shown = {SETTINGS: SHOWN, WORKFLOW: WORKFLOW_SHOWN}
+    gh = _gh(_answers({**shown, f"{LISTING}/7": _ruleset(strict=False, queue=None)}))
     assert main(root=tmp_path, declared=DECLARED, gh=gh) == 2
     outcome = json.loads(capsys.readouterr().out)
     assert outcome["code"] == "settings_refused", outcome
@@ -102,7 +110,7 @@ def test_configure_never_reports_settings_it_did_not_read_back(
 ) -> None:
     """D.345: GitHub showing no settings back is not verified, however the writes went."""
     _stale(tmp_path)
-    gh = _gh(_answers({SETTINGS: "{}"}))
+    gh = _gh(_answers({SETTINGS: "{}", WORKFLOW: WORKFLOW_SHOWN}))
     assert main(root=tmp_path, declared=DECLARED, gh=gh) != 0
     outcome = json.loads(capsys.readouterr().out)
     assert outcome["code"] == "settings_not_visible", outcome
@@ -126,3 +134,24 @@ def test_the_declared_ruleset_queues_by_merge_commit() -> None:
     parameters = queues[0]["parameters"]
     assert parameters["merge_method"] == "MERGE", parameters
     assert parameters["grouping_strategy"] == "ALLGREEN", parameters
+
+
+def test_the_workflow_permissions_are_put_as_declared(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.169: repo:configure PUTs the declared workflow permissions, then reads them back."""
+    _stale(tmp_path)
+    calls: list[tuple[str, ...]] = []
+    answer = _gh(_answers({SETTINGS: SHOWN, WORKFLOW: WORKFLOW_SHOWN}))
+
+    def gh(args: Sequence[str]) -> str | None:
+        calls.append(tuple(args))
+        return answer(args)
+
+    assert main(root=tmp_path, declared=DECLARED, gh=gh) == 0
+    capsys.readouterr()
+    puts = [call for call in calls if WORKFLOW in call and "PUT" in call]
+    assert len(puts) == 1, calls
+    assert "default_workflow_permissions=read" in puts[0], puts
+    approve = puts[0].index("can_approve_pull_request_reviews=true")
+    assert puts[0][approve - 1] == "-F", puts

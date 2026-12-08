@@ -1,0 +1,16 @@
+# contracts/mutations/d600.toml
+# The gateway never refuses the repair of its own toolchain declaration (D.600).
+
+[[mutants]]
+id = "repair-path-closed"
+file = "policies/runs/toolchain/toolchain.rego"
+before = "\tnot repair\n\tsome name in input.toolchain.devshell"
+after = "\tsome name in input.toolchain.devshell"
+killers = ["tests/test_toolchain.py::test_a_source_task_repairs_an_undeclared_devshell_package"]
+
+[[mutants]]
+id = "every-task-a-repair"
+file = "policies/runs/toolchain/toolchain.rego"
+before = "repair if input.toolchain.task in repairs"
+after = "repair := true"
+killers = ["tests/test_toolchain.py::test_every_other_task_still_refuses_an_undeclared_devshell_package"]

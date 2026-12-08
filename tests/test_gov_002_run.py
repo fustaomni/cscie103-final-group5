@@ -81,3 +81,14 @@ def test_every_deploy_first_judges_its_range() -> None:
     assert isinstance(steps, list) and len(steps) == 3, steps
     assert steps[0].endswith('scripts/weakening.py "${usage_target}"'), steps
     assert "scripts/bundle.py deploy" in steps[2], steps
+
+
+def test_a_deploy_whose_range_cannot_be_judged_fails_closed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.129: a declaration the deploy gate cannot read stops it with a reason."""
+    head = {PROOFS: KEPT + ADDED, weakening.EXCEPTIONS: "exceptions = [\n"}
+    broken = _branch(tmp_path / "broken", {PROOFS: KEPT}, head)
+    code, said = _deployed(broken, "dev", capsys)
+    assert code != 0, said
+    assert "cannot be validated" in said, said

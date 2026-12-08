@@ -1,0 +1,6 @@
+# contracts/maintainers.toml
+# D.686: the people who maintain this repository and are not outside collaborators. With
+# contracts/collaborators.toml it is every person the host may list as a contributor or name as
+# a co-author; runs.host_attribution refuses any other. Changed by reviewed pull request.
+contract = "maintainers/v1"
+maintainers = ["ltphongssvn"]

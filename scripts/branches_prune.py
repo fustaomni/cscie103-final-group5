@@ -47,6 +47,8 @@ class RemoteBranch(Contract):
 
     name: str
     is_merged: bool
+    # A JUST-CLAIMED BRANCH (D.547): its tip is develop's own, so it holds no work to merge yet.
+    at_integration_tip: bool = False
 
 
 class Inventory(Contract):
@@ -87,6 +89,22 @@ def _refs(*args: str) -> tuple[str, ...]:
     return tuple(name for name in names if name and name != "HEAD")
 
 
+def _tips(remotes: str) -> dict[str, str]:
+    """Each branch on origin and the commit its tip names, from one for-each-ref (D.547)."""
+    result = git(
+        "for-each-ref", "--format=%(refname) %(objectname)", "--end-of-options", remotes, cwd=ROOT
+    )
+    if result.returncode != 0:
+        raise ToolFailedError(
+            f"git for-each-ref failed: {result.stderr.strip()}",
+            remediation="Run git for-each-ref by hand in this repository.",
+            tool="git",
+        )
+    prefix = f"{remotes}/"
+    pairs = (line.split(" ", 1) for line in result.stdout.splitlines() if " " in line)
+    return {ref.removeprefix(prefix): sha for ref, sha in pairs}
+
+
 def repository_inventory() -> Inventory:
     """The branches as they stand, after pruning refs to branches origin no longer has."""
     fetched = git("fetch", "--prune", REMOTE, cwd=ROOT)
@@ -98,16 +116,25 @@ def repository_inventory() -> Inventory:
         )
     remotes = f"refs/remotes/{REMOTE}"
     merged = set(_refs("--merged", f"{remotes}/{INTEGRATION_BRANCH}", remotes))
-    remote = tuple(RemoteBranch(name=name, is_merged=name in merged) for name in _refs(remotes))
+    tips = _tips(remotes)
+    develop = tips.get(INTEGRATION_BRANCH)
+    remote = tuple(
+        RemoteBranch(
+            name=name,
+            is_merged=name in merged,
+            at_integration_tip=develop is not None and tips.get(name) == develop,
+        )
+        for name in _refs(remotes)
+    )
     return Inventory(local=gather(ROOT).branches, remote=remote)
 
 
 def delete_branch(candidate: Candidate) -> bool:
     """branch -d locally, so git refuses an unmerged branch; push --delete on origin."""
     if candidate.where == "local":
-        result = git("branch", "-d", candidate.name, cwd=ROOT)
+        result = git("branch", "-d", "--end-of-options", candidate.name, cwd=ROOT)
     else:
-        result = git("push", REMOTE, "--delete", candidate.name, cwd=ROOT)
+        result = git("push", REMOTE, "--delete", f"refs/heads/{candidate.name}", cwd=ROOT)
     return result.returncode == 0
 
 
@@ -126,10 +153,17 @@ def propose(inventory: Inventory) -> tuple[Candidate, ...]:
         and not branch.is_protected
         and (branch.position in WITHOUT_REMOTE or branch.upstream == INTEGRATION_UPSTREAM)
     )
+    # A LANE'S REMOTE CLAIM IS IN USE (F.146): while a worktree holds a branch, its origin copy
+    # is the lane's published claim, merged into develop or not, so it is never proposed.
+    held = {branch.name for branch in inventory.local if branch.held_by is not None}
     remote = tuple(
         Candidate(where="remote", name=branch.name, merged=branch.is_merged, held_by=None)
         for branch in inventory.remote
-        if branch.is_merged and branch.name not in PROTECTED_BRANCHES
+        if branch.is_merged
+        and branch.name not in PROTECTED_BRANCHES
+        # A CLAIM, NOT A MERGE (D.547): a tip at develop's own, or a branch a worktree here holds.
+        and not branch.at_integration_tip
+        and branch.name not in held
     )
     # ONE PASS, REMOTE THEN LOCAL (D.227). A local branch tracking a remote proposed here
     # still has a live upstream, so a pass judging it by position alone left it behind.
@@ -186,4 +220,6 @@ def main(
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

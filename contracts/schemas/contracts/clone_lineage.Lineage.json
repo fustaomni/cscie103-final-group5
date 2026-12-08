@@ -1,0 +1,26 @@
+{
+  "ids": [
+    "clone-lineage/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "clone-lineage/v1: the epoch every checkout of the rewritten history descends from.",
+    "properties": {
+      "contract": {
+        "const": "clone-lineage/v1",
+        "default": "clone-lineage/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "epoch": {
+        "title": "Epoch",
+        "type": "string"
+      }
+    },
+    "required": [
+      "epoch"
+    ],
+    "title": "Lineage",
+    "type": "object"
+  }
+}

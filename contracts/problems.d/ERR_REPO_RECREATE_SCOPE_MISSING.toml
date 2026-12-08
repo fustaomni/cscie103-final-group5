@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPO_RECREATE_SCOPE_MISSING.toml
+code = "ERR_REPO_RECREATE_SCOPE_MISSING"
+title = "A recreation would run with a gh token that cannot delete the repository"
+severity = "error"

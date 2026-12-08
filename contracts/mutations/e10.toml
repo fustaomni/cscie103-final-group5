@@ -1,0 +1,9 @@
+# contracts/mutations/e10.toml
+# E.10: the alias moves to a version whose card is unapproved or belongs to another version.
+
+[[mutants]]
+id = "unapproved-card-promotes"
+file = "src/prosumers_pipeline/promotion.py"
+before = "    if card is None or card.version != challenger.version or card.approver is None:"
+after = "    if card is None:"
+killers = ["tests/test_model_card.py::test_champion_moves_only_to_a_version_with_an_approved_card"]

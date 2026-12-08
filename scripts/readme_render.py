@@ -14,6 +14,7 @@ import hashlib
 import importlib
 import sys
 import tomllib
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 from typing import ClassVar, Literal
@@ -21,6 +22,7 @@ from typing import ClassVar, Literal
 from command_outcome import announce
 from contract_base import Contract, Reading, from_document
 from gitenv import git
+from plan_models import PlanObservation
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code, schema_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,6 +30,8 @@ README = "README.md"
 TEAM = "contracts/team.toml"
 TIMELINE = "contracts/timeline.toml"
 DECK = "contracts/deck.toml"
+# F.117: the newest plan:status decision, committed so the README shows the plan's live status.
+OBSERVATION = "context/plan-observation.json"
 RULES = "contracts/readme-rules.toml"
 POINTS = "contracts/enforcement-points.toml"
 SUBJECT = "readme"
@@ -171,6 +175,28 @@ def rules_section(root: Path = ROOT) -> list[str]:
     return lines
 
 
+def observation_from(text: str) -> PlanObservation:
+    """A committed plan:status observation, validated at the boundary."""
+    return PlanObservation.model_validate_json(text)
+
+
+def _observation(root: Path) -> PlanObservation | None:
+    path = root / OBSERVATION
+    return observation_from(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def status_section(observation: PlanObservation | None) -> list[str]:
+    """The plan's live status: plan:status's recorded decision, counted by state (F.117)."""
+    lines = ["## Plan status", ""]
+    if observation is None:
+        return [*lines, f"Not yet observed: {OBSERVATION} is not committed.", ""]
+    counts = Counter(entry.state for entry in observation.status.steps.values())
+    when = observation.observed_at.isoformat()
+    lines += [f"Observed on {observation.ref} at {observation.commit[:12]}, {when}.", ""]
+    lines += [f"- {state}: {count}" for state, count in sorted(counts.items())]
+    return [*lines, ""]
+
+
 def render(root: Path = ROOT) -> str:
     """README.md exactly, rendered from the three contracts."""
     team = _load(Team, root, TEAM)
@@ -200,6 +226,7 @@ def render(root: Path = ROOT) -> str:
         "",
         f"{deck.slides} slides, presented {deck.presented.isoformat()} ({', '.join(deck.steps)}).",
         "",
+        *status_section(_observation(root)),
         *rules_section(root),
     ]
     return "\n".join(lines) + "\n"
@@ -258,4 +285,6 @@ def main(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

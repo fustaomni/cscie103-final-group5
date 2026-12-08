@@ -1,0 +1,16 @@
+# contracts/mutations/d561.toml
+# D.561: history a merge brings in is observed as merged, and refused with only a re-clone line.
+
+[[mutants]]
+id = "merge-never-observed"
+file = "scripts/commit_message.py"
+before = '        merged = sha not in own'
+after = '        merged = False'
+killers = ["tests/test_trailers.py::test_a_merge_bringing_back_a_refused_line_is_refused"]
+
+[[mutants]]
+id = "reason-instead-of-reclone"
+file = "policies/runs/commit_message/commit_message.rego"
+before = '"message": "re-clone the repository",'
+after = '"message": "the merged history is refused",'
+killers = ["tests/test_trailers.py::test_a_merge_bringing_back_a_refused_line_is_refused"]

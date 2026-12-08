@@ -1,12 +1,66 @@
 # contracts/mutations/f117.toml
 # README.md shows collaborators the plan's live status (F.117): the declared default branch is
-# changed, and the proof that verifies it against GitHub kills the mutant.
+# changed, and the proof that verifies it against GitHub kills the mutant. The refresh after every
+# merge to develop is reverted part by part, one mutant at a time, and each is killed.
 
 [[mutants]]
-id = "default-branch-not-develop"
+id = "trigger-moved-off-develop"
+file = ".github/workflows/readme-refresh.yml"
+before = "    branches: [develop]"
+after = "    branches: [main]"
+killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merge_to_develop"]
+
+[[mutants]]
+id = "render-dropped"
+file = ".github/workflows/readme-refresh.yml"
+before = "          mise run readme:render"
+after = "          true"
+killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merge_to_develop"]
+
+[[mutants]]
+id = "enqueued-by-github-token"
+file = ".github/workflows/readme-refresh.yml"
+before = '          gh workflow run ci.yml --ref develop -f head="$committed"'
+after = "          gh pr merge --auto --merge"
+killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merge_to_develop"]
+
+[[mutants]]
+id = "loop-guard-dropped"
+file = ".github/workflows/readme-refresh.yml"
+before = '            echo "refresh=false" >> "$GITHUB_OUTPUT"'
+after = '            echo "refresh=true" >> "$GITHUB_OUTPUT"'
+killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merge_to_develop"]
+
+[[mutants]]
+id = "default-branch-not-main"
 file = "contracts/repository-settings.json"
-before = '"default_branch": "develop"'
-after = '"default_branch": "main"'
+before = '"default_branch": "main"'
+after = '"default_branch": "develop"'
 killers = [
   "tests/test_repo_check.py::test_the_default_branch_is_declared_and_verified",
 ]
+
+# The README loses the plan's status, or stops counting it; a proof refuses each.
+
+[[mutants]]
+id = "status-uncounted"
+file = "scripts/readme_render.py"
+before = '    lines += [f"- {state}: {count}" for state, count in sorted(counts.items())]'
+after = "    lines += []"
+killers = ["tests/test_readme.py::test_the_readme_renders_the_plan_status"]
+
+[[mutants]]
+id = "status-section-unrendered"
+file = "scripts/readme_render.py"
+before = "        *status_section(_observation(root)),"
+after = ""
+killers = ["tests/test_readme.py::test_the_rendered_readme_carries_the_plan_status"]
+
+# The gate stops comparing the committed README with its render; the stale-status proof refuses it.
+
+[[mutants]]
+id = "stale-unseen"
+file = "scripts/readme_render.py"
+before = "    rendered = _digest(render(root))"
+after = "    rendered = committed"
+killers = ["tests/test_readme.py::test_a_readme_whose_plan_status_is_stale_is_refused"]

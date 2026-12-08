@@ -1,0 +1,23 @@
+# contracts/mutations/d643.toml
+# D.643: clone:port carries content only, onto the rewritten base, and refuses an unmapped base.
+
+[[mutants]]
+id = "unmapped-rule-silenced"
+file = "policies/runs/clone_port/clone_port.rego"
+before = "\tcarried.rewritten == null"
+after = "\tfalse"
+killers = ["tests/test_clone_port.py::test_a_base_with_no_rewritten_counterpart_is_refused"]
+
+[[mutants]]
+id = "untracked-dropped"
+file = "scripts/clone_port.py"
+before = '        for args in (("read-tree", "--end-of-options", item.tip), ("add", "-A")):'
+after = '        for args in (("read-tree", "--end-of-options", item.tip), ("add", "-u")):'
+killers = ["tests/test_clone_port.py::test_uncommitted_work_is_carried"]
+
+[[mutants]]
+id = "old-base-used"
+file = "scripts/clone_port.py"
+before = '    failure = add_filled(fresh, target, item.branch, str(item.rewritten), unprovisioned)'
+after = '    failure = add_filled(fresh, target, item.branch, item.base, unprovisioned)'
+killers = ["tests/test_clone_port.py::test_unpushed_work_is_applied_without_its_old_commits"]

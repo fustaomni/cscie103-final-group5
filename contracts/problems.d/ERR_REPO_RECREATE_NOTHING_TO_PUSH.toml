@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPO_RECREATE_NOTHING_TO_PUSH.toml
+code = "ERR_REPO_RECREATE_NOTHING_TO_PUSH"
+title = "The mirror holds a branch or tag to push"
+severity = "error"

@@ -116,7 +116,9 @@ targets:
       # example.invalid is the RFC-reserved TLD, guaranteed never to resolve.
       # This target is never deployed, so nothing is ever sent here.
       owner_email: owner@example.invalid
+      runtime_principal: fixture-runtime-principal
       slack_destination_id: fixture-slack-destination
+      dashboard_id: fixture-dashboard
 
   prod:
     mode: production
@@ -157,11 +159,21 @@ targets:
       # Empty: production mode does not prefix. Names deploy exactly as declared,
       # so prod holds the plain ${var.catalog}.${var.schema}.
       schema_prefix: ''
+      # F.178: the group's prod namespace is its own, the schema prosumers_gh and _gh jobs,
+      # so prod never deploys into a schema or a job a teammate's bundle created.
+      schema: prosumers_gh
+      job_suffix: _gh
 
 # --- Variables -----------------------------------------------------------------
 # Declared once, overridden per target. This is what makes dev/prod promotion a
 # parameter change rather than a second copy of the configuration.
 variables:
+  job_suffix:
+    description: >-
+      Appended to every job name (F.178). Empty by default; prod sets _gh so the group's
+      jobs never share a name with a teammate's jobs in the shared workspace. Presets offer
+      name_prefix only, and production mode refuses it, so the suffix is a variable.
+    default: ''
   catalog:
     description: Unity Catalog catalog. NOT created by this bundle - prerequisite.
     default: cscie103_final_group5
@@ -189,6 +201,12 @@ variables:
       NOT a user identity: owners already hold all privileges, so a self-grant is
       redundant, and UC best practice is to avoid direct grants to users.
     default: cscie103_final_group5_readers
+  runtime_principal:
+    description: >-
+      The service principal the daily pipeline runs as (F.12), named by its application id as
+      Unity Catalog grants require: the only identity that writes the monitored raw volume and
+      the checkpoint volume (F.13). NO DEFAULT: each target supplies its own, a placeholder for
+      fixture capture and the real id via BUNDLE_VAR_runtime_principal when deploying.
   schema_prefix:
     description: >-
       What the CLI prepends in this target. Consumers -- job parameters, notebook
@@ -212,6 +230,11 @@ variables:
       alerts reach beside email (F.3). Jobs reference destinations by id, never by webhook URL.
       NO DEFAULT: each target supplies its own, a placeholder for fixture capture and the real
       id via BUNDLE_VAR_slack_destination_id when deploying.
+  dashboard_id:
+    description: >-
+      The published AI/BI dashboard the daily job's last task refreshes (D.5). A dashboard task
+      needs a dashboard that already exists. NO DEFAULT: each target supplies its own, a
+      placeholder for fixture capture and the real id via BUNDLE_VAR_dashboard_id when deploying.
   environment_version:
     description: >-
       Databricks serverless environment version. AUTHORITATIVE: this value

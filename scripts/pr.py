@@ -73,7 +73,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import (
     ConfigDict,
@@ -948,7 +948,7 @@ def dispatch_queue_gate(number: int, base: str, grace: float = CHECKS_APPEAR_TIM
 
     Where GitHub creates no merge_group run, the queue waits out its check timeout on a commit
     nothing gates. A run on the queue's commit, GitHub's or a dispatch's, is the gate: only when
-    none has appeared within the grace is ci.yml dispatched there, once. True when this
+    none has appeared within the grace is ci.yml dispatched from the base, once. True when this
     dispatched; False when a run was there, or no queue ref appeared to dispatch on.
     """
     prefix = f"gh-readonly-queue/{base}/pr-{number}-"
@@ -966,7 +966,8 @@ def dispatch_queue_gate(number: int, base: str, grace: float = CHECKS_APPEAR_TIM
             now = time.monotonic()
             first_seen = now if first_seen is None else first_seen
             if now - first_seen >= grace:
-                gh("workflow", "run", GATE_WORKFLOW, "--ref", ref)
+                sha = found[-1].target.sha
+                gh("workflow", "run", GATE_WORKFLOW, "--ref", base, "-f", f"head={sha}")
                 print(f"no run on {ref}: dispatched the gate there")
                 return True
         time.sleep(poll_delay())
@@ -979,6 +980,7 @@ class _Head(Reading):
 
     branch: str = Field(alias="headRefName")
     sha: str = Field(alias="headRefOid")
+    base: str = Field(alias="baseRefName")
 
 
 def dispatch_head_gate(number: int | None = None, grace: float = CHECKS_APPEAR_TIMEOUT) -> bool:
@@ -987,12 +989,12 @@ def dispatch_head_gate(number: int | None = None, grace: float = CHECKS_APPEAR_T
     An app's check can register first and end the wait for checks to appear while the required
     quality gate never started. A dispatched run's own checks never count for a pull request, so
     the dispatched gate posts its verdict as the quality gate commit status instead (F.4). When
-    no ci.yml run exists on the head commit after the grace, ci.yml is dispatched on the head
-    branch, once, and that is reported.
+    no ci.yml run exists on the head commit after the grace, the base's ci.yml is dispatched for
+    it, once (D.712), and that is reported.
     """
     named = () if number is None else (str(number),)
     head = _Head.model_validate_json(
-        gh_read("pr", "view", *named, "--json", "headRefName,headRefOid")
+        gh_read("pr", "view", *named, "--json", "headRefName,headRefOid,baseRefName")
     )
     runs_path = (
         f"repos/{{owner}}/{{repo}}/actions/workflows/{GATE_WORKFLOW}/runs?head_sha={head.sha}"
@@ -1000,8 +1002,8 @@ def dispatch_head_gate(number: int | None = None, grace: float = CHECKS_APPEAR_T
     deadline = time.monotonic() + grace
     while not _Runs.model_validate_json(gh_read("api", runs_path)).total_count:
         if time.monotonic() >= deadline:
-            gh("workflow", "run", GATE_WORKFLOW, "--ref", head.branch)
-            print(f"no gate run on {head.sha[:12]}: dispatched the gate on {head.branch}")
+            gh("workflow", "run", GATE_WORKFLOW, "--ref", head.base, "-f", f"head={head.sha}")
+            print(f"no gate run on {head.sha[:12]}: dispatched it from {head.base}")
             return True
         time.sleep(poll_delay())
     return False
@@ -1014,9 +1016,12 @@ def merge_when_green(number: int | None = None) -> MergeResult | None:
     there with HTTP 405, and the outcome observed is the merge commit the queue lands.
     """
     if not wait_for_checks_to_register(time.monotonic() + CHECKS_APPEAR_TIMEOUT, *_named(number)):
-        raise SystemExit(f"no checks registered within {CHECKS_APPEAR_TIMEOUT}s")
-    # AN APP'S CHECK IS NOT THE GATE (F.111): a head with no gate run gets one dispatched.
-    dispatch_head_gate(number)
+        # A DROPPED EVENT REGISTERS NOTHING (F.123): a head with no check at all is the one most
+        # in need of the gate, so it is dispatched there at once rather than given up on.
+        dispatch_head_gate(number, grace=0.0)
+    else:
+        # AN APP'S CHECK IS NOT THE GATE (F.111): a head with no gate run gets one dispatched.
+        dispatch_head_gate(number)
 
     observed = wait_for_checks(time.monotonic() + CHECKS_COMPLETE_TIMEOUT, *_named(number))
     if observed.is_terminal:
@@ -1050,17 +1055,38 @@ def merge_when_green(number: int | None = None) -> MergeResult | None:
     return result
 
 
-def head_message() -> tuple[str, str]:
-    """The head commit's subject and body, which name the pull request (D.236).
+# THE BASE A PULL REQUEST TARGETS, as git names the fetched copy of it (F.143).
+BASE = "origin/develop"
+_AHEAD: TypeAdapter[int] = TypeAdapter(Annotated[int, Field(ge=0)])
 
-    Every branch has a head commit, merge or not; gh pr create --fill reads non-merge commits
-    only, so a back-merge branch, whose new commits are all merges, gave it nothing to read.
+
+def commits_ahead() -> int:
+    """How many commits HEAD holds that BASE lacks; a count git cannot give is raised (F.143)."""
+    counted = git("rev-list", "--count", f"{BASE}..HEAD", cwd=ROOT)
+    if counted.returncode != 0:
+        raise SystemExit(f"could not count the commits ahead of {BASE}: {counted.stderr.strip()}")
+    try:
+        return _AHEAD.validate_strings(counted.stdout.strip())
+    except ValidationError as unread:
+        raise SystemExit(f"git gave no commit count ahead of {BASE}: {unread}") from unread
+
+
+def head_message() -> tuple[str, str]:
+    """The subject and body that name a new pull request (D.236, F.143).
+
+    Read from the branch's own commits, the range BASE..HEAD: its newest commit that is not a
+    merge, else its newest commit. gh pr create --fill reads non-merge commits only, so a
+    back-merge branch had nothing to read; HEAD alone named a branch with nothing ahead after
+    the last commit develop brought in.
     """
-    shown = git("log", "-1", "--format=%s%n%b", cwd=ROOT)
-    if shown.returncode != 0:
-        raise SystemExit(f"could not read the head commit: {shown.stderr.strip()}")
-    subject, _, body = shown.stdout.partition("\n")
-    return subject.strip(), body.strip()
+    for merges in (("--no-merges",), ()):
+        shown = git("log", "-1", *merges, "--format=%s%n%b", f"{BASE}..HEAD", cwd=ROOT)
+        if shown.returncode != 0:
+            raise SystemExit(f"could not read the branch's commits: {shown.stderr.strip()}")
+        if shown.stdout.strip():
+            subject, _, body = shown.stdout.partition("\n")
+            return subject.strip(), body.strip()
+    raise SystemExit(f"no commit of this branch is ahead of {BASE} to name the pull request")
 
 
 # A NULL PACKET EVERY 30 SECONDS, GIVING UP AFTER FOUR UNANSWERED (D.112): git push opens its ssh
@@ -1072,7 +1098,10 @@ def _ssh_command(environ: Mapping[str, str]) -> str:
     """The ssh git would use -- GIT_SSH_COMMAND, else core.sshCommand, else ssh -- kept alive."""
     base = environ.get("GIT_SSH_COMMAND", "")
     if not base:
-        found = git("config", "--get", "core.sshCommand", cwd=ROOT)
+        # GLOBAL OR SYSTEM ONLY (D.160): the repository's own config never names the program run.
+        found = git("config", "--global", "--get", "core.sshCommand", cwd=ROOT)
+        if found.returncode != 0:
+            found = git("config", "--system", "--get", "core.sshCommand", cwd=ROOT)
         base = found.stdout.strip() if found.returncode == 0 else ""
     return " ".join([base or "ssh", *KEEPALIVE])
 
@@ -1094,6 +1123,20 @@ def main() -> int:
 
     # GATED, LEASED, READ BACK (D.173, D.174): the snapshot is gated before anything connects,
     # and the push skips the pre-push hook only under a live exemption in contracts/exemptions.
+    # NOTHING AHEAD, NOTHING TO GATE (F.143): a branch holding no commit develop lacks has no
+    # pull request to open, so it is refused before the gate spends minutes on it.
+    if not commits_ahead():
+        nothing = CommandOutcome.model_validate(
+            {
+                "command": "pr",
+                "outcome": "refused",
+                "code": "nothing_ahead",
+                "message": f"{branch} holds no commit that {BASE} lacks; nothing to publish",
+                "data": {"branch": branch, "base": BASE},
+            }
+        )
+        print(nothing.model_dump_json(indent=2))
+        return nothing.exit_code
     print(f"gating a snapshot of {branch}, then publishing it", file=sys.stderr)
     published = _publish(ROOT, branch, extra_env=_push_env())
     if published.outcome != "succeeded":
@@ -1129,8 +1172,8 @@ def main() -> int:
     if existing:
         print(f"reusing open PR #{existing}")
     else:
-        # FROM THE HEAD COMMIT, NEVER --fill (D.236): --fill reads non-merge commits only,
-        # so a back-merge branch, all merges, had nothing to name its pull request from.
+        # FROM THE BRANCH'S OWN COMMITS, NEVER --fill (D.236, F.143): --fill reads non-merge
+        # commits only, and HEAD alone can be a commit develop brought in.
         title, body = head_message()
         gh("pr", "create", "--base", "develop", "--head", branch, "--title", title, "--body", body)
 
@@ -1152,4 +1195,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

@@ -1,0 +1,23 @@
+# contracts/mutations/d556.toml
+# D.556: the ruleset is disabled only for the push and always put back. Each mutant drops a part.
+
+[[mutants]]
+id = "restore-skipped"
+file = "scripts/history_scrub.py"
+before = '        restored = ruleset.restore()'
+after = '        restored = True'
+killers = ["tests/test_history_scrub.py::test_the_ruleset_is_restored_from_its_contract_even_when_the_push_fails"]
+
+[[mutants]]
+id = "lift-partial"
+file = "scripts/history_scrub.py"
+before = '        return self._put({**self.body, "enforcement": "disabled"})'
+after = '        return self._put(self.body)'
+killers = ["tests/test_history_scrub.py::test_the_lift_disables_the_whole_ruleset_and_the_restore_puts_its_contract_back"]
+
+[[mutants]]
+id = "push-by-name"
+file = "scripts/history_scrub.py"
+before = '        push(cloned, push_argv(scrub, url))'
+after = '        push(cloned, push_argv(scrub, "origin"))'
+killers = ["tests/test_history_scrub.py::test_a_judged_push_lands_with_the_ruleset_lifted_only_for_it"]

@@ -20,6 +20,8 @@ import pytest
 from pr_logs import main
 
 LOG = "quality gate\tmise run check\t2026-11-03T23:40:00.0000000Z FAILED: parity\n"
+# What the faked git answers for rev-parse, so the head pr:logs resolves (F.176).
+HEAD = "feature/back-merge"
 
 
 def _queued(branch: str, number: int) -> str:
@@ -33,12 +35,18 @@ def _queued(branch: str, number: int) -> str:
     )
 
 
-def _fake(queued: list[str], pull: int | None) -> Callable[..., subprocess.CompletedProcess[str]]:
-    """No failed run on the branch; the given queue runs; the branch's pull request, or none."""
+def _fake(
+    queued: list[str], pull: int | None, parents: tuple[str, ...] = ("base", HEAD)
+) -> Callable[..., subprocess.CompletedProcess[str]]:
+    """No failed run on the branch; the given queue runs; the branch's pull request, or none.
+
+    Every queue run's head commit answers with the given parents (F.176): by default its merge
+    holds the head pr:logs resolved, as a queue run of the current head does.
+    """
 
     def fake(args: list[str], **_: object) -> subprocess.CompletedProcess[str]:
         code, output = 0, ""
-        if args[:3] == ["gh", "run", "list"] and "--branch" in args:
+        if args[:3] == ["gh", "run", "list"] and "--commit" in args:
             output = "[]"
         elif args[:3] == ["gh", "run", "list"]:
             output = "[" + ", ".join(queued) + "]"
@@ -48,6 +56,8 @@ def _fake(queued: list[str], pull: int | None) -> Callable[..., subprocess.Compl
             output = LOG
         elif args[:3] == ["gh", "run", "view"]:
             output = '{"jobs": []}'
+        elif args[:2] == ["gh", "api"]:
+            output = json.dumps({"parents": [{"sha": parent} for parent in parents]})
         else:
             output = "feature/back-merge\n"
         return subprocess.CompletedProcess(args, code, output, "no pull requests" if code else "")
@@ -94,3 +104,27 @@ def test_a_branch_without_a_pull_request_reads_no_queue_run(
     code, outcome = _read(tmp_path, capsys)
     assert code == 0, outcome
     assert outcome["code"] == "no_failed_run", outcome
+
+
+def test_a_queue_run_left_by_an_older_head_is_not_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.176: the queue run merged an older head, so it is not the current head's failure."""
+    older = _fake([_queued("299", 77)], 299, ("base", "0c993e9"))
+    monkeypatch.setattr(subprocess, "run", older)
+    code, outcome = _read(tmp_path, capsys)
+    assert code == 0, outcome
+    assert outcome["code"] == "no_failed_run", outcome
+
+
+def test_a_queue_run_whose_merge_holds_the_head_is_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.176: one of the queue run's head commit's parents is the head, so it is read."""
+    monkeypatch.setattr(subprocess, "run", _fake([_queued("299", 77)], 299, ("base", HEAD)))
+    code, outcome = _read(tmp_path, capsys)
+    assert code == 0, outcome
+    assert outcome["code"] == "ci_failure_read", outcome
+    data = outcome["data"]
+    assert isinstance(data, dict), outcome
+    assert data["run_id"] == 77000, data

@@ -1,0 +1,10 @@
+# contracts/mutations/f138.toml
+# Every deselected marker runs in a gate (F.138): the spark gate stops selecting spark, and the
+# marker proof notices that the spark-marked proofs run nowhere again.
+
+[[mutants]]
+id = "spark-gate-selects-nothing"
+file = "scripts/check_all.py"
+before = "        command=(\"uv\", \"run\", \"pytest\", \"-n\", \"auto\", \"--dist\", \"worksteal\", \"-m\", \"spark\"),"
+after = "        command=(\"uv\", \"run\", \"pytest\", \"-n\", \"auto\", \"--dist\", \"worksteal\", \"-m\", \"not spark\"),"
+killers = ["tests/test_gate_markers.py::test_every_deselected_marker_runs_in_a_gate"]

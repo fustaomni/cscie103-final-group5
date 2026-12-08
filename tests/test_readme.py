@@ -92,6 +92,45 @@ def test_a_nul_terminated_listing_is_split_on_nul() -> None:
     assert readme_render.split_listing(listing) == ("README.md", "docs/notes.md")
 
 
+def test_the_readme_renders_the_plan_status() -> None:
+    """F.117: the status section is plan:status's recorded decision, counted by state."""
+    commit = "a" * 40
+    recorded = (
+        '{"ref": "origin/develop", "commit": "' + commit + '", '
+        '"observed_at": "2026-12-06T12:00:00+00:00", '
+        '"status": {"ref": "origin/develop", "steps": '
+        '{"F.1": {"state": "done"}, "F.2": {"state": "done"}}}}'
+    )
+    lines = readme_render.status_section(readme_render.observation_from(recorded))
+    assert lines[0] == "## Plan status", lines
+    assert "- done: 2" in lines, lines
+    assert any(commit[:12] in line for line in lines), lines
+    unobserved = readme_render.status_section(None)
+    assert unobserved[2].startswith("Not yet observed"), unobserved
+
+
+def test_the_rendered_readme_carries_the_plan_status() -> None:
+    """F.117: the README render itself holds the plan-status section, read from the code."""
+    rendered = readme_render.render()
+    assert "## Plan status" in rendered, rendered[:400]
+
+
+def test_a_readme_whose_plan_status_is_stale_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    """F.117: a plan status newer than the committed README is drift the readme gate refuses."""
+    # NO GIT IN THE TALLY'S COPY: the F.114 listing is fixed here, and proven by its own test.
+    monkeypatch.setattr(readme_render, "_hand_written", lambda _root: ())
+    assert readme_render.main([], root=ROOT) == 0
+    newer = readme_render.observation_from(
+        '{"ref": "origin/develop", "commit": "' + "b" * 40 + '", '
+        '"observed_at": "2099-01-01T00:00:00+00:00", '
+        '"status": {"ref": "origin/develop", "steps": {"F.117": {"state": "done"}}}}'
+    )
+    monkeypatch.setattr(readme_render, "_observation", lambda _root: newer)
+    observed = readme_render.observe(ROOT)
+    assert observed.committed != observed.rendered, observed
+    assert readme_render.main([], root=ROOT) != 0
+
+
 def test_the_readme_gate_runs_in_ci() -> None:
     """A.11: wired, not just written: one gate, selected by CI in either toolchain."""
     gates = [spec for spec in GATES if spec.command[-1:] == ("scripts/readme_render.py",)]

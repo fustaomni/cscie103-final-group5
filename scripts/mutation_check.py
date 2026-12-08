@@ -105,10 +105,33 @@ def _digest(root: Path, files: tuple[str, ...]) -> str:
 TAIL_LINES = 3
 
 
+def _located(line: str) -> bool:
+    """pytest's path:lineno: Exception line, the place a failure was raised (F.173)."""
+    where, _, raised = line.partition(": ")
+    path, _, number = where.rpartition(":")
+    return path.endswith(".py") and number.isdigit() and bool(raised)
+
+
 def _tail(output: str) -> tuple[str, ...]:
-    """The last non-empty lines a failed run printed: pytest's own summary of what failed."""
+    """Where each failure was raised, then the closing summary: why it failed, not only how many.
+
+    pytest prints a failure's location before its short summary, so the last lines alone keep
+    "1 failed in 0.25s" and drop the line that failed; both are kept, each bounded.
+    """
     lines = [line.strip() for line in output.splitlines() if line.strip()]
-    return tuple(lines[-TAIL_LINES:])
+    located = [line for line in lines[:-TAIL_LINES] if _located(line)]
+    return tuple(located[-TAIL_LINES:] + lines[-TAIL_LINES:])
+
+
+def _provision(copy: Path) -> None:
+    """The copy's .venv is this interpreter's environment, as snapshot_gate's is (D.174).
+
+    runtime_contract holds a governed entrypoint to ROOT/.venv, and a copy of the listed files
+    has none, so every killer that ran a script through command_outcome.boundary was stopped
+    before the behaviour it judges. uv documents a symlinked .venv; the link names the very
+    environment the killers already run in, so nothing else the contract checks changes.
+    """
+    (copy / ".venv").symlink_to(Path(sys.prefix).resolve(), target_is_directory=True)
 
 
 def _run(copy: Path, killer: str) -> KillerRun:
@@ -119,7 +142,10 @@ def _run(copy: Path, killer: str) -> KillerRun:
     the killer runs the stale bytecode instead of the mutant (the harness's own proof
     caught it). PYTHONDONTWRITEBYTECODE is the guard: nothing cached, nothing stale.
     """
-    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", killer]
+    # EVERY KILLER NAMED RUNS, WHATEVER ITS MARKERS (F.135). The configuration's addopts
+    # deselects marked tests from the default run, and a killer in a spark module exited 5
+    # unjudged. A later -m replaces addopts' -m, and an empty expression deselects nothing.
+    command = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "", killer]
     # NO KILLER MAY REACH A TERMINAL (D.80): a mutant let template:new run Copier, git asked
     # GitHub for a username on /dev/tty, and the killer waited out the timeout. git opens
     # /dev/tty itself, so stdin alone cannot stop it: each killer leads its own session (no
@@ -177,6 +203,7 @@ def observe(spec: MutationSpec, root: Path = ROOT) -> MutationEvidence:
             if source.is_file():
                 (copy / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, copy / name)
+        _provision(copy)
         baseline = tuple(_run(copy, killer) for killer in killers)
         observed = []
         for mutant in spec.mutants:
@@ -261,4 +288,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

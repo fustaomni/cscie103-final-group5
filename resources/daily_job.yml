@@ -19,7 +19,7 @@
 resources:
   jobs:
     prosumers_daily:
-      name: prosumers-daily
+      name: prosumers-daily${var.job_suffix}
       max_concurrent_runs: 1
       queue:
         enabled: true
@@ -50,6 +50,19 @@ resources:
           default: ${var.catalog}
         - name: schema
           default: ${var.schema_prefix}${var.schema}
+        # THE RUN ID IS DECLARED ONCE, FOR THE JOB: run_id is a job parameter whose default is the
+        # dynamic value {{job.run_id}}, the identifier of the job run. Databricks pushes job
+        # parameters down to wheel tasks configured with keyword arguments, so a wheel task need
+        # not name run_id, and none names it in its named_parameters.
+        - name: run_id
+          default: "{{job.run_id}}"
+        # FAULT INJECTION (F.162): inject_failure names one point of contracts/retry-recovery.toml
+        # as <write>:<before|after>, and is empty by default. repair_count is the run's repair
+        # attempts, so the named point fails the first attempt and bundle:repair passes it.
+        - name: inject_failure
+          default: ""
+        - name: repair_count
+          default: "{{job.repair_count}}"
       environments:
         - environment_key: pipeline
           spec:
@@ -58,6 +71,9 @@ resources:
               - ../dist/*.whl
       # THE DAILY DAG (F.2): thirteen stages in the timeline's order, each on an entry point of
       # the wheel; a stage that is one layer's whole work runs that layer's job entry point.
+      # THE EXTENSION IS ONE MORE TASK (B.10): gold_energy_price runs after reconcile and before
+      # refresh, so the job has fourteen tasks. It reads the fact and dim_county and writes
+      # gold_energy_price_hourly only.
       tasks:
         - task_key: admit_files
           environment_key: pipeline
@@ -67,6 +83,8 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: bronze
+            named_parameters:
+              manifest: ${workspace.file_path}/contracts/source-manifest.toml
         - task_key: ingest_silver
           depends_on:
             - task_key: admit_files
@@ -177,7 +195,7 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: reconcile
-        - task_key: refresh
+        - task_key: gold_energy_price
           depends_on:
             - task_key: reconcile
           environment_key: pipeline
@@ -186,4 +204,14 @@ resources:
           min_retry_interval_millis: 300000
           python_wheel_task:
             package_name: ${bundle.name}
-            entry_point: refresh
+            entry_point: gold_energy_price
+        - task_key: refresh
+          depends_on:
+            - task_key: gold_energy_price
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          # THE REFRESH IS THE JOB'S LAST TASK (D.5): a dashboard task refreshes the published
+          # dashboard on its own warehouse once gold_energy_price has finished, so it runs no compute.
+          dashboard_task:
+            dashboard_id: ${var.dashboard_id}

@@ -1,0 +1,29 @@
+# contracts/mutations/f150.toml
+# F.150: the index commit must leave behind equals the commit, and only named paths are in it.
+
+[[mutants]]
+id = "pathspec-restored"
+file = "scripts/commit.py"
+before = '        code, err = git(["commit", "--file", draft.name])'
+after = '        code, err = git(["commit", "--file", draft.name, "--", *paths])'
+killers = [
+  "tests/test_commit_index.py::test_a_hook_that_restages_a_named_path_leaves_the_index_equal_to_the_commit",
+]
+
+[[mutants]]
+id = "late-reread-ignored"
+file = "scripts/commit.py"
+before = "    if strays:"
+after = "    if strays and held:"
+killers = [
+  "tests/test_commit_index.py::test_a_path_staged_after_staging_is_refused_and_nothing_is_committed",
+]
+
+[[mutants]]
+id = "stale-index-reported-as-done"
+file = "scripts/commit.py"
+before = "    if stale:"
+after = "    if stale and held:"
+killers = [
+  "tests/test_commit_index.py::test_an_index_left_behind_the_commit_is_a_failure_not_a_success",
+]

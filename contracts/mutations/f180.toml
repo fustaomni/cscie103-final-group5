@@ -1,0 +1,33 @@
+# contracts/mutations/f180.toml
+# F.180: readme-refresh pushes and dispatches the README commit it made and closes a superseded
+# README pull request keeping its checkout. Each mutant undoes one part and must be killed.
+
+[[mutants]]
+id = "sha-uncaptured"
+file = ".github/workflows/readme-refresh.yml"
+before = 'committed="$(git rev-parse HEAD)"'
+after = 'committed="$BRANCH"'
+killers = ["tests/test_readme_refresh_push.py::test_the_refresh_pushes_the_sha_it_committed"]
+
+[[mutants]]
+id = "push-follows-checkout"
+file = ".github/workflows/readme-refresh.yml"
+before = 'git push origin "$committed:refs/heads/$BRANCH"'
+after = 'git push origin "HEAD:refs/heads/$BRANCH"'
+killers = ["tests/test_readme_refresh_push.py::test_the_refresh_pushes_the_sha_it_committed"]
+
+[[mutants]]
+id = "dispatch-follows-checkout"
+file = ".github/workflows/readme-refresh.yml"
+before = 'head="$committed"'
+after = 'head="$(git rev-parse HEAD)"'
+killers = ["tests/test_readme_refresh_push.py::test_the_refresh_pushes_the_sha_it_committed"]
+
+[[mutants]]
+id = "close-deletes-local-branch"
+file = ".github/workflows/readme-refresh.yml"
+before = 'gh pr close "$number"'
+after = 'gh pr close "$number" --delete-branch'
+killers = [
+    "tests/test_readme_refresh_push.py::test_a_superseded_readme_pull_request_is_closed_keeping_the_checkout",
+]

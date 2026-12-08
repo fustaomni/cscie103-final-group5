@@ -1,0 +1,58 @@
+{
+  "ids": [
+    "new-insight/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the insight, its interval and its one extension.",
+    "properties": {
+      "contract": {
+        "const": "new-insight/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "extension": {
+        "minLength": 1,
+        "title": "Extension",
+        "type": "string"
+      },
+      "framing": {
+        "minLength": 1,
+        "title": "Framing",
+        "type": "string"
+      },
+      "interval": {
+        "minLength": 1,
+        "title": "Interval",
+        "type": "string"
+      },
+      "new_gold_tables": {
+        "title": "New Gold Tables",
+        "type": "integer"
+      },
+      "reproduced_by": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Reproduced By",
+        "type": "array"
+      },
+      "statistic": {
+        "minLength": 1,
+        "title": "Statistic",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "statistic",
+      "framing",
+      "interval",
+      "reproduced_by",
+      "extension",
+      "new_gold_tables"
+    ],
+    "title": "NewInsight",
+    "type": "object"
+  }
+}

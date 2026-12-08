@@ -1,0 +1,48 @@
+# contracts/mutations/f178.toml
+# F.178: the prod target deploys only prosumers_gh and _gh jobs as the CI service principal,
+# and a listed schema owned by anyone but a target's run_as is refused.
+
+[[mutants]]
+id = "owner-ignored"
+file = "policies/runs/environment_portability/environment_portability.rego"
+before = "\tschema.owner != run_as\n"
+after = "\tschema.owner == schema.owner\n"
+killers = ["tests/test_gh_namespace.py::test_a_teammate_schema_from_the_inventory_is_refused"]
+
+[[mutants]]
+id = "target-variables-unread"
+file = "scripts/environment_portability.py"
+before = "        values = defaults | {"
+after = "        values = defaults or {"
+killers = ["tests/test_gh_namespace.py::test_prod_deploys_only_the_gh_schema_and_jobs"]
+
+[[mutants]]
+id = "suffix-unresolved"
+file = "scripts/environment_portability.py"
+before = "    return VARIABLE.sub(lambda found: values.get(found[1], found[0]), text)"
+after = "    return text"
+killers = ["tests/test_gh_namespace.py::test_prod_deploys_only_the_gh_schema_and_jobs"]
+
+[[mutants]]
+id = "run-as-dropped"
+file = "scripts/environment_portability.py"
+before = '            run_as=run_as.service_principal_name or run_as.user_name or "",'
+after = '            run_as="",'
+killers = [
+    "tests/test_gh_namespace.py::test_prod_runs_as_the_ci_service_principal_never_a_person",
+    "tests/test_gh_namespace.py::test_a_teammate_schema_from_the_inventory_is_refused",
+]
+
+[[mutants]]
+id = "repair-job-unresolved"
+file = "scripts/bundle_repair.py"
+before = 'JOB = deployed_job("prosumers-daily")'
+after = 'JOB = "prosumers-daily"'
+killers = ["tests/test_gh_namespace.py::test_every_prod_job_lookup_uses_the_name_prod_deploys"]
+
+[[mutants]]
+id = "record-job-unresolved"
+file = "scripts/evidence_record.py"
+before = 'JOB = deployed_job("prosumers-daily")'
+after = 'JOB = "prosumers-daily"'
+killers = ["tests/test_gh_namespace.py::test_every_prod_job_lookup_uses_the_name_prod_deploys"]

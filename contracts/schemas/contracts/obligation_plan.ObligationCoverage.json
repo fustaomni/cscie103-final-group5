@@ -1,0 +1,99 @@
+{
+  "ids": [
+    "obligation-coverage/v2"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Obligation": {
+        "additionalProperties": false,
+        "description": "One obligation of the order, the steps mapped to it, and what the plan says of them.",
+        "properties": {
+          "absent": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Absent",
+            "type": "array"
+          },
+          "contract": {
+            "minLength": 1,
+            "title": "Contract",
+            "type": "string"
+          },
+          "mislabeled": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Mislabeled",
+            "type": "array"
+          },
+          "n": {
+            "minimum": 1,
+            "title": "N",
+            "type": "integer"
+          },
+          "stage": {
+            "minLength": 1,
+            "title": "Stage",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "n",
+          "contract",
+          "stage",
+          "steps",
+          "absent",
+          "mislabeled"
+        ],
+        "title": "Obligation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "The mapping observed against the order and the plan, judged by runs.obligation_plan.",
+    "properties": {
+      "contract": {
+        "const": "obligation-coverage/v2",
+        "default": "obligation-coverage/v2",
+        "title": "Contract",
+        "type": "string"
+      },
+      "obligations": {
+        "items": {
+          "$ref": "#/$defs/Obligation"
+        },
+        "title": "Obligations",
+        "type": "array"
+      },
+      "strays": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Strays",
+        "type": "array"
+      },
+      "untraced": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Untraced",
+        "type": "array"
+      }
+    },
+    "required": [
+      "obligations",
+      "strays",
+      "untraced"
+    ],
+    "title": "ObligationCoverage",
+    "type": "object"
+  }
+}

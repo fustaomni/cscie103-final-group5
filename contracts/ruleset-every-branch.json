@@ -10,6 +10,15 @@
     }
   },
   "rules": [
-    { "type": "non_fast_forward" }
+    { "type": "non_fast_forward" },
+    {
+      "type": "commit_message_pattern",
+      "parameters": {
+        "name": "no link trailer",
+        "negate": true,
+        "operator": "regex",
+        "pattern": "(?m)^[A-Za-z0-9-]+: *https?://"
+      }
+    }
   ]
 }

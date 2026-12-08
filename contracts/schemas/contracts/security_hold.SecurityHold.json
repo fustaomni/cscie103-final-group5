@@ -1,0 +1,63 @@
+{
+  "ids": [
+    "security-hold/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of the security hold and its recovery states.",
+    "properties": {
+      "contract": {
+        "const": "security-hold/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "failed_reverify": {
+        "minLength": 1,
+        "title": "Failed Reverify",
+        "type": "string"
+      },
+      "hold_entry": {
+        "minLength": 1,
+        "title": "Hold Entry",
+        "type": "string"
+      },
+      "remediation": {
+        "minLength": 1,
+        "title": "Remediation",
+        "type": "string"
+      },
+      "replacement_job": {
+        "minLength": 1,
+        "title": "Replacement Job",
+        "type": "string"
+      },
+      "restore": {
+        "minLength": 1,
+        "title": "Restore",
+        "type": "string"
+      },
+      "reverify_grants": {
+        "minLength": 1,
+        "title": "Reverify Grants",
+        "type": "string"
+      },
+      "transitions": {
+        "minLength": 1,
+        "title": "Transitions",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "hold_entry",
+      "remediation",
+      "reverify_grants",
+      "failed_reverify",
+      "restore",
+      "replacement_job",
+      "transitions"
+    ],
+    "title": "SecurityHold",
+    "type": "object"
+  }
+}
