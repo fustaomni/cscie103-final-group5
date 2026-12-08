@@ -925,10 +925,11 @@ description = "Try every listed safeguard: its proof must pass, then fail with i
 run = "uv run --no-sync python scripts/safeguards.py"
 
 [tasks."pr:logs"]
-description = "Read the current branch's latest failed CI run as typed data, and record the run"
+description = "Read the latest failed CI run on a pull request's head (default: this branch's head) as typed data, and record the run"
+usage = 'arg "[number]" help="Pull request number; without it, the current branch head is read"'
 # EVIDENCE AS DATA: ci-failure/v2, the failed steps and their lines, and every step
 # or job that ended other than in success (a cancelled step; a job no runner took).
-run = "uv run --no-sync python scripts/pr_logs.py"
+run = 'uv run --no-sync python scripts/pr_logs.py ${usage_number:+"$usage_number"}'
 
 [tasks."ci:rerun"]
 description = "Re-run this branch's failed CI run once, only while Actions is steadily healthy"

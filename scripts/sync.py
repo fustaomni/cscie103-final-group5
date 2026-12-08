@@ -108,6 +108,48 @@ def catch_up(repo: Path) -> None:
         run(*argv, cwd=repo)
 
 
+def develop_holder(root: Path) -> Path | None:
+    """The worktree that has develop checked out, as git lists it, or None (F.170)."""
+    listed = git("worktree", "list", "--porcelain", cwd=root)
+    if listed.returncode != 0:
+        print(listed.stderr.strip(), file=sys.stderr)
+        raise SystemExit("git worktree list --porcelain failed")
+    path: Path | None = None
+    for line in listed.stdout.splitlines():
+        if line.startswith("worktree "):
+            path = Path(line.removeprefix("worktree "))
+        elif line == f"branch refs/heads/{INTEGRATION_BRANCH}" and path is not None:
+            return path
+    return None
+
+
+def prepare(root: Path) -> Path:
+    """Where develop is caught up: the worktree that holds it, else root switched to it (F.170).
+
+    A BRANCH LIVES IN ONE WORKTREE. git refuses to switch to develop while another worktree
+    holds it, so sync run from a feature worktree failed and caught nothing up. When a worktree
+    holds develop, it is caught up there and this worktree's branch is left alone; only when
+    none does is root switched, and never with a dirty tree.
+    """
+    holder = develop_holder(root)
+    if holder is not None:
+        return holder
+    current = git("rev-parse", "--abbrev-ref", "HEAD", cwd=root).stdout.strip()
+    if current != INTEGRATION_BRANCH:
+        # REFUSE TO SWITCH WITH A DIRTY TREE. `git switch` carries uncommitted
+        # changes across, which silently moved work off a feature branch onto
+        # develop -- where the pre-commit guard then refuses to commit it.
+        status = git("status", "--porcelain", cwd=root)
+        if status.stdout.strip():
+            raise SystemExit(
+                f"refusing: on {current} with uncommitted changes.\n"
+                "sync switches to develop, which would carry them off this "
+                "branch. Commit or stash them first."
+            )
+        run("switch", INTEGRATION_BRANCH, cwd=root)
+    return root
+
+
 def _trust(path: Path) -> machine_trust.TrustDecision:
     """The one trust (D.293): this checkout's mise.toml, gated, then trusted by its own path."""
     return machine_trust.trust(path, (path / "mise.toml").read_text(encoding="utf-8"))
@@ -136,28 +178,14 @@ def retrust_if_rewritten(repo: Path, before: str) -> None:
 
 
 def main() -> int:
-    current = git("rev-parse", "--abbrev-ref", "HEAD", cwd=ROOT).stdout.strip()
-
-    if current != INTEGRATION_BRANCH:
-        # REFUSE TO SWITCH WITH A DIRTY TREE. `git switch` carries uncommitted
-        # changes across, which silently moved work off a feature branch onto
-        # develop -- where the pre-commit guard then refuses to commit it.
-        status = git("status", "--porcelain", cwd=ROOT)
-        if status.stdout.strip():
-            raise SystemExit(
-                f"refusing: on {current} with uncommitted changes.\n"
-                "sync switches to develop, which would carry them off this "
-                "branch. Commit or stash them first."
-            )
-        run("switch", INTEGRATION_BRANCH)
-
-    before = git("rev-parse", "HEAD", cwd=ROOT).stdout.strip()
-    catch_up(ROOT)
+    where = prepare(ROOT)
+    before = git("rev-parse", "HEAD", cwd=where).stdout.strip()
+    catch_up(where)
     run("remote", "prune", "origin")
 
     # THE ENVIRONMENT FOLLOWS THE LOCK (D.38): a pull that changed uv.lock installs it.
-    environment = follow_lock(ROOT, before)
-    retrust_if_rewritten(ROOT, before)
+    environment = follow_lock(where, before)
+    retrust_if_rewritten(where, before)
 
     state = gather(ROOT)
 
