@@ -19,10 +19,6 @@ deny contains denial if {
 	}
 }
 
-declared contains name if {
-	some name in input.gate_command_names.declared
-}
-
 # METADATA
 # title: Every envelope command is a task mise.toml declares
 # custom:
@@ -34,4 +30,8 @@ deny contains denial if {
 		"code": rego.metadata.rule().custom.code,
 		"message": sprintf("%s announces %s, which mise.toml does not declare", [use.path, use.command]),
 	}
+}
+
+declared contains name if {
+	some name in input.gate_command_names.declared
 }

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import ClassVar, Literal
 
 from command_outcome import announce
-from contract_base import Contract
+from contract_base import Contract, Reading
 from spine import decide, enforce, evaluate, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,12 +66,20 @@ def _gate_scripts(root: Path) -> tuple[str, ...]:
 def _command(path: Path) -> str | None:
     """The module-level COMMAND a script announces its envelope under, if it declares one."""
     for node in ast.parse(path.read_text(encoding="utf-8")).body:
-        named = isinstance(node, ast.Assign) and any(
+        if not isinstance(node, ast.Assign):
+            continue
+        named = any(
             isinstance(target, ast.Name) and target.id == "COMMAND" for target in node.targets
         )
         if named and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
             return node.value.value
     return None
+
+
+class _Tasks(Reading):
+    """mise.toml, in mise's own format: only the names of its tasks are read (D.147)."""
+
+    tasks: dict[str, object]
 
 
 def observe(root: Path) -> GateCommandNames:
@@ -82,7 +90,8 @@ def observe(root: Path) -> GateCommandNames:
         command = _command(path) if path.is_file() else None
         if command is not None:
             named.append(NamedCommand(path=relative, command=command))
-    tasks = tomllib.loads((root / "mise.toml").read_text(encoding="utf-8")).get("tasks", {})
+    text = (root / "mise.toml").read_text(encoding="utf-8")
+    tasks = _Tasks.model_validate(tomllib.loads(text)).tasks
     return GateCommandNames(named=tuple(named), declared=tuple(sorted(tasks)))
 
 
