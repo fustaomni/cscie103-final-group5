@@ -482,8 +482,8 @@ def main(
     if spec is None:
         rejected = schema_verdict(SUBJECT, ApplySpec, error or USAGE)
         named: dict[str, JsonValue] = {"errors": errors}
-        refused = announce(COMMAND, decide(rejected), "spec_invalid", reasons(rejected), named)
-        return enforce(refused)
+        denied = announce(COMMAND, decide(rejected), "spec_invalid", reasons(rejected), named)
+        return enforce(denied)
     # THE PRE-IMAGE, READ FIRST (D.206): what each file held before anything was decided.
     before = _pre_images(spec, root.resolve())
     request, staged = observe(spec, root)
