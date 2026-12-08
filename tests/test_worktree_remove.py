@@ -22,6 +22,7 @@ from gitenv import git
 from nonvacuous import nonempty
 
 BRANCH = "feature/probe"
+ENDED = "--end-of-options"
 
 
 def _setup(
@@ -53,6 +54,8 @@ def _setup(
     monkeypatch.setattr(worktree, "git_run", git_run)
     monkeypatch.setattr(worktree, "_git", git)
     monkeypatch.setattr(worktree, "_registered", lambda path: registered)
+    # D.503's inspection probe reads git's worktree list; a branch worktree is never detached.
+    monkeypatch.setattr(worktree, "_detached", lambda path: False)
     return calls
 
 
@@ -75,7 +78,7 @@ def test_an_absent_worktree_whose_branch_remains_has_it_deleted(
 ) -> None:
     calls = _setup(monkeypatch, tmp_path / "gone", branch_exists=True)
     assert worktree.cmd_remove("probe") == 0
-    assert ("branch", "-d", BRANCH) in calls, calls
+    assert ("branch", "-d", ENDED, BRANCH) in calls, calls
 
 
 def test_an_unmerged_branch_is_never_forced(
@@ -93,7 +96,7 @@ def test_a_present_worktree_is_removed_as_before(
     calls = _setup(monkeypatch, tmp_path, branch_exists=True)
     assert worktree.cmd_remove("probe") == 0
     assert ("worktree", "remove", str(tmp_path)) in calls, calls
-    assert ("branch", "-d", BRANCH) in calls, calls
+    assert ("branch", "-d", ENDED, BRANCH) in calls, calls
 
 
 def test_a_pushed_branch_not_merged_into_develop_is_kept(
@@ -113,8 +116,8 @@ def test_a_branch_merged_into_develop_is_still_deleted(
     """D.229: ancestry of origin/develop is proven first; a merged branch still goes."""
     calls = _setup(monkeypatch, tmp_path, branch_exists=True, merged=True)
     assert worktree.cmd_remove("probe") == 0
-    proof = ("merge-base", "--is-ancestor", BRANCH, "refs/remotes/origin/develop")
-    deleted = ("branch", "-d", BRANCH)
+    proof = ("merge-base", "--is-ancestor", ENDED, BRANCH, "refs/remotes/origin/develop")
+    deleted = ("branch", "-d", ENDED, BRANCH)
     assert proof in calls and deleted in calls, calls
     assert calls.index(proof) < calls.index(deleted), calls
 
@@ -129,7 +132,7 @@ def test_an_orphan_holding_only_its_branch_is_removed(
     monkeypatch.setattr(worktree, "_orphan_differs", lambda path, branch: None)
     assert worktree.cmd_remove("probe") == 0
     assert not orphan.exists()
-    assert ("worktree", "prune") in calls and ("branch", "-d", BRANCH) in calls, calls
+    assert ("worktree", "prune") in calls and ("branch", "-d", ENDED, BRANCH) in calls, calls
     assert not _forced(calls), calls
 
 

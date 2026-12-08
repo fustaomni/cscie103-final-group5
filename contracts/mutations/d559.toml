@@ -1,0 +1,23 @@
+# contracts/mutations/d559.toml
+# D.559: every guard a target declares is lifted and put back from that target's contracts.
+
+[[mutants]]
+id = "hub-contracts"
+file = "scripts/history_scrub.py"
+before = '    declared = tuple(sorted((repo / "contracts").glob(GUARDS)))'
+after = '    declared = tuple(sorted((ROOT / "contracts").glob(GUARDS)))'
+killers = ["tests/test_history_scrub.py::test_every_guard_is_lifted_and_restored_from_the_targets_contracts"]
+
+[[mutants]]
+id = "restore-stops-early"
+file = "scripts/history_scrub.py"
+before = '        restored = [member.restore() for member in self.members]'
+after = '        restored = (member.restore() for member in self.members)'
+killers = ["tests/test_history_scrub.py::test_a_guard_that_fails_to_come_back_never_keeps_the_next_from_being_restored"]
+
+[[mutants]]
+id = "missing-contract-passes"
+file = "scripts/history_scrub.py"
+before = '    if not declared:'
+after = '    if False:'
+killers = ["tests/test_history_scrub.py::test_a_target_without_a_guard_contract_is_refused_before_any_lift"]

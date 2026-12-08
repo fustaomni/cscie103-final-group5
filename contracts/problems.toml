@@ -312,6 +312,21 @@ title = "The subject is exactly this repository's environment"
 severity = "error"
 
 [[problems]]
+code = "ERR_END_OF_OPTIONS_INPUT_MISSING"
+title = "The git calls must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_END_OF_OPTIONS_NOTHING_SCANNED"
+title = "Something must have been scanned"
+severity = "error"
+
+[[problems]]
+code = "ERR_END_OF_OPTIONS_MISSING"
+title = "A caller's value reaches git only after its options end"
+severity = "error"
+
+[[problems]]
 code = "ERR_GIT_SPAWNS_INPUT_MISSING"
 title = "The git spawns must be observed"
 severity = "error"
@@ -1315,6 +1330,21 @@ severity = "error"
 [[problems]]
 code = "ERR_SOURCE_APPLY_TOML_UNPARSEABLE"
 title = "Every TOML file the spec leaves behind parses"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_PATH_SYMLINK"
+title = "No path passes through a symlink"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_PRE_IMAGE_CHANGED"
+title = "A file is written only while it holds the bytes read before deciding"
+severity = "error"
+
+[[problems]]
+code = "ERR_SOURCE_APPLY_WRITE_FAILED"
+title = "A write that fails part way leaves every file as it was"
 severity = "error"
 
 [[problems]]
@@ -3315,9 +3345,50 @@ title = "No batch shows COMPLETE before its writes finish"
 severity = "error"
 
 [[problems]]
+code = "ERR_ROLES_INPUT_MISSING"
+title = "The roles observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLE_CLAUSE_UNDECLARED"
+title = "A plan title's owner and backup clauses name declared roles"
+severity = "error"
+
+[[problems]]
+code = "ERR_ROLE_OWNER_UNDECLARED"
+title = "A contract's owner and backup are declared roles"
+severity = "error"
+
+[[problems]]
+code = "ERR_TOOLCHAIN_UNOBSERVED"
+title = "The toolchain is observed, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_TOOL_OUTSIDE_STORE"
+title = "Every tool resolves inside the Nix store"
+severity = "error"
+
+[[problems]]
+code = "ERR_TOOL_NOT_IN_DEVSHELL"
+title = "The devShell provides every declared tool"
+severity = "error"
+
+[[problems]]
+code = "ERR_DEVSHELL_UNDECLARED"
+title = "The declaration names every devShell package"
+severity = "error"
+
+[[problems]]
+code = "ERR_TOOL_BELOW_MINIMUM"
+title = "Every tool meets its declared minimum"
+severity = "error"
+
+[[problems]]
 code = "ERR_RETRY_RECOVERY_COMPARES"
 title = "A retry compares checksums and the bronze count"
 severity = "error"
+retired = true
 
 [[problems]]
 code = "ERR_SOURCE_LIFECYCLE_STATES"
@@ -3598,10 +3669,68 @@ severity = "error"
 code = "ERR_TRAILER_COAUTHOR"
 title = "A co-author is a declared collaborator"
 severity = "error"
+retired = true
 
 [[problems]]
 code = "ERR_TRAILER_LINK"
 title = "No trailer carries a link"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_CLAIM_INPUT_MISSING"
+title = "The claim refusal must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_CLAIM_UNEXPLAINED"
+title = "A refused claim must say why"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_CLAIM_REFUSED"
+title = "A refused claim names every failed hook job"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_UNOBSERVED"
+retired = true
+title = "The history is observed and rewritten by git, never guessed"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_INPUT_MISSING"
+title = "The scrub must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_LINE_REMAINS"
+title = "No refused line remains"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_TREE_CHANGED"
+title = "Every ref keeps its tree"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_UNEXPECTED"
+title = "Only the expected commits are rewritten"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_SIGNATURE_LOST"
+title = "Only rewritten commits lose a signature"
+retired = true
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_SIGNATURE_UNRESTORED"
+title = "No commit signed before the rewrite is unsigned after it"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_SCRUB_UNCOVERED"
+title = "Origin holds no ref the mirror lacks"
 severity = "error"
 
 [[problems]]
@@ -5192,4 +5321,94 @@ severity = "error"
 [[problems]]
 code = "ERR_DAILY_COMPLETENESS_STATUSES"
 title = "A day is PROVISIONAL, COMPLETE, CORRECTED or FAILED"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_INPUT_MISSING"
+title = "The worktree request must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_PRINCIPAL_MISSING"
+title = "A worktree request names who asked"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_SLUG"
+title = "A worktree slug is lowercase kebab-case"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_UNPLANNED"
+title = "A worktree serves a planned step"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_REMAP_INPUT_MISSING"
+title = "The commit map must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_REMAP_UNMATCHED"
+title = "Every citation has a rewrite"
+severity = "error"
+
+[[problems]]
+code = "ERR_HISTORY_REMAP_AMBIGUOUS"
+title = "A citation has exactly one rewrite"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_PROGRAM_UNPINNED"
+title = "A program is given as an absolute path"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_RATCHET_EXCEEDED"
+title = "No script gains a direct subprocess call"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_RATCHET_INPUT_MISSING"
+title = "The subprocess inventory must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_RATCHET_NOTHING_SCANNED"
+title = "The ratchet examined at least one script"
+severity = "error"
+
+[[problems]]
+code = "ERR_EXEC_REQUEST_INPUT_MISSING"
+title = "The exec request must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPOSITORY_IDENTITY_INPUT_MISSING"
+title = "The repository identity must be observed"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPOSITORY_IDENTITY_MISMATCH"
+title = "Origin is the declared repository"
+severity = "error"
+
+[[problems]]
+code = "ERR_REPOSITORY_IDENTITY_UNOBSERVED"
+title = "The checkout has an origin"
+severity = "error"
+
+[[problems]]
+code = "ERR_TRAILER_REINTRODUCED"
+title = "History a merge brings in carries no refused trailer"
+severity = "error"
+
+[[problems]]
+code = "ERR_RULESET_LINK_ALLOWED"
+title = "Every branch refuses a commit whose trailer value opens with a link"
+severity = "error"
+
+[[problems]]
+code = "ERR_WORKTREE_REQUEST_DONE"
+title = "A worktree serves a step not yet done"
 severity = "error"

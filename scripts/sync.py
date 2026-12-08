@@ -157,7 +157,16 @@ def _trust(path: Path) -> machine_trust.TrustDecision:
 
 def retrust_if_rewritten(repo: Path, before: str) -> None:
     """A pull that rewrote mise.toml re-trusts it, or fails the sync (D.293, recsys A.126)."""
-    diff = git("diff", "--quiet", before, "HEAD", "--", "mise.toml", cwd=repo)
+    diff = git(
+        "diff",
+        "--quiet",
+        "--end-of-options",
+        before,
+        "HEAD",
+        "--",
+        "mise.toml",
+        cwd=repo,
+    )
     if diff.returncode == 0:
         return
     decision = _trust(repo)
@@ -225,4 +234,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

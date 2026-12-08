@@ -1,0 +1,9 @@
+# contracts/mutations/d552.toml
+# Plan-Step is the only declared trailer key (D.552): a second key admitted is killed.
+
+[[mutants]]
+id = "second-key-declared"
+file = "contracts/trailers.toml"
+before = 'keys = ["Plan-Step"]'
+after = 'keys = ["Plan-Step", "Reviewed-By"]'
+killers = ["tests/test_trailers.py::test_the_declaration_names_plan_step_alone"]

@@ -1,0 +1,5 @@
+# contracts/gh-scopes.toml
+# The gh token scopes auth:gh-scope may add or remove (D.674). delete_repo is held only while a
+# recreation runs: added just before repo:recreate --yes and removed right after it.
+contract = "gh-scopes/v1"
+scopes = ["delete_repo"]

@@ -1,0 +1,36 @@
+{
+  "ids": [
+    "worktree-adopt/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "worktree-adopt/v1: what adopting a branch observed before any worktree exists.",
+    "properties": {
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "contract": {
+        "const": "worktree-adopt/v1",
+        "default": "worktree-adopt/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "diverged": {
+        "title": "Diverged",
+        "type": "boolean"
+      },
+      "held": {
+        "title": "Held",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "branch",
+      "held",
+      "diverged"
+    ],
+    "title": "Adoption",
+    "type": "object"
+  }
+}

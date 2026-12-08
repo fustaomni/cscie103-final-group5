@@ -1,0 +1,30 @@
+{
+  "ids": [
+    "recreate/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "recreate/v1: whether a recreation may send the invitations its target declares.",
+    "properties": {
+      "contract": {
+        "const": "recreate/v1",
+        "default": "recreate/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "invitations": {
+        "enum": [
+          "held",
+          "sent"
+        ],
+        "title": "Invitations",
+        "type": "string"
+      }
+    },
+    "required": [
+      "invitations"
+    ],
+    "title": "Invitations",
+    "type": "object"
+  }
+}

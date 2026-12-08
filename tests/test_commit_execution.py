@@ -41,6 +41,7 @@ class FakeGit:
         self.code = code
         self.stderr = stderr
         self.tracked = tracked
+        self.staged = False
 
     def __call__(self, argv: list[str]) -> tuple[int, str]:
         self.calls.append(list(argv))
@@ -48,6 +49,12 @@ class FakeGit:
             if argv[3] in self.tracked:
                 return 0, ""
             return 1, f"error: pathspec '{argv[3]}' did not match any file(s) known to git"
+        if argv[0] == "add":
+            self.staged = True
+        if argv == ["diff", "--cached", "--quiet"]:
+            # THE INDEX QUESTION IS ANSWERED AS GIT DOES (D.508): exit 1 once a path was
+            # staged, exit 0 while the index still matches HEAD.
+            return (1 if self.staged else 0), ""
         return self.code, self.stderr
 
 

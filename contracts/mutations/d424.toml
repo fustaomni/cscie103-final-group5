@@ -18,6 +18,6 @@ killers = ["tests/test_branches_retire.py::test_origin_moved_after_observation_i
 [[mutants]]
 id = "containment-inverted"
 file = "scripts/branches_retire.py"
-before = "    return git(\"merge-base\", \"--is-ancestor\", other, tip, cwd=root).returncode == 0"
-after = "    return git(\"merge-base\", \"--is-ancestor\", other, tip, cwd=root).returncode != 0"
+before = "other, tip, cwd=root)\n    return found.returncode == 0"
+after = "other, tip, cwd=root)\n    return found.returncode != 0"
 killers = ["tests/test_branches_retire.py::test_containment_is_judged_by_ancestry"]

@@ -145,6 +145,41 @@ def _result(
     )
 
 
+def _attached(
+    command: tuple[str, ...],
+    deadline: float,
+    grace: float,
+    cwd: Path | None,
+    env: Mapping[str, str] | None,
+    started: float,
+) -> BoundedResult:
+    """The child on the caller's own terminal and in its foreground group (D.679).
+
+    A new session or process group would cut the child off from the terminal, so it shares the
+    caller's; at the deadline the child alone is ended, never the group the caller is in.
+    """
+    try:
+        process = subprocess.Popen(command, cwd=cwd, env=None if env is None else dict(env))
+    except OSError as failure:
+        why = os.strerror(failure.errno) if failure.errno else str(failure)
+        launched = LaunchFailed(program=command[0], reason=why)
+        return _result(command, launched, "", "", started)
+    try:
+        process.wait(timeout=deadline)
+    except subprocess.TimeoutExpired:
+        process.terminate()
+        try:
+            process.wait(timeout=grace)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=GRACE)
+            killed = TimedOut(deadline_seconds=float(deadline), escalated=True)
+            return _result(command, killed, "", "", started)
+        timed = TimedOut(deadline_seconds=float(deadline), escalated=False)
+        return _result(command, timed, "", "", started)
+    return _result(command, _ended(process.returncode), "", "", started)
+
+
 def run(
     argv: Sequence[str],
     *,
@@ -153,12 +188,15 @@ def run(
     cwd: Path | None = None,
     env: Mapping[str, str] | None = None,
     stdin: str | None = None,
+    attached: bool = False,
 ) -> BoundedResult:
     """Run argv with a mandatory deadline; at the deadline its whole process group ends."""
     command = tuple(argv)
     if not command or deadline <= 0 or grace < 0:
         raise ValueError("a bounded run needs a program, a positive deadline and a grace >= 0")
     started = time.monotonic()
+    if attached:
+        return _attached(command, deadline, grace, cwd, env, started)
     try:
         process = subprocess.Popen(
             command,

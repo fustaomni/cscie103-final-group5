@@ -11,7 +11,7 @@ killers = ["tests/test_secrets_set.py::test_the_value_reaches_the_task_through_r
 [[mutants]]
 id = "entry-point-missing"
 file = "scripts/secrets_set.py"
-before = '    raise SystemExit(main())'
+before = '    raise SystemExit(boundary(__file__, main))'
 after = '    pass'
 killers = ["tests/test_secrets_set_entry.py::test_the_script_refuses_an_empty_value_when_run_as_the_task_runs_it"]
 

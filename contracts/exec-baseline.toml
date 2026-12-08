@@ -1,0 +1,61 @@
+# contracts/exec-baseline.toml
+# THE DIRECT SUBPROCESS CALLS THAT PREDATE safe_exec (D.146), per script. A count only falls:
+# runs.exec_ratchet refuses a script above its entry, and a script not listed is allowed none.
+contract = "exec-baseline/v1"
+
+[calls]
+"scripts/actions_pin.py" = 1
+"scripts/auth_describe.py" = 1
+"scripts/auth_login.py" = 2
+"scripts/bootstrap.py" = 1
+"scripts/bundle.py" = 2
+"scripts/capability_audit.py" = 1
+"scripts/check_deps.py" = 1
+"scripts/check_ruleset.py" = 1
+"scripts/ci_federation.py" = 1
+"scripts/ci_report.py" = 1
+"scripts/ci_rerun.py" = 1
+"scripts/ci_secret.py" = 2
+"scripts/databricks_cli.py" = 1
+"scripts/deps_add.py" = 2
+"scripts/deps_merge.py" = 1
+"scripts/deps_remove.py" = 1
+"scripts/deps_upgrade.py" = 1
+"scripts/env_sync.py" = 1
+"scripts/gateway_runner.py" = 1
+"scripts/gitenv.py" = 2
+"scripts/green_verify.py" = 1
+"scripts/history_scrub.py" = 3
+"scripts/hooks.py" = 1
+"scripts/machine_trust.py" = 1
+"scripts/merge_state.py" = 1
+"scripts/mutation_check.py" = 1
+"scripts/nix_lock_update.py" = 1
+"scripts/nix_policy.py" = 2
+"scripts/nix_system.py" = 1
+"scripts/opa.py" = 1
+"scripts/plan_status.py" = 1
+"scripts/policy_fix.py" = 1
+"scripts/pr.py" = 4
+"scripts/pr_logs.py" = 1
+"scripts/pre_push_gate.py" = 1
+"scripts/project_identity.py" = 1
+"scripts/red_verify.py" = 1
+"scripts/ref_lineage.py" = 1
+"scripts/release.py" = 1
+"scripts/repo_state.py" = 4
+"scripts/run_detach.py" = 1
+"scripts/safeguards.py" = 1
+"scripts/secrets_report.py" = 1
+"scripts/secrets_set.py" = 1
+"scripts/sibling_checkout.py" = 5
+"scripts/sibling_pins.py" = 2
+"scripts/spine.py" = 1
+"scripts/tasks_list.py" = 1
+"scripts/template_publish.py" = 2
+"scripts/template_setup.py" = 1
+"scripts/update_fixtures.py" = 1
+"scripts/upstream.py" = 1
+"scripts/verify_export.py" = 1
+"scripts/workflow_audit.py" = 1
+"scripts/worktree.py" = 3
