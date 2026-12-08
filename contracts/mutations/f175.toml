@@ -1,0 +1,34 @@
+# contracts/mutations/f175.toml
+# F.175: prs:status refuses an unreadable gh answer and reports each pull's queue entry.
+
+[[mutants]]
+id = "unreadable-listing-reads-as-empty"
+file = "scripts/prs_status.py"
+before = "        listing_readable=listed is not None,"
+after = "        listing_readable=True,"
+killers = ["tests/test_prs_status.py::test_an_unreadable_answer_is_refused_naming_the_command"]
+
+[[mutants]]
+id = "policy-never-denies-the-listing"
+file = "policies/runs/prs_status/prs_status.rego"
+before = "	input.prs_status.listing_readable == false"
+after = '	input.prs_status.listing_readable == "never"'
+killers = ["tests/test_prs_status.py::test_an_unreadable_answer_is_refused_naming_the_command"]
+
+[[mutants]]
+id = "queue-entry-dropped"
+file = "scripts/prs_status.py"
+before = "        queue=queued.get(listed.number),"
+after = "        queue=None,"
+killers = [
+    "tests/test_prs_status.py::test_every_open_pull_request_is_listed_with_its_checks_and_merge_state",
+]
+
+[[mutants]]
+id = "status-context-loses-its-state"
+file = "scripts/prs_status.py"
+before = "        Check(name=rolled.name or rolled.context, conclusion=rolled.conclusion or rolled.state)"
+after = "        Check(name=rolled.name or rolled.context, conclusion=rolled.conclusion)"
+killers = [
+    "tests/test_prs_status.py::test_every_open_pull_request_is_listed_with_its_checks_and_merge_state",
+]

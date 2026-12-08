@@ -39,6 +39,7 @@ read_only = [
   "plan:trailers",
   "pr-status",
   "pr:logs",
+  "prs:status",
   "repo:check",
   "repo:history",
   "repo:state",
