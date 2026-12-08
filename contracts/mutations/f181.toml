@@ -1,0 +1,11 @@
+# contracts/mutations/f181.toml
+# F.181: each mutant must be killed by a named proof.
+
+[[mutants]]
+id = "f181-dataset-drifts-from-its-query"
+file = "src/prosumers_pipeline/dashboard/prosumers.lvdash.json"
+before = '        "  as_of_date,\n",'
+after = ''
+killers = [
+  "tests/test_dashboard_definition.py::test_every_dashboard_dataset_is_its_saved_query",
+]

@@ -1,0 +1,16 @@
+# resources/dashboard.yml
+# F.181: THE PROD DASHBOARD IS A BUNDLE RESOURCE, NOT A TYPED ID. The bundle deploys the committed
+# definition, so the daily job's refresh task references the dashboard it created, and every
+# target reads its own catalog and schema: dataset_catalog and dataset_schema set the default
+# the saved queries resolve report_published against. embed_credentials false publishes with
+# individual data permissions, as D.27 declares (contracts/dashboard-publish.toml).
+resources:
+  dashboards:
+    # BUNDLE RESOURCE KEYS ARE UNIQUE ACROSS TYPES: resources.schemas already holds prosumers.
+    prosumers_dashboard:
+      display_name: Prosumers energy forecast${var.job_suffix}
+      file_path: ../src/prosumers_pipeline/dashboard/prosumers.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema_prefix}${var.schema}
+      embed_credentials: false

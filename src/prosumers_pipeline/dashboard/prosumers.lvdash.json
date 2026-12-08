@@ -1,0 +1,658 @@
+{
+  "datasets": [
+    {
+      "name": "actual_vs_forecast",
+      "displayName": "actual vs forecast",
+      "queryLines": [
+        "-- Actual against forecast energy per day (D.3, BI-001): report_published only, columns named.\n",
+        "SELECT\n",
+        "  local_date,\n",
+        "  county_name,\n",
+        "  product_type_name,\n",
+        "  actual_kwh,\n",
+        "  forecast_kwh,\n",
+        "  publication_id AS batch_id,\n",
+        "  origin_model_version AS model_version\n",
+        "FROM report_published\n",
+        "WHERE local_date <= :date\n",
+        "  AND (county_name = :county OR :county IS NULL)"
+      ],
+      "parameters": [
+        {
+          "displayName": "date",
+          "keyword": "date",
+          "dataType": "DATE",
+          "defaultSelection": {
+            "values": {
+              "dataType": "DATE",
+              "values": [
+                {
+                  "value": "now/d"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "displayName": "county",
+          "keyword": "county",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "energy_vs_price",
+      "displayName": "energy vs price",
+      "queryLines": [
+        "-- Energy against the electricity price (D.3, BI-001): report_published only, columns named.\n",
+        "SELECT\n",
+        "  local_date,\n",
+        "  county_name,\n",
+        "  actual_kwh,\n",
+        "  electricity_price_eur_mwh,\n",
+        "  publication_id AS batch_id,\n",
+        "  origin_model_version AS model_version\n",
+        "FROM report_published\n",
+        "WHERE local_date <= :date\n",
+        "  AND (county_name = :county OR :county IS NULL)"
+      ],
+      "parameters": [
+        {
+          "displayName": "date",
+          "keyword": "date",
+          "dataType": "DATE",
+          "defaultSelection": {
+            "values": {
+              "dataType": "DATE",
+              "values": [
+                {
+                  "value": "now/d"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "displayName": "county",
+          "keyword": "county",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "forecast_error",
+      "displayName": "forecast error",
+      "queryLines": [
+        "-- Forecast error by county and product (D.3, BI-001): report_published only, columns named.\n",
+        "SELECT\n",
+        "  local_date,\n",
+        "  county_name,\n",
+        "  product_type_name,\n",
+        "  error_kwh,\n",
+        "  row_status,\n",
+        "  publication_id AS batch_id,\n",
+        "  origin_model_version AS model_version\n",
+        "FROM report_published\n",
+        "WHERE local_date <= :date\n",
+        "  AND (county_name = :county OR :county IS NULL)"
+      ],
+      "parameters": [
+        {
+          "displayName": "date",
+          "keyword": "date",
+          "dataType": "DATE",
+          "defaultSelection": {
+            "values": {
+              "dataType": "DATE",
+              "values": [
+                {
+                  "value": "now/d"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "displayName": "county",
+          "keyword": "county",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "gas_prices",
+      "displayName": "gas prices",
+      "queryLines": [
+        "-- The gas price band per day (D.3, BI-001): report_published only, columns named.\n",
+        "SELECT\n",
+        "  local_date,\n",
+        "  county_name,\n",
+        "  gas_price_low_eur_mwh,\n",
+        "  gas_price_high_eur_mwh,\n",
+        "  publication_id AS batch_id,\n",
+        "  origin_model_version AS model_version\n",
+        "FROM report_published\n",
+        "WHERE local_date <= :date\n",
+        "  AND (county_name = :county OR :county IS NULL)"
+      ],
+      "parameters": [
+        {
+          "displayName": "date",
+          "keyword": "date",
+          "dataType": "DATE",
+          "defaultSelection": {
+            "values": {
+              "dataType": "DATE",
+              "values": [
+                {
+                  "value": "now/d"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "displayName": "county",
+          "keyword": "county",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "publication",
+      "displayName": "publication",
+      "queryLines": [
+        "-- Which publication and model the dashboard shows (D.3, BI-001): report_published only.\n",
+        "SELECT\n",
+        "  local_date,\n",
+        "  county_name,\n",
+        "  published_at,\n",
+        "  reporting_cutoff,\n",
+        "  as_of_date,\n",
+        "  publication_id AS batch_id,\n",
+        "  origin_model_version AS model_version\n",
+        "FROM report_published\n",
+        "WHERE local_date <= :date\n",
+        "  AND (county_name = :county OR :county IS NULL)"
+      ],
+      "parameters": [
+        {
+          "displayName": "date",
+          "keyword": "date",
+          "dataType": "DATE",
+          "defaultSelection": {
+            "values": {
+              "dataType": "DATE",
+              "values": [
+                {
+                  "value": "now/d"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "displayName": "county",
+          "keyword": "county",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "row_status",
+      "displayName": "row status",
+      "queryLines": [
+        "-- Matched, pending and unforecast rows (D.3, BI-001): report_published only, columns named.\n",
+        "SELECT\n",
+        "  local_date,\n",
+        "  county_name,\n",
+        "  row_status,\n",
+        "  day_offset,\n",
+        "  publication_id AS batch_id,\n",
+        "  origin_model_version AS model_version\n",
+        "FROM report_published\n",
+        "WHERE local_date <= :date\n",
+        "  AND (county_name = :county OR :county IS NULL)"
+      ],
+      "parameters": [
+        {
+          "displayName": "date",
+          "keyword": "date",
+          "dataType": "DATE",
+          "defaultSelection": {
+            "values": {
+              "dataType": "DATE",
+              "values": [
+                {
+                  "value": "now/d"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "displayName": "county",
+          "keyword": "county",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": []
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "prosumers",
+      "displayName": "Prosumers",
+      "layout": [
+        {
+          "widget": {
+            "name": "actual-vs-forecast",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "actual_vs_forecast",
+                  "fields": [
+                    {
+                      "name": "local_date",
+                      "expression": "`local_date`"
+                    },
+                    {
+                      "name": "county_name",
+                      "expression": "`county_name`"
+                    },
+                    {
+                      "name": "product_type_name",
+                      "expression": "`product_type_name`"
+                    },
+                    {
+                      "name": "actual_kwh",
+                      "expression": "`actual_kwh`"
+                    },
+                    {
+                      "name": "forecast_kwh",
+                      "expression": "`forecast_kwh`"
+                    },
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "model_version",
+                      "expression": "`model_version`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "local_date",
+                    "displayName": "local_date"
+                  },
+                  {
+                    "fieldName": "county_name",
+                    "displayName": "county_name"
+                  },
+                  {
+                    "fieldName": "product_type_name",
+                    "displayName": "product_type_name"
+                  },
+                  {
+                    "fieldName": "actual_kwh",
+                    "displayName": "actual_kwh"
+                  },
+                  {
+                    "fieldName": "forecast_kwh",
+                    "displayName": "forecast_kwh"
+                  },
+                  {
+                    "fieldName": "batch_id",
+                    "displayName": "batch_id"
+                  },
+                  {
+                    "fieldName": "model_version",
+                    "displayName": "model_version"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Actual against forecast"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "energy-vs-price",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "energy_vs_price",
+                  "fields": [
+                    {
+                      "name": "local_date",
+                      "expression": "`local_date`"
+                    },
+                    {
+                      "name": "sum(actual_kwh)",
+                      "expression": "SUM(`actual_kwh`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "local_date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(actual_kwh)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Energy against price"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "forecast-error",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "forecast_error",
+                  "fields": [
+                    {
+                      "name": "county_name",
+                      "expression": "`county_name`"
+                    },
+                    {
+                      "name": "sum(error_kwh)",
+                      "expression": "SUM(`error_kwh`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "county_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(error_kwh)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Forecast error by county"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "gas-prices",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "gas_prices",
+                  "fields": [
+                    {
+                      "name": "local_date",
+                      "expression": "`local_date`"
+                    },
+                    {
+                      "name": "avg(gas_price_high_eur_mwh)",
+                      "expression": "AVG(`gas_price_high_eur_mwh`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "local_date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(gas_price_high_eur_mwh)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Gas price, high"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 6,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "publication",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "publication",
+                  "fields": [
+                    {
+                      "name": "published_at",
+                      "expression": "`published_at`"
+                    },
+                    {
+                      "name": "reporting_cutoff",
+                      "expression": "`reporting_cutoff`"
+                    },
+                    {
+                      "name": "as_of_date",
+                      "expression": "`as_of_date`"
+                    },
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "model_version",
+                      "expression": "`model_version`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "published_at",
+                    "displayName": "published_at"
+                  },
+                  {
+                    "fieldName": "reporting_cutoff",
+                    "displayName": "reporting_cutoff"
+                  },
+                  {
+                    "fieldName": "as_of_date",
+                    "displayName": "as_of_date"
+                  },
+                  {
+                    "fieldName": "batch_id",
+                    "displayName": "batch_id"
+                  },
+                  {
+                    "fieldName": "model_version",
+                    "displayName": "model_version"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Publication and model"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "row-status",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "row_status",
+                  "fields": [
+                    {
+                      "name": "row_status",
+                      "expression": "`row_status`"
+                    },
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(*)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "row_status",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "count(*)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Rows by status"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 12,
+            "width": 3,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    }
+  ]
+}
