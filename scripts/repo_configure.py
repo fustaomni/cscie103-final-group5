@@ -38,7 +38,15 @@ from nix_remediation import ActionableError
 from project_identity import load as load_identity
 from repo_check import ENTRYPOINT as SETTINGS_ENTRYPOINT
 from repo_check import POLICY as SETTINGS_POLICY
-from repo_check import SETTINGS, declared, hidden_reason, not_visible, observe_settings
+from repo_check import (
+    SETTINGS,
+    WORKFLOW,
+    declared,
+    declared_workflow,
+    hidden_reason,
+    not_visible,
+    observe_settings,
+)
 from repo_check import SUBJECT as SETTINGS_SUBJECT
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 from template_publish import ssh_url
@@ -118,6 +126,22 @@ def apply_settings(gh: Gh) -> None:
     _wrote(gh, ["api", SETTINGS, "-X", "PATCH", *fields], SETTINGS)
 
 
+def apply_workflow(gh: Gh) -> None:
+    """The declared Actions workflow permissions, PUT to their own endpoint (F.169).
+
+    The string goes with -f and the boolean with -F, so GitHub receives a JSON boolean (D.345).
+    """
+    wanted = declared_workflow()
+    approve = str(wanted.can_approve_pull_request_reviews).lower()
+    fields = [
+        "-f",
+        f"default_workflow_permissions={wanted.default_workflow_permissions}",
+        "-F",
+        f"can_approve_pull_request_reviews={approve}",
+    ]
+    _wrote(gh, ["api", WORKFLOW, "-X", "PUT", *fields], WORKFLOW)
+
+
 def apply_ruleset(gh: Gh, name: str = RULESET_NAME, declared: Path = RULESET) -> None:
     """The declared ruleset, put over the one of its name, or posted when there is none."""
     listing = _read(_Listing, _asked(gh, LISTING), LISTING).root
@@ -143,6 +167,7 @@ def main(*, root: Path = ROOT, declared: str | None = None, gh: Gh = _gh) -> int
         apply_settings(gh)
         apply_ruleset(gh)
         apply_ruleset(gh, FORCE_GUARD_NAME, FORCE_GUARD)
+        apply_workflow(gh)
         state = _ruleset_read_back(gh)
         settings = observe_settings(gh)
     except (OriginNotAlignedError, ToolFailedError, ToolOutputUnreadableError) as failed:

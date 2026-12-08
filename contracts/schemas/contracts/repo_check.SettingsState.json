@@ -1,49 +1,9 @@
 {
   "ids": [
-    "repository-settings-state/v2"
+    "repository-settings-state/v4"
   ],
   "json_schema": {
     "$defs": {
-      "MergeSettings": {
-        "additionalProperties": false,
-        "description": "The merge settings and the default branch the repository must hold, strictly typed.",
-        "properties": {
-          "allow_auto_merge": {
-            "title": "Allow Auto Merge",
-            "type": "boolean"
-          },
-          "allow_merge_commit": {
-            "title": "Allow Merge Commit",
-            "type": "boolean"
-          },
-          "allow_rebase_merge": {
-            "title": "Allow Rebase Merge",
-            "type": "boolean"
-          },
-          "allow_squash_merge": {
-            "title": "Allow Squash Merge",
-            "type": "boolean"
-          },
-          "default_branch": {
-            "title": "Default Branch",
-            "type": "string"
-          },
-          "delete_branch_on_merge": {
-            "title": "Delete Branch On Merge",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "allow_auto_merge",
-          "allow_merge_commit",
-          "allow_squash_merge",
-          "allow_rebase_merge",
-          "delete_branch_on_merge",
-          "default_branch"
-        ],
-        "title": "MergeSettings",
-        "type": "object"
-      },
       "ProductionPolicy": {
         "additionalProperties": false,
         "description": "Which refs GitHub lets deploy to production, as it reports them (F.139).",
@@ -74,16 +34,27 @@
       }
     },
     "additionalProperties": false,
-    "description": "repository-settings-state/v2: the declared settings and what GitHub reported.",
+    "description": "repository-settings-state/v4: the declared settings and what GitHub reported.",
     "properties": {
       "contract": {
-        "const": "repository-settings-state/v2",
-        "default": "repository-settings-state/v2",
+        "const": "repository-settings-state/v4",
+        "default": "repository-settings-state/v4",
         "title": "Contract",
         "type": "string"
       },
       "declared": {
-        "$ref": "#/$defs/MergeSettings"
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "title": "Declared",
+        "type": "object"
       },
       "observed": {
         "additionalProperties": {

@@ -4699,6 +4699,30 @@ done_when = [
   { kind = "proof", test = "tests/test_plan_spec_refusal.py::test_an_unparseable_spec_is_refused_as_data" },
 ]
 [[steps]]
+id = "F.175"
+title = "prs:status reads every open pull request on GitHub as typed data: its number, head branch and sha, merge state, merge-queue entry and each status check's name, status and conclusion, read-only beside a running pr, refusing an answer gh cannot give or that does not parse by naming the command (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/prs-status"
+depends_on = ["F.166", "F.168"]
+because = { "F.166" = "pr:logs reads one pull request's failed logs; this reads every open one's state", "F.168" = "a GitHub status read is declared read-only, so it runs while pr holds a worktree" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f175.toml" },
+  { kind = "proof", test = "tests/test_prs_status.py::test_every_open_pull_request_is_listed_with_its_checks_and_merge_state" },
+  { kind = "proof", test = "tests/test_prs_status.py::test_an_unreadable_answer_is_refused_naming_the_command" },
+]
+[[steps]]
+id = "F.176"
+title = "pr:logs reads a merge-queue run only when its merge commit holds the pull request's current head: when the head has no failed run of its own, a failed queue run is reported only if one of its head commit's parents is the head pr:logs resolved, so a queue failure left by an older head is never reported as the current one (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/pr-logs-queue-run-own-head"
+depends_on = ["F.166"]
+because = { "F.166" = "pr:logs <n> resolves the pull request's own head, which this step holds the queue fallback to" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f176.toml" },
+  { kind = "proof", test = "tests/test_pr_logs_queue.py::test_a_queue_run_left_by_an_older_head_is_not_read" },
+  { kind = "proof", test = "tests/test_pr_logs_queue.py::test_a_queue_run_whose_merge_holds_the_head_is_read" },
+]
+[[steps]]
 id = "F.172"
 title = "source:apply names every refused field: a spec_invalid refusal carries each Pydantic error's loc, type and msg, not only the error count, so a spec missing contract = \"source-apply/v1\" is refused naming that field (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
