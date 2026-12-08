@@ -53,9 +53,12 @@ def test_every_declared_kind_is_listed_read_only(capsys: pytest.CaptureFixture[s
     calls, run = _runner({})
     code, outcome = _main(capsys, run)
     assert code == 0, outcome
-    assert sorted(outcome.data["kinds"]) == sorted(kind.name for kind in workspace_inventory.KINDS)
+    kinds = outcome.data["kinds"]
+    assert isinstance(kinds, dict), outcome
+    assert sorted(kinds) == sorted(kind.name for kind in workspace_inventory.KINDS), outcome
     assert len(workspace_inventory.KINDS) >= 20, workspace_inventory.KINDS
-    assert calls, calls
+    listed = {kind.argv for kind in workspace_inventory.KINDS if kind.scope == "workspace"}
+    assert listed <= set(calls), calls
     assert all(READ_VERB.match(argv[1]) for argv in calls), calls
 
 
