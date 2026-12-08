@@ -4,7 +4,7 @@
 [[mutants]]
 id = "f188-head-deletion-unknown"
 file = "scripts/commit.py"
-before = '    return git(["cat-file", "-e", f"HEAD:{name}"])[0] == 0'
+before = '    return code == 0 and name in staged.split("\0")'
 after = '    return False'
 killers = [
   "tests/test_commit.py::test_a_named_staged_deletion_is_committed",

@@ -273,8 +273,8 @@ def _git_with_a_staged_deletion(
         calls.append(argv)
         if argv[:2] == ["ls-files", "--error-unmatch"]:
             return 1, "error: pathspec 'gone.txt' did not match any file(s) known to git"
-        if argv == ["cat-file", "-e", "HEAD:gone.txt"]:
-            return (0, "") if in_head else (128, "fatal: path 'gone.txt' does not exist in 'HEAD'")
+        if "--diff-filter=D" in argv:
+            return 0, "gone.txt\0" if in_head else ""
         if argv[:1] == ["add"] and "gone.txt" in argv:
             return 128, "fatal: pathspec 'gone.txt' did not match any files"
         return base(argv)

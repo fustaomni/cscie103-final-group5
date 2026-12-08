@@ -291,7 +291,8 @@ def _known(git: GitRunner, name: str) -> bool:
     """
     if git(["ls-files", "--error-unmatch", "--", name])[0] == 0:
         return True
-    return git(["cat-file", "-e", f"HEAD:{name}"])[0] == 0
+    code, staged = git(["diff", "--cached", "--name-only", "--diff-filter=D", "-z", "--", name])
+    return code == 0 and name in staged.split("\0")
 
 
 def execute_commit(

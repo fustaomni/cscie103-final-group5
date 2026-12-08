@@ -4909,8 +4909,8 @@ id = "F.188"
 title = "commit commits a deletion source:apply staged: a named path absent from disk is accepted when the index or HEAD tracks it, and is staged with git rm --cached because a staged deletion is already out of the index and git add refuses it as an unmatched pathspec; a missing path neither the index nor HEAD tracks is still refused as path_not_found (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/deploy-preflight"
-depends_on = ["F.187"]
-because = { "F.187" = "planned after F.187's row, so the plan files take one append and not two that conflict" }
+depends_on = ["F.150"]
+because = { "F.150" = "F.150 made commit commit its index as it stands; F.188 lets that index hold a staged deletion" }
 done_when = [
   { kind = "path", path = "contracts/mutations/f188.toml" },
   { kind = "proof", test = "tests/test_commit.py::test_a_named_staged_deletion_is_committed" },
