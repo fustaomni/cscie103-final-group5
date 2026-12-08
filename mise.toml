@@ -952,6 +952,11 @@ description = "Deploy main's head to prod through deploy.yml once the quality ga
 # F.161: dispatches deploy.yml on main, follows the run GitHub names to success or failure.
 run = "uv run --no-sync python scripts/deploy_dispatch.py"
 
+[tasks."secrets:check"]
+description = "Refuse a secret deploy.yml references that neither the repository nor production holds"
+# F.165: reads secret names only (gh secret list --json name), and gh's exit code first.
+run = "uv run --no-sync python scripts/secrets_check.py"
+
 [tasks."evidence:record"]
 description = "Save a finished prod run of the daily job as evidence: <run_id>"
 # F.159: reads the run by its id, refuses an unfinished run or another job's, writes evidence/runs.
