@@ -4,7 +4,7 @@
 SIX PULL REQUESTS GATING AT ONCE, ONE READER PER BRANCH. pr:logs reads one branch's failed run;
 nothing read every open pull request's checks and merge state, or where each stood in the merge
 queue, so a stuck pull request was found by hand. prs:status asks gh for the open pull requests
-and GitHub's GraphQL mergeQueue for its entries, and reports both as prs-status/v1.
+and GitHub's GraphQL mergeQueue for its entries, and reports both as prs-status/v2.
 
 OBSERVE, THEN JUDGE (D.65). Each gh answer is parsed by its model at the boundary; an answer gh
 could not give, or that does not parse, is recorded as unreadable, never as "no pull requests".
@@ -89,9 +89,10 @@ class PrsRequest(Contract):
 
 
 class PrsStatus(Contract):
-    """prs-status/v1: every open pull request, its checks, merge state and queue entry."""
+    """prs-status/v2: every open pull request, its checks, merge state, queue entry and age."""
 
-    contract: Literal["prs-status/v1"] = "prs-status/v1"
+    # v2 ADDS REQUIRED FIELDS (base branch, mergeable_state, age): a major bump, never v1 reshaped.
+    contract: Literal["prs-status/v2"] = "prs-status/v2"
     pulls: tuple[Pull, ...]
 
 

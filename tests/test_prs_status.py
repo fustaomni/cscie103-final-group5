@@ -117,7 +117,7 @@ def test_every_open_pull_request_is_listed_with_its_checks_and_merge_state(
     assert code == 0, printed
     read = _Read.model_validate_json(printed)
     assert read.command == "prs:status"
-    assert read.data.contract == "prs-status/v1"
+    assert read.data.contract == "prs-status/v2"
     pulls = {pull.number: pull for pull in read.data.pulls}
     assert set(pulls) == {417, 431}
     blocked = pulls[417]
