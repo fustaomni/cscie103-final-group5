@@ -26,6 +26,7 @@ read_only = [
   "check:policy-decisions",
   "check:prereqs",
   "check:ruleset",
+  "ci:state",
   "commit:message",
   "env:describe",
   "lint",

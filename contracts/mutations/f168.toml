@@ -1,0 +1,12 @@
+# contracts/mutations/f168.toml
+# F.168: ci:state is declared read-only; dropping the declaration must fail both proofs.
+
+[[mutants]]
+id = "ci-state-mutating"
+file = "contracts/task-effects.toml"
+before = '  "ci:state",'
+after = '  "ci:state-undeclared",'
+killers = [
+  "tests/test_ci_state_read_only.py::test_ci_state_is_declared_read_only",
+  "tests/test_ci_state_read_only.py::test_ci_state_runs_while_a_mutating_task_holds_the_worktree",
+]
