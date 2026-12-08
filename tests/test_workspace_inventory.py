@@ -59,7 +59,7 @@ def test_every_declared_kind_is_listed_read_only(capsys: pytest.CaptureFixture[s
     assert len(workspace_inventory.KINDS) >= 20, workspace_inventory.KINDS
     listed = {kind.argv for kind in workspace_inventory.KINDS if kind.scope == "workspace"}
     assert listed <= set(calls), calls
-    assert all(READ_VERB.match(argv[1]) for argv in calls), calls
+    assert [argv for argv in calls if not READ_VERB.match(argv[1])] == [], calls
 
 
 def test_a_verb_outside_the_read_allowlist_is_refused_before_any_call(
