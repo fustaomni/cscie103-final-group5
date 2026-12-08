@@ -1,6 +1,6 @@
 {
   "ids": [
-    "prs-status/v1"
+    "prs-status/v2"
   ],
   "json_schema": {
     "$defs": {
@@ -35,12 +35,25 @@
         "additionalProperties": false,
         "description": "One open pull request as prs-status/v1 reports it.",
         "properties": {
+          "age_seconds": {
+            "title": "Age Seconds",
+            "type": "integer"
+          },
+          "base_branch": {
+            "title": "Base Branch",
+            "type": "string"
+          },
           "checks": {
             "items": {
               "$ref": "#/$defs/Check"
             },
             "title": "Checks",
             "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
           },
           "head_branch": {
             "title": "Head Branch",
@@ -52,6 +65,10 @@
           },
           "merge_state": {
             "title": "Merge State",
+            "type": "string"
+          },
+          "mergeable_state": {
+            "title": "Mergeable State",
             "type": "string"
           },
           "number": {
@@ -67,13 +84,23 @@
                 "type": "null"
               }
             ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
           }
         },
         "required": [
           "number",
           "head_branch",
           "head_sha",
+          "base_branch",
           "merge_state",
+          "mergeable_state",
+          "created_at",
+          "updated_at",
+          "age_seconds",
           "queue",
           "checks"
         ],
@@ -102,11 +129,11 @@
       }
     },
     "additionalProperties": false,
-    "description": "prs-status/v1: every open pull request, its checks, merge state and queue entry.",
+    "description": "prs-status/v2: every open pull request, its checks, merge state, queue entry and age.",
     "properties": {
       "contract": {
-        "const": "prs-status/v1",
-        "default": "prs-status/v1",
+        "const": "prs-status/v2",
+        "default": "prs-status/v2",
         "title": "Contract",
         "type": "string"
       },

@@ -1,0 +1,55 @@
+{
+  "ids": [
+    "repo-carried/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "repo-carried/v1: the merge that carried a commit onto a branch's own line (F.183).",
+    "properties": {
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "commit": {
+        "title": "Commit",
+        "type": "string"
+      },
+      "contract": {
+        "const": "repo-carried/v1",
+        "default": "repo-carried/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "merge": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Merge"
+      },
+      "subject": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Subject"
+      }
+    },
+    "required": [
+      "commit",
+      "branch",
+      "merge",
+      "subject"
+    ],
+    "title": "Carried",
+    "type": "object"
+  }
+}
