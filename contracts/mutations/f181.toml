@@ -3,7 +3,7 @@
 
 [[mutants]]
 id = "f181-dataset-drifts-from-its-query"
-file = "src/prosumers_pipeline/dashboard/prosumers.lvdash.json"
+file = "src/prosumers_pipeline/dashboard/prosumers_dashboard.lvdash.json"
 before = '        "  as_of_date,\n",'
 after = ''
 killers = [

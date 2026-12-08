@@ -1,0 +1,29 @@
+# contracts/mutations/f188.toml
+# F.188: each mutant must be killed by a named proof.
+
+[[mutants]]
+id = "f188-head-deletion-unknown"
+file = "scripts/commit.py"
+before = '    return git(["cat-file", "-e", f"HEAD:{name}"])[0] == 0'
+after = '    return False'
+killers = [
+  "tests/test_commit.py::test_a_named_staged_deletion_is_committed",
+]
+
+[[mutants]]
+id = "f188-removal-staged-by-add"
+file = "scripts/commit.py"
+before = '        code, err = git(["rm", "--cached", "--ignore-unmatch", "--quiet", "--", *gone])'
+after = '        code, err = git(["add", "--", *gone])'
+killers = [
+  "tests/test_commit.py::test_a_named_staged_deletion_is_committed",
+]
+
+[[mutants]]
+id = "f188-untracked-missing-accepted"
+file = "scripts/commit.py"
+before = '    if git(["ls-files", "--error-unmatch", "--", name])[0] == 0:'
+after = '    if True:'
+killers = [
+  "tests/test_commit.py::test_a_named_path_git_does_not_track_is_still_refused",
+]

@@ -14,7 +14,7 @@ from contract_base import Reading
 
 ROOT = Path(__file__).resolve().parent.parent
 DASHBOARD = ROOT / "src" / "prosumers_pipeline" / "dashboard"
-DEFINITION = DASHBOARD / "prosumers.lvdash.json"
+DEFINITION = DASHBOARD / "prosumers_dashboard.lvdash.json"
 CHARTS = 6
 
 

@@ -6,10 +6,10 @@
 # individual data permissions, as D.27 declares (contracts/dashboard-publish.toml).
 resources:
   dashboards:
-    # BUNDLE RESOURCE KEYS ARE UNIQUE ACROSS TYPES: resources.schemas already holds prosumers.
+    # BUNDLE RESOURCE KEYS ARE UNIQUE ACROSS TYPES: resources.schemas already holds the schema key.
     prosumers_dashboard:
       display_name: Prosumers energy forecast${var.job_suffix}
-      file_path: ../src/prosumers_pipeline/dashboard/prosumers.lvdash.json
+      file_path: ../src/prosumers_pipeline/dashboard/prosumers_dashboard.lvdash.json
       warehouse_id: ${var.warehouse_id}
       dataset_catalog: ${var.catalog}
       dataset_schema: ${var.schema_prefix}${var.schema}
