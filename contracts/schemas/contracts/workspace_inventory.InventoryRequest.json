@@ -1,0 +1,56 @@
+{
+  "ids": [
+    "workspace-inventory-request/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Command": {
+        "additionalProperties": false,
+        "description": "One command the inventory would run, named by its verb for the policy.",
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "verb": {
+            "title": "Verb",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "verb",
+          "line"
+        ],
+        "title": "Command",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "workspace-inventory-request/v1: every command the inventory would run, judged first.",
+    "properties": {
+      "commands": {
+        "items": {
+          "$ref": "#/$defs/Command"
+        },
+        "title": "Commands",
+        "type": "array"
+      },
+      "contract": {
+        "const": "workspace-inventory-request/v1",
+        "default": "workspace-inventory-request/v1",
+        "title": "Contract",
+        "type": "string"
+      }
+    },
+    "required": [
+      "commands"
+    ],
+    "title": "InventoryRequest",
+    "type": "object"
+  }
+}
