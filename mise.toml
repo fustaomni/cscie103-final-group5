@@ -1893,6 +1893,10 @@ run = "uv run --no-sync python scripts/freeze_author.py"
 description = "Set one declared Actions repository variable through gh, judged by runs.repo_variable (F.185)"
 run = "uv run --no-sync python scripts/repo_variable.py"
 
+[tasks."run:holder"]
+description = "Read who holds this worktree's writer lock, its pid and whether it lives, judged by runs.run_holder (F.186)"
+run = "uv run --no-sync python scripts/run_holder.py"
+
 [tasks."freeze-exception:gate"]
 description = "Run the freeze-exception:gate gate on its own, as check:ci runs it (F.167)"
 run = "uv run --no-sync python scripts/freeze_exception.py"
