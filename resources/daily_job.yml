@@ -19,7 +19,7 @@
 resources:
   jobs:
     prosumers_daily:
-      name: prosumers-daily
+      name: prosumers-daily${var.job_suffix}
       max_concurrent_runs: 1
       queue:
         enabled: true

@@ -10,8 +10,9 @@ target whose schema resolves to one the bundle did not create (F.125).
 
 from __future__ import annotations
 
+import re
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import ClassVar, Literal
 
@@ -30,6 +31,7 @@ ENVIRONMENTS = "contracts/environments.toml"
 BUNDLE = "databricks.yml"
 RESOURCES = "resources"
 COMMAND = "environment-portability:gate"
+VARIABLE = re.compile(r"\$\{var\.([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
 class Target(Contract):
@@ -58,6 +60,22 @@ class ResourceValue(Contract):
     value: str
 
 
+class Resolved(Contract):
+    """One bundle target as it deploys: its schema, its job names and the identity it runs as."""
+
+    target: str
+    schema_name: str
+    jobs: tuple[str, ...]
+    run_as: str
+
+
+class ListedSchema(Contract):
+    """One schema workspace:inventory lists, with the owner Unity Catalog records for it."""
+
+    full_name: str
+    owner: str
+
+
 class Portability(Contract):
     """environment-portability/v1: the declared targets beside what the bundle names."""
 
@@ -68,6 +86,8 @@ class Portability(Contract):
     values: tuple[ResourceValue, ...]
     schema_name: str = ""
     foreign_schemas: tuple[str, ...] = ()
+    resolved: dict[str, Resolved] = Field(default_factory=dict)
+    listed: tuple[ListedSchema, ...] = ()
 
 
 class _Variable(Reading):
@@ -76,10 +96,36 @@ class _Variable(Reading):
     default: str | None = None
 
 
+class _RunAs(Reading):
+    """A target's run_as: a service principal's application id, or a user's name."""
+
+    service_principal_name: str | None = None
+    user_name: str | None = None
+
+
+class _TargetBlock(Reading):
+    """One target under databricks.yml targets, read for its variables and its run_as."""
+
+    variables: dict[str, object] = Field(default_factory=dict)
+    run_as: _RunAs | None = None
+
+
+class _Job(Reading):
+    """One job resource, read for its name."""
+
+    name: str = ""
+
+
+class _Jobs(Reading):
+    """A resources/*.yml file's resources, read for its jobs."""
+
+    jobs: dict[str, _Job] = Field(default_factory=dict)
+
+
 class _Bundle(Reading):
     """databricks.yml, read for the names of its targets and its variables' defaults."""
 
-    targets: dict[str, object] = Field(default_factory=dict)
+    targets: dict[str, _TargetBlock | None] = Field(default_factory=dict)
     variables: dict[str, _Variable] = Field(default_factory=dict)
 
 
@@ -107,7 +153,47 @@ def leaves(node: object, key: str = "") -> Iterator[tuple[str, str]]:
         yield key, node
 
 
-def observe(root: Path = ROOT) -> Portability:
+Listed = Callable[[], tuple[ListedSchema, ...]]
+
+
+def _unlisted() -> tuple[ListedSchema, ...]:
+    """No inventory: the committed bundle is judged against the declared schemas alone."""
+    return ()
+
+
+def _substituted(text: str, values: dict[str, str]) -> str:
+    """text with each ${var.name} that values holds replaced; any other reference is kept."""
+    return VARIABLE.sub(lambda found: values.get(found[1], found[0]), text)
+
+
+def _resolved(bundle: _Bundle, jobs: tuple[str, ...]) -> dict[str, Resolved]:
+    """Each target's schema, job names and run_as: its own variables over their defaults.
+
+    PRESETS OFFER NAME_PREFIX ONLY, AND PRODUCTION MODE REFUSES IT (F.178): a target names its
+    jobs apart through the job_suffix variable, so the names are resolved here, per target.
+    """
+    defaults = {
+        name: variable.default
+        for name, variable in bundle.variables.items()
+        if variable.default is not None
+    }
+    resolved: dict[str, Resolved] = {}
+    for target, block in bundle.targets.items():
+        declared = block or _TargetBlock()
+        values = defaults | {
+            name: value for name, value in declared.variables.items() if isinstance(value, str)
+        }
+        run_as = declared.run_as or _RunAs()
+        resolved[target] = Resolved(
+            target=target,
+            schema_name=values.get("schema", ""),
+            jobs=tuple(_substituted(name, values) for name in jobs),
+            run_as=run_as.service_principal_name or run_as.user_name or "",
+        )
+    return resolved
+
+
+def observe(root: Path = ROOT, listed: tuple[ListedSchema, ...] = ()) -> Portability:
     """The declared targets, the bundle's targets and its resource values, validated."""
     declared = from_document(
         Environments, tomllib.loads((root / ENVIRONMENTS).read_text(encoding="utf-8"))
@@ -118,6 +204,11 @@ def observe(root: Path = ROOT) -> Portability:
         for path in sorted((root / RESOURCES).glob("*.yml"))
         for key, value in leaves(_resources(path))
     )
+    jobs = tuple(
+        job.name
+        for path in sorted((root / RESOURCES).glob("*.yml"))
+        for job in from_document(_Jobs, _resources(path)).jobs.values()
+    )
     schema = bundle.variables.get("schema")
     return Portability(
         declared=declared.targets,
@@ -125,7 +216,21 @@ def observe(root: Path = ROOT) -> Portability:
         values=values,
         schema_name="" if schema is None or schema.default is None else schema.default,
         foreign_schemas=declared.foreign_schemas,
+        resolved=_resolved(bundle, jobs),
+        listed=listed,
     )
+
+
+def deployed_job(stem: str, root: Path = ROOT, target: str = "prod") -> str:
+    """The name target deploys the job named from stem under, its job_suffix applied (F.178).
+
+    Exactly one deployed job must carry the stem, so a renamed or duplicated job raises
+    instead of resolving to a name no run carries.
+    """
+    named = [name for name in observe(root).resolved[target].jobs if name.startswith(stem)]
+    if len(named) != 1:
+        raise KeyError(f"{target} deploys {len(named)} job(s) named from {stem}: {named}")
+    return named[0]
 
 
 def judge(observed: Portability) -> tuple[Decision, str]:
@@ -140,10 +245,10 @@ def _unjudged(reason: str) -> int:
     return enforce(announce(COMMAND, decision, "environments_invalid", reasons(rejected), {}))
 
 
-def main(*, root: Path = ROOT) -> int:
+def main(*, root: Path = ROOT, listed: Listed = _unlisted) -> int:
     """The environment portability gate (F.105): judged by runs.environment_portability."""
     try:
-        observed = observe(root)
+        observed = observe(root, listed())
     except (OSError, ValueError, yaml.YAMLError) as failure:
         named = f"{ENVIRONMENTS}, {BUNDLE} or {RESOURCES}/*.yml"
         return _unjudged(f"{named} cannot be validated: {failure}")

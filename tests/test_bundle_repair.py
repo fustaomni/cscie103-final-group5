@@ -13,12 +13,12 @@ from collections.abc import Callable
 import pytest
 
 import spine
-from bundle_repair import ENTRYPOINT, POLICY, JobRun, RepairRequest, RunState, main
+from bundle_repair import ENTRYPOINT, JOB, POLICY, JobRun, RepairRequest, RunState, main
 
 RUN_ID = 8801
 
 
-def _run(result: str | None, name: str = "prosumers-daily") -> JobRun:
+def _run(result: str | None, name: str = JOB) -> JobRun:
     state = RunState(life_cycle_state="TERMINATED", result_state=result)
     return JobRun(run_id=RUN_ID, run_name=name, state=state)
 

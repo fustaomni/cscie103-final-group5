@@ -21,6 +21,7 @@ from pathlib import Path
 from command_outcome import announce
 from contract_base import Contract, Reading
 from databricks_cli import call, cli
+from environment_portability import deployed_job
 from library_errors import ToolFailedError, ToolOutputUnreadableError
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
@@ -29,7 +30,7 @@ COMMAND = "bundle:repair"
 SUBJECT = "bundle_repair"
 POLICY = ROOT / "policies" / "runs" / "bundle_repair"
 ENTRYPOINT = "data.runs.bundle_repair.deny"
-JOB = "prosumers-daily"
+JOB = deployed_job("prosumers-daily")
 # The daily job times out at 2 h (F.3); the CLI waits no longer for the repaired run to end.
 WAIT = "2h"
 
