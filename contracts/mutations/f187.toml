@@ -1,0 +1,29 @@
+# contracts/mutations/f187.toml
+# F.187: each mutant must be killed by a named proof.
+
+[[mutants]]
+id = "f187-policy-blind"
+file = "policies/runs/workflow_tokens/workflow_tokens.rego"
+before = "\tstep.uses_github_token == true"
+after = "\tstep.uses_github_token == \"never\""
+killers = [
+  "tests/test_workflow_tokens.py::test_a_pull_request_opened_with_github_token_is_refused",
+]
+
+[[mutants]]
+id = "f187-github-token-unseen"
+file = "scripts/workflow_tokens.py"
+before = "    return not token or GITHUB_TOKEN.search(token) is not None"
+after = "    return False"
+killers = [
+  "tests/test_workflow_tokens.py::test_a_pull_request_opened_with_github_token_is_refused",
+]
+
+[[mutants]]
+id = "f187-app-token-refused"
+file = "scripts/workflow_tokens.py"
+before = "    return not token or GITHUB_TOKEN.search(token) is not None"
+after = "    return True"
+killers = [
+  "tests/test_workflow_tokens.py::test_a_pull_request_opened_with_an_app_token_passes",
+]

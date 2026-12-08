@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_WORKFLOW_TOKENS_GITHUB_TOKEN.toml
+code = "ERR_WORKFLOW_TOKENS_GITHUB_TOKEN"
+title = "A workflow step opens or updates a pull request with GITHUB_TOKEN"
+severity = "error"

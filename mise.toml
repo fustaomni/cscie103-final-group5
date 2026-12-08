@@ -1889,6 +1889,10 @@ run = "uv run --no-sync python scripts/forecast_eligibility.py"
 description = "Run the freeze-author:gate gate on its own, as check:ci runs it (F.167)"
 run = "uv run --no-sync python scripts/freeze_author.py"
 
+[tasks."workflows:tokens"]
+description = "Refuse a workflow step that opens or updates a pull request with GITHUB_TOKEN, judged by runs.workflow_tokens (F.187)"
+run = "uv run --no-sync python scripts/workflow_tokens.py"
+
 [tasks."repo:variable"]
 description = "Set one declared Actions repository variable through gh, judged by runs.repo_variable (F.185)"
 run = "uv run --no-sync python scripts/repo_variable.py"
