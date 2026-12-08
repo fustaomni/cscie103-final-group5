@@ -4697,6 +4697,40 @@ done_when = [
   { kind = "proof", test = "tests/test_plan_spec_refusal.py::test_a_spec_with_an_undeclared_field_is_refused_as_data" },
   { kind = "proof", test = "tests/test_plan_spec_refusal.py::test_an_unparseable_spec_is_refused_as_data" },
 ]
+[[steps]]
+id = "F.172"
+title = "source:apply names every refused field: a spec_invalid refusal carries each Pydantic error's loc, type and msg, not only the error count, so a spec missing contract = \"source-apply/v1\" is refused naming that field (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/source-apply-refusal-names-field"
+depends_on = ["F.171"]
+because = { "F.171" = "the typed spec refusal plan:add and plan:amend give, which source:apply's refusal matches" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f172.toml" },
+  { kind = "proof", test = "tests/test_source_apply_refusal.py::test_a_spec_missing_the_contract_is_refused_naming_the_field" },
+  { kind = "proof", test = "tests/test_source_apply_refusal.py::test_every_validation_error_is_reported_with_its_location" },
+]
+[[steps]]
+id = "F.173"
+title = "mutation:check keeps why a killer or baseline run failed: each failed run's tail carries pytest's one-line failure (--tb=line), not only its short summary, so a failed baseline names the assertion that failed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/mutation-tail-reason"
+depends_on = ["A.22"]
+because = { "A.22" = "the tally whose baseline failure named no reason, and the mutation check it runs" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f173.toml" },
+  { kind = "proof", test = "tests/test_mutation_tail_reason.py::test_a_failed_killer_records_the_line_that_failed" },
+]
+[[steps]]
+id = "F.174"
+title = "source:units refuses a path it cannot read as typed data: a missing or unreadable file ends in a command-outcome/v1 refusal naming the path, never a FileNotFoundError traceback (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/source-units-refused-as-data"
+depends_on = ["F.171"]
+because = { "F.171" = "the refusal-as-data shape this step gives source:units" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f174.toml" },
+  { kind = "proof", test = "tests/test_source_units_refusal.py::test_a_missing_file_is_refused_naming_its_path" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
