@@ -3610,6 +3610,16 @@ title = "Every trailer key is declared"
 severity = "error"
 
 [[problems]]
+code = "ERR_GATE_COMMAND_NAMES_INPUT_MISSING"
+title = "The observation is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_GATE_COMMAND_UNDECLARED"
+title = "Every envelope command is a task mise.toml declares"
+severity = "error"
+
+[[problems]]
 code = "ERR_BUNDLE_NAMES_INPUT_MISSING"
 title = "The observation is supplied, never assumed"
 severity = "error"

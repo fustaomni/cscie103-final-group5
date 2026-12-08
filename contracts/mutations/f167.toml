@@ -1,0 +1,18 @@
+# contracts/mutations/f167.toml
+# F.167: the gate reads each gate script's COMMAND, and the policy refuses one mise does not declare.
+
+[[mutants]]
+id = "gate-commands-unread"
+file = "scripts/gate_command_names.py"
+before = '            if keyword.arg == "command" and isinstance(keyword.value, ast.Tuple):'
+after = '            if keyword.arg == "commands" and isinstance(keyword.value, ast.Tuple):'
+killers = ["tests/test_gate_command_names.py::test_every_gate_envelope_names_a_declared_task"]
+
+[[mutants]]
+id = "undeclared-allowed"
+file = "policies/runs/gate_command_names/gate_command_names.rego"
+before = "	not declared[use.command]"
+after = "	declared[use.command]"
+killers = [
+  "tests/test_gate_command_names.py::test_an_undeclared_envelope_command_is_refused_by_name",
+]
