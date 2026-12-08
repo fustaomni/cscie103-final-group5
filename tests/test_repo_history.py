@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from repo_history import history, main
+from repo_history import carried, history, main
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -128,3 +128,24 @@ def test_a_second_page_continues_where_the_first_ended(tmp_path: Path) -> None:
     second = history(repo, first.next, 1)
     shown = [commit.subject for commit in (*first.commits, *second.commits)]
     assert shown == ["feat: add b", "start"], shown
+
+
+def test_the_merge_that_carried_a_commit_is_read_as_data(tmp_path: Path) -> None:
+    """F.183: the oldest merge on the branch's own line that holds the commit, as data."""
+    _git(tmp_path, "init", "-q", "-b", "main")
+    made: dict[str, str] = {}
+    for name in ("base", "side", "more"):
+        if name != "base":
+            _git(tmp_path, "switch", "-q", "-c", name, "main")
+        (tmp_path / f"{name}.txt").write_text(f"{name}\n", encoding="utf-8")
+        _git(tmp_path, "add", f"{name}.txt")
+        _git(tmp_path, "commit", "-q", "-m", name)
+        # PINNED AS MADE: same-second commits have no date order, so none is found by position.
+        made[name] = history(tmp_path, "HEAD", 1).commits[0].sha
+        if name != "base":
+            _git(tmp_path, "switch", "-q", "main")
+            _git(tmp_path, "merge", "-q", "--no-ff", "-m", f"merge {name}", name)
+    side, base = made["side"], made["base"]
+    found = carried(tmp_path, side, "main")
+    assert (found.subject, found.commit) == ("merge side", side), found
+    assert carried(tmp_path, base, "main").merge is None
