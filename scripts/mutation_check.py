@@ -105,10 +105,22 @@ def _digest(root: Path, files: tuple[str, ...]) -> str:
 TAIL_LINES = 3
 
 
+def _located(line: str) -> bool:
+    """pytest's path:lineno: Exception line, the place a failure was raised (F.173)."""
+    where, _, raised = line.partition(": ")
+    path, _, number = where.rpartition(":")
+    return path.endswith(".py") and number.isdigit() and bool(raised)
+
+
 def _tail(output: str) -> tuple[str, ...]:
-    """The last non-empty lines a failed run printed: pytest's own summary of what failed."""
+    """Where each failure was raised, then the closing summary: why it failed, not only how many.
+
+    pytest prints a failure's location before its short summary, so the last lines alone keep
+    "1 failed in 0.25s" and drop the line that failed; both are kept, each bounded.
+    """
     lines = [line.strip() for line in output.splitlines() if line.strip()]
-    return tuple(lines[-TAIL_LINES:])
+    located = [line for line in lines[:-TAIL_LINES] if _located(line)]
+    return tuple(located[-TAIL_LINES:] + lines[-TAIL_LINES:])
 
 
 def _provision(copy: Path) -> None:
