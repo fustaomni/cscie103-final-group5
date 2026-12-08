@@ -322,6 +322,12 @@ implementation = "scripts/deploy_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "secrets:check"
+version = "1.0.0"
+implementation = "scripts/secrets_check.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "evidence:record"
 version = "1.0.0"
 implementation = "scripts/evidence_record.py"

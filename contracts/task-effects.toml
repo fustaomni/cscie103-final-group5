@@ -43,6 +43,7 @@ read_only = [
   "pr:logs",
   "repo:check",
   "repo:history",
+  "secrets:check",
   "repo:state",
   "runs:verify",
   "secrets:report",
