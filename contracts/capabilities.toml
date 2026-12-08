@@ -1336,6 +1336,12 @@ implementation = "scripts/pr_logs.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "prs:status"
+version = "1.0.0"
+implementation = "scripts/prs_status.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "pr:merge"
 version = "1.0.0"
 implementation = "scripts/pr_merge.py"
@@ -1777,6 +1783,12 @@ emits = "command-outcome/v1"
 task = "workspace:members"
 version = "1.0.0"
 implementation = "scripts/workspace_members.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "workspace:inventory"
+version = "1.0.0"
+implementation = "scripts/workspace_inventory.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]

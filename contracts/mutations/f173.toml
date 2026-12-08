@@ -1,0 +1,12 @@
+# contracts/mutations/f173.toml
+# mutation:check keeps why a killer failed (F.173): the mutant drops each failure's file:line,
+# so the tail holds only pytest's closing counts again.
+
+[[mutants]]
+id = "failing-line-dropped"
+file = "scripts/mutation_check.py"
+before = 'return tuple(located[-TAIL_LINES:] + lines[-TAIL_LINES:])'
+after = 'return tuple(lines[-TAIL_LINES:])'
+killers = [
+  "tests/test_mutation_tail_reason.py::test_a_failed_killer_records_the_line_that_failed",
+]

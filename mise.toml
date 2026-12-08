@@ -978,6 +978,12 @@ description = "Re-request an app's check suite on this PR's head when a declared
 # runs.pr_checks, only suites awaiting a run, and done only when the check is seen on the head.
 run = "uv run --no-sync python scripts/pr_checks.py"
 
+[tasks."prs:status"]
+description = "Read every open pull request: its checks, merge state and merge-queue entry"
+# F.175: one read of all open pull requests and the merge queue, as prs-status/v1. Judged by
+# runs.prs_status: an answer gh could not give, or that does not parse, is refused, never empty.
+run = "uv run --no-sync python scripts/prs_status.py"
+
 [tasks."bundle:deploy"]
 description = "Validate the bundle strictly, then deploy it to a target (dev unless named)"
 # VALIDATE --strict BEFORE EVERY DEPLOY. 2026 practice makes validate the reflex
@@ -1574,6 +1580,10 @@ run = "uv run --no-sync python scripts/host_attribution.py"
 [tasks."workspace:members"]
 description = "Add the declared team to the workspace and its team group with the schema's privileges, a dry run unless --yes"
 run = "uv run --no-sync python scripts/workspace_members.py"
+
+[tasks."workspace:inventory"]
+description = "List every aspect of the shared Databricks workspace read-only, each teammate's bundle deployments included"
+run = "uv run --no-sync python scripts/workspace_inventory.py"
 
 [tasks."branches:retire"]
 description = "Retire a superseded unmerged branch for a plan step: archive its tip, then delete it; a dry run unless --yes"

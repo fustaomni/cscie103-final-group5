@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRS_STATUS_LISTING_UNREADABLE.toml
+code = "ERR_PRS_STATUS_LISTING_UNREADABLE"
+title = "gh pr list answered and the answer parsed"
+severity = "error"

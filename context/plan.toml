@@ -4558,12 +4558,12 @@ done_when = [
 ]
 [[steps]]
 id = "F.161"
-title = "deploy:dispatch runs the production deploy workflow on main in one recorded run: it refuses unless main's head passed the quality gate, dispatches .github/workflows/deploy.yml on main with return_run_details, follows the run GitHub names by its id to its conclusion, and reports the run, the deployed commit and its conclusion as data, so the prod target is deployed by a governed task and never by a hand-run gh command"
+title = "deploy:dispatch runs the production deploy workflow on main in one recorded run: it refuses unless main's head passed the quality gate, dispatches .github/workflows/deploy.yml on main with return_run_details, follows the run GitHub names by its id to its conclusion, and reports the run, the deployed commit and its conclusion as data, so the prod target is deployed by a governed task and never by a hand-run gh command (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/release-candidate"
 done_when = [
   { kind = "task", name = "deploy:dispatch" },
-  { kind = "path", path = "contracts/mutations/f158.toml" },
+  { kind = "path", path = "contracts/mutations/f161.toml" },
   { kind = "proof", test = "tests/test_deploy_dispatch.py::test_main_is_dispatched_and_followed_to_its_conclusion" },
   { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_head_the_gate_did_not_pass_is_refused" },
   { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_dispatch_github_names_no_run_for_is_refused" },
@@ -4757,6 +4757,16 @@ done_when = [
   { kind = "proof", test = "tests/test_source_units_refusal.py::test_a_missing_file_is_refused_naming_its_path" },
 ]
 [[steps]]
+id = "F.179"
+title = "repo:state refuses a git rev-list that failed, naming the worktree, the revisions and git's error, instead of crashing on int(''): repo_report._count reads the exit code before the count, so one worktree git cannot count in under concurrent gates is named evidence, never a ValueError that fails every gate running beside it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/rev-list-count"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f179.toml" },
+  { kind = "proof", test = "tests/test_repo_report_count.py::test_a_failed_rev_list_is_refused_naming_the_worktree" },
+  { kind = "proof", test = "tests/test_repo_report_count.py::test_a_counted_worktree_reports_its_counts" },
+]
+[[steps]]
 id = "F.177"
 title = "workspace:inventory reads every aspect of the shared Databricks workspace read-only from the group: the workspace tree (notebooks, files, directories, Git folders), jobs, clusters, instance pools, cluster policies, pipelines, SQL warehouses, dashboards, queries, alerts, experiments, registered models, Unity Catalog catalogs, schemas, tables, volumes and external locations, users, groups and service principals, and every teammate's bundle deployment, each through databricks_cli.cli under a default-deny allowlist of list and get verbs judged by runs.workspace_inventory, refusing any other verb before a call and refusing an answer it cannot read by naming the command, so the group sees what teammates already deployed before its own deploy and an unreadable kind never reads as an empty one (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
@@ -4782,6 +4792,18 @@ done_when = [
   { kind = "proof", test = "tests/test_gh_namespace.py::test_prod_deploys_only_the_gh_schema_and_jobs" },
   { kind = "proof", test = "tests/test_gh_namespace.py::test_a_teammate_schema_from_the_inventory_is_refused" },
   { kind = "proof", test = "tests/test_gh_namespace.py::test_prod_runs_as_the_ci_service_principal_never_a_person" },
+]
+[[steps]]
+id = "F.180"
+title = "readme-refresh pushes the README commit it made, never a checkout gh switched it to: the job captures the commit's sha after git commit and pushes that sha and dispatches the gate on it, and closes a superseded README pull request without --delete-branch (which deletes the local branch and checks out the default branch), so a refresh after any merge opens its pull request instead of failing with no commits between develop and the branch (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/readme-refresh-commit"
+depends_on = ["F.117"]
+because = { "F.117" = "the README refresh workflow F.117 built is the one whose push step this fixes" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f180.toml" },
+  { kind = "proof", test = "tests/test_readme_refresh_push.py::test_the_refresh_pushes_the_sha_it_committed" },
+  { kind = "proof", test = "tests/test_readme_refresh_push.py::test_a_superseded_readme_pull_request_is_closed_keeping_the_checkout" },
 ]
 [[decisions]]
 id = "X.1"
