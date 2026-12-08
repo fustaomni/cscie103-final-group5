@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import run_task
+from nonvacuous import nonempty
 from run_task import lock_key, lock_path, main, read_only_tasks
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,7 +28,8 @@ def test_ci_state_runs_while_a_mutating_task_holds_the_worktree(tmp_path: Path) 
     locks = tmp_path / "locks"
     held = ("pr", "ci:state")
     holders = [run_task._hold(lock_path(locks, ROOT, lock_key(task, ()))) for task in held]
-    assert all(holder is not None for holder in holders), "the worktree's locks could not be taken"
+    taken = all(holder is not None for holder in nonempty(holders))
+    assert taken, "the worktree's locks could not be taken"
     try:
         code = main(
             ["ci:state"],
