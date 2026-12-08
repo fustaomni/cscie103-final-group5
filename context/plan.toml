@@ -4558,12 +4558,12 @@ done_when = [
 ]
 [[steps]]
 id = "F.161"
-title = "deploy:dispatch runs the production deploy workflow on main in one recorded run: it refuses unless main's head passed the quality gate, dispatches .github/workflows/deploy.yml on main with return_run_details, follows the run GitHub names by its id to its conclusion, and reports the run, the deployed commit and its conclusion as data, so the prod target is deployed by a governed task and never by a hand-run gh command"
+title = "deploy:dispatch runs the production deploy workflow on main in one recorded run: it refuses unless main's head passed the quality gate, dispatches .github/workflows/deploy.yml on main with return_run_details, follows the run GitHub names by its id to its conclusion, and reports the run, the deployed commit and its conclusion as data, so the prod target is deployed by a governed task and never by a hand-run gh command (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/release-candidate"
 done_when = [
   { kind = "task", name = "deploy:dispatch" },
-  { kind = "path", path = "contracts/mutations/f158.toml" },
+  { kind = "path", path = "contracts/mutations/f161.toml" },
   { kind = "proof", test = "tests/test_deploy_dispatch.py::test_main_is_dispatched_and_followed_to_its_conclusion" },
   { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_head_the_gate_did_not_pass_is_refused" },
   { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_dispatch_github_names_no_run_for_is_refused" },
