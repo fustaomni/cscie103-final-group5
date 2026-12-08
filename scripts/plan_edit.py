@@ -207,7 +207,7 @@ def _load_spec[S: Contract](model: type[S], argv: Sequence[str] | None, verb: st
         return from_document(model, tomllib.loads(text))
     except tomllib.TOMLDecodeError as malformed:
         reason = f"{named[0]}: {malformed}"
-        return _report(command, "refused", "spec_invalid", reason, {"path": named[0]})
+        return _report(command, "refused", "spec_unparseable", reason, {"path": named[0]})
     except ValidationError as error:
         first = str(error).splitlines()[0]
         return _report(command, "refused", "spec_invalid", first, {"errors": _errors(error)})

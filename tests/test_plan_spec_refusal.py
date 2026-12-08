@@ -1,23 +1,29 @@
 # tests/test_plan_spec_refusal.py
-"""An invalid or missing spec is refused as data by every plan writer (D.132).
+"""Every plan writer refuses a bad spec as data, never a traceback (D.132, F.171).
 
-plan:add, plan:amend, plan:record, plan:retract and plan:retire each read one spec. A spec
-that is missing, unreadable as TOML, or given with the wrong number of arguments ends in a
-refusal with exit 2 and the plan files untouched, never in a traceback.
+plan:add, plan:amend, plan:record, plan:retract and plan:retire each read one spec. A spec that
+is missing, not TOML, given with the wrong number of arguments or carrying a field its contract
+does not declare ends in a typed refusal with exit 2 and the plan files untouched, naming the
+field that failed or the line where the TOML broke.
 """
 
 from __future__ import annotations
 
+import json
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
+import pytest
+
+import plan_edit
 from nonvacuous import nonempty
 from plan_edit import add, amend, record, retire, retract
 
+Writer = Callable[..., int]
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "plan"
 FILES = ("context/plan.toml", "context/plan-ids.toml", "context/plan-trace.toml")
-WRITERS: tuple[Callable[..., int], ...] = (add, amend, record, retract, retire)
+WRITERS: tuple[Writer, ...] = (add, amend, record, retract, retire)
 
 
 def _copy(root: Path) -> Path:
@@ -64,3 +70,56 @@ def test_every_plan_writer_refuses_the_same_way(tmp_path: Path) -> None:
     for writer in nonempty(WRITERS):
         assert writer([missing], root=root) == 2, writer.__name__
     assert _bytes(root) == before
+
+
+# maps_to IS DERIVED, NEVER DECLARED: plan:add's trace contract forbids it.
+ADD_UNDECLARED = '[trace]\nsource = "TEAM"\nref = "r"\ntext = "t"\nmaps_to = ["F.1"]\n'
+AMEND_UNDECLARED = 'id = "F.1"\nundeclared = true\n\n[set]\ntitle = "t"\n'
+UNPARSEABLE = 'id = "F.1\n[set\n'
+
+REFUSALS: Sequence[tuple[Writer, str, str]] = (
+    (plan_edit.add, ADD_UNDECLARED, "maps_to"),
+    (plan_edit.amend, AMEND_UNDECLARED, "undeclared"),
+)
+
+
+def _run(
+    writer: Writer, spec: Path, root: Path, capsys: pytest.CaptureFixture[str]
+) -> tuple[int, dict[str, object]]:
+    """The writer's exit code and printed envelope; any exception escaping fails the proof."""
+    escaped: BaseException | None = None
+    code = -1
+    try:
+        code = writer([str(spec)], root=root)
+    except (Exception, SystemExit) as error:
+        escaped = error
+    assert escaped is None, f"{writer.__name__} escaped as {type(escaped).__name__}: {escaped}"
+    outcome = json.loads(capsys.readouterr().out)
+    assert isinstance(outcome, dict), outcome
+    return code, outcome
+
+
+def test_a_spec_with_an_undeclared_field_is_refused_as_data(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A field the spec's contract does not declare is refused by name, as spec_invalid."""
+    for writer, text, field in nonempty(REFUSALS):
+        spec = tmp_path / f"{writer.__name__}.toml"
+        spec.write_text(text, encoding="utf-8")
+        code, outcome = _run(writer, spec, tmp_path, capsys)
+        assert code == 2, outcome
+        assert outcome["code"] == "spec_invalid", outcome
+        assert field in json.dumps(outcome["data"]), outcome
+
+
+def test_an_unparseable_spec_is_refused_as_data(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """TOML that does not parse is refused as spec_unparseable, naming where it broke."""
+    for writer, _, _ in nonempty(REFUSALS):
+        spec = tmp_path / f"{writer.__name__}.toml"
+        spec.write_text(UNPARSEABLE, encoding="utf-8")
+        code, outcome = _run(writer, spec, tmp_path, capsys)
+        assert code == 2, outcome
+        assert outcome["code"] == "spec_unparseable", outcome
+        assert "line" in str(outcome["message"]), outcome
