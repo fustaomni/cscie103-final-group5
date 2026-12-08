@@ -1,0 +1,39 @@
+{
+  "ids": [
+    "freeze/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "freeze/v1: contracts/freeze.toml -- whether the freeze holds, the releaser role, the bots.",
+    "properties": {
+      "bots": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Bots",
+        "type": "array"
+      },
+      "contract": {
+        "const": "freeze/v1",
+        "default": "freeze/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "holds": {
+        "title": "Holds",
+        "type": "boolean"
+      },
+      "releaser_role": {
+        "title": "Releaser Role",
+        "type": "string"
+      }
+    },
+    "required": [
+      "holds",
+      "releaser_role",
+      "bots"
+    ],
+    "title": "Freeze",
+    "type": "object"
+  }
+}
