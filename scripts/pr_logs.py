@@ -195,7 +195,8 @@ def _holds(run: _Run, head: str) -> bool:
     try:
         listed = _gh("api", f"repos/{{owner}}/{{repo}}/commits/{run.head_sha}")
         commit = _Commit.model_validate_json(listed)
-    except (SystemExit, ValueError):
+    # ONE ANCHOR PER LINE (D.385's no-pull-escapes owns the other spelling): same two exceptions.
+    except (ValueError, SystemExit):
         return False
     return any(parent.sha == head for parent in commit.parents)
 
