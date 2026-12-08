@@ -142,15 +142,15 @@ def history(root: Path, revision: str, limit: int, grep: str | None = None) -> R
     )
 
 
-def _resolved(root: Path, revision: str) -> str:
-    """The commit a revision names; an option-shaped or unknown revision is refused (D.267)."""
-    if revision.startswith("-"):
-        raise ValueError(f"{revision} is option-shaped: a revision never starts with a dash")
+def _resolved(root: Path, named: str) -> str:
+    """The commit a name resolves to; an option-shaped or unknown name is refused (D.267)."""
+    if named.startswith("-"):
+        raise ValueError(f"{named} is option-shaped: a revision never starts with a dash")
     found = git(
-        "rev-parse", "--verify", "--quiet", "--end-of-options", f"{revision}^{{commit}}", cwd=root
+        "rev-parse", "--verify", "--quiet", "--end-of-options", f"{named}^{{commit}}", cwd=root
     )
     if found.returncode != 0:
-        raise ValueError(f"{revision} names no commit")
+        raise ValueError(f"{named} names no commit")
     return found.stdout.strip()
 
 

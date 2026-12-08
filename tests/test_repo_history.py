@@ -130,6 +130,17 @@ def test_a_second_page_continues_where_the_first_ended(tmp_path: Path) -> None:
     assert shown == ["feat: add b", "start"], shown
 
 
+def test_an_option_shaped_carried_commit_is_refused(tmp_path: Path) -> None:
+    """F.183: --carried refuses an option-shaped commit as data before git runs (D.267)."""
+    outcome: str
+    try:
+        carried(tmp_path, "--output=x", "main")
+        outcome = "resolved"
+    except ValueError as refused:
+        outcome = str(refused)
+    assert "option-shaped" in outcome, outcome
+
+
 def test_the_merge_that_carried_a_commit_is_read_as_data(tmp_path: Path) -> None:
     """F.183: the oldest merge on the branch's own line that holds the commit, as data."""
     _git(tmp_path, "init", "-q", "-b", "main")

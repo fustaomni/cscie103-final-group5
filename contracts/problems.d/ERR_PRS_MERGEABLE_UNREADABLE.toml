@@ -1,3 +1,4 @@
+# contracts/problems.d/ERR_PRS_MERGEABLE_UNREADABLE.toml
 code = "ERR_PRS_MERGEABLE_UNREADABLE"
 title = "A pull request's REST mergeable_state could not be read from GitHub"
 severity = "error"

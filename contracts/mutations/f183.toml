@@ -1,3 +1,4 @@
+# contracts/mutations/f183.toml
 # F.183: each mutant must be killed by a named proof.
 
 [[mutants]]
@@ -43,4 +44,13 @@ before = "        if merge in line and held.returncode != 0:"
 after = "        if merge in line:"
 killers = [
   "tests/test_repo_history.py::test_the_merge_that_carried_a_commit_is_read_as_data",
+]
+
+[[mutants]]
+id = "f183-carried-dash-commit"
+file = "scripts/repo_history.py"
+before = '    if named.startswith("-"):'
+after = '    if named.startswith("--x"):'
+killers = [
+  "tests/test_repo_history.py::test_an_option_shaped_carried_commit_is_refused",
 ]
