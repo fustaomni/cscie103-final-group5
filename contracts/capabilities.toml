@@ -1342,6 +1342,12 @@ implementation = "scripts/pr_logs.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "prs:status"
+version = "1.0.0"
+implementation = "scripts/prs_status.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "pr:merge"
 version = "1.0.0"
 implementation = "scripts/pr_merge.py"

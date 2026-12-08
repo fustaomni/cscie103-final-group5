@@ -983,6 +983,12 @@ description = "Re-request an app's check suite on this PR's head when a declared
 # runs.pr_checks, only suites awaiting a run, and done only when the check is seen on the head.
 run = "uv run --no-sync python scripts/pr_checks.py"
 
+[tasks."prs:status"]
+description = "Read every open pull request: its checks, merge state and merge-queue entry"
+# F.175: one read of all open pull requests and the merge queue, as prs-status/v1. Judged by
+# runs.prs_status: an answer gh could not give, or that does not parse, is refused, never empty.
+run = "uv run --no-sync python scripts/prs_status.py"
+
 [tasks."bundle:deploy"]
 description = "Validate the bundle strictly, then deploy it to a target (dev unless named)"
 # VALIDATE --strict BEFORE EVERY DEPLOY. 2026 practice makes validate the reflex

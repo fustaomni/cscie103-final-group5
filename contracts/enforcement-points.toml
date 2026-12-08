@@ -128,6 +128,7 @@ points = [
   { package = "runs.candidate_listing", kind = "gate", name = "candidate listing" },
   { package = "runs.policy_fix", kind = "task", name = "policy:fix" },
   { package = "runs.pr_checks", kind = "task", name = "pr:checks" },
+  { package = "runs.prs_status", kind = "task", name = "prs:status" },
   { package = "runs.pr_merge", kind = "task", name = "pr:merge" },
   { package = "runs.pr_revert", kind = "task", name = "pr:revert" },
   { package = "runs.pre_push_gate", kind = "task", name = "hook:gate" },
