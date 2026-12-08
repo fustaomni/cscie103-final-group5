@@ -5,9 +5,9 @@
 # at its permission, pull, triage or push. Empty until a classmate gives a GitHub username.
 contract = "collaborators/v1"
 collaborators = [
-  { github = "joeross999", permission = "push" },
-  { github = "Paulu3", permission = "push" },
-  { github = "amano-20", permission = "push" },
-  { github = "madisondong", permission = "push" },
-  { github = "vaibhav-ahuja028", permission = "push" },
+  { github = "joeross999", permission = "pull" },
+  { github = "Paulu3", permission = "pull" },
+  { github = "amano-20", permission = "pull" },
+  { github = "madisondong", permission = "pull" },
+  { github = "vaibhav-ahuja028", permission = "pull" },
 ]

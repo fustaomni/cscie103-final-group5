@@ -1,0 +1,39 @@
+{
+  "ids": [
+    "repo-variable/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "repo-variable/v1: the name asked for beside the declared names; the value is never kept.",
+    "properties": {
+      "contract": {
+        "const": "repo-variable/v1",
+        "default": "repo-variable/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "value_given": {
+        "title": "Value Given",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "name",
+      "value_given",
+      "declared"
+    ],
+    "title": "RepoVariable",
+    "type": "object"
+  }
+}

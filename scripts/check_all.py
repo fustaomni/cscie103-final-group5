@@ -837,6 +837,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # THE CODE FREEZE, BY AUTHOR (F.182): while it holds, only the releaser or the README bot.
+    GateSpec(
+        name="freeze author",
+        command=("uv", "run", "python", "scripts/freeze_author.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     GateSpec(
         name="schemas",
         command=("uv", "run", "python", "scripts/schema_audit.py"),

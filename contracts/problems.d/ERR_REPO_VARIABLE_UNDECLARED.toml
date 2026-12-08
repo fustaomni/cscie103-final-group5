@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPO_VARIABLE_UNDECLARED.toml
+code = "ERR_REPO_VARIABLE_UNDECLARED"
+title = "An Actions variable not declared in contracts/repo-variables.toml was asked to be set"
+severity = "error"

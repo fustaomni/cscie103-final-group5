@@ -4861,6 +4861,21 @@ done_when = [
   { kind = "proof", test = "tests/test_run_task.py::test_an_unparseable_task_effects_file_is_refused_as_data" },
   { kind = "proof", test = "tests/test_run_task.py::test_a_worktree_stopped_mid_merge_still_runs_its_recovery_tasks" },
 ]
+[[steps]]
+id = "F.185"
+title = "Every Actions variable CI reads is set through a recorded task, never by hand: contracts/repo-variables.toml declares each repository variable a workflow reads, RELEASER_LOGIN first, and repo:variable <NAME> <value> runs gh variable set only after runs.repo_variable finds the name declared, not GITHUB_-prefixed, which GitHub reserves, and the value non-empty, so the freeze author gate's releaser is set without naming a member in the repository (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/freeze-author"
+depends_on = ["F.182"]
+because = { "F.182" = "the freeze author gate reads RELEASER_LOGIN, which no task could set, so F.182 cannot pass its own CI without it" }
+done_when = [
+  { kind = "task", name = "repo:variable" },
+  { kind = "path", path = "contracts/repo-variables.toml" },
+  { kind = "path", path = "contracts/mutations/f185.toml" },
+  { kind = "proof", test = "tests/test_repo_variable.py::test_a_declared_variable_is_set_through_gh" },
+  { kind = "proof", test = "tests/test_repo_variable.py::test_an_undeclared_variable_is_refused_by_name" },
+  { kind = "proof", test = "tests/test_repo_variable.py::test_a_reserved_or_empty_variable_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
