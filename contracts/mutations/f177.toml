@@ -25,6 +25,13 @@ after = 'found.extend(())'
 killers = ["tests/test_workspace_inventory.py::test_every_teammate_bundle_deployment_is_listed"]
 
 [[mutants]]
+id = "shared-root-skipped"
+file = "scripts/workspace_inventory.py"
+before = "for root in [*_directories(run, HOMES), SHARED]:"
+after = "for root in _directories(run, HOMES):"
+killers = ["tests/test_workspace_inventory.py::test_a_shared_prod_deployment_is_listed"]
+
+[[mutants]]
 id = "unreadable-command-unnamed"
 file = "scripts/workspace_inventory.py"
 before = "f\"databricks {' '.join(argv)} answered something that is not a listing\""

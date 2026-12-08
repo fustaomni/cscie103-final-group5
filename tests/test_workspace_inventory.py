@@ -96,6 +96,19 @@ def test_every_teammate_bundle_deployment_is_listed(capsys: pytest.CaptureFixtur
     ], outcome
 
 
+def test_a_shared_prod_deployment_is_listed(capsys: pytest.CaptureFixture[str]) -> None:
+    """A bundle deployed to /Shared/.bundle, where a production root_path points, is listed."""
+    _, run = _runner(
+        {
+            ("workspace", "list", "/Shared"): _dirs("/Shared/.bundle"),
+            ("workspace", "list", "/Shared/.bundle"): _dirs("/Shared/.bundle/sales"),
+        }
+    )
+    code, outcome = _main(capsys, run)
+    assert code == 0, outcome
+    assert outcome.data["bundles"] == ["/Shared/.bundle/sales"], outcome
+
+
 def test_an_unreadable_listing_is_refused_naming_the_command(
     capsys: pytest.CaptureFixture[str],
 ) -> None:

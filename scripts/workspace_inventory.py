@@ -33,6 +33,7 @@ ENTRYPOINT = "data.runs.workspace_inventory.deny"
 USAGE = "usage: mise run run workspace:inventory"
 # THE API'S OWN HOME PATHS: workspace list names objects as /Users/<email>/...
 HOMES = "/Users"
+SHARED = "/Shared"
 BUNDLES = ".bundle"
 WALK = ("workspace", "list")
 
@@ -133,11 +134,15 @@ def _directories(run: Runner, path: str) -> list[str]:
 
 
 def _bundles(run: Runner) -> list[JsonValue]:
-    """Every deployment under each home's .bundle folder, walked only through listed paths."""
+    """Every deployment under each home's and /Shared's .bundle folder, through listed paths.
+
+    A production target deploys to a shared root_path, so /Shared/.bundle holds the deployments
+    whose state a prod deploy of the same bundle would take over (F.177).
+    """
     found: list[JsonValue] = []
-    for home in _directories(run, HOMES):
-        folder = f"{home}/{BUNDLES}"
-        if folder in _directories(run, home):
+    for root in [*_directories(run, HOMES), SHARED]:
+        folder = f"{root}/{BUNDLES}"
+        if folder in _directories(run, root):
             found.extend(_directories(run, folder))
     return found
 
