@@ -15,62 +15,53 @@ contract reserves it for pending, so no task means anything else by it (D.372).
 
 from __future__ import annotations
 
-import fcntl
 import hashlib
-import os
 import re
-import subprocess
 import sys
-import time
 import tomllib
-from collections.abc import Sequence
+import uuid
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import ClassVar, Literal, TextIO
+from typing import Literal
 
 from pydantic import Field, JsonValue, NonNegativeFloat, NonNegativeInt
 from securesystemslib.signer import Signer
 
 from command_outcome import EXIT_CODES, CommandOutcome
 from contract_base import Contract, Reading, from_document
-from pr_logs import ANSI
-from run_ledger import RunRecord, append, default_ledger, observed_tree, sealed
+from gateway_enforcer import Holder, hold, lock_path
+from gateway_evaluator import ENTRYPOINT, POLICY, RunRequest, judge
+from gateway_recorder import record
+from gateway_runner import TaskRun, launch
+from repository_identity import check as check_identity
+from run_ledger import RunRecord, default_ledger, observed_tree, sealed
 from signing import load_signer
-from spine import Decision, decide, evaluate
+from spine import Decision
+from toolchain import check as check_toolchain
 
-TAIL = 40
-
-
-class TaskRun(Contract):
-    """task-run/v1: one task run through the wrapper."""
-
-    CONTRACT_ID: ClassVar[str] = "task-run/v1"
-
-    contract: Literal["task-run/v1"] = "task-run/v1"
-    task: str = Field(min_length=1)
-    arguments: tuple[str, ...]
-    exit_code: int
-    duration_seconds: NonNegativeFloat
-    output_lines: NonNegativeInt
-    output_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    tail: tuple[str, ...]
-
+# THE FOUR ROLES BEHIND TYPED SEAMS (D.143): the enforcer holds, the evaluator judges, the
+# runner launches and the recorder seals; this module only composes them, in that order.
+__all__ = [
+    "ENTRYPOINT",
+    "POLICY",
+    "ROOT",
+    "Holder",
+    "RunRequest",
+    "RunSummary",
+    "TaskRun",
+    "_declared",
+    "_hold",
+    "declared_tasks",
+    "lock_path",
+    "main",
+    "outcome_of",
+    "read_only_tasks",
+]
 
 ROOT = Path(__file__).resolve().parent.parent
-POLICY = ROOT / "policies" / "runs" / "run_request"
-ENTRYPOINT = "data.runs.run_request.deny"
-SUBJECT = "run_request"
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
-
-
-class RunRequest(Contract):
-    """run-request/v1: what the gateway is asked to run, judged before anything starts."""
-
-    contract: Literal["run-request/v1"] = "run-request/v1"
-    task: str = Field(min_length=1)
-    declared: bool
-    # D.149: a mutating task starts only while it holds its own lock in this worktree.
-    mutating: bool = False
-    exclusive: bool = True
+# The name the lock was taken under before the split, kept for the callers that still use it.
+_hold = hold
 
 
 class RunSummary(Contract):
@@ -147,24 +138,6 @@ def read_only_tasks(root: Path) -> frozenset[str]:
     return frozenset(from_document(_Effects, tomllib.loads(text)).read_only)
 
 
-def lock_path(locks: Path, root: Path, task: str) -> Path:
-    """One lock per worktree and task, beside the ledger every worktree shares (D.149)."""
-    key = hashlib.sha256(f"{root.resolve()}\0{task}".encode()).hexdigest()[:24]
-    return locks / f"{key}.lock"
-
-
-def _hold(path: Path) -> TextIO | None:
-    """The lock, taken without waiting: None when another run of this task holds it."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handle = path.open("a", encoding="utf-8")
-    try:
-        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        handle.close()
-        return None
-    return handle
-
-
 def _summarise(run: TaskRun, record: RunRecord, decision: Decision) -> None:
     """The closing line, as a validated contract rather than a dict nobody checked."""
     summary = RunSummary(
@@ -182,14 +155,25 @@ def _summarise(run: TaskRun, record: RunRecord, decision: Decision) -> None:
     sys.stdout.write(summary.model_dump_json() + "\n")
 
 
+def _held_by(holder: Holder | None) -> str:
+    """Who holds the worktree, as it recorded itself; empty when nobody named itself (D.554)."""
+    if holder is None:
+        return ""
+    return f": {holder.task} holds this worktree, pid {holder.pid} since {holder.started_at}"
+
+
 def _refuse(
     task: str,
     arguments: tuple[str, ...],
     decision: Decision,
     ledger: Path | None,
     signer: Signer | None,
+    holder: Holder | None = None,
 ) -> int:
-    """A refused run: nothing launched, the refusal recorded and summarised like any run."""
+    """A refused run: nothing launched, the refusal recorded and summarised like any run.
+
+    Refused for a held worktree, it names the holder as that holder recorded itself (D.554).
+    """
     run = TaskRun(
         task=task,
         arguments=arguments,
@@ -204,11 +188,13 @@ def _refuse(
             "command": task,
             "outcome": "refused",
             "code": "task_refused",
-            "message": f"{task} refused: {decision.reason_code}",
+            "message": f"{task} refused: {decision.reason_code}{_held_by(holder)}",
             "data": run.model_dump(mode="json"),
         }
     )
-    _summarise(run, append(outcome, ledger=ledger, signer=signer), decision)
+    if holder is not None:
+        print(outcome.model_dump_json(indent=2), flush=True)
+    _summarise(run, record(outcome, ledger=ledger, signer=signer), decision)
     return 2
 
 
@@ -246,6 +232,8 @@ def main(
     declared: frozenset[str] | None = None,
     read_only: frozenset[str] | None = None,
     signer: Signer | Literal["published"] | None = "published",
+    toolchain: Callable[[], Decision] | None = None,
+    identity: Callable[[], Decision] | None = None,
 ) -> int:
     """Run the task, stream it, record it, and return its own exit code."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -259,6 +247,12 @@ def main(
     # append, so with no signer here the task's effect would stand with no record of it.
     if active is None and sealed(ledger or default_ledger()):
         return _unrecordable(task)
+    # THE TOOLCHAIN IS JUDGED BEFORE ANY TASK STARTS (D.542): a tool resolved outside the flake's
+    # devShell, or below its declared minimum, refuses the run, recorded like any refusal.
+    # THE TASK IS NAMED (D.600): the task that repairs the declaration is never refused by it.
+    toolchain_decision = toolchain() if toolchain else check_toolchain(task=task)
+    if toolchain_decision.action != "proceed":
+        return _refuse(task, arguments, toolchain_decision, ledger, active)
     # DECIDE BEFORE ACT (M44): the request is judged first, and only a proceed starts it.
     # Fail-closed: a verdict that cannot be reached refuses exactly as a denial does.
     known = declared_tasks() if declared is None else declared
@@ -267,19 +261,36 @@ def main(
     inner = _dispatched(task, arguments)
     mutating = (inner or task) not in reads
     key = lock_key(task, arguments)
+    # ONE PINNED REPOSITORY (D.160): a mutation runs only where origin is the declared repository.
+    if mutating:
+        identity_decision = identity() if identity else check_identity()
+        if identity_decision.action != "proceed":
+            return _refuse(task, arguments, identity_decision, ledger, active)
+    # ONE WRITER PER WORKTREE (D.554): the lock is this worktree's, whichever task takes it; a
+    # dispatcher's is the sibling target it names, never this worktree's own.
+    # A SLUG'S OWN LOCK (F.144): worktree:refresh and worktree:continue change only the worktree
+    # their slug names, so they lock that slug alone; every other task keeps this worktree's lock.
+    if inner is not None:
+        target = " ".join((task, *arguments[: DISPATCH[task]]))
+    elif task in TARGETED:
+        target = key
+    else:
+        target = ""
     # HELD BEFORE DECIDING, UNTIL SEALED (D.149): contention is evidence; a dead run frees it.
     locks = (ledger or default_ledger()).parent / "locks"
-    held = _hold(lock_path(locks, ROOT, key)) if mutating else None
+    taken = hold(lock_path(locks, ROOT, target), key) if mutating else None
+    held = None if taken is None or isinstance(taken, Holder) else taken
+    holder = taken if isinstance(taken, Holder) else None
     request = RunRequest(
         task=task,
         declared=task in known,
         mutating=mutating,
         exclusive=held is not None or not mutating,
     )
-    decision = decide(evaluate(request, SUBJECT, POLICY, ENTRYPOINT))
+    decision = judge(request)
     try:
         if decision.action != "proceed":
-            return _refuse(task, arguments, decision, ledger, active)
+            return _refuse(task, arguments, decision, ledger, active, holder)
         return _launch(task, arguments, decision, ledger, active, launcher)
     finally:
         if held is not None:
@@ -345,45 +356,15 @@ def _launch(
     # THE TREE THE RUN STARTED ON (D.519): observed before the task can change it, so a gate's
     # pass is recorded for the tree it judged.
     started_on = observed_tree()
-    started = time.monotonic()
-    digest = hashlib.sha256()
-    tail: list[str] = []
-    count = 0
-    with subprocess.Popen(
-        [*launcher, task, *arguments],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        bufsize=1,
-        # PYTHON CHILDREN WRITE EACH LINE AS THEY PRINT IT: into a pipe Python
-        # block-buffers stdout, so a task's own lines arrived after a child's (D.20).
-        env={**os.environ, "PYTHONUNBUFFERED": "1"},
-    ) as process:
-        if process.stdout is None:
-            raise SystemExit("the task's output could not be captured")
-        for line in process.stdout:
-            sys.stdout.write(line)
-            sys.stdout.flush()
-            digest.update(line.encode("utf-8"))
-            count += 1
-            tail.append(ANSI.sub("", line.rstrip("\n")))
-            if len(tail) > TAIL:
-                del tail[0]
-        exit_code = process.wait()
-
-    run = TaskRun(
-        task=task,
-        arguments=arguments,
-        exit_code=exit_code,
-        duration_seconds=round(time.monotonic() - started, 3),
-        output_lines=count,
-        output_sha256=digest.hexdigest(),
-        tail=tuple(tail),
-    )
+    run_id = uuid.uuid4().hex
+    run = launch(task, arguments, launcher, run_id)
     outcome = outcome_of(run)
-    _summarise(run, append(outcome, ledger=ledger, signer=active, observed=started_on), decision)
-    return exit_code
+    entry = record(outcome, ledger=ledger, signer=active, observed=started_on, run_id=run_id)
+    _summarise(run, entry, decision)
+    return run.exit_code
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

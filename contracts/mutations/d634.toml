@@ -1,0 +1,16 @@
+# contracts/mutations/d634.toml
+# D.634: a fresh clone goes only into a new directory, and names its remote origin.
+
+[[mutants]]
+id = "existing-directory-cloned-anyway"
+file = "scripts/clone_fresh.py"
+before = '    if decision.action != "proceed":'
+after = '    if decision.action == "never":'
+killers = ["tests/test_clone_fresh.py::test_an_existing_directory_is_refused"]
+
+[[mutants]]
+id = "remote-not-named-origin"
+file = "scripts/clone_fresh.py"
+before = '        "origin",'
+after = '        "fresh",'
+killers = ["tests/test_clone_fresh.py::test_a_fresh_clone_holds_only_origin_refs"]

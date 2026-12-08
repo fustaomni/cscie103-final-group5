@@ -1,4 +1,0 @@
-# contracts/problems.d/ERR_WORKTREE_REQUEST_SLUG.toml
-code = "ERR_WORKTREE_REQUEST_SLUG"
-title = "A worktree slug is lowercase kebab-case"
-severity = "error"

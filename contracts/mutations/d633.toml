@@ -1,0 +1,16 @@
+# contracts/mutations/d633.toml
+# D.633: the scrub rewrites what a branch or tag reaches, and reports what only a hidden ref holds.
+
+[[mutants]]
+id = "hidden-ref-commit-affected"
+file = "scripts/history_scrub.py"
+before = '    return tuple(sha for sha in _refused_commits(repo, declared) if sha in reach)'
+after = '    return _refused_commits(repo, declared)'
+killers = ["tests/test_history_scrub.py::test_a_hidden_ref_commit_is_residue"]
+
+[[mutants]]
+id = "residue-unreported"
+file = "scripts/history_scrub.py"
+before = '        residue=residue_commits(repo, declared),'
+after = '        residue=(),'
+killers = ["tests/test_history_scrub.py::test_a_hidden_ref_commit_is_residue"]

@@ -44,10 +44,19 @@ def _declared(root: Path) -> tuple[str, ...]:
     return from_document(_Declared, tomllib.loads(text)).names
 
 
-def _store(name: str, value: str) -> bool:
-    """gh secret set with the value on stdin: never an argument, never echoed (as D.90)."""
+def _store(name: str, value: str, repository: str | None = None) -> bool:
+    """gh secret set with the value on stdin: never an argument, never echoed (as D.90).
+
+    A repository, when given, is named with --repo: gh never takes secrets' repository from a
+    default, so another checkout's secrets would otherwise land in this one's (D.649).
+    """
+    named = () if repository is None else ("--repo", repository)
     done = subprocess.run(
-        ["gh", "secret", "set", name], input=value, capture_output=True, text=True, check=False
+        ["gh", "secret", "set", name, *named],
+        input=value,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     return done.returncode == 0
 
@@ -87,4 +96,6 @@ def main(
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

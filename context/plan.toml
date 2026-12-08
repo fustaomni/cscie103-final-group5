@@ -4766,6 +4766,33 @@ done_when = [
   { kind = "proof", test = "tests/test_repo_report_count.py::test_a_failed_rev_list_is_refused_naming_the_worktree" },
   { kind = "proof", test = "tests/test_repo_report_count.py::test_a_counted_worktree_reports_its_counts" },
 ]
+[[steps]]
+id = "F.177"
+title = "workspace:inventory reads every aspect of the shared Databricks workspace read-only from the group: the workspace tree (notebooks, files, directories, Git folders), jobs, clusters, instance pools, cluster policies, pipelines, SQL warehouses, dashboards, queries, alerts, experiments, registered models, Unity Catalog catalogs, schemas, tables, volumes and external locations, users, groups and service principals, and every teammate's bundle deployment, each through databricks_cli.cli under a default-deny allowlist of list and get verbs judged by runs.workspace_inventory, refusing any other verb before a call and refusing an answer it cannot read by naming the command, so the group sees what teammates already deployed before its own deploy and an unreadable kind never reads as an empty one (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/workspace-inventory"
+depends_on = ["F.168"]
+because = { "F.168" = "a status read declared read-only runs beside a writer; the inventory is declared read-only the same way, so it runs while a pr holds a worktree" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f177.toml" },
+  { kind = "proof", test = "tests/test_workspace_inventory.py::test_every_declared_kind_is_listed_read_only" },
+  { kind = "proof", test = "tests/test_workspace_inventory.py::test_a_verb_outside_the_read_allowlist_is_refused_before_any_call" },
+  { kind = "proof", test = "tests/test_workspace_inventory.py::test_every_teammate_bundle_deployment_is_listed" },
+  { kind = "proof", test = "tests/test_workspace_inventory.py::test_an_unreadable_listing_is_refused_naming_the_command" },
+]
+[[steps]]
+id = "F.178"
+title = "The group's production namespace is its own: the prod target deploys the schema prosumers_gh and _gh-suffixed jobs into cscie103_final_group5, run as the CI service principal, and F.125's foreign-schema guard refuses a deploy into any schema workspace:inventory lists that the bundle did not create, so the group's first production deploy cannot overwrite a teammate's prosumers schema, jobs or bundle deployment in the shared workspace (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/gh-namespace"
+depends_on = ["F.177"]
+because = { "F.177" = "the guard refuses the schemas and deployments the inventory lists, so the inventory must read them first" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f178.toml" },
+  { kind = "proof", test = "tests/test_gh_namespace.py::test_prod_deploys_only_the_gh_schema_and_jobs" },
+  { kind = "proof", test = "tests/test_gh_namespace.py::test_a_teammate_schema_from_the_inventory_is_refused" },
+  { kind = "proof", test = "tests/test_gh_namespace.py::test_prod_runs_as_the_ci_service_principal_never_a_person" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

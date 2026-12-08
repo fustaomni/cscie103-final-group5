@@ -1,4 +1,0 @@
-# contracts/problems.d/ERR_WORKTREE_REQUEST_UNPLANNED.toml
-code = "ERR_WORKTREE_REQUEST_UNPLANNED"
-title = "A worktree serves a planned step"
-severity = "error"

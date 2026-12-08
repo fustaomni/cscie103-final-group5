@@ -1,0 +1,23 @@
+# contracts/mutations/d145.toml
+# Every governed entrypoint ends through one boundary that emits a typed outcome (D.145).
+
+[[mutants]]
+id = "boundary-escape-propagates"
+file = "scripts/command_outcome.py"
+before = "except Exception as escaped:"
+after = "except ArithmeticError as escaped:"
+killers = ["tests/test_failure_boundary.py::test_an_escaped_exception_ends_in_a_typed_outcome"]
+
+[[mutants]]
+id = "usage-raised"
+file = "scripts/repo_history.py"
+before = 'return _usage("--limit", "--limit needs a positive number")'
+after = 'raise SystemExit("--limit needs a positive number")'
+killers = ["tests/test_failure_boundary.py::test_repo_history_refuses_a_bad_limit_as_data"]
+
+[[mutants]]
+id = "guard-unbounded"
+file = "scripts/actions_pin.py"
+before = "raise SystemExit(boundary(__file__, main))"
+after = "raise SystemExit(main())"
+killers = ["tests/test_failure_boundary.py::test_no_entrypoint_exits_with_prose"]

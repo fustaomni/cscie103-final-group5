@@ -1,0 +1,10 @@
+# contracts/mutations/d678.toml
+# D.678: plan-status facts come from the ref. The mutant lists the working tree instead,
+# untracked files included; the scratch-repository proof is the one that sees it.
+
+[[mutants]]
+id = "working-tree-listed"
+file = "scripts/plan_status.py"
+before = '    paths = _lines(root, "ls-tree", "-r", "--name-only", "--end-of-options", ref)'
+after = '    paths = _lines(root, "ls-files", "--cached", "--others", "--exclude-standard")'
+killers = ["tests/test_plan_status.py::test_status_ignores_an_untracked_file_in_a_scratch_repository"]

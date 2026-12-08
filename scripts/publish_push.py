@@ -138,7 +138,7 @@ def _hookless(env: dict[str, str]) -> dict[str, str]:
 
 def remote_branch(root: Path, branch: str, remote: str) -> Absent | At | GitObservationFailure:
     """The remote branch as the remote reports it now: absent, or at a commit (R4)."""
-    seen = git(root, "ls-remote", remote, f"refs/heads/{branch}")
+    seen = git(root, "ls-remote", "--end-of-options", remote, f"refs/heads/{branch}")
     if isinstance(seen, GitObservationFailure):
         return seen
     fields = seen.stdout.split()
@@ -193,7 +193,7 @@ def preflight(root: Path, branch: str, remote: str, gate_fn: Gate) -> Preflight:
 
 def changed_paths(root: Path, base: str) -> tuple[str, ...] | GitObservationFailure:
     """The paths HEAD changes since it left the integration branch (D.234)."""
-    fork = git(root, "merge-base", base, "HEAD")
+    fork = git(root, "merge-base", "--end-of-options", base, "HEAD")
     if isinstance(fork, GitObservationFailure):
         return fork
     diff = git(root, "diff", "--name-only", fork.stdout.strip(), "HEAD")

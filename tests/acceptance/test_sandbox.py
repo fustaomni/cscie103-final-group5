@@ -94,7 +94,7 @@ def test_a_read_only_ledger_is_a_fault_the_run_cannot_hide(sandbox: Sandbox) -> 
 
 def test_a_mutating_task_already_running_is_refused(sandbox: Sandbox) -> None:
     """The lock held at the OS boundary, the real gateway asked to run a mutating task (C28)."""
-    lock = lock_path(sandbox.ledger.parent / "locks", sandbox.root, "fmt")
+    lock = lock_path(sandbox.ledger.parent / "locks", sandbox.root)
     lock.parent.mkdir(parents=True, exist_ok=True)
     with lock.open("a", encoding="utf-8") as held:
         fcntl.flock(held, fcntl.LOCK_EX)

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_WORKTREE_ADOPT_REFUSED.toml
+code = "ERR_WORKTREE_ADOPT_REFUSED"
+title = "Only a branch origin holds, not diverged locally, is adopted"
+severity = "error"

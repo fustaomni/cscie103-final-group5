@@ -1,0 +1,151 @@
+{
+  "ids": [
+    "clone-port/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Carried": {
+        "additionalProperties": false,
+        "description": "One branch holding work origin lacks or uncommitted work, and where its base lands.",
+        "properties": {
+          "base": {
+            "title": "Base",
+            "type": "string"
+          },
+          "branch": {
+            "title": "Branch",
+            "type": "string"
+          },
+          "commits": {
+            "title": "Commits",
+            "type": "integer"
+          },
+          "dirty": {
+            "title": "Dirty",
+            "type": "boolean"
+          },
+          "fork_point": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fork Point"
+          },
+          "held": {
+            "default": "absent",
+            "enum": [
+              "absent",
+              "same",
+              "diverged"
+            ],
+            "title": "Held",
+            "type": "string"
+          },
+          "replaces": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Replaces"
+          },
+          "replaces_branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Replaces Branch"
+          },
+          "rewritten": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rewritten"
+          },
+          "tip": {
+            "title": "Tip",
+            "type": "string"
+          },
+          "worktree": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worktree"
+          }
+        },
+        "required": [
+          "branch",
+          "tip",
+          "worktree",
+          "base",
+          "rewritten",
+          "dirty",
+          "commits"
+        ],
+        "title": "Carried",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "clone-port/v1: what a port carries out of a checkout, and into which fresh clone.",
+    "properties": {
+      "carried": {
+        "items": {
+          "$ref": "#/$defs/Carried"
+        },
+        "title": "Carried",
+        "type": "array"
+      },
+      "carry_diverged": {
+        "default": false,
+        "title": "Carry Diverged",
+        "type": "boolean"
+      },
+      "checkout": {
+        "title": "Checkout",
+        "type": "string"
+      },
+      "contract": {
+        "const": "clone-port/v1",
+        "default": "clone-port/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "fresh": {
+        "title": "Fresh",
+        "type": "string"
+      }
+    },
+    "required": [
+      "checkout",
+      "fresh",
+      "carried"
+    ],
+    "title": "ClonePort",
+    "type": "object"
+  }
+}

@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import run_task
-from nonvacuous import nonempty
+from gateway_enforcer import Holder
 from run_task import lock_key, lock_path, main, read_only_tasks
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,10 +26,9 @@ def test_ci_state_is_declared_read_only() -> None:
 def test_ci_state_runs_while_a_mutating_task_holds_the_worktree(tmp_path: Path) -> None:
     ledger = tmp_path / "ledger.jsonl"
     locks = tmp_path / "locks"
-    held = ("pr", "ci:state")
-    holders = [run_task._hold(lock_path(locks, ROOT, lock_key(task, ()))) for task in held]
-    taken = all(holder is not None for holder in nonempty(holders))
-    assert taken, "the worktree's locks could not be taken"
+    # ONE WRITER LOCK PER WORKTREE (D.554): pr holds it, as a gating pr does, recording itself.
+    holder = run_task._hold(lock_path(locks, ROOT, lock_key("pr", ())), "pr")
+    assert holder is not None and not isinstance(holder, Holder), "pr could not take the lock"
     try:
         code = main(
             ["ci:state"],
@@ -39,7 +38,5 @@ def test_ci_state_runs_while_a_mutating_task_holds_the_worktree(tmp_path: Path) 
             read_only=read_only_tasks(ROOT),
         )
     finally:
-        for holder in holders:
-            if holder is not None:
-                holder.close()
+        holder.close()
     assert code == 0, "ci:state was refused while pr held the worktree"

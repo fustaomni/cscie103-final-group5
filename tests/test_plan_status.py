@@ -24,7 +24,9 @@ from pydantic import JsonValue
 import plan_status
 from contract_base import from_document
 from evaluate_policies import evaluate
+from gitenv import git as run_git
 from nonvacuous import nonempty
+from plan_files import load
 from plan_models import PlanFacts
 from plan_status import decide, defined_tests, gather
 
@@ -166,12 +168,23 @@ def test_this_repositorys_plan_is_decided_on_develop() -> None:
             assert entry.unmet or entry.blocked_by, f"{step_id} is {entry.state} with no reason"
 
 
-def test_status_is_read_from_the_ref_never_the_disk() -> None:
-    """An untracked file in the working tree must never reach the observed facts."""
-    probe = ROOT / "scripts" / "_untracked_probe_for_plan_status.py"
-    probe.write_text("# planted by a test, removed by it\n", encoding="utf-8")
-    try:
-        facts = gather(ROOT, "origin/develop").facts
-    finally:
-        probe.unlink()
-    assert "scripts/_untracked_probe_for_plan_status.py" not in facts.paths
+def test_status_ignores_an_untracked_file_in_a_scratch_repository(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D.678: facts come from the ref; the untracked file lives where no other test walks."""
+    (tmp_path / "tracked.py").write_text("# committed\n", encoding="utf-8")
+    identity = ("-c", "user.name=probe", "-c", "user.email=probe@example.invalid")
+    unsigned = ("-c", "commit.gpgsign=false")
+    for args in (
+        ("init", "--initial-branch=develop"),
+        ("add", "tracked.py"),
+        (*unsigned, "commit", "-m", "chore: start"),
+    ):
+        done = run_git(*identity, *args, cwd=tmp_path)
+        assert done.returncode == 0, done.stderr
+    (tmp_path / "untracked.py").write_text("# never committed\n", encoding="utf-8")
+    # PATCHED WHERE IT IS LOOKED UP: gather reads the plan through plan_status's own name.
+    monkeypatch.setattr(plan_status, "load", lambda _root: load(ROOT))
+    facts = gather(tmp_path, "develop", merged_prs=lambda: frozenset[int]()).facts
+    assert "tracked.py" in facts.paths, facts.paths
+    assert "untracked.py" not in facts.paths, facts.paths

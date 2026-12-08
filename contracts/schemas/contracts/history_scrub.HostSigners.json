@@ -1,0 +1,56 @@
+{
+  "ids": [
+    "host-signers/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "HostSigner": {
+        "additionalProperties": false,
+        "description": "A hosting service that signs the commits it makes, known by its committer identity.",
+        "properties": {
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "mailbox": {
+            "title": "Mailbox",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "mailbox",
+          "domain"
+        ],
+        "title": "HostSigner",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "host-signers/v1: the hosting services whose own signatures a rewrite cannot make again.",
+    "properties": {
+      "contract": {
+        "const": "host-signers/v1",
+        "default": "host-signers/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "hosts": {
+        "items": {
+          "$ref": "#/$defs/HostSigner"
+        },
+        "title": "Hosts",
+        "type": "array"
+      }
+    },
+    "required": [
+      "hosts"
+    ],
+    "title": "HostSigners",
+    "type": "object"
+  }
+}

@@ -1,0 +1,16 @@
+# contracts/mutations/d627.toml
+# D.627: history:scrub's mirror signs with the signing configuration of the checkout it runs from.
+
+[[mutants]]
+id = "signing-config-dropped"
+file = "scripts/history_scrub.py"
+before = '    for name, value in _signing_config(repo):'
+after = '    for name, value in ():'
+killers = ["tests/test_history_scrub.py::test_the_mirror_signs_with_the_key_of_the_checkout_it_runs_from"]
+
+[[mutants]]
+id = "format-not-carried"
+file = "scripts/history_scrub.py"
+before = '    "gpg.format",'
+after = '    "gpg.minTrustLevel",'
+killers = ["tests/test_history_scrub.py::test_the_mirror_signs_with_the_key_of_the_checkout_it_runs_from"]

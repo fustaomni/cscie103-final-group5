@@ -393,4 +393,6 @@ def _entry() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(_entry())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, _entry))
