@@ -1,0 +1,2156 @@
+{
+  "contract": "plan-observation/v1",
+  "ref": "origin/develop",
+  "commit": "187c65950ef5f838df8d3ec8e7b80df308294667",
+  "observed_at": "2026-12-08T08:26:26.757848Z",
+  "status": {
+    "contract": "plan-status/v1",
+    "ref": "187c65950ef5f838df8d3ec8e7b80df308294667",
+    "steps": {
+      "A.1": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.11": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.12": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.13": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.14": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.15": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.16": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.17": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.18": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.19": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.2": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.20": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.22": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.23": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.24": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.25": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.26": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.27": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.28": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.29": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.3": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.30": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.31": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.32": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.4": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.6": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.7": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.8": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "A.9": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.1": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.10": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.100": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.101": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.102": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.103": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.104": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.105": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.106": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.107": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.108": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.109": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.11": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.12": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.13": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.14": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.15": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.16": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.17": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.18": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.19": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.2": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.20": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.21": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.22": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.23": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.24": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.25": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.26": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.27": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.28": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.29": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.3": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.30": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.31": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.32": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.33": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.34": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.35": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.36": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.37": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.38": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.39": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.4": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.40": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.41": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.42": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.43": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.44": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.45": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.46": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.47": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.48": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.49": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.5": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.50": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.51": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.52": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.53": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.54": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.55": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.56": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.57": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.58": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.59": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.6": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.60": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.61": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.62": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.63": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.64": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.65": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.66": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.67": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.68": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.69": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.7": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.70": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.71": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.72": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.73": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.74": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.75": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.76": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.77": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.78": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.79": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.8": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.80": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.81": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.82": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.83": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.84": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.85": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.86": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.87": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.88": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.89": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.9": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.90": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.91": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.92": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.93": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.94": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.95": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.96": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.97": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.98": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "B.99": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.1": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.16": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.17": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.18": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.19": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.2": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.20": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.21": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.22": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.23": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.24": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.25": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.26": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.27": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.28": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.29": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.3": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.30": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.31": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.32": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.33": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.34": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.35": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.36": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.37": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.38": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.39": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "C.4": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.11": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.12": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.13": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.14": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.15": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.16": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.17": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.18": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.19": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.20": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.21": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.22": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.23": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.24": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.25": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.26": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.27": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.28": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.29": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.3": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.30": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.31": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.32": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.33": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.34": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.35": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.36": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.37": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.38": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.39": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.4": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.40": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.41": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.42": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.43": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.44": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.45": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.46": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.47": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.48": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.49": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.5": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.50": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.51": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.52": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.53": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.54": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.55": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.56": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.57": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.58": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.59": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.60": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.61": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.62": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.63": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.64": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "D.65": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.1": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.10": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.11": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.12": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.13": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.14": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.15": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.16": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.17": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.18": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.19": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.2": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.20": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.21": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.22": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.23": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.24": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.25": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.26": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.27": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.28": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.29": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.3": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.30": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.31": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.32": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.33": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.34": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.5": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.6": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.7": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "E.8": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.1": {
+        "state": "ready",
+        "unmet": [
+          "test tests/test_skeleton_run.py::test_every_acceptance_check_passes_on_one_run is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": []
+      },
+      "F.100": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.101": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.102": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.103": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.104": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.105": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.106": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.107": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.108": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.109": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.110": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.111": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.112": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.113": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.114": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.115": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.116": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.117": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.118": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.119": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.12": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.120": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.121": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.122": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.123": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.125": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.126": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.128": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.129": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.13": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.130": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.131": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.132": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.133": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.135": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.136": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.137": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.138": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.139": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.140": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.141": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.142": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.143": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.144": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.145": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.146": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.147": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.149": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.150": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.151": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.152": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.156": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.157": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.159": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.160": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.161": {
+        "state": "in_progress",
+        "unmet": [
+          "path contracts/mutations/f158.toml is not on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": []
+      },
+      "F.162": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.163": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.164": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.165": {
+        "state": "blocked",
+        "unmet": [
+          "path contracts/mutations/f165.toml is not on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_secrets_check.py::test_every_referenced_secret_set_passes is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_secrets_check.py::test_an_unset_referenced_secret_is_refused_by_name is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_secrets_check.py::test_a_listing_that_cannot_be_read_is_refused_not_passed is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": [
+          "F.161"
+        ]
+      },
+      "F.166": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.167": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.168": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.169": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.17": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.170": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.171": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.172": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.173": {
+        "state": "in_progress",
+        "unmet": [
+          "path contracts/mutations/f173.toml is not on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_mutation_tail_reason.py::test_a_failed_killer_records_the_line_that_failed is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": []
+      },
+      "F.174": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.175": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.176": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.177": {
+        "state": "ready",
+        "unmet": [
+          "path contracts/mutations/f177.toml is not on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_workspace_inventory.py::test_every_declared_kind_is_listed_read_only is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_workspace_inventory.py::test_a_verb_outside_the_read_allowlist_is_refused_before_any_call is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_workspace_inventory.py::test_every_teammate_bundle_deployment_is_listed is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_workspace_inventory.py::test_an_unreadable_listing_is_refused_naming_the_command is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": []
+      },
+      "F.178": {
+        "state": "blocked",
+        "unmet": [
+          "path contracts/mutations/f178.toml is not on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_gh_namespace.py::test_prod_deploys_only_the_gh_schema_and_jobs is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_gh_namespace.py::test_a_teammate_schema_from_the_inventory_is_refused is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_gh_namespace.py::test_prod_runs_as_the_ci_service_principal_never_a_person is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": [
+          "F.177"
+        ]
+      },
+      "F.179": {
+        "state": "ready",
+        "unmet": [
+          "path contracts/mutations/f179.toml is not on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_repo_report_count.py::test_a_failed_rev_list_is_refused_naming_the_worktree is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667",
+          "test tests/test_repo_report_count.py::test_a_counted_worktree_reports_its_counts is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": []
+      },
+      "F.18": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.19": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.2": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.20": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.21": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.22": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.23": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.24": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.25": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.26": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.27": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.28": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.29": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.3": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.30": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.31": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.32": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.33": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.34": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.35": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.36": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.37": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.38": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.39": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.4": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.40": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.41": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.42": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.43": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.44": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.45": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.46": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.47": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.48": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.49": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.5": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.50": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.51": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.52": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.53": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.54": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.55": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.56": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.57": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.58": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.59": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.6": {
+        "state": "ready",
+        "unmet": [
+          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": []
+      },
+      "F.60": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.61": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.62": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.63": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.64": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.65": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.66": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.67": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.68": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.69": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.70": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.71": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.72": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.73": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.74": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.75": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.76": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.77": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.78": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.79": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.8": {
+        "state": "in_progress",
+        "unmet": [
+          "test tests/test_evidence.py::test_the_release_candidate_checks_are_evidenced is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": []
+      },
+      "F.80": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.81": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.82": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.83": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.84": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.85": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.86": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.87": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.88": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.89": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.9": {
+        "state": "blocked",
+        "unmet": [
+          "test tests/test_evidence.py::test_the_release_and_its_rollback_are_evidenced is not defined on 187c65950ef5f838df8d3ec8e7b80df308294667"
+        ],
+        "blocked_by": [
+          "F.8"
+        ]
+      },
+      "F.90": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.91": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.92": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.93": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.94": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.95": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.96": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.97": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.98": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.99": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      }
+    }
+  }
+}
