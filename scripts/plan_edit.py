@@ -271,7 +271,13 @@ def _write_all(root: Path, rendered: dict[Path, str], before: dict[Path, bytes])
 
 def add(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """plan:add <spec> -- threads, steps, their ids and one trace entry, all or nothing."""
-    spec = from_document(AddSpec, tomllib.loads(_spec_text(argv, "add")))
+    try:
+        spec = from_document(AddSpec, tomllib.loads(_spec_text(argv, "add")))
+    except tomllib.TOMLDecodeError as broken:
+        return _report("plan:add", "refused", "spec_unparseable", str(broken), {})
+    except ValidationError as error:
+        first = str(error).splitlines()[0]
+        return _report("plan:add", "refused", "spec_invalid", first, {"errors": _errors(error)})
     common = _common(root)
     with _locked(common):
         return _add(spec, root, common)
@@ -428,7 +434,13 @@ def _entries(document: TOMLDocument) -> list[Table]:
 
 def amend(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """plan:amend <spec> -- replace named fields of one step or decision, in place."""
-    spec = from_document(AmendSpec, tomllib.loads(_spec_text(argv, "amend")))
+    try:
+        spec = from_document(AmendSpec, tomllib.loads(_spec_text(argv, "amend")))
+    except tomllib.TOMLDecodeError as broken:
+        return _report("plan:amend", "refused", "spec_unparseable", str(broken), {})
+    except ValidationError as error:
+        first = str(error).splitlines()[0]
+        return _report("plan:amend", "refused", "spec_invalid", first, {"errors": _errors(error)})
     document = _parse(root, PLAN)
     target = next((t for t in _entries(document) if t["id"] == spec.id), None)
     if target is None:
