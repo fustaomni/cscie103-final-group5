@@ -1,0 +1,13 @@
+# contracts/mutations/f170.toml
+# F.170: sync run from a linked worktree catches develop up in the worktree that holds it, and
+# never switches. A prepare that ignores the holder must fail both proofs.
+
+[[mutants]]
+id = "holder-ignored"
+file = "scripts/sync.py"
+before = '    if holder is not None:'
+after = '    if holder is None and holder is not None:'
+killers = [
+  "tests/test_sync_catch_up.py::test_sync_from_a_linked_worktree_never_switches",
+  "tests/test_sync_catch_up.py::test_sync_from_a_linked_worktree_brings_develop_current",
+]

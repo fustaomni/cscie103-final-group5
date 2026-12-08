@@ -4625,7 +4625,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.166"
-title = "pr:logs reads the pull request it is named, on that pull request's own head, and ci:state names only an open pull request: given a number, pr:logs resolves it through gh pr view to its head branch and sha and reads only runs on that sha, refusing a number it cannot resolve; with no number it reads the current branch as now; ci:state reports a branch whose latest pull request is merged or closed as having no open pull request (owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "pr:logs reads the pull request it is named, on that pull request's own head, and ci:state names only an open pull request: given a number, pr:logs resolves it through gh pr view to its head branch and sha and reads only runs on that sha, refusing a number it cannot resolve; with no number it reads only runs on the current branch's head sha, so a failed run on an older head never hides the failure of the head being merged; ci:state reports a branch whose latest pull request is merged or closed as having no open pull request (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/pr-logs-named"
 depends_on = ["F.164"]
@@ -4635,6 +4635,7 @@ done_when = [
   { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_named_pull_request_is_read_on_its_own_head" },
   { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_number_that_names_no_pull_request_is_refused" },
   { kind = "proof", test = "tests/test_pr_logs_named.py::test_no_number_reads_the_current_branch" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_no_number_reads_only_runs_on_the_branch_head" },
   { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_merged_pull_request_is_not_reported_as_open" },
 ]
 [[steps]]
@@ -4720,6 +4721,40 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f176.toml" },
   { kind = "proof", test = "tests/test_pr_logs_queue.py::test_a_queue_run_left_by_an_older_head_is_not_read" },
   { kind = "proof", test = "tests/test_pr_logs_queue.py::test_a_queue_run_whose_merge_holds_the_head_is_read" },
+]
+[[steps]]
+id = "F.172"
+title = "source:apply names every refused field: a spec_invalid refusal carries each Pydantic error's loc, type and msg, not only the error count, so a spec missing contract = \"source-apply/v1\" is refused naming that field (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/source-apply-refusal-names-field"
+depends_on = ["F.171"]
+because = { "F.171" = "the typed spec refusal plan:add and plan:amend give, which source:apply's refusal matches" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f172.toml" },
+  { kind = "proof", test = "tests/test_source_apply_refusal.py::test_a_spec_missing_the_contract_is_refused_naming_the_field" },
+  { kind = "proof", test = "tests/test_source_apply_refusal.py::test_every_validation_error_is_reported_with_its_location" },
+]
+[[steps]]
+id = "F.173"
+title = "mutation:check keeps why a killer or baseline run failed: each failed run's tail carries pytest's one-line failure (--tb=line), not only its short summary, so a failed baseline names the assertion that failed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/mutation-tail-reason"
+depends_on = ["A.22"]
+because = { "A.22" = "the tally whose baseline failure named no reason, and the mutation check it runs" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f173.toml" },
+  { kind = "proof", test = "tests/test_mutation_tail_reason.py::test_a_failed_killer_records_the_line_that_failed" },
+]
+[[steps]]
+id = "F.174"
+title = "source:units refuses a path it cannot read as typed data: a missing or unreadable file ends in a command-outcome/v1 refusal naming the path, never a FileNotFoundError traceback (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/source-units-refused-as-data"
+depends_on = ["F.171"]
+because = { "F.171" = "the refusal-as-data shape this step gives source:units" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f174.toml" },
+  { kind = "proof", test = "tests/test_source_units_refusal.py::test_a_missing_file_is_refused_naming_its_path" },
 ]
 [[decisions]]
 id = "X.1"

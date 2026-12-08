@@ -304,6 +304,582 @@ implementation = "scripts/evidence_record.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "admission-completeness:gate"
+version = "1.0.0"
+implementation = "scripts/admission_completeness.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "admission-validation:gate"
+version = "1.0.0"
+implementation = "scripts/admission_validation.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "architecture-diagram:gate"
+version = "1.0.0"
+implementation = "scripts/architecture_diagram.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "as-of-features:gate"
+version = "1.0.0"
+implementation = "scripts/as_of_features.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "atomic-publish:gate"
+version = "1.0.0"
+implementation = "scripts/atomic_publish.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "availability-cutoffs:gate"
+version = "1.0.0"
+implementation = "scripts/availability_cutoffs.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "batch-outcomes:gate"
+version = "1.0.0"
+implementation = "scripts/batch_outcomes.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "benchmark-correctness:gate"
+version = "1.0.0"
+implementation = "scripts/benchmark_correctness.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bronze-contract:gate"
+version = "1.0.0"
+implementation = "scripts/bronze_contract.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bundle:names"
+version = "1.0.0"
+implementation = "scripts/bundle_names.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "candidate-listing:gate"
+version = "1.0.0"
+implementation = "scripts/candidate_listing.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "canonical-grain:gate"
+version = "1.0.0"
+implementation = "scripts/canonical_grain.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "contracts:gate"
+version = "1.0.0"
+implementation = "scripts/contracts_gate.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "correction-winner:gate"
+version = "1.0.0"
+implementation = "scripts/correction_winner.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "course-submission:gate"
+version = "1.0.0"
+implementation = "scripts/course_submission.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "current-state-conservation:gate"
+version = "1.0.0"
+implementation = "scripts/current_state_conservation.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "daily-completeness:gate"
+version = "1.0.0"
+implementation = "scripts/daily_completeness.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "daily-deadline:gate"
+version = "1.0.0"
+implementation = "scripts/daily_deadline.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "dashboard-datasets:gate"
+version = "1.0.0"
+implementation = "scripts/dashboard_datasets.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "dashboard-publish:gate"
+version = "1.0.0"
+implementation = "scripts/dashboard_publish.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "definition-of-done:gate"
+version = "1.0.0"
+implementation = "scripts/definition_of_done.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "dr-reconstruction:gate"
+version = "1.0.0"
+implementation = "scripts/dr_reconstruction.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "environment-portability:gate"
+version = "1.0.0"
+implementation = "scripts/environment_portability.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "expected-coverage:gate"
+version = "1.0.0"
+implementation = "scripts/expected_coverage.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "extended-gold:gate"
+version = "1.0.0"
+implementation = "scripts/extended_gold.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "file-identity:gate"
+version = "1.0.0"
+implementation = "scripts/file_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "filter-replacement:gate"
+version = "1.0.0"
+implementation = "scripts/filter_replacement.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "first-publication:gate"
+version = "1.0.0"
+implementation = "scripts/first_publication.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "forecast-acceptance:gate"
+version = "1.0.0"
+implementation = "scripts/forecast_acceptance.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "forecast-eligibility:gate"
+version = "1.0.0"
+implementation = "scripts/forecast_eligibility.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "freeze-exception:gate"
+version = "1.0.0"
+implementation = "scripts/freeze_exception.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "genie-benchmarks:gate"
+version = "1.0.0"
+implementation = "scripts/genie_benchmarks.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "gold-robustness:gate"
+version = "1.0.0"
+implementation = "scripts/gold_robustness.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "grader-handoff:gate"
+version = "1.0.0"
+implementation = "scripts/grader_handoff.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "group-record:gate"
+version = "1.0.0"
+implementation = "scripts/group_record.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "idempotency:gate"
+version = "1.0.0"
+implementation = "scripts/idempotency.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "identity-smoke:gate"
+version = "1.0.0"
+implementation = "scripts/identity_smoke.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "incremental-streams:gate"
+version = "1.0.0"
+implementation = "scripts/incremental_streams.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "integration-deadline:gate"
+version = "1.0.0"
+implementation = "scripts/integration_deadline.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "job-dag:gate"
+version = "1.0.0"
+implementation = "scripts/job_dag.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "load-bearing:order"
+version = "1.0.0"
+implementation = "scripts/load_bearing_order.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "matched-evaluation:gate"
+version = "1.0.0"
+implementation = "scripts/matched_evaluation.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "material-joins:gate"
+version = "1.0.0"
+implementation = "scripts/material_joins.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "merge-correctness:gate"
+version = "1.0.0"
+implementation = "scripts/merge_correctness.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "model-promotion:gate"
+version = "1.0.0"
+implementation = "scripts/model_promotion.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "model-reconstruction:gate"
+version = "1.0.0"
+implementation = "scripts/model_reconstruction.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "model-reproducibility:gate"
+version = "1.0.0"
+implementation = "scripts/model_reproducibility.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "mutation:anchors"
+version = "1.0.0"
+implementation = "scripts/mutation_anchors.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "names:gate"
+version = "1.0.0"
+implementation = "scripts/no_names.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "new-insight:gate"
+version = "1.0.0"
+implementation = "scripts/new_insight.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "numbered-materialization:gate"
+version = "1.0.0"
+implementation = "scripts/numbered_materialization.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "obligation-plan:gate"
+version = "1.0.0"
+implementation = "scripts/obligation_plan.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "onboarding:gate"
+version = "1.0.0"
+implementation = "scripts/onboarding.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "parser-parity:gate"
+version = "1.0.0"
+implementation = "scripts/parser_parity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "price-policy:gate"
+version = "1.0.0"
+implementation = "scripts/price_policy.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "probe-identity:gate"
+version = "1.0.0"
+implementation = "scripts/probe_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "publish-ledger:gate"
+version = "1.0.0"
+implementation = "scripts/publish_ledger.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "quality-routing:gate"
+version = "1.0.0"
+implementation = "scripts/quality_routing.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "query-commitment:gate"
+version = "1.0.0"
+implementation = "scripts/query_commitment.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "record-dispositions:gate"
+version = "1.0.0"
+implementation = "scripts/record_dispositions.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "record-identity:gate"
+version = "1.0.0"
+implementation = "scripts/record_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "recovery-objectives:gate"
+version = "1.0.0"
+implementation = "scripts/recovery_objectives.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "refresh-runs:gate"
+version = "1.0.0"
+implementation = "scripts/refresh_runs.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "refresh-verdict:gate"
+version = "1.0.0"
+implementation = "scripts/refresh_verdict.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "regional-matrix:gate"
+version = "1.0.0"
+implementation = "scripts/regional_matrix.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "report-grain:gate"
+version = "1.0.0"
+implementation = "scripts/report_grain.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "report-snapshot:gate"
+version = "1.0.0"
+implementation = "scripts/report_snapshot.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "result-equivalence:gate"
+version = "1.0.0"
+implementation = "scripts/result_equivalence.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "retry-recovery:gate"
+version = "1.0.0"
+implementation = "scripts/retry_recovery.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "rollback-distinction:gate"
+version = "1.0.0"
+implementation = "scripts/rollback_distinction.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "row-filter:gate"
+version = "1.0.0"
+implementation = "scripts/row_filter.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "row-statuses:gate"
+version = "1.0.0"
+implementation = "scripts/row_statuses.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "rubric-acceptance:gate"
+version = "1.0.0"
+implementation = "scripts/rubric_acceptance.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run-budget:gate"
+version = "1.0.0"
+implementation = "scripts/run_budget.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run-coordination:gate"
+version = "1.0.0"
+implementation = "scripts/run_coordination.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "schema-migration:gate"
+version = "1.0.0"
+implementation = "scripts/schema_migration.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "scoring-binding:gate"
+version = "1.0.0"
+implementation = "scripts/scoring_binding.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "security-hold:gate"
+version = "1.0.0"
+implementation = "scripts/security_hold.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "security-matrix:gate"
+version = "1.0.0"
+implementation = "scripts/authorization_matrix.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "security-rubric:gate"
+version = "1.0.0"
+implementation = "scripts/security_rubric.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "shared-evidence:gate"
+version = "1.0.0"
+implementation = "scripts/shared_evidence.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "snapshot-manifest:gate"
+version = "1.0.0"
+implementation = "scripts/snapshot_manifest.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source-approval:gate"
+version = "1.0.0"
+implementation = "scripts/source_approval_gate.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source-evidence:gate"
+version = "1.0.0"
+implementation = "scripts/source_evidence.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source-lifecycle:gate"
+version = "1.0.0"
+implementation = "scripts/source_lifecycle.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "staging-validation:gate"
+version = "1.0.0"
+implementation = "scripts/staging_validation.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "storage-layout:gate"
+version = "1.0.0"
+implementation = "scripts/storage_layout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "stream-offsets:gate"
+version = "1.0.0"
+implementation = "scripts/stream_offsets.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "temporal-split:gate"
+version = "1.0.0"
+implementation = "scripts/temporal_split.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "test-weakening:gate"
+version = "1.0.0"
+implementation = "scripts/weakening.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "time-identity:gate"
+version = "1.0.0"
+implementation = "scripts/time_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "trigger-timing:gate"
+version = "1.0.0"
+implementation = "scripts/trigger_timing.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "viewer-ids:gate"
+version = "1.0.0"
+implementation = "scripts/viewer_ids.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "violation-quarantine:gate"
+version = "1.0.0"
+implementation = "scripts/violation_quarantine.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "walking-skeleton:gate"
+version = "1.0.0"
+implementation = "scripts/skeleton_gate.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "gate:command-names"
+version = "1.0.0"
+implementation = "scripts/gate_command_names.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "evidence:compose"
 version = "1.0.0"
 implementation = "scripts/evidence_compose.py"
