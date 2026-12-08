@@ -16,6 +16,16 @@
         "title": "Declared",
         "type": "boolean"
       },
+      "effects_problem": {
+        "default": "",
+        "title": "Effects Problem",
+        "type": "string"
+      },
+      "effects_readable": {
+        "default": true,
+        "title": "Effects Readable",
+        "type": "boolean"
+      },
       "exclusive": {
         "default": true,
         "title": "Exclusive",
@@ -24,6 +34,11 @@
       "mutating": {
         "default": false,
         "title": "Mutating",
+        "type": "boolean"
+      },
+      "recovery": {
+        "default": false,
+        "title": "Recovery",
         "type": "boolean"
       },
       "task": {
