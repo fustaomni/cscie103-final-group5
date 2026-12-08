@@ -12,11 +12,11 @@ given := {"GITHUB_TOKEN"}
 # custom:
 #   code: ERR_SECRETS_CHECK_UNSET
 deny contains denial if {
+	env := input.secrets_check.environment_name
 	some name in input.secrets_check.referenced
 	not name in given
 	not name in input.secrets_check.repository
 	not name in input.secrets_check.environment
-	env := input.secrets_check.environment_name
 	said := $"deploy.yml references {name}, set on neither the repository nor environment {env}"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
