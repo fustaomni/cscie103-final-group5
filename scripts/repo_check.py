@@ -34,6 +34,8 @@ DECLARED = ROOT / "contracts" / "repository-settings.json"
 # F.139: the environment deploy.yml's deploy job runs in, and the refs GitHub lets deploy to it.
 ENVIRONMENT = "repos/{owner}/{repo}/environments/production"
 BRANCH_POLICIES = f"{ENVIRONMENT}/deployment-branch-policies"
+# F.169: GitHub answers the Actions workflow permissions apart from the merge settings.
+WORKFLOW = f"{SETTINGS}/actions/permissions/workflow"
 
 
 class MergeSettings(Contract):
@@ -48,14 +50,26 @@ class MergeSettings(Contract):
     default_branch: StrictStr
 
 
-class SettingsFile(Contract):
-    """repository-settings/v2: contracts/repository-settings.json, as committed."""
+class WorkflowPermissions(Contract):
+    """The Actions workflow permissions the repository must hold (F.169).
 
-    CONTRACT_ID: ClassVar[str] = "repository-settings/v2"
+    The README refresh opens its pull request with GITHUB_TOKEN, which GitHub refuses unless
+    Actions may create pull requests; the token itself reads by default.
+    """
+
+    default_workflow_permissions: Literal["read", "write"]
+    can_approve_pull_request_reviews: StrictBool
+
+
+class SettingsFile(Contract):
+    """repository-settings/v3: contracts/repository-settings.json, as committed."""
+
+    CONTRACT_ID: ClassVar[str] = "repository-settings/v3"
 
     comment: str = Field(default="", alias="$comment")
-    contract: Literal["repository-settings/v2"] = "repository-settings/v2"
+    contract: Literal["repository-settings/v3"] = "repository-settings/v3"
     settings: MergeSettings
+    workflow: WorkflowPermissions
 
 
 class _Observed(Reading):
@@ -67,6 +81,13 @@ class _Observed(Reading):
     allow_rebase_merge: StrictBool | None = None
     delete_branch_on_merge: StrictBool | None = None
     default_branch: StrictStr | None = None
+
+
+class _ObservedWorkflow(Reading):
+    """GitHub's Actions workflow answer: a permission it omits is None, never a default."""
+
+    default_workflow_permissions: StrictStr | None = None
+    can_approve_pull_request_reviews: StrictBool | None = None
 
 
 class _BranchPolicy(Reading):
@@ -103,27 +124,42 @@ class ProductionPolicy(Contract):
 
 
 class SettingsState(Contract):
-    """repository-settings-state/v2: the declared settings and what GitHub reported."""
+    """repository-settings-state/v4: the declared settings and what GitHub reported."""
 
-    CONTRACT_ID: ClassVar[str] = "repository-settings-state/v2"
+    CONTRACT_ID: ClassVar[str] = "repository-settings-state/v4"
 
-    contract: Literal["repository-settings-state/v2"] = "repository-settings-state/v2"
-    declared: MergeSettings
+    contract: Literal["repository-settings-state/v4"] = "repository-settings-state/v4"
+    # THE DECLARED VALUES ARE DATA, NOT A VERDICT (D.142): keyed by GitHub's own setting names,
+    # from the validated settings file, as observed is keyed; runs.repo_check compares the two.
+    declared: dict[str, bool | str]
     observed: dict[str, bool | str | None]
     # F.139: read by repo:check alone; repo:configure applies merge settings and leaves it None.
     production: ProductionPolicy | None = None
 
 
+def _settings_file(path: Path) -> SettingsFile:
+    return SettingsFile.model_validate_json(path.read_text(encoding="utf-8"))
+
+
 def declared(path: Path = DECLARED) -> MergeSettings:
     """The committed merge policy: one copy, read by repo:configure and repo:check alike."""
-    return SettingsFile.model_validate_json(path.read_text(encoding="utf-8")).settings
+    return _settings_file(path).settings
+
+
+def declared_workflow(path: Path = DECLARED) -> WorkflowPermissions:
+    """The committed Actions workflow permissions, from the same file as the merge policy."""
+    return _settings_file(path).workflow
 
 
 def observe_settings(gh: Gh, path: Path = DECLARED) -> SettingsState:
     """GitHub's settings beside the declared ones; a silent or odd answer is raised."""
     seen = _read(_Observed, _asked(gh, SETTINGS), SETTINGS)
-    observed = {name: getattr(seen, name) for name in MergeSettings.model_fields}
-    return SettingsState(declared=declared(path), observed=observed)
+    merge = {name: getattr(seen, name) for name in MergeSettings.model_fields}
+    actions = _read(_ObservedWorkflow, _asked(gh, WORKFLOW), WORKFLOW)
+    flow = {name: getattr(actions, name) for name in WorkflowPermissions.model_fields}
+    observed = {**merge, **flow}
+    both = {**declared(path).model_dump(), **declared_workflow(path).model_dump()}
+    return SettingsState(declared=both, observed=observed)
 
 
 def not_visible(state: SettingsState) -> tuple[str, ...]:
@@ -177,6 +213,7 @@ def main(*, gh: Gh = _gh) -> int:
         return enforce(announce(COMMAND, decision, code, reasons(found), data))
     message = (
         "merge commits only, auto-merge allowed, merged branches deleted, "
+        "Actions reads by default and may open pull requests, "
         "and production deploys from main alone"
     )
     return enforce(announce(COMMAND, decision, "settings_verified", message, data))
