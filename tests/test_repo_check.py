@@ -199,7 +199,7 @@ def test_the_actions_workflow_permissions_are_declared_and_verified(
     outcome = json.loads(capsys.readouterr().out)
     assert code == 0, outcome
     observed = outcome["data"]["observed"]
-    for name, value in WORKFLOW_DECLARED.items():
+    for name, value in nonempty(WORKFLOW_DECLARED.items()):
         assert observed.get(name) == value, outcome
 
 

@@ -1,63 +1,9 @@
 {
   "ids": [
-    "repository-settings-state/v3"
+    "repository-settings-state/v4"
   ],
   "json_schema": {
     "$defs": {
-      "DeclaredSettings": {
-        "additionalProperties": false,
-        "description": "Every value repo:check compares: the merge settings and the workflow permissions.",
-        "properties": {
-          "allow_auto_merge": {
-            "title": "Allow Auto Merge",
-            "type": "boolean"
-          },
-          "allow_merge_commit": {
-            "title": "Allow Merge Commit",
-            "type": "boolean"
-          },
-          "allow_rebase_merge": {
-            "title": "Allow Rebase Merge",
-            "type": "boolean"
-          },
-          "allow_squash_merge": {
-            "title": "Allow Squash Merge",
-            "type": "boolean"
-          },
-          "can_approve_pull_request_reviews": {
-            "title": "Can Approve Pull Request Reviews",
-            "type": "boolean"
-          },
-          "default_branch": {
-            "title": "Default Branch",
-            "type": "string"
-          },
-          "default_workflow_permissions": {
-            "enum": [
-              "read",
-              "write"
-            ],
-            "title": "Default Workflow Permissions",
-            "type": "string"
-          },
-          "delete_branch_on_merge": {
-            "title": "Delete Branch On Merge",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "allow_auto_merge",
-          "allow_merge_commit",
-          "allow_squash_merge",
-          "allow_rebase_merge",
-          "delete_branch_on_merge",
-          "default_branch",
-          "default_workflow_permissions",
-          "can_approve_pull_request_reviews"
-        ],
-        "title": "DeclaredSettings",
-        "type": "object"
-      },
       "ProductionPolicy": {
         "additionalProperties": false,
         "description": "Which refs GitHub lets deploy to production, as it reports them (F.139).",
@@ -88,16 +34,27 @@
       }
     },
     "additionalProperties": false,
-    "description": "repository-settings-state/v3: the declared settings and what GitHub reported.",
+    "description": "repository-settings-state/v4: the declared settings and what GitHub reported.",
     "properties": {
       "contract": {
-        "const": "repository-settings-state/v3",
-        "default": "repository-settings-state/v3",
+        "const": "repository-settings-state/v4",
+        "default": "repository-settings-state/v4",
         "title": "Contract",
         "type": "string"
       },
       "declared": {
-        "$ref": "#/$defs/DeclaredSettings"
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "title": "Declared",
+        "type": "object"
       },
       "observed": {
         "additionalProperties": {

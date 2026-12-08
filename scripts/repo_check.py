@@ -61,13 +61,6 @@ class WorkflowPermissions(Contract):
     can_approve_pull_request_reviews: StrictBool
 
 
-class DeclaredSettings(MergeSettings):
-    """Every value repo:check compares: the merge settings and the workflow permissions."""
-
-    default_workflow_permissions: Literal["read", "write"]
-    can_approve_pull_request_reviews: StrictBool
-
-
 class SettingsFile(Contract):
     """repository-settings/v3: contracts/repository-settings.json, as committed."""
 
@@ -131,12 +124,14 @@ class ProductionPolicy(Contract):
 
 
 class SettingsState(Contract):
-    """repository-settings-state/v3: the declared settings and what GitHub reported."""
+    """repository-settings-state/v4: the declared settings and what GitHub reported."""
 
-    CONTRACT_ID: ClassVar[str] = "repository-settings-state/v3"
+    CONTRACT_ID: ClassVar[str] = "repository-settings-state/v4"
 
-    contract: Literal["repository-settings-state/v3"] = "repository-settings-state/v3"
-    declared: DeclaredSettings
+    contract: Literal["repository-settings-state/v4"] = "repository-settings-state/v4"
+    # THE DECLARED VALUES ARE DATA, NOT A VERDICT (D.142): keyed by GitHub's own setting names,
+    # from the validated settings file, as observed is keyed; runs.repo_check compares the two.
+    declared: dict[str, bool | str]
     observed: dict[str, bool | str | None]
     # F.139: read by repo:check alone; repo:configure applies merge settings and leaves it None.
     production: ProductionPolicy | None = None
@@ -164,7 +159,7 @@ def observe_settings(gh: Gh, path: Path = DECLARED) -> SettingsState:
     flow = {name: getattr(actions, name) for name in WorkflowPermissions.model_fields}
     observed = {**merge, **flow}
     both = {**declared(path).model_dump(), **declared_workflow(path).model_dump()}
-    return SettingsState(declared=DeclaredSettings.model_validate(both), observed=observed)
+    return SettingsState(declared=both, observed=observed)
 
 
 def not_visible(state: SettingsState) -> tuple[str, ...]:
