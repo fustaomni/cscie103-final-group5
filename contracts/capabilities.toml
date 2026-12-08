@@ -1792,6 +1792,12 @@ implementation = "scripts/workspace_members.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "workspace:inventory"
+version = "1.0.0"
+implementation = "scripts/workspace_inventory.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "worktree:add"
 version = "1.0.0"
 implementation = "scripts/worktree.py"

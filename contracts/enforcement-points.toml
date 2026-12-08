@@ -234,6 +234,7 @@ points = [
   { package = "runs.workflows", kind = "gate", name = "workflows" },
   { package = "runs.retry_recovery", kind = "gate", name = "retry recovery" },
   { package = "runs.daily_deadline", kind = "gate", name = "daily deadline" },
+  { package = "runs.workspace_inventory", kind = "task", name = "workspace:inventory" },
   { package = "runs.workspace_members", kind = "task", name = "workspace:members" },
   { package = "runs.worktree_continue", kind = "task", name = "worktree:continue" },
   { package = "runs.worktree_prune", kind = "task", name = "worktree:prune" },
