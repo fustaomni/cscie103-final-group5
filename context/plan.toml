@@ -4876,6 +4876,34 @@ done_when = [
   { kind = "proof", test = "tests/test_repo_variable.py::test_an_undeclared_variable_is_refused_by_name" },
   { kind = "proof", test = "tests/test_repo_variable.py::test_a_reserved_or_empty_variable_is_refused" },
 ]
+[[steps]]
+id = "F.186"
+title = "The writer lock's holder is read as data, never guessed: run:holder reads a worktree's writer lock and reports the holding task, its pid, its start time and whether the pid is alive by a kill(pid, 0) probe, and runs.run_holder refuses to call a lock stale unless the pid is definitely gone, so ERR_RUN_DUPLICATE_EXECUTION is answered by a recorded read instead of retries (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/run-holder"
+depends_on = ["F.185"]
+because = { "F.185" = "planned after F.185's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "run:holder" },
+  { kind = "path", path = "contracts/mutations/f186.toml" },
+  { kind = "proof", test = "tests/test_run_holder.py::test_a_held_lock_names_its_task_pid_and_start" },
+  { kind = "proof", test = "tests/test_run_holder.py::test_a_lock_whose_pid_is_gone_reads_as_stale" },
+  { kind = "proof", test = "tests/test_run_holder.py::test_no_lock_reads_as_free" },
+]
+[[steps]]
+id = "F.187"
+title = "Every workflow that opens or updates a pull request does it with a GitHub App installation token, never GITHUB_TOKEN, because GitHub starts no pull_request workflow for a pull request GITHUB_TOKEN opened and evaluates only checks from pull_request-family events, so a bot pull request such as the readme refresh sits UNSTABLE forever: workflows:tokens reads every workflow under .github/workflows and runs.workflow_tokens refuses a step that opens, pushes to or updates a pull request with GITHUB_TOKEN, and the readme refresh mints its token with actions/create-github-app-token (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/bot-pr-token"
+depends_on = ["F.185"]
+because = { "F.185" = "planned after F.185's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "workflows:tokens" },
+  { kind = "path", path = "contracts/mutations/f187.toml" },
+  { kind = "proof", test = "tests/test_workflow_tokens.py::test_a_pull_request_opened_with_github_token_is_refused" },
+  { kind = "proof", test = "tests/test_workflow_tokens.py::test_a_pull_request_opened_with_an_app_token_passes" },
+  { kind = "proof", test = "tests/test_workflow_tokens.py::test_the_readme_refresh_mints_an_app_token" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
