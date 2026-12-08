@@ -9,13 +9,13 @@ them, never the value itself, and runs.repo_variable decides: an undeclared name
 
 from __future__ import annotations
 
-import subprocess
 import sys
 import tomllib
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import ClassVar, Literal
 
+from bounded import Exited, run
 from command_outcome import announce
 from contract_base import Contract, from_document
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code, schema_verdict
@@ -27,6 +27,7 @@ ENTRYPOINT = "data.runs.repo_variable.deny"
 DECLARED = "contracts/repo-variables.toml"
 COMMAND = "repo:variable"
 USAGE = "usage: mise run run repo:variable <NAME> <value>"
+GH_DEADLINE = 60.0
 
 Setter = Callable[[str, str], int]
 
@@ -51,7 +52,9 @@ class RepoVariable(Contract):
 
 def _gh_set(name: str, value: str) -> int:
     """gh variable set at the repository level of this checkout's GitHub remote."""
-    return subprocess.run(["gh", "variable", "set", name, "--body", value], check=False).returncode
+    result = run(["gh", "variable", "set", name, "--body", value], deadline=GH_DEADLINE, cwd=ROOT)
+    ended = result.termination
+    return ended.code if isinstance(ended, Exited) else -1
 
 
 def main(
@@ -92,4 +95,6 @@ def main(
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

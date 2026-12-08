@@ -10,9 +10,39 @@ implementation = "scripts/actions_pin.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "admission-completeness:gate"
+version = "1.0.0"
+implementation = "scripts/admission_completeness.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "admission-validation:gate"
+version = "1.0.0"
+implementation = "scripts/admission_validation.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "architecture-diagram:gate"
+version = "1.0.0"
+implementation = "scripts/architecture_diagram.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "artifacts:path"
 version = "1.0.0"
 implementation = "scripts/artifacts_path.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "as-of-features:gate"
+version = "1.0.0"
+implementation = "scripts/as_of_features.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "atomic-publish:gate"
+version = "1.0.0"
+implementation = "scripts/atomic_publish.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -37,12 +67,6 @@ emits = "command-outcome/v1"
 task = "audit:exemptions"
 version = "1.0.0"
 implementation = "scripts/exemptions.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "policy:fix"
-version = "1.0.0"
-implementation = "scripts/policy_fix.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -94,6 +118,12 @@ implementation = "scripts/ci_federation.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "auth:gh-scope"
+version = "1.0.0"
+implementation = "scripts/gh_scope.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "auth:login"
 version = "1.0.0"
 implementation = "scripts/auth_login.py"
@@ -106,9 +136,21 @@ implementation = "scripts/ci_secret.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "secrets:set"
+task = "availability-cutoffs:gate"
 version = "1.0.0"
-implementation = "scripts/secrets_set.py"
+implementation = "scripts/availability_cutoffs.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "batch-outcomes:gate"
+version = "1.0.0"
+implementation = "scripts/batch_outcomes.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "benchmark-correctness:gate"
+version = "1.0.0"
+implementation = "scripts/benchmark_correctness.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -125,7 +167,7 @@ emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "bootstrap:identity"
-version = "2.0.0"
+version = "1.0.0"
 implementation = "scripts/bootstrap_identity.py"
 emits = "command-outcome/v1"
 
@@ -154,39 +196,51 @@ implementation = "scripts/branches_prune.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "clone:fresh"
-version = "1.0.0"
-implementation = "scripts/clone_fresh.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "history:remap"
-version = "1.0.0"
-implementation = "scripts/history_remap.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "history:scrub"
-version = "1.0.0"
-implementation = "scripts/history_scrub.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
 task = "branches:retire"
 version = "1.0.0"
 implementation = "scripts/branches_retire.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "bronze-contract:gate"
+version = "1.0.0"
+implementation = "scripts/bronze_contract.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "bundle:deploy"
 version = "1.0.0"
-implementation = "scripts/bundle.py"
+implementation = "scripts/weakening.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bundle:names"
+version = "1.0.0"
+implementation = "scripts/bundle_names.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bundle:repair"
+version = "1.0.0"
+implementation = "scripts/bundle_repair.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "bundle:run"
 version = "1.0.0"
-implementation = "scripts/bundle.py"
+implementation = "scripts/source_approval_run.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "candidate-listing:gate"
+version = "1.0.0"
+implementation = "scripts/candidate_listing.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "canonical-grain:gate"
+version = "1.0.0"
+implementation = "scripts/canonical_grain.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -316,93 +370,69 @@ implementation = "scripts/ci_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "deploy:dispatch"
+task = "ci:report"
 version = "1.0.0"
-implementation = "scripts/deploy_dispatch.py"
+implementation = "scripts/ci_report.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "secrets:check"
+task = "ci:rerun"
 version = "1.0.0"
-implementation = "scripts/secrets_check.py"
+implementation = "scripts/ci_rerun.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "evidence:record"
+task = "ci:state"
 version = "1.0.0"
-implementation = "scripts/evidence_record.py"
+implementation = "scripts/ci_state.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "admission-completeness:gate"
+task = "claims:audit"
 version = "1.0.0"
-implementation = "scripts/admission_completeness.py"
+implementation = "scripts/claims_audit.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "admission-validation:gate"
+task = "clone:fresh"
 version = "1.0.0"
-implementation = "scripts/admission_validation.py"
+implementation = "scripts/clone_fresh.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "architecture-diagram:gate"
+task = "clone:port"
 version = "1.0.0"
-implementation = "scripts/architecture_diagram.py"
+implementation = "scripts/clone_port.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "as-of-features:gate"
+task = "clone:retire"
 version = "1.0.0"
-implementation = "scripts/as_of_features.py"
+implementation = "scripts/clone_retire.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "atomic-publish:gate"
+task = "collaborators:apply"
 version = "1.0.0"
-implementation = "scripts/atomic_publish.py"
+implementation = "scripts/collaborators_apply.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "availability-cutoffs:gate"
+task = "commit"
 version = "1.0.0"
-implementation = "scripts/availability_cutoffs.py"
+implementation = "scripts/commit.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "batch-outcomes:gate"
+task = "commit:message"
 version = "1.0.0"
-implementation = "scripts/batch_outcomes.py"
+implementation = "scripts/commit_message.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "benchmark-correctness:gate"
+task = "commit:unstage"
 version = "1.0.0"
-implementation = "scripts/benchmark_correctness.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "bronze-contract:gate"
-version = "1.0.0"
-implementation = "scripts/bronze_contract.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "bundle:names"
-version = "1.0.0"
-implementation = "scripts/bundle_names.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "candidate-listing:gate"
-version = "1.0.0"
-implementation = "scripts/candidate_listing.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "canonical-grain:gate"
-version = "1.0.0"
-implementation = "scripts/canonical_grain.py"
+implementation = "scripts/commit.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -421,6 +451,12 @@ emits = "command-outcome/v1"
 task = "course-submission:gate"
 version = "1.0.0"
 implementation = "scripts/course_submission.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "course:vendor"
+version = "1.0.0"
+implementation = "scripts/course_vendor.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -454,9 +490,69 @@ implementation = "scripts/dashboard_publish.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "data:load"
+version = "1.0.0"
+implementation = "scripts/load_assignment_data.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "data:stage"
+version = "1.0.0"
+implementation = "scripts/data_stage.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "definition-of-done:gate"
 version = "1.0.0"
 implementation = "scripts/definition_of_done.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deploy:dispatch"
+version = "1.0.0"
+implementation = "scripts/deploy_dispatch.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deploy:rollback"
+version = "1.0.0"
+implementation = "scripts/deploy_rollback.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deps:add"
+version = "1.0.0"
+implementation = "scripts/deps_add.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deps:install"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
+task = "deps:lock"
+version = "1.0.0"
+implementation = "scripts/deps_lock.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deps:merge"
+version = "1.0.0"
+implementation = "scripts/deps_merge.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deps:remove"
+version = "1.0.0"
+implementation = "scripts/deps_remove.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "deps:upgrade"
+version = "1.0.0"
+implementation = "scripts/deps_upgrade.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -466,15 +562,39 @@ implementation = "scripts/dr_reconstruction.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "env:describe"
+version = "1.0.0"
+implementation = "scripts/env_describe.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "environment-portability:gate"
 version = "1.0.0"
 implementation = "scripts/environment_portability.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "evidence:compose"
+version = "1.0.0"
+implementation = "scripts/evidence_compose.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "evidence:record"
+version = "1.0.0"
+implementation = "scripts/evidence_record.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "expected-coverage:gate"
 version = "1.0.0"
 implementation = "scripts/expected_coverage.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "export:copy"
+version = "1.0.0"
+implementation = "scripts/export_copy.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -502,6 +622,18 @@ implementation = "scripts/first_publication.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "fixtures:update"
+version = "1.0.0"
+implementation = "scripts/update_fixtures.py"
+emits = "text"
+
+[[capabilities]]
+task = "fmt"
+version = "1.0.0"
+implementation = "mise.toml"
+emits = "text"
+
+[[capabilities]]
 task = "forecast-acceptance:gate"
 version = "1.0.0"
 implementation = "scripts/forecast_acceptance.py"
@@ -514,9 +646,21 @@ implementation = "scripts/forecast_eligibility.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "freeze-author:gate"
+version = "1.0.0"
+implementation = "scripts/freeze_author.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "freeze-exception:gate"
 version = "1.0.0"
 implementation = "scripts/freeze_exception.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "gate:command-names"
+version = "1.0.0"
+implementation = "scripts/gate_command_names.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -544,526 +688,16 @@ implementation = "scripts/group_record.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "idempotency:gate"
+task = "history:remap"
 version = "1.0.0"
-implementation = "scripts/idempotency.py"
+implementation = "scripts/history_remap.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "identity-smoke:gate"
+task = "history:scrub"
 version = "1.0.0"
-implementation = "scripts/identity_smoke.py"
+implementation = "scripts/history_scrub.py"
 emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "incremental-streams:gate"
-version = "1.0.0"
-implementation = "scripts/incremental_streams.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "integration-deadline:gate"
-version = "1.0.0"
-implementation = "scripts/integration_deadline.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "job-dag:gate"
-version = "1.0.0"
-implementation = "scripts/job_dag.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "load-bearing:order"
-version = "1.0.0"
-implementation = "scripts/load_bearing_order.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "matched-evaluation:gate"
-version = "1.0.0"
-implementation = "scripts/matched_evaluation.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "material-joins:gate"
-version = "1.0.0"
-implementation = "scripts/material_joins.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "merge-correctness:gate"
-version = "1.0.0"
-implementation = "scripts/merge_correctness.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "model-promotion:gate"
-version = "1.0.0"
-implementation = "scripts/model_promotion.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "model-reconstruction:gate"
-version = "1.0.0"
-implementation = "scripts/model_reconstruction.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "model-reproducibility:gate"
-version = "1.0.0"
-implementation = "scripts/model_reproducibility.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "mutation:anchors"
-version = "1.0.0"
-implementation = "scripts/mutation_anchors.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "names:gate"
-version = "1.0.0"
-implementation = "scripts/no_names.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "new-insight:gate"
-version = "1.0.0"
-implementation = "scripts/new_insight.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "numbered-materialization:gate"
-version = "1.0.0"
-implementation = "scripts/numbered_materialization.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "obligation-plan:gate"
-version = "1.0.0"
-implementation = "scripts/obligation_plan.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "onboarding:gate"
-version = "1.0.0"
-implementation = "scripts/onboarding.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "parser-parity:gate"
-version = "1.0.0"
-implementation = "scripts/parser_parity.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "price-policy:gate"
-version = "1.0.0"
-implementation = "scripts/price_policy.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "probe-identity:gate"
-version = "1.0.0"
-implementation = "scripts/probe_identity.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "publish-ledger:gate"
-version = "1.0.0"
-implementation = "scripts/publish_ledger.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "quality-routing:gate"
-version = "1.0.0"
-implementation = "scripts/quality_routing.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "query-commitment:gate"
-version = "1.0.0"
-implementation = "scripts/query_commitment.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "record-dispositions:gate"
-version = "1.0.0"
-implementation = "scripts/record_dispositions.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "record-identity:gate"
-version = "1.0.0"
-implementation = "scripts/record_identity.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "recovery-objectives:gate"
-version = "1.0.0"
-implementation = "scripts/recovery_objectives.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "refresh-runs:gate"
-version = "1.0.0"
-implementation = "scripts/refresh_runs.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "refresh-verdict:gate"
-version = "1.0.0"
-implementation = "scripts/refresh_verdict.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "regional-matrix:gate"
-version = "1.0.0"
-implementation = "scripts/regional_matrix.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "report-grain:gate"
-version = "1.0.0"
-implementation = "scripts/report_grain.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "report-snapshot:gate"
-version = "1.0.0"
-implementation = "scripts/report_snapshot.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "result-equivalence:gate"
-version = "1.0.0"
-implementation = "scripts/result_equivalence.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "retry-recovery:gate"
-version = "1.0.0"
-implementation = "scripts/retry_recovery.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "rollback-distinction:gate"
-version = "1.0.0"
-implementation = "scripts/rollback_distinction.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "row-filter:gate"
-version = "1.0.0"
-implementation = "scripts/row_filter.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "row-statuses:gate"
-version = "1.0.0"
-implementation = "scripts/row_statuses.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "rubric-acceptance:gate"
-version = "1.0.0"
-implementation = "scripts/rubric_acceptance.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "run-budget:gate"
-version = "1.0.0"
-implementation = "scripts/run_budget.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "run-coordination:gate"
-version = "1.0.0"
-implementation = "scripts/run_coordination.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "schema-migration:gate"
-version = "1.0.0"
-implementation = "scripts/schema_migration.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "scoring-binding:gate"
-version = "1.0.0"
-implementation = "scripts/scoring_binding.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "security-hold:gate"
-version = "1.0.0"
-implementation = "scripts/security_hold.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "security-matrix:gate"
-version = "1.0.0"
-implementation = "scripts/authorization_matrix.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "security-rubric:gate"
-version = "1.0.0"
-implementation = "scripts/security_rubric.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "shared-evidence:gate"
-version = "1.0.0"
-implementation = "scripts/shared_evidence.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "snapshot-manifest:gate"
-version = "1.0.0"
-implementation = "scripts/snapshot_manifest.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "source-approval:gate"
-version = "1.0.0"
-implementation = "scripts/source_approval_gate.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "source-evidence:gate"
-version = "1.0.0"
-implementation = "scripts/source_evidence.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "source-lifecycle:gate"
-version = "1.0.0"
-implementation = "scripts/source_lifecycle.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "staging-validation:gate"
-version = "1.0.0"
-implementation = "scripts/staging_validation.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "storage-layout:gate"
-version = "1.0.0"
-implementation = "scripts/storage_layout.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "stream-offsets:gate"
-version = "1.0.0"
-implementation = "scripts/stream_offsets.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "temporal-split:gate"
-version = "1.0.0"
-implementation = "scripts/temporal_split.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "test-weakening:gate"
-version = "1.0.0"
-implementation = "scripts/weakening.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "time-identity:gate"
-version = "1.0.0"
-implementation = "scripts/time_identity.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "trigger-timing:gate"
-version = "1.0.0"
-implementation = "scripts/trigger_timing.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "viewer-ids:gate"
-version = "1.0.0"
-implementation = "scripts/viewer_ids.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "violation-quarantine:gate"
-version = "1.0.0"
-implementation = "scripts/violation_quarantine.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "walking-skeleton:gate"
-version = "1.0.0"
-implementation = "scripts/skeleton_gate.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "gate:command-names"
-version = "1.0.0"
-implementation = "scripts/gate_command_names.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "evidence:compose"
-version = "1.0.0"
-implementation = "scripts/evidence_compose.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "deploy:rollback"
-version = "1.0.0"
-implementation = "scripts/deploy_rollback.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "bundle:repair"
-version = "1.0.0"
-implementation = "scripts/bundle_repair.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "ci:report"
-version = "1.0.0"
-implementation = "scripts/ci_report.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "ci:rerun"
-version = "1.0.0"
-implementation = "scripts/ci_rerun.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "ci:state"
-version = "1.0.0"
-implementation = "scripts/ci_state.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "claims:audit"
-version = "1.0.0"
-implementation = "scripts/claims_audit.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "clone:port"
-version = "1.0.0"
-implementation = "scripts/clone_port.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "clone:retire"
-version = "1.0.0"
-implementation = "scripts/clone_retire.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "collaborators:apply"
-version = "1.0.0"
-implementation = "scripts/collaborators_apply.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "host:attribution"
-version = "1.0.0"
-implementation = "scripts/host_attribution.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "commit"
-version = "1.0.0"
-implementation = "scripts/commit.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "commit:unstage"
-version = "1.0.0"
-implementation = "scripts/commit.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "course:vendor"
-version = "1.0.0"
-implementation = "scripts/course_vendor.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "data:load"
-version = "1.0.0"
-implementation = "scripts/load_assignment_data.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "data:stage"
-version = "1.0.0"
-implementation = "scripts/data_stage.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "deps:add"
-version = "1.0.0"
-implementation = "scripts/deps_add.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "deps:install"
-version = "1.0.0"
-implementation = "mise.toml"
-emits = "text"
-
-[[capabilities]]
-task = "deps:merge"
-version = "1.0.0"
-implementation = "scripts/deps_merge.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "deps:lock"
-version = "1.0.0"
-implementation = "scripts/deps_lock.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "deps:remove"
-version = "1.0.0"
-implementation = "scripts/deps_remove.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "deps:upgrade"
-version = "1.0.0"
-implementation = "scripts/deps_upgrade.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "env:describe"
-version = "1.0.0"
-implementation = "scripts/env_describe.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "export:copy"
-version = "1.0.0"
-implementation = "scripts/export_copy.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "fixtures:update"
-version = "1.0.0"
-implementation = "scripts/update_fixtures.py"
-emits = "text"
-
-[[capabilities]]
-task = "fmt"
-version = "1.0.0"
-implementation = "mise.toml"
-emits = "text"
 
 [[capabilities]]
 task = "hook:fast-forward"
@@ -1073,7 +707,7 @@ emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "hook:gate"
-version = "2.0.0"
+version = "1.0.0"
 implementation = "scripts/pre_push_gate.py"
 emits = "command-outcome/v1"
 
@@ -1096,9 +730,45 @@ implementation = "scripts/ref_lineage.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "host:attribution"
+version = "1.0.0"
+implementation = "scripts/host_attribution.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "idempotency:gate"
+version = "1.0.0"
+implementation = "scripts/idempotency.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "identity-smoke:gate"
+version = "1.0.0"
+implementation = "scripts/identity_smoke.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "identity:set"
 version = "1.0.0"
 implementation = "scripts/project_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "incremental-streams:gate"
+version = "1.0.0"
+implementation = "scripts/incremental_streams.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "integration-deadline:gate"
+version = "1.0.0"
+implementation = "scripts/integration_deadline.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "job-dag:gate"
+version = "1.0.0"
+implementation = "scripts/job_dag.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1132,6 +802,12 @@ implementation = "mise.toml"
 emits = "text"
 
 [[capabilities]]
+task = "load-bearing:order"
+version = "1.0.0"
+implementation = "scripts/load_bearing_order.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "load-bearing:tally"
 version = "1.0.0"
 implementation = "scripts/load_bearing_tally.py"
@@ -1150,6 +826,24 @@ implementation = "scripts/machine_trust.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "matched-evaluation:gate"
+version = "1.0.0"
+implementation = "scripts/matched_evaluation.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "material-joins:gate"
+version = "1.0.0"
+implementation = "scripts/material_joins.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "merge-correctness:gate"
+version = "1.0.0"
+implementation = "scripts/merge_correctness.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "merge:abort"
 version = "1.0.0"
 implementation = "scripts/merge_state.py"
@@ -1162,10 +856,46 @@ implementation = "mise.toml"
 emits = "text"
 
 [[capabilities]]
+task = "model-promotion:gate"
+version = "1.0.0"
+implementation = "scripts/model_promotion.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "model-reconstruction:gate"
+version = "1.0.0"
+implementation = "scripts/model_reconstruction.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "model-reproducibility:gate"
+version = "1.0.0"
+implementation = "scripts/model_reproducibility.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "mutation:anchors"
+version = "1.0.0"
+implementation = "scripts/mutation_anchors.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "mutation:check"
 version = "1.0.0"
 implementation = "scripts/mutation_check.py"
 emits = "text"
+
+[[capabilities]]
+task = "names:gate"
+version = "1.0.0"
+implementation = "scripts/no_names.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "new-insight:gate"
+version = "1.0.0"
+implementation = "scripts/new_insight.py"
+emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "nix:bootstrap"
@@ -1208,6 +938,30 @@ task = "notebook:html"
 version = "1.0.0"
 implementation = "mise.toml"
 emits = "text"
+
+[[capabilities]]
+task = "numbered-materialization:gate"
+version = "1.0.0"
+implementation = "scripts/numbered_materialization.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "obligation-plan:gate"
+version = "1.0.0"
+implementation = "scripts/obligation_plan.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "onboarding:gate"
+version = "1.0.0"
+implementation = "scripts/onboarding.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "parser-parity:gate"
+version = "1.0.0"
+implementation = "scripts/parser_parity.py"
+emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "plan:add"
@@ -1294,12 +1048,6 @@ implementation = "scripts/plan_files.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "commit:message"
-version = "1.0.0"
-implementation = "scripts/commit_message.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
 task = "plan:trailers"
 version = "1.0.0"
 implementation = "scripts/plan_trailers.py"
@@ -1309,6 +1057,12 @@ emits = "command-outcome/v1"
 task = "policies:admit"
 version = "1.0.0"
 implementation = "scripts/policy_admission.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "policy:fix"
+version = "1.0.0"
+implementation = "scripts/policy_fix.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1342,12 +1096,6 @@ implementation = "scripts/pr_logs.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "prs:status"
-version = "1.0.0"
-implementation = "scripts/prs_status.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
 task = "pr:merge"
 version = "1.0.0"
 implementation = "scripts/pr_merge.py"
@@ -1357,6 +1105,18 @@ emits = "command-outcome/v1"
 task = "pr:revert"
 version = "1.0.0"
 implementation = "scripts/pr_revert.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "price-policy:gate"
+version = "1.0.0"
+implementation = "scripts/price_policy.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "probe-identity:gate"
+version = "1.0.0"
+implementation = "scripts/probe_identity.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1372,15 +1132,33 @@ implementation = "scripts/provenance_adapt.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "prs:status"
+version = "1.0.0"
+implementation = "scripts/prs_status.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "publish-ledger:gate"
+version = "1.0.0"
+implementation = "scripts/publish_ledger.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "pull"
 version = "1.0.0"
 implementation = "scripts/pull.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "rebase:abandon"
+task = "quality-routing:gate"
 version = "1.0.0"
-implementation = "scripts/merge_state.py"
+implementation = "scripts/quality_routing.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "query-commitment:gate"
+version = "1.0.0"
+implementation = "scripts/query_commitment.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1390,21 +1168,63 @@ implementation = "scripts/readme_render.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "rebase:abandon"
+version = "1.0.0"
+implementation = "scripts/merge_state.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "record-dispositions:gate"
+version = "1.0.0"
+implementation = "scripts/record_dispositions.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "record-identity:gate"
+version = "1.0.0"
+implementation = "scripts/record_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "recovery-objectives:gate"
+version = "1.0.0"
+implementation = "scripts/recovery_objectives.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "refresh-runs:gate"
+version = "1.0.0"
+implementation = "scripts/refresh_runs.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "refresh-verdict:gate"
+version = "1.0.0"
+implementation = "scripts/refresh_verdict.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "regional-matrix:gate"
+version = "1.0.0"
+implementation = "scripts/regional_matrix.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "release"
 version = "1.0.0"
 implementation = "scripts/release.py"
 emits = "text"
 
 [[capabilities]]
-task = "release:template"
-version = "1.0.0"
-implementation = "scripts/template_release.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
 task = "release:promote"
 version = "1.0.0"
 implementation = "scripts/release_promote.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "release:template"
+version = "1.0.0"
+implementation = "scripts/template_release.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1438,21 +1258,81 @@ implementation = "scripts/repo_recreate.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "auth:gh-scope"
-version = "1.0.0"
-implementation = "scripts/gh_scope.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
 task = "repo:state"
 version = "1.0.0"
 implementation = "scripts/repo_report.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "repo:variable"
+version = "1.0.0"
+implementation = "scripts/repo_variable.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "report-grain:gate"
+version = "1.0.0"
+implementation = "scripts/report_grain.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "report-snapshot:gate"
+version = "1.0.0"
+implementation = "scripts/report_snapshot.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "result-equivalence:gate"
+version = "1.0.0"
+implementation = "scripts/result_equivalence.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "retry-recovery:gate"
+version = "1.0.0"
+implementation = "scripts/retry_recovery.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "rollback-distinction:gate"
+version = "1.0.0"
+implementation = "scripts/rollback_distinction.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "row-filter:gate"
+version = "1.0.0"
+implementation = "scripts/row_filter.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "row-statuses:gate"
+version = "1.0.0"
+implementation = "scripts/row_statuses.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "rubric-acceptance:gate"
+version = "1.0.0"
+implementation = "scripts/rubric_acceptance.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "run"
 version = "1.0.0"
 implementation = "scripts/run_task.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run-budget:gate"
+version = "1.0.0"
+implementation = "scripts/run_budget.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run-coordination:gate"
+version = "1.0.0"
+implementation = "scripts/run_coordination.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1480,15 +1360,57 @@ implementation = "scripts/safeguards.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "schema-migration:gate"
+version = "1.0.0"
+implementation = "scripts/schema_migration.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "schemas:snapshot"
 version = "1.0.0"
 implementation = "scripts/schema_audit.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "scoring-binding:gate"
+version = "1.0.0"
+implementation = "scripts/scoring_binding.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "secrets:check"
+version = "1.0.0"
+implementation = "scripts/secrets_check.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "secrets:report"
 version = "1.0.0"
 implementation = "scripts/secrets_report.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "secrets:set"
+version = "1.0.0"
+implementation = "scripts/secrets_set.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "security-hold:gate"
+version = "1.0.0"
+implementation = "scripts/security_hold.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "security-matrix:gate"
+version = "1.0.0"
+implementation = "scripts/authorization_matrix.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "security-rubric:gate"
+version = "1.0.0"
+implementation = "scripts/security_rubric.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1502,6 +1424,12 @@ task = "setup"
 version = "1.0.0"
 implementation = "mise.toml"
 emits = "text"
+
+[[capabilities]]
+task = "shared-evidence:gate"
+version = "1.0.0"
+implementation = "scripts/shared_evidence.py"
+emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "sibling:checkout"
@@ -1570,6 +1498,30 @@ implementation = "scripts/sibling_checkout.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "snapshot-manifest:gate"
+version = "1.0.0"
+implementation = "scripts/snapshot_manifest.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source-approval:gate"
+version = "1.0.0"
+implementation = "scripts/source_approval_gate.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source-evidence:gate"
+version = "1.0.0"
+implementation = "scripts/source_evidence.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "source-lifecycle:gate"
+version = "1.0.0"
+implementation = "scripts/source_lifecycle.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "source:apply"
 version = "1.0.0"
 implementation = "scripts/source_apply.py"
@@ -1624,6 +1576,12 @@ implementation = "scripts/source_units.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "staging-validation:gate"
+version = "1.0.0"
+implementation = "scripts/staging_validation.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "start:check"
 version = "1.0.0"
 implementation = "mise.toml"
@@ -1645,6 +1603,18 @@ emits = "text"
 task = "status:paths"
 version = "1.0.0"
 implementation = "scripts/status_paths.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "storage-layout:gate"
+version = "1.0.0"
+implementation = "scripts/storage_layout.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "stream-offsets:gate"
+version = "1.0.0"
+implementation = "scripts/stream_offsets.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1720,10 +1690,22 @@ implementation = "scripts/template_update.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "temporal-split:gate"
+version = "1.0.0"
+implementation = "scripts/temporal_split.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "test"
 version = "1.0.0"
 implementation = "mise.toml"
 emits = "text"
+
+[[capabilities]]
+task = "test-weakening:gate"
+version = "1.0.0"
+implementation = "scripts/weakening.py"
+emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "test:green"
@@ -1744,6 +1726,12 @@ implementation = "scripts/red_verify.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "time-identity:gate"
+version = "1.0.0"
+implementation = "scripts/time_identity.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "tools:install"
 version = "1.0.0"
 implementation = "mise.toml"
@@ -1754,6 +1742,12 @@ task = "tools:lock"
 version = "1.0.0"
 implementation = "mise.toml"
 emits = "text"
+
+[[capabilities]]
+task = "trigger-timing:gate"
+version = "1.0.0"
+implementation = "scripts/trigger_timing.py"
+emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "types"
@@ -1786,15 +1780,33 @@ implementation = "scripts/upstream.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "workspace:members"
+task = "viewer-ids:gate"
 version = "1.0.0"
-implementation = "scripts/workspace_members.py"
+implementation = "scripts/viewer_ids.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "violation-quarantine:gate"
+version = "1.0.0"
+implementation = "scripts/violation_quarantine.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "walking-skeleton:gate"
+version = "1.0.0"
+implementation = "scripts/skeleton_gate.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "workspace:inventory"
 version = "1.0.0"
 implementation = "scripts/workspace_inventory.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "workspace:members"
+version = "1.0.0"
+implementation = "scripts/workspace_members.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]

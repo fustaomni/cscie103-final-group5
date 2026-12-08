@@ -10,15 +10,14 @@ runs.freeze_author decides. No member is named in the repository.
 
 from __future__ import annotations
 
-import json
 import os
 import re
-import subprocess
 import tomllib
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import ClassVar, Literal
 
+from bounded import Exited, run
 from command_outcome import announce
 from contract_base import Contract, Reading, from_document
 from spine import Decision, decide, enforce, evaluate, reasons, refusal_code, schema_verdict
@@ -31,6 +30,7 @@ FREEZE = "contracts/freeze.toml"
 COLLABORATORS = "contracts/collaborators.toml"
 COMMAND = "freeze-author:gate"
 RELEASER = "RELEASER_LOGIN"
+GH_DEADLINE = 60.0
 # A MERGE GROUP CARRIES NO PULL REQUEST AUTHOR: its head ref names the pull request instead.
 QUEUE_REF = re.compile(r"^(?:refs/heads/)?gh-readonly-queue/.+/pr-(?P<number>[0-9]+)-[0-9a-f]{40}$")
 
@@ -108,15 +108,13 @@ def queue_pull_number(ref: str) -> int | None:
 
 def _pull_author(number: int) -> str:
     """The author GitHub records for a pull request, read through gh as JSON."""
-    done = subprocess.run(
-        ["gh", "pr", "view", str(number), "--json", "author"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if done.returncode != 0:
-        raise ValueError(f"gh pr view {number} failed: {done.stderr.strip()}")
-    return _Viewed.model_validate_json(done.stdout).author.login
+    # BOUNDED (safe_exec ratchet): gh runs through bounded.run, with a deadline, never raw.
+    asked = ["gh", "pr", "view", str(number), "--json", "author"]
+    result = run(asked, deadline=GH_DEADLINE, cwd=ROOT)
+    ended = result.termination
+    if not isinstance(ended, Exited) or ended.code != 0:
+        raise ValueError(f"gh pr view {number} gave no author")
+    return _Viewed.model_validate_json(result.stdout).author.login
 
 
 def author(event_name: str, payload: Mapping[str, object], lookup: Lookup = _pull_author) -> str:
@@ -142,7 +140,9 @@ def observe(
     declared = _Declared.model_validate(tomllib.loads(text))
     event_name = environ.get("GITHUB_EVENT_NAME", "")
     path = environ.get("GITHUB_EVENT_PATH", "")
-    payload = json.loads(Path(path).read_text(encoding="utf-8")) if path else {}
+    # PARSED STRAIGHT INTO A MODEL (ERR_PARSE_RAW): only the fields author() reads are kept.
+    event_text = Path(path).read_text(encoding="utf-8") if path else "{}"
+    payload = _Event.model_validate_json(event_text).model_dump(mode="json")
     return FreezeAuthor(
         holds=freeze.holds,
         releaser=environ.get(RELEASER, ""),
