@@ -1581,6 +1581,10 @@ run = "uv run --no-sync python scripts/host_attribution.py"
 description = "Add the declared team to the workspace and its team group with the schema's privileges, a dry run unless --yes"
 run = "uv run --no-sync python scripts/workspace_members.py"
 
+[tasks."workspace:inventory"]
+description = "List every aspect of the shared Databricks workspace read-only, each teammate's bundle deployments included"
+run = "uv run --no-sync python scripts/workspace_inventory.py"
+
 [tasks."branches:retire"]
 description = "Retire a superseded unmerged branch for a plan step: archive its tip, then delete it; a dry run unless --yes"
 run = "uv run --no-sync python scripts/branches_retire.py"
