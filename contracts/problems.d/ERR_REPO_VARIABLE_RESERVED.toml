@@ -1,0 +1,3 @@
+code = "ERR_REPO_VARIABLE_RESERVED"
+title = "An Actions variable name uses the GITHUB_ prefix GitHub reserves"
+severity = "error"

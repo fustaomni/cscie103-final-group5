@@ -1,0 +1,3 @@
+code = "ERR_REPO_VARIABLE_EMPTY"
+title = "An Actions variable was asked to be set to an empty value"
+severity = "error"
