@@ -4625,7 +4625,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.166"
-title = "pr:logs reads the pull request it is named, on that pull request's own head, and ci:state names only an open pull request: given a number, pr:logs resolves it through gh pr view to its head branch and sha and reads only runs on that sha, refusing a number it cannot resolve; with no number it reads the current branch as now; ci:state reports a branch whose latest pull request is merged or closed as having no open pull request (owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "pr:logs reads the pull request it is named, on that pull request's own head, and ci:state names only an open pull request: given a number, pr:logs resolves it through gh pr view to its head branch and sha and reads only runs on that sha, refusing a number it cannot resolve; with no number it reads only runs on the current branch's head sha, so a failed run on an older head never hides the failure of the head being merged; ci:state reports a branch whose latest pull request is merged or closed as having no open pull request (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 branch = "feature/pr-logs-named"
 depends_on = ["F.164"]
@@ -4635,6 +4635,7 @@ done_when = [
   { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_named_pull_request_is_read_on_its_own_head" },
   { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_number_that_names_no_pull_request_is_refused" },
   { kind = "proof", test = "tests/test_pr_logs_named.py::test_no_number_reads_the_current_branch" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_no_number_reads_only_runs_on_the_branch_head" },
   { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_merged_pull_request_is_not_reported_as_open" },
 ]
 [[steps]]

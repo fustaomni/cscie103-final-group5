@@ -38,7 +38,7 @@ def _fake(queued: list[str], pull: int | None) -> Callable[..., subprocess.Compl
 
     def fake(args: list[str], **_: object) -> subprocess.CompletedProcess[str]:
         code, output = 0, ""
-        if args[:3] == ["gh", "run", "list"] and "--branch" in args:
+        if args[:3] == ["gh", "run", "list"] and "--commit" in args:
             output = "[]"
         elif args[:3] == ["gh", "run", "list"]:
             output = "[" + ", ".join(queued) + "]"
