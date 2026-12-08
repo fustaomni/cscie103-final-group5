@@ -1,0 +1,61 @@
+{
+  "ids": [
+    "toolchain-declaration/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Tool": {
+        "additionalProperties": false,
+        "description": "One declared tool: its binary, its nixpkgs attribute, its store name and its minimum.",
+        "properties": {
+          "attribute": {
+            "title": "Attribute",
+            "type": "string"
+          },
+          "minimum": {
+            "default": "",
+            "title": "Minimum",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pname": {
+            "default": "",
+            "title": "Pname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "attribute"
+        ],
+        "title": "Tool",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "toolchain-declaration/v1: contracts/toolchain.toml, every tool a task may run.",
+    "properties": {
+      "contract": {
+        "const": "toolchain-declaration/v1",
+        "default": "toolchain-declaration/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "tools": {
+        "items": {
+          "$ref": "#/$defs/Tool"
+        },
+        "title": "Tools",
+        "type": "array"
+      }
+    },
+    "required": [
+      "tools"
+    ],
+    "title": "Declaration",
+    "type": "object"
+  }
+}

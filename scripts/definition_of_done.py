@@ -13,11 +13,10 @@ import tomllib
 from pathlib import Path
 from typing import ClassVar, Literal
 
-from pydantic import Field
-
 import plan_status
+from check_roles import RoleRegistry
 from command_outcome import announce
-from contract_base import Contract, Reading
+from contract_base import Contract, from_document
 from plan_models import (
     Evidence,
     Facts,
@@ -70,17 +69,6 @@ def judge(observed: DefinitionOfDone) -> tuple[Decision, str]:
     return decide(found), reasons(found)
 
 
-class _Role(Reading):
-    id: str = Field(min_length=1)
-    title: str = Field(min_length=1)
-
-
-class _Roles(Reading):
-    """contracts/roles.toml: the team roles a step's owner and backup must name."""
-
-    roles: tuple[_Role, ...] = Field(min_length=1)
-
-
 def _evidenced(entry: Evidence, facts: Facts) -> bool:
     """Whether the ref holds one done_when entry's evidence, read as plan:status reads it."""
     if isinstance(entry, PathEvidence):
@@ -124,7 +112,7 @@ def steps_on(root: Path, ref: str = "HEAD") -> tuple[OwnedStep, ...]:
 def observe(root: Path = ROOT) -> DefinitionOfDone:
     """The declared roles and every plan step, validated at the boundary."""
     text = (root / ROLES).read_text(encoding="utf-8")
-    declared = _Roles.model_validate(tomllib.loads(text))
+    declared = from_document(RoleRegistry, tomllib.loads(text))
     roles = tuple(one.id for one in declared.roles)
     return DefinitionOfDone(roles=roles, steps=steps_on(root))
 
@@ -150,4 +138,6 @@ def main(*, root: Path = ROOT) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

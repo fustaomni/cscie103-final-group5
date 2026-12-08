@@ -1,0 +1,17 @@
+# contracts/mutations/d267-audit.toml
+# D.267: runs.end_of_options refuses a caller value git could read as an option. Rego anchors
+# use \\t escapes.
+
+[[mutants]]
+id = "open-call-allowed"
+file = "policies/runs/end_of_options/end_of_options.rego"
+before = "\tnot call.options_ended"
+after = "\tfalse"
+killers = ["tests/test_git_end_of_options.py::test_a_caller_value_before_options_end_is_refused"]
+
+[[mutants]]
+id = "end-unseen"
+file = "scripts/end_of_options_audit.py"
+before = "argument.value in ENDS:"
+after = "argument.value in ():"
+killers = ["tests/test_git_end_of_options.py::test_a_caller_value_after_options_end_is_accepted"]

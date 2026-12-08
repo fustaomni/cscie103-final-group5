@@ -46,10 +46,10 @@ import os
 import subprocess
 from collections.abc import Mapping
 
-# GIT WAITS FOR A HELD REFERENCE LOCK (F.113, the platform's D.651). Worktrees share one common
-# directory, so a prune in one and a fetch in another update the same refs; git retries a ref lock
-# 100 ms and packed-refs 1 s by default, then fails with "cannot lock ref". Set as environment pairs
-# AFTER the scrub (GIT_CONFIG_COUNT is a routing variable git lists); a caller's own -c still wins.
+# GIT WAITS FOR A HELD REFERENCE LOCK (D.651). Worktrees share one common directory, so a prune in
+# one and a fetch in another update the same refs; git retries a ref lock 100 ms and packed-refs
+# 1 s by default, then fails with "cannot lock ref". Set as environment pairs AFTER the scrub
+# (GIT_CONFIG_COUNT is a routing variable git lists), and a caller's own -c still wins.
 LOCK_WAIT = {
     "GIT_CONFIG_COUNT": "2",
     "GIT_CONFIG_KEY_0": "core.filesRefLockTimeout",
@@ -124,14 +124,16 @@ def git(
     cwd: str | os.PathLike[str] | None = None,
     index: str | os.PathLike[str] | None = None,
     extra_env: Mapping[str, str] | None = None,
+    stdin: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """Run git with a scrubbed environment, resolving the repo from cwd alone.
 
-    index, when given, is a temporary index file for this one call (D.241).
+    index, when given, is a temporary index file for this one call (D.241). stdin, when given,
+    is what git reads, as fast-import reads its stream (D.542).
     """
-    done = _once(args, cwd, index, extra_env)
+    done = _once(args, cwd, index, extra_env, stdin)
     if args[:1] == ("fetch",) and lost_ref_race(done):
-        done = _once(args, cwd, index, extra_env)
+        done = _once(args, cwd, index, extra_env, stdin)
     return done
 
 
@@ -140,9 +142,11 @@ def _once(
     cwd: str | os.PathLike[str] | None,
     index: str | os.PathLike[str] | None,
     extra_env: Mapping[str, str] | None,
+    stdin: str | None,
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", *args],
+        input=stdin,
         capture_output=True,
         text=True,
         check=False,

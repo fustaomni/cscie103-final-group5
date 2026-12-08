@@ -1096,6 +1096,21 @@ description = "Refuse a pushed ref update that is not a fast-forward of what the
 raw = true
 run = "uv run --no-sync python scripts/push_lineage.py"
 
+[tasks."hook:lineage"]
+description = "Refuse a checkout whose HEAD does not descend from the declared lineage epoch"
+# D.635: runs.clone_lineage decides over contracts/lineage.toml; the pre-push hook runs it.
+run = "uv run --no-sync python scripts/clone_lineage.py"
+
+[tasks."clone:port"]
+description = "Carry a pre-rewrite checkout's unpushed and uncommitted work into fresh worktrees"
+# D.643: runs.clone_port decides over clone-port/v1; a dry run unless --yes.
+run = "uv run --no-sync python scripts/clone_port.py"
+
+[tasks."clone:retire"]
+description = "Delete a pre-rewrite checkout and its worktrees once nothing in them is lost"
+# D.639: runs.clone_retire decides over checkout-retire/v1; a dry run unless --yes.
+run = "uv run --no-sync python scripts/clone_retire.py"
+
 [tasks."hook:ref-lineage"]
 description = "Refuse a branch or tag update that rewrites lineage, while git prepares it"
 # D.500: reference-transaction hands its state as {1} and git's ref lines on stdin; raw connects
@@ -1448,6 +1463,12 @@ description = "Refuse a dropped or hand-edited course manifest, and staged cours
 # checkout, its files wherever the archive is staged; an archive not staged here is named.
 run = "uv run --no-sync python scripts/check_course_files.py"
 
+[tasks."check:roles"]
+description = "Refuse an owner or backup that is not a declared role, in any contract or plan title"
+# D.539: no person is named in a plan or a contract. roles/v1 is the evidence, runs.roles decides,
+# and it runs on every commit with no glob, because a name can arrive in any file the rule reads.
+run = "uv run --no-sync python scripts/check_roles.py"
+
 [tasks."data:load"]
 description = "Load the named assignment data into its own declared volume, judged first (idempotent)"
 # The volume is declared by the bundle; its CONTENTS are not, because parquet is
@@ -1492,6 +1513,13 @@ arg "[base]" help="A published feature branch to stack on (D.304); origin/develo
 '''
 run = 'uv run --no-sync python scripts/worktree.py add "${usage_slug?}" ${usage_base:-}'
 
+[tasks."worktree:adopt"]
+description = "Continue a branch origin holds in a new worktree that tracks it, with setup run"
+# D.564: refuses a branch origin lacks and a local branch that diverged; worktree:add still
+# refuses a branch origin holds (D.425), so this is the one way back to an open branch.
+usage = 'arg "<slug>" help="The slug of a feature branch origin holds, e.g. worktree-adopt"'
+run = 'uv run --no-sync python scripts/worktree.py adopt "${usage_slug?}"'
+
 [tasks."worktree:list"]
 description = "List worktrees, their branches, and any locked or prunable flags"
 run = "uv run --no-sync python scripts/worktree.py list"
@@ -1512,10 +1540,42 @@ run = "uv run --no-sync python scripts/worktree_prune.py"
 description = "Delete a merged branch left behind, locally or on origin, once proven merged; a dry run unless --yes"
 run = "uv run --no-sync python scripts/branches_prune.py"
 
+[tasks."clone:fresh"]
+description = "Clone the hub from origin over git's transport into a new directory, then trust and set it up"
+raw_args = true
+run = "uv run --no-sync python scripts/clone_fresh.py"
+
+[tasks."history:remap"]
+description = "Move each HISTORY citation in the trace to its rewritten commit; a dry run unless --yes"
+# D.637: paired by tree and author line at the citation's own length; runs.history_remap
+# refuses a citation with no rewrite or more than one, and then nothing is written.
+raw_args = true
+run = "uv run --no-sync python scripts/history_remap.py"
+
+[tasks."history:scrub"]
+description = "Remove every commit-message line the trailer policy refuses, in a mirror of the remote; a dry run unless --push"
+# D.541, D.551: judged by runs.history_scrub; --push pushes only the changed refs, atomically, each leased.
+run = "uv run --no-sync python scripts/history_scrub.py"
+
+[tasks."repo:recreate"]
+description = "Replace the hosted repository with its clean branches and tags and every declared setting, a dry run unless --yes"
+# D.636: runs.repo_recreate refuses while a branch or tag holds a refused line, or nothing needs clearing.
+run = "uv run --no-sync python scripts/repo_recreate.py"
+
+[tasks."auth:gh-scope"]
+description = "Add or remove one gh token scope contracts/gh-scopes.toml declares, read back from GitHub"
+# D.674: runs.gh_scope refuses an undeclared scope; adding one opens a browser to approve it.
+run = "uv run --no-sync python scripts/gh_scope.py"
+
 [tasks."collaborators:apply"]
 description = "Invite the declared outside collaborators at pull, triage or push, a dry run unless --yes"
 # D.510: removals are reported, never made; admin and maintain are refused.
 run = "uv run --no-sync python scripts/collaborators_apply.py"
+
+[tasks."host:attribution"]
+description = "Judge what the host shows (contributors, pull-request refs, texts) against the declared attribution"
+# D.686: a contributor or trailer no contract declares is refused.
+run = "uv run --no-sync python scripts/host_attribution.py"
 
 [tasks."workspace:members"]
 description = "Add the declared team to the workspace and its team group with the schema's privileges, a dry run unless --yes"

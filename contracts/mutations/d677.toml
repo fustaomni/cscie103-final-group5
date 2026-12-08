@@ -1,0 +1,23 @@
+# contracts/mutations/d677.toml
+# D.677: gh copies its device code, waits as long as the code lives, and the person is told first.
+
+[[mutants]]
+id = "code-not-copied"
+file = "scripts/gh_scope.py"
+before = '    argv = ["gh", "auth", "refresh", "--hostname", "github.com", "--clipboard", flag, scope]'
+after = '    argv = ["gh", "auth", "refresh", "--hostname", "github.com", flag, scope]'
+killers = ["tests/test_gh_scope.py::test_the_refresh_copies_its_code_to_the_clipboard"]
+
+[[mutants]]
+id = "api-deadline"
+file = "scripts/gh_scope.py"
+before = 'APPROVAL_DEADLINE = 900.0'
+after = 'APPROVAL_DEADLINE = 60.0'
+killers = ["tests/test_gh_scope.py::test_the_refresh_waits_long_enough_for_a_person"]
+
+[[mutants]]
+id = "person-not-told"
+file = "scripts/gh_scope.py"
+before = '        f"{COMMAND}: open {DEVICE_PAGE} and paste the one-time code gh copies to the clipboard",'
+after = '        f"{COMMAND}: waiting for gh",'
+killers = ["tests/test_gh_scope.py::test_the_refresh_copies_its_code_to_the_clipboard"]

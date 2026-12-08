@@ -1,0 +1,16 @@
+# contracts/mutations/d563.toml
+# D.563: the live every-branch message rule must equal the one its contract declares.
+
+[[mutants]]
+id = "declared-never-read"
+file = "scripts/check_ruleset.py"
+before = '        declared_message_patterns=_declared_messages(),'
+after = '        declared_message_patterns=(),'
+killers = ["tests/test_ruleset.py::test_a_guard_without_the_declared_message_rule_is_refused"]
+
+[[mutants]]
+id = "negation-not-observed"
+file = "scripts/check_ruleset.py"
+before = '            negate=rule.parameters.negate,'
+after = '            negate=True,'
+killers = ["tests/test_ruleset.py::test_a_guard_without_the_declared_message_rule_is_refused"]

@@ -1,0 +1,121 @@
+{
+  "ids": [
+    "toolchain/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Resolved": {
+        "additionalProperties": false,
+        "description": "Where one declared tool resolved: its real path, its store path and its version.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "store_path": {
+            "title": "Store Path",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "path",
+          "store_path",
+          "version"
+        ],
+        "title": "Resolved",
+        "type": "object"
+      },
+      "Tool": {
+        "additionalProperties": false,
+        "description": "One declared tool: its binary, its nixpkgs attribute, its store name and its minimum.",
+        "properties": {
+          "attribute": {
+            "title": "Attribute",
+            "type": "string"
+          },
+          "minimum": {
+            "default": "",
+            "title": "Minimum",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pname": {
+            "default": "",
+            "title": "Pname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "attribute"
+        ],
+        "title": "Tool",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "toolchain/v1: what the gateway observed for every declared tool, and the devShell.",
+    "properties": {
+      "contract": {
+        "const": "toolchain/v1",
+        "default": "toolchain/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "items": {
+          "$ref": "#/$defs/Tool"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "devshell": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Devshell",
+        "type": "array"
+      },
+      "observed": {
+        "items": {
+          "$ref": "#/$defs/Resolved"
+        },
+        "title": "Observed",
+        "type": "array"
+      },
+      "shell": {
+        "default": "nix",
+        "enum": [
+          "nix",
+          "mise"
+        ],
+        "title": "Shell",
+        "type": "string"
+      },
+      "task": {
+        "default": "",
+        "title": "Task",
+        "type": "string"
+      }
+    },
+    "required": [
+      "declared",
+      "devshell",
+      "observed"
+    ],
+    "title": "Toolchain",
+    "type": "object"
+  }
+}

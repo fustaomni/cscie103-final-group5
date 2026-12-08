@@ -231,6 +231,20 @@ deny contains denial if {
 	}
 }
 
+# METADATA
+# title: Every branch refuses a commit whose trailer value opens with a link
+# custom:
+#   code: ERR_RULESET_LINK_ALLOWED
+deny contains denial if {
+	state.contract
+	guard.found
+	not link_refused
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "every-branch-no-force lacks the declared link-trailer rule; apply it with repo:configure",
+	}
+}
+
 guard := state.force_guard
 
 force_leaks contains "no ruleset named every-branch-no-force exists; apply it with repo:configure" if {
@@ -255,4 +269,11 @@ force_leaks contains "every-branch-no-force has no non_fast_forward rule" if {
 force_leaks contains "every-branch-no-force can be bypassed, or its bypass count could not be read" if {
 	guard.found
 	not guard.bypass_actor_count == 0
+}
+
+link_refused if {
+	guard.message_patterns == state.declared_message_patterns
+	some rule in guard.message_patterns
+	rule.negate == true
+	rule.operator == "regex"
 }

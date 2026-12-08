@@ -1,0 +1,32 @@
+# contracts/mutations/d626.toml
+# D.626: history:scrub signs again in one fast-import pass, after proving the key can sign.
+
+[[mutants]]
+id = "sign-mode-dropped"
+file = "scripts/history_scrub.py"
+before = "    mode = f\"sign-if-invalid={key}\" if key else \"strip-if-invalid\""
+after = "    mode = \"strip-if-invalid\""
+killers = ["tests/test_history_scrub.py::test_a_signed_commit_is_resigned_in_one_fast_import_pass"]
+
+[[mutants]]
+id = "probe-skipped"
+file = "scripts/history_scrub.py"
+before = "    if lost and _signing_key(repo) and not _can_sign(repo):"
+after = "    if False:"
+killers = [
+  "tests/test_history_scrub.py::test_a_signing_key_missing_from_the_agent_is_refused_before_any_rewrite",
+]
+
+[[mutants]]
+id = "whole-history-exported"
+file = "scripts/history_scrub.py"
+before = "    return (*EXPORT, \"--reference-excluded-parents\", \"--not\", *sorted(outside))"
+after = "    return EXPORT"
+killers = ["tests/test_history_scrub.py::test_an_untouched_commit_keeps_its_sha_and_signature"]
+
+[[mutants]]
+id = "git-minimum-lowered"
+file = "contracts/toolchain.toml"
+before = "minimum = \"2.54\""
+after = "minimum = \"2.50\""
+killers = ["tests/test_toolchain.py::test_a_git_below_2_54_is_refused"]

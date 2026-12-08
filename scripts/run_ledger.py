@@ -266,6 +266,7 @@ def append(
     ledger: Path | None = None,
     signer: Signer | None,
     observed: tuple[str, bool] | None = None,
+    run_id: str | None = None,
 ) -> RunRecord:
     """Record one run, chained to the record before it, under an exclusive lock.
 
@@ -287,7 +288,7 @@ def append(
         previous = _Link.model_validate_json(lines[-1]).sha256 if lines else GENESIS
         tree, clean = observed if observed is not None else _observed()
         draft = RunRecord(
-            run_id=uuid.uuid4().hex,
+            run_id=run_id or uuid.uuid4().hex,
             task=outcome.command,
             recorded_at=datetime.now(UTC),
             branch=git("rev-parse", "--abbrev-ref", "HEAD", cwd=ROOT).stdout.strip(),
@@ -451,4 +452,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

@@ -18,10 +18,13 @@ runs.source_apply judge it, and writes nothing unless every operation is allowed
 from __future__ import annotations
 
 import ast
+import fcntl
 import hashlib
+import os
 import sys
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal, TextIO
 
@@ -30,6 +33,7 @@ from pydantic import Field, JsonValue, RootModel, ValidationError, model_validat
 from claim import claim, decision_predicate_type, seal, store
 from command_outcome import announce
 from contract_base import Contract, from_document
+from git_observe import GitObservationFailure, common_dir
 from gitenv import git
 from project_identity import load as load_identity
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code, schema_verdict
@@ -100,6 +104,8 @@ class ObservedOperation(_Strict):
     # OBSERVED FOR A DELETE ONLY (D.232): whether git tracks the file it would remove.
     tracked: bool | None = None
     already_applied: bool | None = None
+    # OBSERVED FOR EVERY OPERATION (D.206): whether its path passes through a symlink.
+    symlinked: bool = False
 
 
 class ObservedFile(_Strict):
@@ -114,6 +120,10 @@ class ApplyRequest(_Strict):
     operations: tuple[ObservedOperation, ...]
     files: tuple[ObservedFile, ...] = ()
     line_limit: int = LINE_LIMIT
+    # OBSERVED AT WRITE TIME (D.206): each file whose bytes moved after they were read, and
+    # each write that failed part way, once every file it changed was restored.
+    changed_since_read: tuple[str, ...] = ()
+    unwritten: tuple[str, ...] = ()
 
 
 class _Toml(RootModel[dict[str, JsonValue]]):
@@ -230,6 +240,7 @@ def observe(spec: ApplySpec, root: Path) -> tuple[ApplyRequest, dict[Path, str |
                 longest_written_python_line=max((len(line) for line in written), default=0),
                 tracked=tracked,
                 already_applied=already,
+                symlinked=_symlinked(base, operation.path),
             )
         )
         if inside:
@@ -285,6 +296,67 @@ def _prune(target: Path, base: Path) -> None:
         parent = parent.parent
 
 
+def _symlinked(base: Path, path: str) -> bool:
+    """Whether any part of the path below the repository is a symlink (D.206).
+
+    A path can resolve inside the repository through a link, and the link can change between
+    the check and the write; so a path through any symlink is refused outright.
+    """
+    current = base
+    for part in Path(path).parts:
+        current = current / part
+        if current.is_symlink():
+            return True
+    return False
+
+
+def _pre_images(spec: ApplySpec, base: Path) -> dict[Path, bytes | None]:
+    """Each target's bytes before anything is decided, None where no file is (D.206)."""
+    images: dict[Path, bytes | None] = {}
+    for operation in spec.operations:
+        target = (base / operation.path).resolve()
+        if target not in images:
+            images[target] = target.read_bytes() if target.is_file() else None
+    return images
+
+
+def _drifted(before: dict[Path, bytes | None]) -> tuple[str, ...]:
+    """Each file whose bytes are no longer those read before deciding (D.206)."""
+    return tuple(
+        str(target)
+        for target, image in before.items()
+        if (target.read_bytes() if target.is_file() else None) != image
+    )
+
+
+@contextmanager
+def _apply_lock(base: Path) -> Iterator[None]:
+    """ONE WRITE AT A TIME PER CLONE (D.206): the re-check and the swap share one lock."""
+    common = common_dir(base)
+    if isinstance(common, GitObservationFailure):
+        yield
+        return
+    with (common / "source-apply.lock").open("a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def _swap(target: Path, text: str) -> str | None:
+    """The new bytes written beside the target and renamed over it, or why not (D.206)."""
+    temporary = target.with_name(f".{target.name}.source-apply")
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary.write_text(text, encoding="utf-8")
+        os.replace(temporary, target)
+    except OSError as failure:
+        temporary.unlink(missing_ok=True)
+        return failure.strerror or str(failure)
+    return None
+
+
 def _restore(done: list[Path], before: dict[Path, bytes | None]) -> None:
     """Each file already changed, put back exactly as it was read (D.206)."""
     for target in reversed(done):
@@ -296,9 +368,14 @@ def _restore(done: list[Path], before: dict[Path, bytes | None]) -> None:
             target.unlink()
 
 
-def _write(staged: dict[Path, str | None], base: Path) -> list[str]:
-    """Write every staged file and remove every deleted one, then check each: what differs."""
-    before = {target: target.read_bytes() if target.is_file() else None for target in staged}
+def _write(
+    staged: dict[Path, str | None], base: Path, before: dict[Path, bytes | None]
+) -> str | None:
+    """Every staged file swapped in whole, or every one put back as it was read (D.206).
+
+    Each file is written beside its target and renamed over it, so a reader sees the old bytes
+    or the new, never a part; a failure part way restores each file already changed.
+    """
     done: list[Path] = []
     for target, text in staged.items():
         if text is None:
@@ -307,8 +384,10 @@ def _write(staged: dict[Path, str | None], base: Path) -> list[str]:
             target.unlink(missing_ok=True)
             _prune(target, base)
         else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text, encoding="utf-8")
+            failure = _swap(target, text)
+            if failure is not None:
+                _restore(done, before)
+                return f"{target.relative_to(base)}: {failure}"
         done.append(target)
     # RECORDED IN THE INDEX AS WELL (D.725): the nix flake and the next commit read the index,
     # so a deletion left there broke every task in the worktree. If the index refuses, every
@@ -317,8 +396,47 @@ def _write(staged: dict[Path, str | None], base: Path) -> list[str]:
     recorded = _unindex(gone, base)
     if recorded is not None:
         _restore(done, before)
-        return [recorded]
-    return [str(t) for t, text in staged.items() if _differs(t, text)]
+        return recorded
+    return None
+
+
+def _judged_again(request: ApplyRequest, found_now: dict[str, tuple[str, ...]]) -> int | None:
+    """Write-time findings judged by runs.source_apply: a refusal's exit, or None (D.206)."""
+    # RE-VALIDATED, NEVER COPIED (D.206): model_copy(update=...) skips validation, so the
+    # write-time findings are judged only as a request the contract has accepted.
+    judged = ApplyRequest.model_validate({**request.model_dump(), **found_now})
+    found = evaluate(judged, SUBJECT, POLICY, ENTRYPOINT)
+    decision = decide(found)
+    if decision.action == "proceed":
+        return None
+    code = refusal_code(decision, "spec_refused")
+    observed = judged.model_dump(mode="json")
+    return enforce(announce(COMMAND, decision, code, reasons(found), observed))
+
+
+def _write_checked(
+    request: ApplyRequest,
+    staged: dict[Path, str | None],
+    base: Path,
+    before: dict[Path, bytes | None],
+) -> int | None:
+    """Each file written only over the bytes read before deciding, under one lock (D.206).
+
+    Drift, and a write failing part way, are each judged by runs.source_apply; None once written.
+    """
+    with _apply_lock(base):
+        drifted = _drifted(before)
+        if drifted:
+            refused = _judged_again(request, {"changed_since_read": drifted})
+            if refused is not None:
+                return refused
+        try:
+            failure = _write(staged, base, before)
+        except OSError as error:
+            failure = f"write failed: {error.strerror}"
+        if failure is None:
+            return None
+        return _judged_again(request, {"unwritten": (failure,)})
 
 
 def _spec_text(args: list[str], stdin: TextIO) -> tuple[str | None, str | None]:
@@ -347,6 +465,8 @@ def main(
     if spec is None:
         rejected = schema_verdict(SUBJECT, ApplySpec, error or USAGE)
         return enforce(announce(COMMAND, decide(rejected), "spec_invalid", reasons(rejected), {}))
+    # THE PRE-IMAGE, READ FIRST (D.206): what each file held before anything was decided.
+    before = _pre_images(spec, root.resolve())
     request, staged = observe(spec, root)
     observed = request.model_dump(mode="json")
     found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
@@ -365,10 +485,11 @@ def main(
         reason = f"the project identity or signing key could not be read: {unreadable}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, "identity_unreadable", reason, observed))
-    try:
-        differing = _write(staged, root.resolve())
-    except OSError as failure:
-        differing = [f"write failed: {failure.strerror}"]
+    # WRITTEN ONLY OVER WHAT WAS READ (D.206): drift and a failed write are judged, not assumed.
+    refused = _write_checked(request, staged, root.resolve(), before)
+    if refused is not None:
+        return refused
+    differing = [str(target) for target, text in staged.items() if _differs(target, text)]
     if differing:
         reason = f"bytes on disk differ from the spec: {', '.join(differing)}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
@@ -405,4 +526,6 @@ def main(
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

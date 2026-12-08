@@ -162,6 +162,8 @@ def _git_that_commits() -> Callable[[list[str]], tuple[int, str]]:
     def git(argv: list[str]) -> tuple[int, str]:
         if "MERGE_HEAD" in argv:
             return 1, ""
+        if argv == ["diff", "--cached", "--quiet"]:
+            return 1, ""
         if argv[:1] == ["commit"]:
             committed.append(True)
         if argv == ["rev-parse", "HEAD"]:
@@ -219,6 +221,26 @@ def test_a_refused_commit_names_the_hook_job_that_refused_it(tmp_path: Path) -> 
     git = _git_with_hooks(REFUSED, 1)
     done = execute_commit("feature/x", "feat(x): a", ["a.txt"], git=git, root=tmp_path)
     assert done.data.get("refused_by") == ["types (staged)"], done
+
+
+def test_an_already_recorded_change_is_reported_nothing_to_commit(tmp_path: Path) -> None:
+    """D.508: a change already recorded is nothing_to_commit, found before git is asked."""
+    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+    calls: list[list[str]] = []
+
+    def git(argv: list[str]) -> tuple[int, str]:
+        calls.append(argv)
+        if "MERGE_HEAD" in argv:
+            return 1, ""
+        if argv[:1] == ["commit"]:
+            return 1, "nothing to commit, working tree clean"
+        if argv == ["rev-parse", "HEAD"]:
+            return 0, "b" * 40
+        return 0, ""
+
+    done = execute_commit("feature/x", "feat(x): a", ["a.txt"], git=git, root=tmp_path)
+    assert done.code == "nothing_to_commit", done
+    assert not [argv for argv in calls if argv[:1] == ["commit"]], calls
 
 
 def _never(argv: list[str]) -> tuple[int, str]:

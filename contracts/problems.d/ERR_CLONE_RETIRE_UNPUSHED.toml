@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_RETIRE_UNPUSHED.toml
+code = "ERR_CLONE_RETIRE_UNPUSHED"
+title = "No branch holds work origin lacks"
+severity = "error"

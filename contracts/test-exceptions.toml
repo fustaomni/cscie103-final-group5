@@ -204,3 +204,31 @@ target = "contracts/mutations/f134.toml#verdict-posted-to-the-run<-tests/test_ci
 reason = "Its killer goes with it; test_a_dispatch_running_the_base_workflow_posts_the_gate_verdict kills wrong-commit"
 step = "F.131"
 expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_plan_status.py::test_status_is_read_from_the_ref_never_the_disk"
+reason = "Retired with the template (D.678): it wrote a probe into scripts/ while the lineage audit walked scripts/ in another worker, failing check:offline"
+step = "A.22"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_trailers.py::test_a_co_author_outside_the_collaborators_is_refused"
+reason = "Retired with the template (D.552): every co-author trailer is now an undeclared key; test_a_co_author_is_refused_as_an_undeclared_trailer holds the stricter rule"
+step = "A.22"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d540.toml#any-co-author-admitted"
+reason = "Retired with the template (D.552): no co-author is admitted at all, so a mutant admitting any co-author describes no reachable state"
+step = "A.22"
+expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d540.toml#any-co-author-admitted<-tests/test_trailers.py::test_a_co_author_outside_the_collaborators_is_refused"
+reason = "Its killer goes with it, since the mutant it killed was retired"
+step = "A.22"
+expires = "2026-12-31"
