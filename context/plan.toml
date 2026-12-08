@@ -4805,6 +4805,62 @@ done_when = [
   { kind = "proof", test = "tests/test_readme_refresh_push.py::test_the_refresh_pushes_the_sha_it_committed" },
   { kind = "proof", test = "tests/test_readme_refresh_push.py::test_a_superseded_readme_pull_request_is_closed_keeping_the_checkout" },
 ]
+[[steps]]
+id = "F.181"
+title = "The prod deploy is preflighted before it deploys: deploy.yml supplies every variable databricks.yml declares without a default from the production environment, the prod target deploys its own dashboard as a bundle resource so no dashboard id is typed, and a JSON plan of the prod target is judged by runs.deploy_preflight, which refuses an unset required variable by name, an action on a resource this bundle did not create, a create whose name an inventoried teammate object holds, and a workspace whose admins no longer include the declared account owner, before bundle deploy runs (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.161", "F.177", "F.178"]
+because = { "F.161" = "deploy:dispatch runs the deploy workflow this preflight guards", "F.177" = "the workspace inventory names every teammate object and the /Shared bundle root the plan is judged against", "F.178" = "prod's own schema and job names are the names the plan may create" }
+done_when = [
+  { kind = "task", name = "deploy:preflight" },
+  { kind = "path", path = "contracts/mutations/f181.toml" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_every_required_variable_is_supplied_to_the_prod_deploy" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_unset_required_variable_is_refused_by_name" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_the_prod_dashboard_is_a_bundle_resource_not_a_typed_id" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_action_on_a_resource_the_bundle_did_not_create_is_refused" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_a_workspace_without_the_account_owner_as_admin_is_refused" },
+]
+[[steps]]
+id = "F.182"
+title = "The code freeze is enforced before merge, not only in GitHub settings: contracts/freeze.toml declares the freeze, the releaser role and the README refresh's Actions bot, contracts/collaborators.toml holds every teammate at pull while the freeze holds, and runs.freeze_author refuses any pull request or merge-queue entry whose author is neither the releaser nor that bot; CI reads the releaser's login from the RELEASER_LOGIN variable, so no member is named in the repository and an unset variable fails closed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/freeze-author"
+depends_on = ["F.24", "F.109"]
+because = { "F.24" = "contracts/freeze-exceptions.toml declares what may change after the freeze; this declares who", "F.109" = "the freeze exception gate is the enforcement point this gate sits beside" }
+done_when = [
+  { kind = "path", path = "contracts/freeze.toml" },
+  { kind = "path", path = "contracts/mutations/f182.toml" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_a_pull_request_from_the_releaser_passes" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_a_pull_request_from_anyone_else_is_refused_while_the_freeze_holds" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_a_merge_group_entry_is_judged_by_its_pull_request_author" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_an_unset_releaser_variable_fails_closed" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_the_declared_collaborators_hold_pull_while_the_freeze_holds" },
+]
+[[steps]]
+id = "F.183"
+title = "Every read the release lanes need is a recorded mise task, never raw gh or git: prs:status reports each open pull request's created_at, updated_at, age and REST mergeable_state, and repo:history names the merge commit that carried a given commit into a branch (ancestry path, merges only), each as typed data with a run record (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/reads-as-tasks"
+depends_on = ["F.175"]
+because = { "F.175" = "prs:status is the typed pull request read this extends with age and mergeable_state" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f183.toml" },
+  { kind = "proof", test = "tests/test_prs_status.py::test_each_open_pull_request_reports_its_age_and_mergeable_state" },
+  { kind = "proof", test = "tests/test_repo_history.py::test_the_merge_that_carried_a_commit_is_read_as_data" },
+]
+[[steps]]
+id = "F.184"
+title = "run_task refuses a contracts/task-effects.toml it cannot parse as typed data, ERR_TASK_EFFECTS_UNREADABLE naming the file, line and a runnable recovery, instead of ending on an internal error, so a worktree stopped mid-merge on that file still runs worktree:conflicts and worktree:continue (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/task-effects-unreadable"
+depends_on = ["F.167"]
+because = { "F.167" = "every gate's envelope names a command a person can run; run_task's own failure must too" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f184.toml" },
+  { kind = "proof", test = "tests/test_run_task.py::test_an_unparseable_task_effects_file_is_refused_as_data" },
+  { kind = "proof", test = "tests/test_run_task.py::test_a_worktree_stopped_mid_merge_still_runs_its_recovery_tasks" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
