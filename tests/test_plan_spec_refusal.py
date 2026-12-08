@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 import plan_edit
+from nonvacuous import nonempty
 
 Writer = Callable[..., int]
 
@@ -49,7 +50,7 @@ def test_a_spec_with_an_undeclared_field_is_refused_as_data(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A field the spec's contract does not declare is refused by name, as spec_invalid."""
-    for writer, text, field in WRITERS:
+    for writer, text, field in nonempty(WRITERS):
         spec = tmp_path / f"{writer.__name__}.toml"
         spec.write_text(text, encoding="utf-8")
         code, outcome = _run(writer, spec, tmp_path, capsys)
@@ -62,7 +63,7 @@ def test_an_unparseable_spec_is_refused_as_data(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """TOML that does not parse is refused as spec_unparseable, naming where it broke."""
-    for writer, _, _ in WRITERS:
+    for writer, _, _ in nonempty(WRITERS):
         spec = tmp_path / f"{writer.__name__}.toml"
         spec.write_text(UNPARSEABLE, encoding="utf-8")
         code, outcome = _run(writer, spec, tmp_path, capsys)
