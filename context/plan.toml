@@ -4793,6 +4793,18 @@ done_when = [
   { kind = "proof", test = "tests/test_gh_namespace.py::test_a_teammate_schema_from_the_inventory_is_refused" },
   { kind = "proof", test = "tests/test_gh_namespace.py::test_prod_runs_as_the_ci_service_principal_never_a_person" },
 ]
+[[steps]]
+id = "F.180"
+title = "readme-refresh pushes the README commit it made, never a checkout gh switched it to: the job captures the commit's sha after git commit and pushes that sha and dispatches the gate on it, and closes a superseded README pull request without --delete-branch (which deletes the local branch and checks out the default branch), so a refresh after any merge opens its pull request instead of failing with no commits between develop and the branch (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/readme-refresh-commit"
+depends_on = ["F.117"]
+because = { "F.117" = "the README refresh workflow F.117 built is the one whose push step this fixes" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f180.toml" },
+  { kind = "proof", test = "tests/test_readme_refresh_push.py::test_the_refresh_pushes_the_sha_it_committed" },
+  { kind = "proof", test = "tests/test_readme_refresh_push.py::test_a_superseded_readme_pull_request_is_closed_keeping_the_checkout" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
