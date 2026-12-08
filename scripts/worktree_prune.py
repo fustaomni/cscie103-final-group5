@@ -113,4 +113,6 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

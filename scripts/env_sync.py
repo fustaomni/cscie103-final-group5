@@ -37,7 +37,16 @@ def follow_lock(root: Path, before: str) -> EnvironmentSync:
     """Install the lock if it changed between `before` and the current HEAD."""
     after = git("rev-parse", "HEAD", cwd=root).stdout.strip()
     changed = before != after and bool(
-        git("diff", "--name-only", before, after, "--", "uv.lock", cwd=root).stdout.strip()
+        git(
+            "diff",
+            "--name-only",
+            "--end-of-options",
+            before,
+            after,
+            "--",
+            "uv.lock",
+            cwd=root,
+        ).stdout.strip()
     )
     if not changed:
         return EnvironmentSync(lock_changed=False, installed=False, install_exit_code=None)

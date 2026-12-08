@@ -25,8 +25,8 @@ killers = ["tests/test_gate_reuse.py::test_the_snapshot_gate_reuses_a_pass_for_i
 [[mutants]]
 id = "tree-observed-after"
 file = "scripts/run_task.py"
-before = '    _summarise(run, append(outcome, ledger=ledger, signer=active, observed=started_on), decision)'
-after = '    _summarise(run, append(outcome, ledger=ledger, signer=active), decision)'
+before = '    entry = record(outcome, ledger=ledger, signer=active, observed=started_on, run_id=run_id)'
+after = '    entry = record(outcome, ledger=ledger, signer=active, run_id=run_id)'
 killers = ["tests/test_gate_reuse.py::test_a_run_records_the_tree_it_started_on"]
 
 [[mutants]]

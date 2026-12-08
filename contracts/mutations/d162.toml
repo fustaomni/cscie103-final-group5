@@ -4,8 +4,8 @@
 [[mutants]]
 id = "reservation-ignored"
 file = "scripts/plan_edit.py"
-before = "    return [new for new in ids if (common / RESERVED / new).exists()]"
-after = "    return []"
+before = "    reserved = [new for new in ids if (common / RESERVED / new).exists()]"
+after = "    reserved = []"
 killers = ["tests/test_plan_reservation.py::test_two_worktrees_never_issue_the_same_id"]
 
 [[mutants]]

@@ -1,8 +1,6 @@
 # contracts/mutations/d611.toml
 # A contract is a governed asset (D.611): each half of the pair is reverted, one mutant at a time,
 # and each mutant is killed by the one proof that sees the behaviour it removes.
-# Adapted from the hub, which swaps in check:roles: that task is not declared here, so the two
-# wiring mutants swap in check:course-files, a task both hooks already run.
 
 [[mutants]]
 id = "family-rule-blind"
@@ -29,12 +27,12 @@ killers = ["tests/test_contract_registry.py::test_an_author_role_cannot_approve_
 id = "hook-job-dropped"
 file = "lefthook.yml"
 before = 'run: mise run check:contract-registry'
-after = 'run: mise run check:course-files'
+after = 'run: mise run check:roles'
 killers = ["tests/test_contract_registry_wiring.py::test_every_commit_runs_check_contract_registry_without_a_glob"]
 
 [[mutants]]
 id = "gate-dropped"
 file = "scripts/check_all.py"
 before = 'command=("mise", "run", "check:contract-registry"),'
-after = 'command=("mise", "run", "check:course-files"),'
+after = 'command=("mise", "run", "check:roles"),'
 killers = ["tests/test_contract_registry_wiring.py::test_every_push_and_ci_run_check_contract_registry"]

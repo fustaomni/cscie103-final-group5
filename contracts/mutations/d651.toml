@@ -1,0 +1,26 @@
+# contracts/mutations/d651.toml
+# D.651: every git call made through gitenv waits for a held ref lock and a held packed-refs lock.
+
+[[mutants]]
+id = "ref-lock-not-waited"
+file = "scripts/gitenv.py"
+before = '    "GIT_CONFIG_VALUE_0": "10000",'
+after = '    "GIT_CONFIG_VALUE_0": "0",'
+killers = ["tests/test_gitenv.py::test_a_held_reference_lock_is_waited_for"]
+
+[[mutants]]
+id = "packed-refs-not-waited"
+file = "scripts/gitenv.py"
+before = '    "GIT_CONFIG_VALUE_1": "10000",'
+after = '    "GIT_CONFIG_VALUE_1": "0",'
+killers = ["tests/test_gitenv.py::test_a_held_packed_refs_lock_is_waited_for"]
+
+[[mutants]]
+id = "pairs-not-passed"
+file = "scripts/gitenv.py"
+before = "        env={**scrubbed_env(index), **LOCK_WAIT, **(extra_env or {})},"
+after = "        env={**scrubbed_env(index), **(extra_env or {})},"
+killers = [
+  "tests/test_gitenv.py::test_a_held_reference_lock_is_waited_for",
+  "tests/test_gitenv.py::test_a_held_packed_refs_lock_is_waited_for",
+]

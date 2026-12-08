@@ -1,0 +1,10 @@
+# contracts/host-signers.toml
+# The hosting services that sign the commits they make themselves (D.628). A rewrite can never
+# sign such a commit again, so history:scrub records its lost signature instead of refusing it;
+# every other lost signature is still refused. The address is split so no file spells it out.
+contract = "host-signers/v1"
+
+[[hosts]]
+name = "GitHub"
+mailbox = "noreply"
+domain = "github.com"

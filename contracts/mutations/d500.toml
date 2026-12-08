@@ -39,6 +39,6 @@ killers = ["tests/test_ref_lineage.py::test_an_amend_or_a_reset_of_a_branch_is_r
 [[mutants]]
 id = "filled-by-checkout"
 file = "scripts/worktree_fill.py"
-before = '    added = git("worktree", "add", "--no-checkout", *options, str(path), revision, cwd=root)'
-after = '    added = git("worktree", "add", *options, str(path), revision, cwd=root)'
+before = "        \"add\",\n        \"--no-checkout\",\n"
+after = "        \"add\",\n"
 killers = ["tests/test_worktree_fill.py::test_a_worktree_is_filled_with_no_ref_update_before_its_environment"]

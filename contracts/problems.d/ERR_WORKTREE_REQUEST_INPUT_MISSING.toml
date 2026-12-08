@@ -1,4 +1,0 @@
-# contracts/problems.d/ERR_WORKTREE_REQUEST_INPUT_MISSING.toml
-code = "ERR_WORKTREE_REQUEST_INPUT_MISSING"
-title = "The worktree request must be observed"
-severity = "error"

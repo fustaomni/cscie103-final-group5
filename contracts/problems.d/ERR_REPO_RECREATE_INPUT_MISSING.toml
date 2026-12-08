@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPO_RECREATE_INPUT_MISSING.toml
+code = "ERR_REPO_RECREATE_INPUT_MISSING"
+title = "The recreation must be observed"
+severity = "error"

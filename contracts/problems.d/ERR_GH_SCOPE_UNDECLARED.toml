@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_GH_SCOPE_UNDECLARED.toml
+code = "ERR_GH_SCOPE_UNDECLARED"
+title = "A gh token scope contracts/gh-scopes.toml does not declare would change"
+severity = "error"

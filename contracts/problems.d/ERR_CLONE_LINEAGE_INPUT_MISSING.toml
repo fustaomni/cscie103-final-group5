@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_LINEAGE_INPUT_MISSING.toml
+code = "ERR_CLONE_LINEAGE_INPUT_MISSING"
+title = "The checkout's lineage must be observed"
+severity = "error"

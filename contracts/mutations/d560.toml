@@ -1,0 +1,23 @@
+# contracts/mutations/d560.toml
+# D.560: one trailer predicate in git's own grammar, and every ruleset contract is a guard.
+
+[[mutants]]
+id = "trailer-needs-a-space"
+file = "scripts/history_scrub.py"
+before = 'TRAILER = re.compile(r"^[A-Za-z0-9-]+[ \t]*:")'
+after = 'TRAILER = re.compile(r"^[A-Za-z0-9-]+:\s")'
+killers = ["tests/test_history_scrub.py::test_detection_removal_and_verification_share_one_predicate"]
+
+[[mutants]]
+id = "fixed-guard-name"
+file = "scripts/history_scrub.py"
+before = '    declared = tuple(sorted((repo / "contracts").glob(GUARDS)))'
+after = '    declared = tuple(sorted((repo / "contracts").glob("ruleset-develop-and-main.json")))'
+killers = ["tests/test_history_scrub.py::test_every_declared_ruleset_contract_is_lifted_and_restored"]
+
+[[mutants]]
+id = "none-declared-passes"
+file = "scripts/history_scrub.py"
+before = '    if not declared:'
+after = '    if False:'
+killers = ["tests/test_history_scrub.py::test_a_target_declaring_no_ruleset_contract_is_a_typed_refusal"]

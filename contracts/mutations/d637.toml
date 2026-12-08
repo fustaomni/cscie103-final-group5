@@ -1,0 +1,16 @@
+# contracts/mutations/d637.toml
+# D.637: a citation moves only to its one rewrite, at its own length, or nothing is written.
+
+[[mutants]]
+id = "unpaired-written-anyway"
+file = "scripts/history_remap.py"
+before = '    if decision.action != "proceed":'
+after = '    if decision.action == "never":'
+killers = ["tests/test_history_remap.py::test_a_citation_without_one_match_is_refused"]
+
+[[mutants]]
+id = "full-length-rewrite"
+file = "scripts/history_remap.py"
+before = '    moved = {pair.cited: pair.rewrite[: len(pair.cited)] for pair in found.pairs}'
+after = '    moved = {pair.cited: pair.rewrite for pair in found.pairs}'
+killers = ["tests/test_history_remap.py::test_a_citation_keeps_its_length"]

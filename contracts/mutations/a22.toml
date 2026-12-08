@@ -1,0 +1,13 @@
+# contracts/mutations/a22.toml
+# A.22: mutation:check's copy runs its killers on the proven environment (as D.174's snapshot
+# does). Linking any other environment as the copy's .venv must fail the probe.
+
+[[mutants]]
+id = "copy-venv-not-the-runner"
+file = "scripts/mutation_check.py"
+before = '    (copy / ".venv").symlink_to(Path(sys.prefix).resolve(), target_is_directory=True)'
+after = '    (copy / ".venv").symlink_to(Path(sys.base_prefix).resolve(), target_is_directory=True)'
+killers = [
+  "tests/test_mutation_copy_environment.py::test_the_copy_venv_is_this_interpreters_environment",
+  "tests/test_mutation_copy_environment.py::test_a_killer_in_the_copy_finds_its_interpreter_as_the_copys_venv",
+]

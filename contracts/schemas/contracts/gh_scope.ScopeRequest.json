@@ -1,0 +1,51 @@
+{
+  "ids": [
+    "gh-scope-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "gh-scope-request/v1: the change asked for, the scopes declared, and the token's scopes.",
+    "properties": {
+      "action": {
+        "enum": [
+          "add",
+          "remove"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "before": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Before",
+        "type": "array"
+      },
+      "contract": {
+        "const": "gh-scope-request/v1",
+        "default": "gh-scope-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "scope": {
+        "title": "Scope",
+        "type": "string"
+      }
+    },
+    "required": [
+      "action",
+      "scope",
+      "declared",
+      "before"
+    ],
+    "title": "ScopeRequest",
+    "type": "object"
+  }
+}
