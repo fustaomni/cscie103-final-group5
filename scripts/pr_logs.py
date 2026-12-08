@@ -294,7 +294,7 @@ def main(
                 _gh("pr", "view", args[0], "--json", "headRefName,headRefOid")
             )
         # gh FAILING OR ANSWERING WHAT IS NOT ITS JSON: the number names no pull request.
-        except (SystemExit, ValueError):
+        except (ValueError, SystemExit):
             message = f"#{args[0]} names no pull request gh can read"
             return _stopped("pull_request_unresolved", message, ledger, signer)
         branch, sha = head.head_ref_name, head.head_ref_oid
