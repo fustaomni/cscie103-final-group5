@@ -16,6 +16,7 @@ from collections.abc import Callable
 import pytest
 
 import prs_status
+import repo_state
 from contract_base import Reading
 
 OPEN = [
@@ -56,6 +57,9 @@ QUEUE = {
         }
     }
 }
+
+
+EMPTY_QUEUE = {"data": {"repository": {"mergeQueue": None}}}
 
 
 def _gh(listing: str, queue: str, code: int = 0) -> Callable[[list[str]], tuple[int, str]]:
@@ -126,3 +130,21 @@ def test_an_unreadable_answer_is_refused_naming_the_command(
     assert refused.outcome == "refused"
     assert refused.code == "github_unreadable"
     assert "gh pr list" in refused.message
+
+
+def test_the_queue_read_names_the_integration_branch(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Only develop's queue holds the entry: a query naming no branch reads none."""
+
+    def gh(args: list[str]) -> tuple[int, str]:
+        if args[:2] == ["pr", "list"]:
+            return 0, json.dumps(OPEN)
+        named = f"branch={repo_state.INTEGRATION_BRANCH}" in args
+        return 0, json.dumps(QUEUE if named else EMPTY_QUEUE)
+
+    code, printed = _printed(gh, capsys)
+    assert code == 0, printed
+    read = _Read.model_validate_json(printed)
+    queued = {pull.number: pull.queue for pull in read.data.pulls}
+    assert queued[431] == prs_status.Queued(position=1, state="AWAITING_CHECKS")

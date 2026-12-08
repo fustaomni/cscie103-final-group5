@@ -23,6 +23,7 @@ from pydantic import Field, RootModel, ValidationError
 from bounded import Exited, run
 from command_outcome import announce
 from contract_base import Contract, Reading
+from repo_state import INTEGRATION_BRANCH
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,10 +33,13 @@ POLICY = ROOT / "policies" / "runs" / "prs_status"
 ENTRYPOINT = "data.runs.prs_status.deny"
 GH_DEADLINE = 60.0
 LISTED = "number,headRefName,headRefOid,mergeStateStatus,statusCheckRollup"
-# THE DEFAULT BRANCH'S QUEUE: mergeQueue with no branch argument (GraphQL Repository.mergeQueue).
+# THE INTEGRATION BRANCH'S QUEUE, NAMED: Repository.mergeQueue with no branch reads the default
+# branch's queue, and pr enqueues into develop's; the branch is passed, never left to a setting.
 QUEUE = (
-    "query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {"
-    " mergeQueue { entries(first: 100) { nodes { position state pullRequest { number } } } } } }"
+    "query($owner: String!, $name: String!, $branch: String!) {"
+    " repository(owner: $owner, name: $name) {"
+    " mergeQueue(branch: $branch) { entries(first: 100) {"
+    " nodes { position state pullRequest { number } } } } } }"
 )
 
 Gh = Callable[[list[str]], tuple[int, str]]
@@ -148,7 +152,16 @@ def _listing(gh: Gh) -> tuple[_Listed, ...] | None:
 
 
 def _queue(gh: Gh) -> dict[int, Queued] | None:
-    asked = ["-F", "owner={owner}", "-F", "name={repo}", "-f", f"query={QUEUE}"]
+    asked = [
+        "-F",
+        "owner={owner}",
+        "-F",
+        "name={repo}",
+        "-F",
+        f"branch={INTEGRATION_BRANCH}",
+        "-f",
+        f"query={QUEUE}",
+    ]
     code, out = gh(["api", "graphql", *asked])
     try:
         answer = _Answer.model_validate_json(out) if code == 0 else None

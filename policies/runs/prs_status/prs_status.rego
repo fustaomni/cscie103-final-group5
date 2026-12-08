@@ -1,3 +1,5 @@
+# policies/runs/prs_status/prs_status.rego
+
 # METADATA
 # title: prs_status
 # description: Open pull requests are reported only from gh answers that were given and parsed.

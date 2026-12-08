@@ -1,0 +1,127 @@
+{
+  "ids": [
+    "prs-status/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Check": {
+        "additionalProperties": false,
+        "description": "One status check on a pull request's head: a check run or a commit status.",
+        "properties": {
+          "conclusion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conclusion"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "conclusion"
+        ],
+        "title": "Check",
+        "type": "object"
+      },
+      "Pull": {
+        "additionalProperties": false,
+        "description": "One open pull request as prs-status/v1 reports it.",
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/$defs/Check"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "head_branch": {
+            "title": "Head Branch",
+            "type": "string"
+          },
+          "head_sha": {
+            "title": "Head Sha",
+            "type": "string"
+          },
+          "merge_state": {
+            "title": "Merge State",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "queue": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Queued"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "number",
+          "head_branch",
+          "head_sha",
+          "merge_state",
+          "queue",
+          "checks"
+        ],
+        "title": "Pull",
+        "type": "object"
+      },
+      "Queued": {
+        "additionalProperties": false,
+        "description": "A pull request's entry in the merge queue.",
+        "properties": {
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "state"
+        ],
+        "title": "Queued",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "prs-status/v1: every open pull request, its checks, merge state and queue entry.",
+    "properties": {
+      "contract": {
+        "const": "prs-status/v1",
+        "default": "prs-status/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "pulls": {
+        "items": {
+          "$ref": "#/$defs/Pull"
+        },
+        "title": "Pulls",
+        "type": "array"
+      }
+    },
+    "required": [
+      "pulls"
+    ],
+    "title": "PrsStatus",
+    "type": "object"
+  }
+}

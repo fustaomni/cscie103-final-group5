@@ -32,3 +32,10 @@ after = "        Check(name=rolled.name or rolled.context, conclusion=rolled.con
 killers = [
     "tests/test_prs_status.py::test_every_open_pull_request_is_listed_with_its_checks_and_merge_state",
 ]
+
+[[mutants]]
+id = "queue-branch-unnamed"
+file = "scripts/prs_status.py"
+before = '        f"branch={INTEGRATION_BRANCH}",'
+after = '        "branch=",'
+killers = ["tests/test_prs_status.py::test_the_queue_read_names_the_integration_branch"]
