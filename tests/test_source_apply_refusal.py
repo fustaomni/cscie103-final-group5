@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 
 import source_apply
+from contract_base import Reading
+from nonvacuous import nonempty
 
 MISSING_CONTRACT = """
 [[operations]]
@@ -34,23 +35,39 @@ replacement = "y"
 """
 
 
-def _refusal(
-    spec: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> tuple[int, dict[str, Any]]:
+class _Error(Reading):
+    field: str
+    type: str
+    message: str
+
+
+class _Errors(Reading):
+    errors: tuple[_Error, ...]
+
+
+class _Refusal(Reading):
+    """The spec_invalid envelope as source:apply prints it: only what these proofs read."""
+
+    code: str
+    data: _Errors
+
+
+def _refusal(spec: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> tuple[int, _Refusal]:
     path = tmp_path / "spec.toml"
     path.write_text(spec, encoding="utf-8")
     code = source_apply.main([str(path)], root=tmp_path)
-    envelope, _ = json.JSONDecoder().raw_decode(capsys.readouterr().out.strip())
-    return code, envelope
+    printed = capsys.readouterr().out.strip()
+    _, end = json.JSONDecoder().raw_decode(printed)
+    return code, _Refusal.model_validate_json(printed[:end])
 
 
 def test_a_spec_missing_the_contract_is_refused_naming_the_field(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    code, envelope = _refusal(MISSING_CONTRACT, tmp_path, capsys)
+    code, refusal = _refusal(MISSING_CONTRACT, tmp_path, capsys)
     assert code != 0
-    assert envelope["code"] == "spec_invalid"
-    named = [(error["field"], error["type"]) for error in envelope["data"]["errors"]]
+    assert refusal.code == "spec_invalid"
+    named = [(error.field, error.type) for error in refusal.data.errors]
     assert ("contract", "missing") in named
     assert not (tmp_path / "notes.txt").exists()
 
@@ -58,11 +75,11 @@ def test_a_spec_missing_the_contract_is_refused_naming_the_field(
 def test_every_validation_error_is_reported_with_its_location(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    code, envelope = _refusal(TWO_BAD_FIELDS, tmp_path, capsys)
+    code, refusal = _refusal(TWO_BAD_FIELDS, tmp_path, capsys)
     assert code != 0
-    assert envelope["code"] == "spec_invalid"
-    errors = envelope["data"]["errors"]
-    assert all(error["field"] and error["type"] and error["message"] for error in errors)
-    named = {(error["field"], error["type"]) for error in errors}
+    assert refusal.code == "spec_invalid"
+    errors = refusal.data.errors
+    assert all(error.field and error.type and error.message for error in nonempty(errors))
+    named = {(error.field, error.type) for error in errors}
     assert ("contract", "literal_error") in named
     assert any(field.endswith("anchor") and kind == "missing" for field, kind in named)
