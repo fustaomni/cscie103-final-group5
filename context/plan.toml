@@ -4928,6 +4928,18 @@ done_when = [
   { kind = "proof", test = "tests/test_job_dispatch.py::test_a_job_runs_after_main_deploys_and_its_databricks_run_is_named" },
   { kind = "proof", test = "tests/test_job_dispatch.py::test_a_job_prod_does_not_deploy_is_refused" },
 ]
+[[steps]]
+id = "F.190"
+title = "Merge readiness waits on an UNSTABLE pull request while any check still runs and refuses it only once every check has concluded, because GitHub reports UNSTABLE for pending as well as failed statuses it does not require, so release:promote no longer stops on a release pull request whose checks are still running (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/bot-pr-token"
+depends_on = ["F.189"]
+because = { "F.189" = "F.189 made a promotion the way every production job run reaches main, so a promotion that stops mid-flight stalls F.1" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f190.toml" },
+  { kind = "proof", test = "tests/test_merge_readiness.py::test_an_unstable_pr_with_a_running_check_waits" },
+  { kind = "proof", test = "tests/test_merge_readiness.py::test_an_unstable_pr_with_every_check_concluded_refuses" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
