@@ -967,6 +967,11 @@ description = "Land the source files the manifest declares in a target's raw vol
 # F.192: downloads the declared Kaggle competition with the pinned CLI, checks every file's size
 # and SHA-256, then copies each to raw/landing/<source>/. deploy.yml runs it as the CI principal.
 run = "uv run --no-sync python scripts/landing_fetch.py"
+[tasks."deploy:preflight"]
+description = "Judge a deploy before bundle deploy runs, read-only: <target>"
+# F.181: every variable without a default supplied and set, the dashboard a bundle resource, the
+# JSON plan on this bundle's own resources, and the account owner still a workspace admin.
+run = "uv run --no-sync python scripts/deploy_preflight.py"
 
 [tasks."secrets:check"]
 description = "Refuse a secret deploy.yml references that neither the repository nor production holds"

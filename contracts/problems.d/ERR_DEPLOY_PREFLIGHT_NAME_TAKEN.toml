@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_NAME_TAKEN.toml
+code = "ERR_DEPLOY_PREFLIGHT_NAME_TAKEN"
+title = "No planned create takes a name a workspace object holds"
+severity = "error"
