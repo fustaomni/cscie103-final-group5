@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_HOLDER_STALE_ALIVE.toml
+code = "ERR_RUN_HOLDER_STALE_ALIVE"
+title = "A writer lock was read as stale while its pid is not proven gone"
+severity = "error"

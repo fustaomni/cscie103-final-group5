@@ -1,0 +1,30 @@
+# contracts/mutations/d146.toml
+# One helper runs every subprocess: pinned, declared, bounded, and direct calls only fall (D.146).
+
+[[mutants]]
+id = "program-unpinned-allowed"
+file = "policies/runs/exec_request/exec_request.rego"
+before = "\tnot startswith(request.program, \"/\")"
+after = "\tfalse"
+killers = ["tests/test_safe_exec.py::test_a_program_not_given_as_an_absolute_path_is_refused"]
+
+[[mutants]]
+id = "environment-inherited"
+file = "scripts/safe_exec.py"
+before = "        env=request.environment,"
+after = "        env=None,"
+killers = ["tests/test_safe_exec.py::test_only_the_declared_environment_reaches_the_child"]
+
+[[mutants]]
+id = "deadline-ignored"
+file = "scripts/safe_exec.py"
+before = "        deadline=request.deadline_seconds,"
+after = "        deadline=60.0,"
+killers = ["tests/test_safe_exec.py::test_a_run_past_its_deadline_ends_as_timed_out"]
+
+[[mutants]]
+id = "ratchet-blind"
+file = "policies/runs/exec_ratchet/exec_ratchet.rego"
+before = "\tcalls > allowed"
+after = "\tfalse"
+killers = ["tests/test_safe_exec.py::test_no_new_direct_subprocess_call_passes_the_ratchet"]

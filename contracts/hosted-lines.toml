@@ -1,0 +1,8 @@
+# contracts/hosted-lines.toml
+# hosted-lines/v1 (D.604): lines a hosting service's own text may not keep, beside the trailer
+# lines the commit-message contract refuses. Each pattern is searched in one line at a time.
+contract = "hosted-lines/v1"
+refused = [
+  '^🤖 Generated with \[',
+  '/code/session_[0-9A-Za-z]+$',
+]

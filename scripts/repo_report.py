@@ -24,6 +24,7 @@ from securesystemslib.signer import Signer
 from command_outcome import CommandOutcome
 from contract_base import Contract
 from gitenv import git
+from library_errors import ToolFailedError
 from repo_state import Position, Worktree, gather
 from run_ledger import append, resolve
 
@@ -93,7 +94,22 @@ def parse_porcelain(raw: str) -> tuple[Change, ...]:
 
 
 def _count(cwd: Path, revisions: str) -> int:
-    return int(git("rev-list", "--count", revisions, cwd=cwd).stdout.strip())
+    """How many commits revisions selects in cwd; a failed or unreadable count is refused.
+
+    GIT'S EXIT CODE IS READ BEFORE ITS OUTPUT (F.179): a rev-list that failed may print nothing,
+    or a warning, and int() over that would name neither the worktree, the revisions nor git's
+    own reason.
+    """
+    counted = git("rev-list", "--count", "--end-of-options", revisions, cwd=cwd)
+    answered = counted.stdout.strip()
+    if counted.returncode != 0 or not answered.isdigit():
+        reason = counted.stderr.strip() or f"it answered {answered!r}"
+        raise ToolFailedError(
+            f"git rev-list --count {revisions} failed in {cwd}: {reason}",
+            remediation="Read git's reason, repair that worktree, then run repo:state again.",
+            tool="git",
+        )
+    return int(answered)
 
 
 def _observed(worktree: Worktree) -> WorktreeReport | None:
@@ -172,4 +188,6 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_HOST_ATTRIBUTION_KEPT_TRAILER.toml
+code = "ERR_HOST_ATTRIBUTION_KEPT_TRAILER"
+title = "A commit a pull-request ref keeps carries only declared trailers"
+severity = "error"

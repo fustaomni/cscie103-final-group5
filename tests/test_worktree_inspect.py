@@ -36,7 +36,7 @@ class FakeGit:
     def git_run(self, *args: str, **_: object) -> subprocess.CompletedProcess[str]:
         self.calls.append(args)
         if args[:3] == ("rev-parse", "--verify", "--quiet"):
-            ref = args[3].removesuffix("^{commit}")
+            ref = args[-1].removesuffix("^{commit}")
             code, out = (0, SHA) if ref == REF else (1, "")
             return subprocess.CompletedProcess(list(args), code, out, "")
         if args[:2] == ("merge-base", "--is-ancestor") or args[:2] == ("branch", "-d"):
@@ -56,10 +56,11 @@ class FakeGit:
         raise AssertionError(f"the fake git does not recognise _git{args}")
 
     def add_filled(
-        self, _root: Path, path: Path, options: tuple[str, ...], revision: str, _provision: object
+        self, _root: Path, path: Path, branch: str | None, revision: str, _provision: object
     ) -> str | None:
         """The fill worktree.py adds through (D.500), recorded as the add it performs."""
-        self.calls.append(("worktree", "add", *options, str(path), revision))
+        mode = ("--detach",) if branch is None else ("-b", branch)
+        self.calls.append(("worktree", "add", *mode, str(path), revision))
         self.detached.append(path)
         path.mkdir()
         return None

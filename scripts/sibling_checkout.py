@@ -514,7 +514,7 @@ def _onto_branch(clone: Path, sibling: Sibling) -> None:
         raise SystemExit(f"{clone} has uncommitted changes; it is neither switched nor merged")
     current = git("symbolic-ref", "--quiet", "--short", "HEAD", cwd=clone).stdout.strip()
     if current != sibling.branch:
-        switched = git("switch", "--quiet", sibling.branch, cwd=clone)
+        switched = git("switch", "--quiet", "--end-of-options", sibling.branch, cwd=clone)
         if switched.returncode != 0:
             reason = f"{clone}: cannot switch to {sibling.branch}: {switched.stderr.strip()}"
             raise SystemExit(reason)
@@ -829,7 +829,14 @@ def observe_origin(sibling: Sibling, parent: Path) -> SiblingOrigin:
 def align_origin(observed: SiblingOrigin) -> str:
     """Set origin to the declared source and read it back; the policy has already judged it."""
     clone = Path(observed.clone)
-    changed = git("remote", "set-url", "origin", observed.declared, cwd=clone)
+    changed = git(
+        "remote",
+        "set-url",
+        "--end-of-options",
+        "origin",
+        observed.declared,
+        cwd=clone,
+    )
     if changed.returncode != 0:
         raise SystemExit(f"origin could not be set: {changed.stderr.strip()}")
     after = git("config", "--get", "remote.origin.url", cwd=clone).stdout.strip()
@@ -1044,4 +1051,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

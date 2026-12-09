@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_FILE_MISSING.toml
+code = "ERR_LANDING_FETCH_FILE_MISSING"
+title = "Every declared file was downloaded"
+severity = "error"

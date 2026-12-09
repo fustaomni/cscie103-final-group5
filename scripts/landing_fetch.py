@@ -1,0 +1,235 @@
+# scripts/landing_fetch.py
+"""landing:fetch <target> -- land the declared source files in the target's raw volume (F.192).
+
+THE SOURCE SYSTEM DELIVERS, NEVER A PERSON. contracts/source-manifest.toml names the source, a
+Kaggle competition, and each file's size and SHA-256. This downloads the competition's archive
+with the pinned Kaggle CLI, checks every declared file against the manifest, and only then copies
+each to raw/landing/<source>/<file>, where bronze reads it. deploy.yml runs it as the CI
+principal, the identity prod runs as, so a file reaches the raw volume by the pipeline's
+identity alone (F.13), and recovering that volume is this same command.
+
+DECIDE, THEN WRITE. runs.landing_fetch refuses an unread manifest, a source that is not a
+competition, an unresolved landing folder, a missing token, and a declared file that is missing
+or whose bytes differ: one bad file lands nothing. A file already landed at its declared size is
+not copied again, so a second run lands nothing new.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import sys
+import tempfile
+import tomllib
+import zipfile
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from urllib.parse import urlparse
+
+from bounded import Exited, run
+from command_outcome import announce
+from contract_base import Contract, Reading
+from library_errors import ToolFailedError, ToolOutputUnreadableError
+from load_assignment_data import DatabricksVolume, Volume
+from source_approval_run import UNOBSERVED, staged_root
+from spine import decide, enforce, evaluate, halted, reasons, refusal_code
+
+ROOT = Path(__file__).resolve().parent.parent
+COMMAND = "landing:fetch"
+SUBJECT = "landing_fetch"
+POLICY = ROOT / "policies" / "runs" / "landing_fetch"
+ENTRYPOINT = "data.runs.landing_fetch.deny"
+USAGE = "usage: mise run run landing:fetch <target>   e.g. prod"
+MANIFEST = Path("contracts") / "source-manifest.toml"
+KAGGLE = "kaggle==2.0.1"
+CREDENTIAL = "KAGGLE_API_TOKEN"
+FETCH_DEADLINE = 1800.0
+
+Resolve = Callable[[str], str | None]
+Fetch = Callable[[str, Path], None]
+
+
+class DeclaredFile(Reading):
+    name: str
+    size_bytes: int
+    sha256: str
+
+
+class SourceManifest(Reading):
+    """The source manifest, kept to its source and each file's declared size and digest."""
+
+    source: str
+    files: tuple[DeclaredFile, ...]
+
+
+class FetchedFile(Contract):
+    """A declared file as the download left it: its size and digest, None when absent."""
+
+    name: str
+    declared_size: int
+    declared_sha256: str
+    size: int | None
+    sha256: str | None
+
+
+class Landed(Contract):
+    """One file in the landing folder, and whether this run copied it."""
+
+    path: str
+    size: int
+    copied: bool
+
+
+class FetchRequest(Contract):
+    """What landing:fetch observed before deciding: the manifest, the folder, the files."""
+
+    target: str
+    manifest_read: bool
+    competition: str | None
+    landing: str | None
+    credentials: bool
+    files: tuple[FetchedFile, ...]
+
+
+def _manifest(root: Path) -> SourceManifest | None:
+    """The committed source manifest, validated at the boundary; None when unreadable."""
+    try:
+        text = (root / MANIFEST).read_text(encoding="utf-8")
+        return SourceManifest.model_validate(tomllib.loads(text))
+    except (OSError, ValueError):
+        return None
+
+
+def competition(source: str) -> str | None:
+    """The competition a Kaggle competition URL names; None for any other source."""
+    parsed = urlparse(source)
+    parts = parsed.path.strip("/").split("/")
+    named = parsed.netloc.endswith("kaggle.com") and len(parts) >= 2
+    return parts[1] if named and parts[0] == "competitions" else None
+
+
+def _landing(target: str) -> str | None:
+    """The target's landing folder in its raw volume, as the bundle resolves it; None if not."""
+    try:
+        raw = staged_root(target, ROOT)
+    except UNOBSERVED:
+        return None
+    return None if "${" in raw else f"{raw}/landing"
+
+
+def _credentials() -> bool:
+    return bool(os.environ.get(CREDENTIAL))
+
+
+def _fetch(slug: str, into: Path) -> None:
+    """The competition's archive downloaded with the pinned Kaggle CLI, then extracted."""
+    command = [
+        "uv",
+        "tool",
+        "run",
+        "--from",
+        KAGGLE,
+        "kaggle",
+        "competitions",
+        "download",
+        slug,
+        "-p",
+        str(into),
+        "-q",
+    ]
+    ended = run(command, deadline=FETCH_DEADLINE, cwd=ROOT).termination
+    if not isinstance(ended, Exited) or ended.code != 0:
+        return
+    for archive in sorted(into.glob("*.zip")):
+        with zipfile.ZipFile(archive) as opened:
+            opened.extractall(into)
+
+
+def _digest(path: Path) -> str:
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def measured(declared: DeclaredFile, into: Path) -> FetchedFile:
+    """The declared file's bytes as downloaded, beside what the manifest declares."""
+    path = into / declared.name
+    present = path.is_file()
+    return FetchedFile(
+        name=declared.name,
+        declared_size=declared.size_bytes,
+        declared_sha256=declared.sha256,
+        size=path.stat().st_size if present else None,
+        sha256=_digest(path) if present else None,
+    )
+
+
+def land(
+    files: Sequence[FetchedFile], into: Path, landing: str, volume: Volume
+) -> tuple[Landed, ...]:
+    """Each file to raw/landing/<source>/<file>; one already there at its size is kept."""
+    landed: list[Landed] = []
+    for one in files:
+        folder = f"{landing}/{Path(one.name).stem}"
+        destination = f"{folder}/{one.name}"
+        volume.mkdir(folder)
+        kept = volume.size(destination) == one.declared_size
+        if not kept:
+            volume.copy(into / one.name, destination)
+        landed.append(Landed(path=destination, size=one.declared_size, copied=not kept))
+    return tuple(landed)
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    root: Path = ROOT,
+    resolve: Resolve = _landing,
+    credentials: Callable[[], bool] = _credentials,
+    fetch: Fetch = _fetch,
+    volume: Volume | None = None,
+) -> int:
+    """landing:fetch <target> -- observe and download, judge, then land every declared file."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if len(args) != 1:
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
+        return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
+    target = args[0]
+    manifest = _manifest(root)
+    slug = None if manifest is None else competition(manifest.source)
+    landing = resolve(target)
+    allowed = credentials()
+    with tempfile.TemporaryDirectory() as scratch:
+        into = Path(scratch)
+        if manifest is not None and slug is not None and landing is not None and allowed:
+            fetch(slug, into)
+        files = () if manifest is None else tuple(measured(one, into) for one in manifest.files)
+        request = FetchRequest(
+            target=target,
+            manifest_read=manifest is not None,
+            competition=slug,
+            landing=landing,
+            credentials=allowed,
+            files=files,
+        )
+        observed = request.model_dump(mode="json")
+        found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
+        decision = decide(found)
+        if decision.action != "proceed" or landing is None:
+            code = refusal_code(decision, "fetch_refused")
+            return enforce(announce(COMMAND, decision, code, reasons(found), observed))
+        try:
+            landed = land(files, into, landing, volume or DatabricksVolume())
+        except (ToolFailedError, ToolOutputUnreadableError, OSError) as failure:
+            reason = f"landing stopped: {failure}"
+            stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
+            return enforce(announce(COMMAND, stopped, "landing_failed", reason, observed))
+    copied = sum(one.copied for one in landed)
+    message = f"{len(landed)} declared file(s) in {landing}, {copied} copied"
+    result = {**observed, "landed": [one.model_dump(mode="json") for one in landed]}
+    return enforce(announce(COMMAND, decision, "landed", message, result))
+
+
+if __name__ == "__main__":
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

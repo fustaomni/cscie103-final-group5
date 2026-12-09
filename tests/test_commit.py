@@ -162,6 +162,8 @@ def _git_that_commits() -> Callable[[list[str]], tuple[int, str]]:
     def git(argv: list[str]) -> tuple[int, str]:
         if "MERGE_HEAD" in argv:
             return 1, ""
+        if argv == ["diff", "--cached", "--quiet"]:
+            return 1, ""
         if argv[:1] == ["commit"]:
             committed.append(True)
         if argv == ["rev-parse", "HEAD"]:
@@ -221,6 +223,26 @@ def test_a_refused_commit_names_the_hook_job_that_refused_it(tmp_path: Path) -> 
     assert done.data.get("refused_by") == ["types (staged)"], done
 
 
+def test_an_already_recorded_change_is_reported_nothing_to_commit(tmp_path: Path) -> None:
+    """D.508: a change already recorded is nothing_to_commit, found before git is asked."""
+    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+    calls: list[list[str]] = []
+
+    def git(argv: list[str]) -> tuple[int, str]:
+        calls.append(argv)
+        if "MERGE_HEAD" in argv:
+            return 1, ""
+        if argv[:1] == ["commit"]:
+            return 1, "nothing to commit, working tree clean"
+        if argv == ["rev-parse", "HEAD"]:
+            return 0, "b" * 40
+        return 0, ""
+
+    done = execute_commit("feature/x", "feat(x): a", ["a.txt"], git=git, root=tmp_path)
+    assert done.code == "nothing_to_commit", done
+    assert not [argv for argv in calls if argv[:1] == ["commit"]], calls
+
+
 def _never(argv: list[str]) -> tuple[int, str]:
     """A git that runs nothing: every call succeeds, so this repository is never touched."""
     del argv
@@ -239,3 +261,40 @@ def test_the_commit_task_has_no_way_to_amend() -> None:
         main(argv, branch="feature/x", git=_never)
     assert refused.value.code == 2, refused.value
     assert "amend" not in inspect.signature(execute_commit).parameters
+
+
+def _git_with_a_staged_deletion(
+    calls: list[list[str]], *, in_head: bool
+) -> Callable[[list[str]], tuple[int, str]]:
+    """A git whose index no longer holds gone.txt; HEAD holds it only when in_head (F.188)."""
+    base = _git_that_commits()
+
+    def git(argv: list[str]) -> tuple[int, str]:
+        calls.append(argv)
+        if argv[:2] == ["ls-files", "--error-unmatch"]:
+            return 1, "error: pathspec 'gone.txt' did not match any file(s) known to git"
+        if "--diff-filter=D" in argv:
+            return 0, "gone.txt\0" if in_head else ""
+        if argv[:1] == ["add"] and "gone.txt" in argv:
+            return 128, "fatal: pathspec 'gone.txt' did not match any files"
+        return base(argv)
+
+    return git
+
+
+def test_a_named_staged_deletion_is_committed(tmp_path: Path) -> None:
+    """F.188: a deletion source:apply staged is committed by naming it, staged by rm --cached."""
+    calls: list[list[str]] = []
+    git = _git_with_a_staged_deletion(calls, in_head=True)
+    done = execute_commit("feature/x", "fix(x): drop gone", ["gone.txt"], git=git, root=tmp_path)
+    assert done.code == "committed", done
+    assert ["rm", "--cached", "--ignore-unmatch", "--quiet", "--", "gone.txt"] in calls, calls
+
+
+def test_a_named_path_git_does_not_track_is_still_refused(tmp_path: Path) -> None:
+    """F.188: a missing path neither the index nor HEAD holds is still a typo, refused by name."""
+    calls: list[list[str]] = []
+    git = _git_with_a_staged_deletion(calls, in_head=False)
+    done = execute_commit("feature/x", "fix(x): drop gone", ["gone.txt"], git=git, root=tmp_path)
+    assert done.code == "path_not_found", done
+    assert not [argv for argv in calls if argv[:1] == ["commit"]], calls

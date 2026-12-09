@@ -1,0 +1,65 @@
+{
+  "ids": [
+    "command-codes/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "DeclaredCommand": {
+        "additionalProperties": false,
+        "description": "One command and every outcome code it may emit.",
+        "properties": {
+          "codes": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Codes",
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "codes"
+        ],
+        "title": "DeclaredCommand",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "command-codes/v1: each declared command and the exhaustive list of its codes (D.220).",
+    "properties": {
+      "commands": {
+        "items": {
+          "$ref": "#/$defs/DeclaredCommand"
+        },
+        "title": "Commands",
+        "type": "array"
+      },
+      "contract": {
+        "const": "command-codes/v1",
+        "default": "command-codes/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "framework": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Framework",
+        "type": "array"
+      }
+    },
+    "required": [
+      "framework",
+      "commands"
+    ],
+    "title": "CommandCodes",
+    "type": "object"
+  }
+}

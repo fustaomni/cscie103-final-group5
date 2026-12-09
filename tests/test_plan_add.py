@@ -11,7 +11,9 @@ FIXTURE FILES, COPIED: each test works on a copy of the committed fixture plan (
 
 from __future__ import annotations
 
+import json
 import shutil
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -66,6 +68,57 @@ source = "SESSION"
 ref = "2026-10-02 probe"
 text = "a probe step added by the test"
 """
+
+IDENTITY = ("-c", "user.name=t", "-c", "user.email=t@example.invalid")
+
+
+def _git(cwd: Path, *args: str) -> str:
+    done = subprocess.run(
+        ["git", *IDENTITY, *args], cwd=cwd, capture_output=True, text=True, check=True
+    )
+    return done.stdout.strip()
+
+
+def _clone_with_worktree(tmp_path: Path) -> tuple[Path, Path]:
+    """D.685: a clone of an origin holding the fixture plan, and a linked worktree of it."""
+    seed = _copy(tmp_path / "seed")
+    _git(seed, "init", "--initial-branch=develop")
+    _git(seed, "add", "context")
+    _git(seed, "commit", "-m", "chore: plan")
+    origin = tmp_path / "origin.git"
+    _git(tmp_path, "clone", "--bare", "--no-local", str(seed), str(origin))
+    main = tmp_path / "main"
+    _git(tmp_path, "clone", "--no-local", str(origin), str(main))
+    worktree = tmp_path / "main-x"
+    _git(main, "worktree", "add", "-b", "feature/x", str(worktree))
+    return main, worktree
+
+
+def _added(root: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> str:
+    """plan:add of SPEC in root, answered by its outcome code."""
+    spec = tmp_path / "spec.toml"
+    spec.write_text(SPEC, encoding="utf-8")
+    add([str(spec)], root=root)
+    return str(json.loads(capsys.readouterr().out or "{}").get("code", ""))
+
+
+def test_a_reservation_no_other_worktree_holds_is_reclaimed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """D.685: an id issued in one checkout and then withdrawn there is issued again elsewhere."""
+    main, worktree = _clone_with_worktree(tmp_path)
+    assert _added(main, tmp_path, capsys) == "entries_added"
+    _git(main, "checkout", "--", "context")
+    assert _added(worktree, tmp_path, capsys) == "entries_added"
+
+
+def test_a_reservation_another_worktree_still_holds_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """D.162, D.685: an id another live worktree's plan still carries stays refused."""
+    main, worktree = _clone_with_worktree(tmp_path)
+    assert _added(main, tmp_path, capsys) == "entries_added"
+    assert _added(worktree, tmp_path, capsys) == "id_reserved"
 
 
 def test_adding_a_step_keeps_every_comment(tmp_path: Path) -> None:

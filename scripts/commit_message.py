@@ -52,20 +52,22 @@ class MessageTrailers(Contract):
     sha: str
     subject: str
     trailers: tuple[Trailer, ...]
+    # BROUGHT IN BY A MERGE (D.561): not on the branch's own first-parent line, so it came from
+    # history the branch did not author, as an old clone's would.
+    merged: bool = False
 
 
 class TrailerDeclaration(Contract):
-    """trailers/v1: the trailer keys a message may carry and the co-authors it may name."""
+    """trailers/v2: the trailer keys a message may carry; any other key is refused (D.552)."""
 
-    contract: Literal["trailers/v1"] = "trailers/v1"
+    contract: Literal["trailers/v2"] = "trailers/v2"
     keys: tuple[str, ...]
-    co_authors: tuple[str, ...]
 
 
 class CommitMessages(Contract):
-    """commit-message/v1: the observed messages and the declaration they are judged by."""
+    """commit-message/v2: the observed messages and the trailers/v2 declaration (D.552)."""
 
-    contract: Literal["commit-message/v1"] = "commit-message/v1"
+    contract: Literal["commit-message/v2"] = "commit-message/v2"
     source: str
     declared: TrailerDeclaration
     commits: tuple[MessageTrailers, ...]
@@ -89,7 +91,7 @@ def declaration(path: Path = DECLARATION) -> TrailerDeclaration:
 
 def observe_message(message: Path, repo: Path) -> tuple[MessageTrailers, ...]:
     """The message the commit-msg hook holds, its trailers as interpret-trailers parses them."""
-    parsed = git("interpret-trailers", "--parse", str(message), cwd=repo)
+    parsed = git("interpret-trailers", "--parse", "--", str(message), cwd=repo)
     if parsed.returncode != 0:
         raise UnobservedError(
             f"git interpret-trailers failed: {parsed.stderr.strip()}",
@@ -105,14 +107,33 @@ def observe_message(message: Path, repo: Path) -> tuple[MessageTrailers, ...]:
     )
 
 
+# THE ONE SELECTOR A CALLER MAY NAME (D.267): every ref, as history:scrub reads it. git refuses
+# a pseudo-option after --end-of-options, so it is allowlisted here, matched exactly; any other
+# value is a revision, and reaches git only after the end of its options.
+EVERY_REF = "--all"
+
+
 def observe_range(revision: str, repo: Path) -> tuple[MessageTrailers, ...]:
     """Every saved commit in a revision or range, its trailers as git log parses them."""
-    shown = git("log", f"--format={FORMAT}", revision, cwd=repo)
+    if revision == EVERY_REF:
+        shown = git("log", f"--format={FORMAT}", EVERY_REF, cwd=repo)
+    else:
+        shown = git("log", f"--format={FORMAT}", "--end-of-options", revision, cwd=repo)
     if shown.returncode != 0:
         raise UnobservedError(
             f"git log {revision} failed: {shown.stderr.strip()}",
             remediation="name a revision or range this checkout holds, as origin/develop..HEAD",
         )
+    if revision == EVERY_REF:
+        walked = git("rev-list", "--first-parent", EVERY_REF, cwd=repo)
+    else:
+        walked = git("rev-list", "--first-parent", "--end-of-options", revision, cwd=repo)
+    if walked.returncode != 0:
+        raise UnobservedError(
+            f"git rev-list {revision} failed: {walked.stderr.strip()}",
+            remediation="name a revision or range this checkout holds, as origin/develop..HEAD",
+        )
+    own = frozenset(walked.stdout.split())
     commits: list[MessageTrailers] = []
     for record in shown.stdout.split(RECORD):
         record = record.strip("\n")
@@ -120,7 +141,8 @@ def observe_range(revision: str, repo: Path) -> tuple[MessageTrailers, ...]:
             continue
         sha, subject, block = record.split(FIELD)
         pairs = tuple(trailer(line) for line in block.split(PAIR) if line.strip())
-        commits.append(MessageTrailers(sha=sha, subject=subject, trailers=pairs))
+        merged = sha not in own
+        commits.append(MessageTrailers(sha=sha, subject=subject, trailers=pairs, merged=merged))
     return tuple(commits)
 
 
@@ -149,4 +171,6 @@ def main(argv: Sequence[str] | None = None, *, repo: Path = ROOT) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

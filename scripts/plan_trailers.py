@@ -41,7 +41,7 @@ def _ledger(root: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
 
 def log_commits(root: Path, revision: str) -> tuple[CommitSteps, ...]:
     """Every commit in a revision or range, with the steps its trailers name."""
-    shown = git("log", f"--format={FORMAT}", revision, cwd=root)
+    shown = git("log", f"--format={FORMAT}", "--end-of-options", revision, cwd=root)
     if shown.returncode != 0:
         raise SystemExit(f"git log {revision} failed: {shown.stderr.strip()}")
     commits: list[CommitSteps] = []
@@ -65,7 +65,7 @@ def observe(root: Path = ROOT, base: str = BASE) -> BranchCommits:
 
 def observe_message(root: Path, message: Path) -> BranchCommits:
     """One message not yet committed, as the commit-msg hook holds it."""
-    parsed = git("interpret-trailers", "--parse", str(message), cwd=root)
+    parsed = git("interpret-trailers", "--parse", "--", str(message), cwd=root)
     if parsed.returncode != 0:
         raise SystemExit(f"git interpret-trailers failed: {parsed.stderr.strip()}")
     steps: list[str] = []
@@ -103,4 +103,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

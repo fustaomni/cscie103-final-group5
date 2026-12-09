@@ -1,0 +1,29 @@
+{
+  "ids": [
+    "repo-variables/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "repo-variables/v1: contracts/repo-variables.toml -- each variable a workflow reads.",
+    "properties": {
+      "contract": {
+        "const": "repo-variables/v1",
+        "default": "repo-variables/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "variables": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Variables",
+        "type": "array"
+      }
+    },
+    "required": [
+      "variables"
+    ],
+    "title": "RepoVariables",
+    "type": "object"
+  }
+}

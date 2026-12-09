@@ -126,7 +126,17 @@ def tree(
 ) -> tuple[str, ...]:
     """Every path under pathspecs at commit, the checkout verified first, from trees alone."""
     target = checkout(source, commit, root)
-    listed = git("ls-tree", "-r", "-z", "--name-only", commit, "--", *pathspecs, cwd=target)
+    listed = git(
+        "ls-tree",
+        "-r",
+        "-z",
+        "--name-only",
+        "--end-of-options",
+        commit,
+        "--",
+        *pathspecs,
+        cwd=target,
+    )
     if listed.returncode != 0:
         raise ToolFailedError(
             f"cannot list {commit} in {target}: {listed.stderr.strip()}",
@@ -146,7 +156,7 @@ def tree(
 def blobs(source: str, commit: str, root: Path = EVIDENCE) -> dict[str, str]:
     """Every file's blob id at commit, the checkout verified first, from trees alone (A.114)."""
     target = checkout(source, commit, root)
-    listed = git("ls-tree", "-r", "-z", commit, cwd=target)
+    listed = git("ls-tree", "-r", "-z", "--end-of-options", commit, cwd=target)
     if listed.returncode != 0:
         raise ToolFailedError(
             f"cannot list {commit} in {target}: {listed.stderr.strip()}",
@@ -286,4 +296,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

@@ -11,8 +11,8 @@ killers = ["tests/test_worktree_remove.py::test_a_pushed_branch_not_merged_into_
 [[mutants]]
 id = "proof-not-ancestry"
 file = "scripts/worktree.py"
-before = "    proven = git_run(\"merge-base\", \"--is-ancestor\", branch, DEVELOP, cwd=ROOT)\n"
-after = "    proven = git_run(\"rev-parse\", branch, cwd=ROOT)\n"
+before = "    proven = git_run(\n        \"merge-base\",\n"
+after = "    proven = git_run(\n        \"rev-parse\",\n"
 killers = ["tests/test_worktree_remove.py::test_a_branch_merged_into_develop_is_still_deleted"]
 
 [[mutants]]

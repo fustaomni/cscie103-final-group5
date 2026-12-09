@@ -4,6 +4,6 @@
 [[mutants]]
 id = "counted-by-name"
 file = "scripts/plan_status.py"
-before = '        and int(_lines(root, "rev-list", "--count", f"{ref}..{tip}")[0]) > 0'
-after = '        and int(_lines(root, "rev-list", "--count", f"{ref}..{name}")[0]) > 0'
+before = '"--end-of-options", f"{ref}..{tip}")'
+after = '"--end-of-options", f"{ref}..{name}")'
 killers = ["tests/test_plan_status.py::test_a_branch_deleted_after_listing_is_counted_from_its_listed_id"]

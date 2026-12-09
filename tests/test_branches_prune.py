@@ -119,6 +119,27 @@ def test_a_merged_branch_never_pushed_is_deleted() -> None:
     assert (code, deleter.deleted) == (0, [("local", "feature/local-only")])
 
 
+CLAIMED = "feature/claimed"
+
+
+def test_a_branch_at_develops_tip_is_not_proposed() -> None:
+    """A branch at develop's tip holds no work: a claim kept for its owner (D.547)."""
+    facts = {"name": CLAIMED, "is_merged": True, "at_integration_tip": True}
+    claimed = RemoteBranch.model_validate(facts)
+    remote = (claimed, _remote("feature/shipped"))
+    code, deleter = _run(Inventory(local=(), remote=remote), ["--yes"])
+    assert (code, deleter.deleted) == (0, [("remote", "feature/shipped")]), deleter.deleted
+
+
+def test_a_remote_branch_a_worktree_holds_is_not_proposed() -> None:
+    """origin's copy of a branch a worktree here holds is that worktree's claim (D.547)."""
+    upstream = f"refs/remotes/origin/{CLAIMED}"
+    local = (_local(CLAIMED, position="in_sync", held=HELD, upstream=upstream),)
+    remote = (_remote(CLAIMED), _remote("feature/shipped"))
+    code, deleter = _run(Inventory(local=local, remote=remote), ["--yes"])
+    assert (code, deleter.deleted) == (0, [("remote", "feature/shipped")]), deleter.deleted
+
+
 DEVELOP = "refs/remotes/origin/develop"
 
 

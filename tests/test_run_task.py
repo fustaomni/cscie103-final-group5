@@ -18,9 +18,12 @@ from pathlib import Path
 
 import pytest
 
+import run_task
 from contract_base import from_document
+from gateway_evaluator import RunRequest, judge
 from run_ledger import RunRecord, verify
 from run_task import TaskRun, main
+from spine import Decision
 
 FAKE_TASK = """
 import json
@@ -59,6 +62,65 @@ def launcher(tmp_path: Path) -> tuple[str, ...]:
     script = tmp_path / "fake_task.py"
     script.write_text(FAKE_TASK, encoding="utf-8")
     return (sys.executable, str(script))
+
+
+BROKEN_EFFECTS = '<<<<<<< HEAD\ncontract = "task-effects/v1"\n'
+
+
+def _stopped_mid_merge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A checkout whose contracts/task-effects.toml holds a stopped merge's conflict marker."""
+    root = tmp_path / "checkout"
+    (root / "contracts").mkdir(parents=True)
+    (root / run_task.EFFECTS).write_text(BROKEN_EFFECTS, encoding="utf-8")
+    monkeypatch.setattr(run_task, "ROOT", root)
+
+
+def _proceed() -> Decision:
+    return judge(RunRequest(task="ok", declared=True))
+
+
+def test_an_unparseable_task_effects_file_is_refused_as_data(
+    tmp_path: Path,
+    launcher: tuple[str, ...],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.184: a conflicted task-effects file refuses the task as data, never by traceback."""
+    _stopped_mid_merge(tmp_path, monkeypatch)
+    code = main(
+        ["ok"],
+        ledger=tmp_path / "ledger.jsonl",
+        launcher=launcher,
+        signer=None,
+        toolchain=_proceed,
+        identity=_proceed,
+    )
+    out = capsys.readouterr().out
+    assert code != 0, out
+    assert "ERR_TASK_EFFECTS_UNREADABLE" in out, out
+    assert "hello" not in out, out
+
+
+def test_a_worktree_stopped_mid_merge_still_runs_its_recovery_tasks(
+    tmp_path: Path,
+    launcher: tuple[str, ...],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.184: worktree:continue still runs where the file it must repair cannot be parsed."""
+    _stopped_mid_merge(tmp_path, monkeypatch)
+    code = main(
+        ["worktree:continue"],
+        ledger=tmp_path / "ledger.jsonl",
+        launcher=launcher,
+        declared=frozenset({"worktree:continue"}),
+        signer=None,
+        toolchain=_proceed,
+        identity=_proceed,
+    )
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "ERR_TASK_EFFECTS_UNREADABLE" not in out, out
 
 
 def _last_run(ledger: Path) -> tuple[RunRecord, TaskRun]:

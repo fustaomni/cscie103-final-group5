@@ -1,0 +1,106 @@
+{
+  "ids": [
+    "checkout-retire/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Worktree": {
+        "additionalProperties": false,
+        "description": "One worktree registered to the checkout, and whether it holds uncommitted work.",
+        "properties": {
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Branch"
+          },
+          "dirty": {
+            "title": "Dirty",
+            "type": "boolean"
+          },
+          "held": {
+            "default": false,
+            "title": "Held",
+            "type": "boolean"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "dirty"
+        ],
+        "title": "Worktree",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "checkout-retire/v1: what retiring a checkout deletes, and the work it would lose.",
+    "properties": {
+      "checkout": {
+        "title": "Checkout",
+        "type": "string"
+      },
+      "contract": {
+        "const": "checkout-retire/v1",
+        "default": "checkout-retire/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "fresh": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Fresh"
+      },
+      "held": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Held",
+        "type": "array"
+      },
+      "stashed": {
+        "title": "Stashed",
+        "type": "boolean"
+      },
+      "unpushed": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Unpushed",
+        "type": "array"
+      },
+      "worktrees": {
+        "items": {
+          "$ref": "#/$defs/Worktree"
+        },
+        "title": "Worktrees",
+        "type": "array"
+      }
+    },
+    "required": [
+      "checkout",
+      "worktrees",
+      "unpushed",
+      "stashed"
+    ],
+    "title": "CheckoutRetire",
+    "type": "object"
+  }
+}

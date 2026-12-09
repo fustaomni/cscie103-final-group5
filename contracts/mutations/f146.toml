@@ -4,8 +4,8 @@
 [[mutants]]
 id = "held-remote-proposed"
 file = "scripts/branches_prune.py"
-before = "        if branch.is_merged and branch.name not in PROTECTED_BRANCHES and branch.name not in held"
-after = "        if branch.is_merged and branch.name not in PROTECTED_BRANCHES"
+before = "        and branch.name not in held"
+after = "        and branch.name not in ()"
 killers = ["tests/test_branches_prune.py::test_a_remote_branch_a_worktree_holds_is_never_proposed"]
 
 [[mutants]]

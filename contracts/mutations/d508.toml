@@ -1,0 +1,9 @@
+# contracts/mutations/d508.toml
+# D.508: a change already recorded is nothing_to_commit, found before git is asked to commit.
+
+[[mutants]]
+id = "empty-stage-unseen"
+file = "scripts/commit.py"
+before = "        if differs == 0:"
+after = "        if differs == 2:"
+killers = ["tests/test_commit.py::test_an_already_recorded_change_is_reported_nothing_to_commit"]

@@ -1,0 +1,38 @@
+# contracts/mutations/d206.toml
+# source:apply writes only what it checked (D.206): the ways a write could lose another
+# writer's change, follow a symlink, or leave a part-applied spec behind.
+
+[[mutants]]
+id = "symlink-unobserved"
+file = "scripts/source_apply.py"
+before = "                symlinked=_symlinked(base, operation.path),"
+after = "                symlinked=False,"
+killers = ["tests/test_apply_contract.py::test_a_symlinked_ancestor_is_refused"]
+
+[[mutants]]
+id = "symlink-allowed"
+file = "policies/runs/source_apply/source_apply.rego"
+before = "\toperation.symlinked\n"
+after = "\tfalse\n"
+killers = ["tests/test_apply_contract.py::test_a_symlinked_ancestor_is_refused"]
+
+[[mutants]]
+id = "drift-unchecked"
+file = "scripts/source_apply.py"
+before = "        drifted = _drifted(before)"
+after = "        drifted = ()"
+killers = ["tests/test_apply_contract.py::test_a_file_changed_since_the_spec_is_refused"]
+
+[[mutants]]
+id = "nothing-restored"
+file = "scripts/source_apply.py"
+before = "                _restore(done, before)"
+after = "                pass"
+killers = ["tests/test_apply_contract.py::test_a_failure_part_way_restores_every_file"]
+
+[[mutants]]
+id = "written-in-place"
+file = "scripts/source_apply.py"
+before = "        os.replace(temporary, target)"
+after = '        target.write_text(text, encoding="utf-8")'
+killers = ["tests/test_apply_contract.py::test_a_failure_part_way_restores_every_file"]

@@ -1,0 +1,9 @@
+# contracts/mutations/d641.toml
+# D.641: a retirement judges origin as it is now, never a ref fetched before origin changed.
+
+[[mutants]]
+id = "stale-refs-trusted"
+file = "scripts/clone_retire.py"
+before = '    index = _origin_index(checkout) if _refresh(checkout) else None'
+after = '    index = _origin_index(checkout)'
+killers = ["tests/test_clone_retire.py::test_a_branch_origin_deleted_since_the_last_fetch_is_refused"]

@@ -1,0 +1,37 @@
+# contracts/mutations/d160.toml
+# A repository's own git config names no program git runs (D.160).
+
+[[mutants]]
+id = "fsmonitor-honoured"
+file = "scripts/git_observe.py"
+before = '        env={**scrubbed_env(), **(extra or {}), **NEUTRALISED},'
+after = '        env={**scrubbed_env(), **(extra or {})},'
+killers = ["tests/test_repository_identity.py::test_a_local_fsmonitor_runs_nothing"]
+
+[[mutants]]
+id = "ssh-command-any-scope"
+file = "scripts/pr.py"
+before = '        found = git("config", "--global", "--get", "core.sshCommand", cwd=ROOT)'
+after = '        found = git("config", "--get", "core.sshCommand", cwd=ROOT)'
+killers = ["tests/test_repository_identity.py::test_the_keepalive_ignores_a_local_ssh_command"]
+
+[[mutants]]
+id = "mismatch-allowed"
+file = "policies/runs/repository_identity/repository_identity.rego"
+before = "\tidentity.observed != identity.declared"
+after = "\tfalse"
+killers = ["tests/test_repository_identity.py::test_an_origin_other_than_the_pinned_repository_is_refused"]
+
+[[mutants]]
+id = "spellings-not-normalised"
+file = "scripts/repository_identity.py"
+before = "    return \"\" if found is None else f\"{found['host'].lower()}/{found['path']}\""
+after = "    return remote.strip()"
+killers = ["tests/test_repository_identity.py::test_every_spelling_of_the_pinned_origin_is_the_same_repository"]
+
+[[mutants]]
+id = "gateway-skips-identity"
+file = "scripts/run_task.py"
+before = "        if identity_decision.action != \"proceed\":"
+after = "        if identity_decision.action == \"unreachable\":"
+killers = ["tests/test_repository_identity.py::test_a_mutating_task_never_starts_in_a_repository_not_pinned"]

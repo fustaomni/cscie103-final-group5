@@ -62,7 +62,7 @@ class ReportObservation(Contract):
 
 def read_plan_at(commit: str, root: Path = ROOT) -> ProjectPlan | None:
     """The plan as it stood at a commit, parsed as plan_files.load parses it; None if absent."""
-    shown = git("show", f"{commit}:{PLAN_FILE}", cwd=root)
+    shown = git("show", "--end-of-options", f"{commit}:{PLAN_FILE}", cwd=root)
     if shown.returncode != 0:
         return None
     return from_document(ProjectPlan, tomllib.loads(shown.stdout))
@@ -129,4 +129,6 @@ def main(records: Path = RECORDS, plan_at: PlanReader = read_plan_at) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

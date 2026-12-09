@@ -1,0 +1,24 @@
+# contracts/mutations/d686.toml
+# D.686: the host shows only the attribution the repository declares.
+
+[[mutants]]
+id = "undeclared-contributor-admitted"
+file = "policies/runs/host_attribution/host_attribution.rego"
+before = "\tnot lower(login) in people"
+after = "\tfalse"
+killers = ["tests/test_host_attribution.py::test_a_contributor_the_collaborators_do_not_declare_is_refused"]
+
+[[mutants]]
+id = "kept-commits-unread"
+file = "scripts/host_attribution.py"
+before = "        kept=tuple(kept),"
+after = "        kept=(),"
+killers = ["tests/test_host_attribution.py::test_an_undeclared_trailer_kept_by_a_pull_request_ref_is_refused"]
+
+[[mutants]]
+id = "texts-unread"
+file = "scripts/host_attribution.py"
+before = "        texts=tuple(texts),"
+after = "        texts=(),"
+killers = ["tests/test_host_attribution.py::test_a_session_link_in_a_pull_request_text_is_refused"]
+

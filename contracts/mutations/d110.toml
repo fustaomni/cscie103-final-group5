@@ -13,7 +13,7 @@ killers = ["tests/test_ledger_signing.py::test_a_forged_signature_is_refused"]
 id = "continuity-ignored"
 file = "policies/runs/ledger/ledger.rego"
 before = "\tsome position in input.ledger.unsigned_after_signing"
-after = "\tsome position in []"
+after = "\tsome position in input.ledger.waived"
 killers = ["tests/test_ledger_signing.py::test_an_unsigned_record_after_signing_began_is_refused"]
 
 [[mutants]]
@@ -26,6 +26,6 @@ killers = ["tests/test_ledger_signing.py::test_signed_records_verify_and_are_cla
 [[mutants]]
 id = "gateway-unsigned"
 file = "scripts/run_task.py"
-before = '    _summarise(run, append(outcome, ledger=ledger, signer=active, observed=started_on), decision)'
-after = '    _summarise(run, append(outcome, ledger=ledger, signer=None, observed=started_on), decision)'
+before = '    entry = record(outcome, ledger=ledger, signer=active, observed=started_on, run_id=run_id)'
+after = '    entry = record(outcome, ledger=ledger, signer=None, observed=started_on, run_id=run_id)'
 killers = ["tests/test_ledger_signing.py::test_the_gateway_signs_its_records"]

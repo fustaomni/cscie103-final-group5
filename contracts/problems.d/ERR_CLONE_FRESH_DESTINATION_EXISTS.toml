@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_FRESH_DESTINATION_EXISTS.toml
+code = "ERR_CLONE_FRESH_DESTINATION_EXISTS"
+title = "A fresh clone never reuses a directory that already exists"
+severity = "error"

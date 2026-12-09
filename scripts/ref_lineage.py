@@ -109,7 +109,7 @@ def _packed(root: Path, ref: str, tip: str) -> bool:
 
 def _ancestor(root: Path, older: str, newer: str) -> bool | None:
     """Whether older is an ancestor of newer, or None when git cannot tell."""
-    found = git("merge-base", "--is-ancestor", older, newer, cwd=root)
+    found = git("merge-base", "--is-ancestor", "--end-of-options", older, newer, cwd=root)
     return {0: True, 1: False}.get(found.returncode)
 
 
@@ -117,7 +117,7 @@ def _kept(root: Path, ref: str, tip: str) -> bool | None:
     """Whether origin/develop, or any ref but the one deleted, still holds tip."""
     if _ancestor(root, tip, BASE) is True:
         return True
-    held = git("for-each-ref", "--contains", tip, "--format=%(refname)", cwd=root)
+    held = git("for-each-ref", f"--contains={tip}", "--format=%(refname)", cwd=root)
     if held.returncode != 0:
         return None
     return any(name != ref for name in held.stdout.split())
@@ -200,4 +200,6 @@ def main(argv: Sequence[str] | None = None, stream: TextIO | None = None) -> int
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

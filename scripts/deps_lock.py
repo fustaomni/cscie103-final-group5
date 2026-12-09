@@ -86,4 +86,6 @@ def main(argv: Sequence[str] | None = None, *, root: Path = ROOT, uv: Uv = _uv) 
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, lambda: main(sys.argv[1:])))

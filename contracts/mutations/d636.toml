@@ -1,0 +1,16 @@
+# contracts/mutations/d636.toml
+# D.636: a recreation runs only from a clean history, and gives back every declared setting.
+
+[[mutants]]
+id = "unclean-history-recreated"
+file = "scripts/repo_recreate.py"
+before = '        if decision.action != "proceed":'
+after = '        if decision.action == "never":'
+killers = ["tests/test_repo_recreate.py::test_a_branch_with_a_refused_line_is_refused"]
+
+[[mutants]]
+id = "declared-secret-skipped"
+file = "scripts/repo_recreate.py"
+before = '    for name in observed.declared.secrets:'
+after = '    for name in observed.declared.secrets[:0]:'
+killers = ["tests/test_repo_recreate.py::test_every_declared_setting_is_reapplied"]

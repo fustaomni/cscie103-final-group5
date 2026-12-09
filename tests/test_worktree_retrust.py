@@ -109,6 +109,7 @@ def test_a_new_worktree_trusts_each_of_its_environment_configs(
         return subprocess.CompletedProcess([], 0, b"", b"")
 
     monkeypatch.setattr(worktree, "sibling_path", lambda slug: created)
+
     # THE REQUEST IS JUDGED FIRST (D.135); test_worktree_request.py proves its own refusals.
     proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
     monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
@@ -120,6 +121,9 @@ def test_a_new_worktree_trusts_each_of_its_environment_configs(
     monkeypatch.setattr(worktree, "_trust", trusted)
     monkeypatch.setattr(machine_trust, "trust_environments", each)
     monkeypatch.setattr(subprocess, "run", clean)
+
+    proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
+    monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
     assert worktree.cmd_add("probe") == 0
     assert (gated, environments) == ([created], [created])
 
@@ -141,6 +145,7 @@ def test_a_new_worktree_whose_environment_config_is_untrusted_is_not_set_up(
 
     refused = (decision("mise.ood.toml", False),)
     monkeypatch.setattr(worktree, "sibling_path", lambda slug: created)
+
     # THE REQUEST IS JUDGED FIRST (D.135); test_worktree_request.py proves its own refusals.
     proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
     monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
@@ -149,6 +154,9 @@ def test_a_new_worktree_whose_environment_config_is_untrusted_is_not_set_up(
     monkeypatch.setattr(worktree, "_trust", lambda path: decision("mise.toml", True))
     monkeypatch.setattr(machine_trust, "trust_environments", lambda checkout, **_: refused)
     monkeypatch.setattr(subprocess, "run", record)
+
+    proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
+    monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
     assert worktree.cmd_add("probe") != 0
     assert ["mise", "run", "setup"] not in ran
 

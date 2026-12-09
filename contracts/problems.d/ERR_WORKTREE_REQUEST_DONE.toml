@@ -1,4 +1,0 @@
-# contracts/problems.d/ERR_WORKTREE_REQUEST_DONE.toml
-code = "ERR_WORKTREE_REQUEST_DONE"
-title = "A worktree serves a step not yet done"
-severity = "error"

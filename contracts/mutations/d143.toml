@@ -1,0 +1,30 @@
+# contracts/mutations/d143.toml
+# The gateway is four roles behind typed seams, layered, and composed in order (D.143).
+
+[[mutants]]
+id = "layer-inverted"
+file = "scripts/gateway_recorder.py"
+before = "from run_ledger import append"
+after = "import gateway_runner\nfrom run_ledger import append"
+killers = ["tests/test_gateway_roles.py::test_each_role_imports_only_the_roles_beneath_it"]
+
+[[mutants]]
+id = "evaluator-starts-processes"
+file = "scripts/gateway_evaluator.py"
+before = "from spine import Decision, decide, evaluate"
+after = "import subprocess\nfrom spine import Decision, decide, evaluate"
+killers = ["tests/test_gateway_roles.py::test_the_evaluator_decides_without_starting_a_process"]
+
+[[mutants]]
+id = "gateway-appends-itself"
+file = "scripts/run_task.py"
+before = "from run_ledger import RunRecord, default_ledger, observed_tree, sealed"
+after = "from run_ledger import RunRecord, append, default_ledger, observed_tree, sealed"
+killers = ["tests/test_gateway_roles.py::test_only_the_recorder_appends_to_the_ledger"]
+
+[[mutants]]
+id = "hold-skipped"
+file = "scripts/run_task.py"
+before = "    taken = hold(lock_path(locks, ROOT, target), key) if mutating else None"
+after = "    taken = None"
+killers = ["tests/test_gateway_roles.py::test_the_gateway_composes_the_four_roles_in_order"]

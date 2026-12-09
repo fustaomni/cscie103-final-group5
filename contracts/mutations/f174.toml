@@ -1,0 +1,9 @@
+# contracts/mutations/f174.toml
+# F.174: source:units refuses a path it cannot read as data; dropping that handler must bite.
+
+[[mutants]]
+id = "unreadable-path-escapes"
+file = "scripts/source_units.py"
+before = "    except OSError as unreadable:"
+after = "    except NotImplementedError as unreadable:"
+killers = ["tests/test_source_units_refusal.py::test_a_missing_file_is_refused_naming_its_path"]

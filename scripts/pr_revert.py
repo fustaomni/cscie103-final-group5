@@ -98,7 +98,11 @@ def _git(root: Path, *args: str) -> tuple[int, str, str]:
 def steps_of(root: Path, merge: str) -> tuple[str, ...]:
     """Every Plan-Step the merged commits named: what the revert undoes."""
     code, out, _ = _git(
-        root, "log", "--format=%(trailers:key=Plan-Step,valueonly)", f"{merge}^1..{merge}^2"
+        root,
+        "log",
+        "--format=%(trailers:key=Plan-Step,valueonly)",
+        "--end-of-options",
+        f"{merge}^1..{merge}^2",
     )
     if code != 0:
         return ()
@@ -197,4 +201,6 @@ def main(
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

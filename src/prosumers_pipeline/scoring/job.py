@@ -21,7 +21,7 @@ from pyspark.sql import functions as fn
 
 from prosumers_pipeline.baseline import NAME
 from prosumers_pipeline.promotion import CHAMPION
-from prosumers_pipeline.runtime import log, session, settings
+from prosumers_pipeline.runtime import checkpoint, log, session, settings
 from prosumers_pipeline.scoring.features import FEATURES
 from prosumers_pipeline.scoring.score import Champion, SignatureError, forecasts, write_forecasts
 
@@ -62,5 +62,7 @@ def main() -> None:
         origin_manifest_id=known.run_id,
         accepted_at=datetime.now(UTC),
     )
+    checkpoint(known, "predictions", "before")
     write_forecasts(spark, known.names, scored)
+    checkpoint(known, "predictions", "after")
     log(f"predictions: batch {known.run_id} scored by {NAME} version {chosen.version}")

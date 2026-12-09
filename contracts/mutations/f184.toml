@@ -1,0 +1,35 @@
+# contracts/mutations/f184.toml
+# run_task refuses an unparseable task-effects file as data (F.184): each mutant removes one
+# guard, and the proof written for it kills it.
+
+[[mutants]]
+id = "unreadable-effects-admitted"
+file = "policies/runs/run_request/run_request.rego"
+before = "\tnot request.effects_readable"
+after = "\tfalse"
+killers = ["tests/test_run_task.py::test_an_unparseable_task_effects_file_is_refused_as_data"]
+
+[[mutants]]
+id = "recovery-refused-too"
+file = "policies/runs/run_request/run_request.rego"
+before = "\tnot request.recovery"
+after = "\ttrue"
+killers = [
+  "tests/test_run_task.py::test_a_worktree_stopped_mid_merge_still_runs_its_recovery_tasks",
+]
+
+[[mutants]]
+id = "unreadable-effects-raised"
+file = "scripts/run_task.py"
+before = "        reads, unreadable = frozenset(), f\"{EFFECTS} cannot be read: {problem}\""
+after = "        raise"
+killers = ["tests/test_run_task.py::test_an_unparseable_task_effects_file_is_refused_as_data"]
+
+[[mutants]]
+id = "no-recovery-tasks"
+file = "scripts/run_task.py"
+before = 'RECOVERY = frozenset({"worktree:conflicts", "worktree:continue", "worktree:apply"})'
+after = "RECOVERY: frozenset[str] = frozenset()"
+killers = [
+  "tests/test_run_task.py::test_a_worktree_stopped_mid_merge_still_runs_its_recovery_tasks",
+]

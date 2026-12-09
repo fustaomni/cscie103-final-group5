@@ -40,14 +40,18 @@ holding. A command that reports a policy denial carries the rule's codes in
 
 from __future__ import annotations
 
+import functools
 import json
+import sys
+import tomllib
 import traceback
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from pathlib import Path
 from typing import ClassVar, Literal
 
-from pydantic import Field, JsonValue, ValidationError
+from pydantic import Field, JsonValue, ValidationError, model_validator
 
-from contract_base import Contract
+from contract_base import Contract, Reading
 from spine import Decision
 
 __all__ = [
@@ -67,6 +71,57 @@ Verdict = Literal["success", "refused", "failed", "pending"]
 # 8 FOR PENDING (D.372): nothing has concluded yet, so asking again later may succeed. It is the
 # code gh pr checks gives pending checks, reserved here so that no task means anything else by 8.
 EXIT_CODES: dict[Verdict, int] = {"success": 0, "failed": 1, "refused": 2, "pending": 8}
+
+# EVERY COMMAND DECLARES THE CODES IT EMITS (D.220), as data in one registry.
+REGISTRY = Path(__file__).resolve().parent.parent / "contracts" / "command-codes.toml"
+
+
+class DeclaredCommand(Contract):
+    """One command and every outcome code it may emit."""
+
+    name: str = Field(min_length=1)
+    codes: tuple[str, ...] = Field(min_length=1)
+
+
+class CommandCodes(Contract):
+    """command-codes/v1: each declared command and the exhaustive list of its codes (D.220)."""
+
+    CONTRACT_ID: ClassVar[str] = "command-codes/v1"
+
+    contract: Literal["command-codes/v1"] = "command-codes/v1"
+    # SHARED BY EVERY COMMAND: the codes the gateway and the boundary end any command with
+    # (D.145, D.175). A command declares only its own; these are declared once, here.
+    framework: tuple[str, ...] = Field(min_length=1)
+    commands: tuple[DeclaredCommand, ...]
+
+
+class _DeclaredReading(Reading):
+    """One declared command, as a running process reads it."""
+
+    name: str
+    codes: tuple[str, ...] = ()
+
+
+class _CodesReading(Reading):
+    """The registry as every running process reads it: unknown fields ignored (D.220).
+
+    A STRICT WRITER, A UNION READER. A process imported before the registry gained a field
+    must still read it, or every command breaks while the registry is extended. The gate
+    judges the file against the strict CommandCodes contract instead.
+    """
+
+    framework: tuple[str, ...] = ()
+    commands: tuple[_DeclaredReading, ...] = ()
+
+
+@functools.cache
+def declared_codes() -> dict[str, frozenset[str]]:
+    """Each declared command's codes; a command not yet declared is not judged (D.183)."""
+    if not REGISTRY.is_file():
+        return {}
+    registry = _CodesReading.model_validate(tomllib.loads(REGISTRY.read_text(encoding="utf-8")))
+    shared = frozenset(registry.framework)
+    return {entry.name: frozenset(entry.codes) | shared for entry in registry.commands}
 
 
 class CommandOutcome(Contract):
@@ -103,6 +158,14 @@ class CommandOutcome(Contract):
     # Required but defaulted: every envelope carries a payload, even an empty
     # one, so a consumer never branches on whether the key exists.
     data: dict[str, JsonValue] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _a_declared_code(self) -> CommandOutcome:
+        """A declared command emits no code outside its declaration (D.220)."""
+        declared = declared_codes().get(self.command)
+        if declared is not None and self.code not in declared:
+            raise ValueError(f"{self.command} emits undeclared code {self.code}")
+        return self
 
     @property
     def exit_code(self) -> int:
@@ -159,5 +222,59 @@ def _internal_error(command: str, code: str, invalid: ValidationError) -> dict[s
             "cause": {"type": type(invalid).__name__, "message": str(invalid)},
             "attempted_code": str(code),
             "traceback": traceback.format_exception(invalid),
+        },
+    }
+
+
+def boundary(command: str, entry: Callable[[], int]) -> int:
+    """The one way a governed entrypoint ends: every exit is a typed outcome (D.145).
+
+    An integer exit passes through unchanged. A prose SystemExit keeps its exit code and its
+    words on stderr, while stdout carries a typed outcome with a stable code (stream
+    separation). Any other escaped exception ends in internal_error, the last resort (D.175),
+    never in a bare traceback.
+    """
+    name = Path(command).stem if command.endswith(".py") else command
+    try:
+        # THE RUNTIME CONTRACT FIRST (D.74): a task on the wrong interpreter ends here, typed.
+        import runtime_contract
+
+        runtime_contract.enforce()
+        return entry()
+    except SystemExit as stopped:
+        if stopped.code is None or isinstance(stopped.code, int):
+            return stopped.code or 0
+        said = str(stopped.code)
+        print(said, file=sys.stderr)
+        print(json.dumps(_stopped(name, said), indent=2))
+        return EXIT_CODES["failed"]
+    except Exception as escaped:
+        print(json.dumps(_escaped(name, escaped), indent=2))
+        return EXIT_CODES["failed"]
+
+
+def _stopped(command: str, message: str) -> dict[str, object]:
+    """A prose exit, kept as the message of a failure that carries a stable code."""
+    return {
+        "contract": "command-outcome/v1",
+        "command": command or "unknown",
+        "outcome": "failed",
+        "code": "stopped",
+        "message": message or "the command stopped without saying why",
+        "data": {},
+    }
+
+
+def _escaped(command: str, escaped: Exception) -> dict[str, object]:
+    """internal_error for an exception no entrypoint caught, built from strings alone."""
+    return {
+        "contract": "command-outcome/v1",
+        "command": command or "unknown",
+        "outcome": "failed",
+        "code": "internal_error",
+        "message": f"{command or 'a command'} ended on an exception it did not handle",
+        "data": {
+            "cause": {"type": type(escaped).__name__, "message": str(escaped)},
+            "traceback": traceback.format_exception(escaped),
         },
     }

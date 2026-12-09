@@ -60,3 +60,13 @@ def test_the_snapshot_keeps_the_nix_shell_marker() -> None:
     kept = snapshot_gate.allowed_environment(source, Path("/snapshot"), Path("/venv"))
     assert kept.get("IN_NIX_SHELL") == "impure", kept
     assert "UNLISTED_SECRET" not in kept, kept
+
+
+def test_the_snapshot_keeps_the_devshell_inputs() -> None:
+    """D.542: toolchain/v1 reads the devShell from these, so the snapshot keeps them by name."""
+    inputs = "/nix/store/0000-git-2.52.0"
+    source = {"nativeBuildInputs": inputs, "buildInputs": inputs, "UNLISTED_SECRET": "x"}
+    kept = snapshot_gate.allowed_environment(source, Path("/snapshot"), Path("/venv"))
+    assert kept.get("nativeBuildInputs") == inputs, kept
+    assert kept.get("buildInputs") == inputs, kept
+    assert "UNLISTED_SECRET" not in kept, kept

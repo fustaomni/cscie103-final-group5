@@ -1,0 +1,157 @@
+{
+  "ids": [
+    "repo-recreate/v2"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Collaborator": {
+        "additionalProperties": false,
+        "description": "One declared outside collaborator and the permission it is invited at.",
+        "properties": {
+          "login": {
+            "title": "Login",
+            "type": "string"
+          },
+          "permission": {
+            "enum": [
+              "pull",
+              "triage",
+              "push"
+            ],
+            "title": "Permission",
+            "type": "string"
+          }
+        },
+        "required": [
+          "login",
+          "permission"
+        ],
+        "title": "Collaborator",
+        "type": "object"
+      },
+      "Declared": {
+        "additionalProperties": false,
+        "description": "Every setting the hub declares, which a recreated repository is given again.",
+        "properties": {
+          "collaborators": {
+            "items": {
+              "$ref": "#/$defs/Collaborator"
+            },
+            "title": "Collaborators",
+            "type": "array"
+          },
+          "rulesets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rulesets",
+            "type": "array"
+          },
+          "secrets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Secrets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rulesets",
+          "collaborators",
+          "secrets"
+        ],
+        "title": "Declared",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "repo-recreate/v2: what a recreation pushes and applies, and what still blocks it.",
+    "properties": {
+      "affected": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Affected",
+        "type": "array"
+      },
+      "checkout": {
+        "title": "Checkout",
+        "type": "string"
+      },
+      "contract": {
+        "const": "repo-recreate/v2",
+        "default": "repo-recreate/v2",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "$ref": "#/$defs/Declared"
+      },
+      "execute": {
+        "title": "Execute",
+        "type": "boolean"
+      },
+      "invitations": {
+        "default": "held",
+        "enum": [
+          "held",
+          "sent"
+        ],
+        "title": "Invitations",
+        "type": "string"
+      },
+      "invites": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Collaborator"
+        },
+        "title": "Invites",
+        "type": "array"
+      },
+      "origin": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Origin"
+      },
+      "refs": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Refs",
+        "type": "array"
+      },
+      "residue": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Residue",
+        "type": "array"
+      },
+      "scopes": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Scopes",
+        "type": "array"
+      }
+    },
+    "required": [
+      "checkout",
+      "origin",
+      "affected",
+      "residue",
+      "refs",
+      "declared",
+      "execute"
+    ],
+    "title": "Recreation",
+    "type": "object"
+  }
+}

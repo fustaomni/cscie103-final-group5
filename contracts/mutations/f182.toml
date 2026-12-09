@@ -1,0 +1,44 @@
+# contracts/mutations/f182.toml
+# The code freeze, enforced before merge (F.182): each mutant removes one guard of
+# runs.freeze_author or its gate, and the proof written for it kills it.
+
+[[mutants]]
+id = "releaser-not-admitted"
+file = "policies/runs/freeze_author/freeze_author.rego"
+before = "allowed(author) if author == input.freeze_author.releaser"
+after = "allowed(author) if author == \"\""
+killers = ["tests/test_freeze_author.py::test_a_pull_request_from_the_releaser_passes"]
+
+[[mutants]]
+id = "any-author-admitted"
+file = "policies/runs/freeze_author/freeze_author.rego"
+before = "\tnot allowed(author)"
+after = "\tfalse"
+killers = [
+  "tests/test_freeze_author.py::test_a_pull_request_from_anyone_else_is_refused_while_the_freeze_holds",
+]
+
+[[mutants]]
+id = "queue-author-unread"
+file = "scripts/freeze_author.py"
+before = "        return lookup(number)"
+after = "        return \"\""
+killers = [
+  "tests/test_freeze_author.py::test_a_merge_group_entry_is_judged_by_its_pull_request_author",
+]
+
+[[mutants]]
+id = "unset-releaser-admitted"
+file = "policies/runs/freeze_author/freeze_author.rego"
+before = "\tinput.freeze_author.releaser == \"\""
+after = "\tfalse"
+killers = ["tests/test_freeze_author.py::test_an_unset_releaser_variable_fails_closed"]
+
+[[mutants]]
+id = "collaborator-push-kept"
+file = "policies/runs/freeze_author/freeze_author.rego"
+before = "\tcollaborator.permission != \"pull\""
+after = "\tfalse"
+killers = [
+  "tests/test_freeze_author.py::test_the_declared_collaborators_hold_pull_while_the_freeze_holds",
+]

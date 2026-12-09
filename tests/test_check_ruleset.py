@@ -12,7 +12,7 @@ from collections.abc import Callable, Sequence
 
 import pytest
 
-from check_ruleset import LISTING, PRODUCER, main
+from check_ruleset import GUARD_CONTRACT, LISTING, PRODUCER, _Ruleset, main
 
 Answers = dict[str, str | None]
 
@@ -69,7 +69,9 @@ GUARD = json.dumps(
     {
         "enforcement": "active",
         "conditions": {"ref_name": {"include": ["~ALL"]}},
-        "rules": [{"type": "non_fast_forward"}],
+        "rules": _Ruleset.model_validate_json(
+            GUARD_CONTRACT.read_text(encoding="utf-8")
+        ).model_dump(mode="json", by_alias=True, exclude_none=True)["rules"],
     }
 )
 

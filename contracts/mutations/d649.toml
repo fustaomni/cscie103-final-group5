@@ -1,0 +1,30 @@
+# contracts/mutations/d649.toml
+# D.649: repo:recreate --repo acts on the repository another checkout's origin names, and only it.
+
+[[mutants]]
+id = "hub-contracts-read"
+file = "scripts/repo_recreate.py"
+before = "    wanted = (declared or (lambda: declared_settings(root)))()"
+after = "    wanted = (declared or (lambda: declared_settings(ROOT)))()"
+killers = ["tests/test_repo_recreate.py::test_another_checkouts_contracts_and_origin_are_used"]
+
+[[mutants]]
+id = "view-unnamed"
+file = "scripts/repo_recreate.py"
+before = '            "repo", "view", self.name, "--json", "visibility", "--jq", ".visibility"'
+after = '            "repo", "view", "--json", "visibility", "--jq", ".visibility"'
+killers = ["tests/test_repo_recreate.py::test_every_gh_call_names_the_repository"]
+
+[[mutants]]
+id = "secret-unnamed"
+file = "scripts/repo_recreate.py"
+before = "        return _store(name, value, self.name)"
+after = "        return _store(name, value)"
+killers = ["tests/test_repo_recreate.py::test_every_gh_call_names_the_repository"]
+
+[[mutants]]
+id = "origin-rule-silenced"
+file = "policies/runs/repo_recreate/origin.rego"
+before = "\tinput.repo_recreate.origin == null"
+after = "\tfalse"
+killers = ["tests/test_repo_recreate.py::test_a_checkout_without_an_origin_is_refused"]

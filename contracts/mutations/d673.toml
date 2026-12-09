@@ -1,0 +1,23 @@
+# contracts/mutations/d673.toml
+# D.673: a recreation without delete_repo is refused before any host call; a failed step says why.
+
+[[mutants]]
+id = "scope-rule-blind"
+file = "policies/runs/repo_recreate/scope.rego"
+before = "\tnot \"delete_repo\" in input.repo_recreate.scopes"
+after = "\tnot \"read:org\" in input.repo_recreate.scopes"
+killers = ["tests/test_repo_recreate.py::test_a_recreation_without_the_delete_scope_is_refused_before_any_host_call"]
+
+[[mutants]]
+id = "scopes-never-read"
+file = "scripts/repo_recreate.py"
+before = '            scopes=() if acting is None else acting.scopes(),'
+after = '            scopes=("delete_repo",),'
+killers = ["tests/test_repo_recreate.py::test_a_recreation_without_the_delete_scope_is_refused_before_any_host_call"]
+
+[[mutants]]
+id = "gh-words-dropped"
+file = "scripts/repo_recreate.py"
+before = '        said = f": {host.said}" if host.said else ""'
+after = '        said = ""'
+killers = ["tests/test_repo_recreate.py::test_a_failed_host_step_reports_what_gh_said"]

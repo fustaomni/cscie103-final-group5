@@ -1,0 +1,32 @@
+# contracts/mutations/d671.toml
+# D.671: clone:port judges every branch against the fresh clone before it writes any.
+
+[[mutants]]
+id = "held-branch-ported"
+file = "scripts/clone_port.py"
+before = '        if item.held == "absent" or (item.held == "diverged" and observed.carry_diverged)'
+after = '        if True'
+killers = ["tests/test_clone_port.py::test_a_branch_the_fresh_clone_holds_unchanged_is_skipped"]
+
+[[mutants]]
+id = "tree-never-compared"
+file = "scripts/clone_port.py"
+before = '    if not dirty and _tree(checkout, tip) == _tree(fresh, held):'
+after = '    if False:'
+killers = ["tests/test_clone_port.py::test_an_empty_commit_whose_tree_the_fresh_clone_holds_is_skipped"]
+
+[[mutants]]
+id = "diverged-rule-silenced"
+file = "policies/runs/clone_port/clone_port.rego"
+before = "\tcarried.held == \"diverged\""
+after = "\tfalse"
+killers = [
+  "tests/test_clone_port.py::test_a_diverged_branch_is_refused_by_name_and_nothing_is_written",
+]
+
+[[mutants]]
+id = "integration-carried"
+file = "scripts/clone_port.py"
+before = '        if branch in INTEGRATION:'
+after = '        if False:'
+killers = ["tests/test_clone_port.py::test_develop_and_main_are_never_carried"]

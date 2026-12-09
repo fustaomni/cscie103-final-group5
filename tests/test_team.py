@@ -17,6 +17,7 @@ from nonvacuous import nonempty
 ROOT = Path(__file__).resolve().parent.parent
 COLLABORATORS = ROOT / "contracts" / "collaborators.toml"
 TEAM_SIZE = 5
+FREEZE = ROOT / "contracts" / "freeze.toml"
 
 
 class _Collaborator(Reading):
@@ -28,10 +29,22 @@ class _Collaborators(Reading):
     collaborators: tuple[_Collaborator, ...] = ()
 
 
+class _Freeze(Reading):
+    """contracts/freeze.toml: only whether the code freeze holds (F.182)."""
+
+    holds: bool = False
+
+
+def _expected() -> str:
+    """Push is the team's standing permission; while the code freeze holds it is pull (F.182)."""
+    frozen = _Freeze.model_validate(tomllib.loads(FREEZE.read_text(encoding="utf-8"))).holds
+    return "pull" if frozen else "push"
+
+
 def test_the_team_is_declared_as_push_collaborators() -> None:
-    """Five distinct GitHub usernames are declared, each at push."""
+    """Five distinct GitHub usernames are declared, each at push, or pull while frozen (F.182)."""
     text = COLLABORATORS.read_text(encoding="utf-8")
     declared = from_document(_Collaborators, tomllib.loads(text)).collaborators
     assert len({one.github.lower() for one in declared}) == TEAM_SIZE, declared
     assert len(declared) == TEAM_SIZE, declared
-    assert all(one.permission == "push" for one in nonempty(declared)), declared
+    assert all(one.permission == _expected() for one in nonempty(declared)), declared
