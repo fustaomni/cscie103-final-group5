@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_MANIFEST_UNREAD.toml
+code = "ERR_LANDING_FETCH_MANIFEST_UNREAD"
+title = "The source manifest was read"
+severity = "error"

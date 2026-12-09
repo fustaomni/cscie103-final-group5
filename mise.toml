@@ -962,6 +962,12 @@ description = "Read why a Databricks job run failed, from each failed task's own
 # F.191: jobs get-run, then jobs get-run-output per failed task run; reads only, writes nothing.
 run = "uv run --no-sync python scripts/run_output.py"
 
+[tasks."landing:fetch"]
+description = "Land the source files the manifest declares in a target's raw volume: <target>"
+# F.192: downloads the declared Kaggle competition with the pinned CLI, checks every file's size
+# and SHA-256, then copies each to raw/landing/<source>/. deploy.yml runs it as the CI principal.
+run = "uv run --no-sync python scripts/landing_fetch.py"
+
 [tasks."secrets:check"]
 description = "Refuse a secret deploy.yml references that neither the repository nor production holds"
 # F.165: reads secret names only (gh secret list --json name), and gh's exit code first.
