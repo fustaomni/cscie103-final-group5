@@ -16,6 +16,7 @@ read_only = [
   "audit:models",
   "audit:schemas",
   "audit:workflows",
+  "workflows:tokens",
   "auth:describe",
   "check",
   "check:deps",

@@ -1270,6 +1270,12 @@ implementation = "scripts/repo_report.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "workflows:tokens"
+version = "1.0.0"
+implementation = "scripts/workflow_tokens.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "repo:variable"
 version = "1.0.0"
 implementation = "scripts/repo_variable.py"

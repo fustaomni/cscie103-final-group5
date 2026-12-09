@@ -236,6 +236,7 @@ points = [
   { package = "runs.upstream_copies", kind = "task", name = "upstream:copies" },
   { package = "runs.workflows", kind = "task", name = "audit:workflows" },
   { package = "runs.workflows", kind = "gate", name = "workflows" },
+  { package = "runs.workflow_tokens", kind = "task", name = "workflows:tokens" },
   { package = "runs.retry_recovery", kind = "gate", name = "retry recovery" },
   { package = "runs.daily_deadline", kind = "gate", name = "daily deadline" },
   { package = "runs.workspace_inventory", kind = "task", name = "workspace:inventory" },
