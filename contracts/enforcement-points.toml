@@ -178,6 +178,7 @@ points = [
   { package = "runs.release_verify", kind = "task", name = "release:verify" },
   { package = "runs.repo_check", kind = "task", name = "repo:check" },
   { package = "runs.repo_variable", kind = "task", name = "repo:variable" },
+  { package = "runs.run_holder", kind = "task", name = "run:holder" },
   { package = "runs.row_filter", kind = "gate", name = "row filter" },
   { package = "runs.run_detach", kind = "task", name = "run:detach" },
   { package = "runs.architecture_diagram", kind = "gate", name = "architecture diagram" },
