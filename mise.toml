@@ -952,6 +952,11 @@ description = "Deploy main's head to prod through deploy.yml once the quality ga
 # F.161: dispatches deploy.yml on main, follows the run GitHub names to success or failure.
 run = "uv run --no-sync python scripts/deploy_dispatch.py"
 
+[tasks."job:dispatch"]
+description = "Run a deployed prod job through deploy.yml once main's head deploys: <job>"
+# F.189: dispatches deploy.yml with the job, follows it, then names the Databricks run it made.
+run = "uv run --no-sync python scripts/job_dispatch.py"
+
 [tasks."secrets:check"]
 description = "Refuse a secret deploy.yml references that neither the repository nor production holds"
 # F.165: reads secret names only (gh secret list --json name), and gh's exit code first.

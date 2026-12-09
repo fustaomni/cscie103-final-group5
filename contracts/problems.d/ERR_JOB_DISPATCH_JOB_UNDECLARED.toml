@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_DISPATCH_JOB_UNDECLARED.toml
+code = "ERR_JOB_DISPATCH_JOB_UNDECLARED"
+title = "The job is one the prod target deploys"
+severity = "error"
