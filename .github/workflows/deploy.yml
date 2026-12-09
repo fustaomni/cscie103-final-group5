@@ -21,6 +21,13 @@ on:
         required: false
         default: ""
         type: string
+      # A PROD JOB RUN IS CI'S (F.189). job:dispatch names a bundle job; the deploy step runs it on
+      # prod right after deploying, because owner_email is a secret no laptop can read back.
+      job:
+        description: "A bundle job to run on prod once main's head deploys (job:dispatch); empty runs none"
+        required: false
+        default: ""
+        type: string
 
 # NO DEFAULT GRANT (F.137): each job names exactly the token scopes it needs, and nothing else.
 permissions: {}
@@ -70,7 +77,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read  # actions/checkout reads the release on main (D.523)
-    timeout-minutes: 30
+    timeout-minutes: 180  # F.189: a deploy, then a named job's own 2 h budget (F.3)
     env:
       UV_NO_SYNC: "1"
     steps:
@@ -101,10 +108,19 @@ jobs:
       - name: install dependencies
         run: mise run deps:install
       - name: deploy the prod target
-        run: mise run run bundle:deploy prod
+        # F.189: validate, deploy, then run the job job:dispatch named, if any, as bundle CI does.
+        run: |
+          mise run run bundle:deploy prod
+          if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi
         env:
+          JOB: ${{ inputs.job }}
           DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
           DATABRICKS_AUTH_TYPE: oauth-m2m
           BUNDLE_VAR_owner_email: ${{ secrets.OWNER_EMAIL }}
+          # F.181: ids, not secrets, so repository variables declared in
+          # contracts/repo-variables.toml and set by repo:variable.
+          BUNDLE_VAR_runtime_principal: ${{ vars.RUNTIME_PRINCIPAL }}
+          BUNDLE_VAR_slack_destination_id: ${{ vars.SLACK_DESTINATION_ID }}
+          BUNDLE_VAR_warehouse_id: ${{ vars.WAREHOUSE_ID }}

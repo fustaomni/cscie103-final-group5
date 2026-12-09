@@ -118,7 +118,7 @@ targets:
       owner_email: owner@example.invalid
       runtime_principal: fixture-runtime-principal
       slack_destination_id: fixture-slack-destination
-      dashboard_id: fixture-dashboard
+      warehouse_id: fixture-warehouse
 
   prod:
     mode: production
@@ -230,11 +230,11 @@ variables:
       alerts reach beside email (F.3). Jobs reference destinations by id, never by webhook URL.
       NO DEFAULT: each target supplies its own, a placeholder for fixture capture and the real
       id via BUNDLE_VAR_slack_destination_id when deploying.
-  dashboard_id:
+  warehouse_id:
     description: >-
-      The published AI/BI dashboard the daily job's last task refreshes (D.5). A dashboard task
-      needs a dashboard that already exists. NO DEFAULT: each target supplies its own, a
-      placeholder for fixture capture and the real id via BUNDLE_VAR_dashboard_id when deploying.
+      The SQL warehouse the prod dashboard's datasets run on (F.181). The dashboard itself is a
+      bundle resource, so no dashboard id is typed. NO DEFAULT: each target supplies its own, a
+      placeholder for fixture capture and the real id via BUNDLE_VAR_warehouse_id when deploying.
   environment_version:
     description: >-
       Databricks serverless environment version. AUTHORITATIVE: this value

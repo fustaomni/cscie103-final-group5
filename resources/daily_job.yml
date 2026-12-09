@@ -214,4 +214,4 @@ resources:
           # THE REFRESH IS THE JOB'S LAST TASK (D.5): a dashboard task refreshes the published
           # dashboard on its own warehouse once gold_energy_price has finished, so it runs no compute.
           dashboard_task:
-            dashboard_id: ${var.dashboard_id}
+            dashboard_id: ${resources.dashboards.prosumers_dashboard.id}
