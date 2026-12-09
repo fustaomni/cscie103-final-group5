@@ -24,6 +24,13 @@ step = "B.4"
 expires = "2026-12-08"
 
 [[exceptions]]
+kind = "changed_fixture"
+target = "tests/fixtures/bundle-resolved-fixture-target.json"
+reason = "The identity-slot rename of the dashboard file changes resources/, so the resolved bundle fixture is captured again by fixtures:update, never edited by hand"
+step = "F.181"
+expires = "2026-12-31"
+
+[[exceptions]]
 kind = "removed_mutant"
 target = "contracts/mutations/d515.toml#back-to-a-check-run"
 reason = "D.515 is retired as in the hub: D.712's d712.toml mutates the same mirror step and test_ci_mirror_dispatch.py kills it"
