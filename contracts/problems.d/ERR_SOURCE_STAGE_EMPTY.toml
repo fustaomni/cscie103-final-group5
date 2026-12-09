@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_SOURCE_STAGE_EMPTY.toml
+code = "ERR_SOURCE_STAGE_EMPTY"
+title = "A run stages at least one source under landing"
+severity = "error"

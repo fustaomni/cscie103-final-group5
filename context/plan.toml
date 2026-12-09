@@ -4978,6 +4978,19 @@ done_when = [
   { kind = "proof", test = "tests/test_ing_007_pre.py::test_the_committed_arrival_trigger_watches_the_declared_folder" },
   { kind = "proof", test = "tests/test_ing_007_pre.py::test_an_unreadable_arrival_trigger_fails_closed" },
 ]
+[[steps]]
+id = "F.194"
+title = "The C.20 run check reads the folders landing:fetch fills: source-approval:run and source-evidence:run list raw/landing/ and count a source as staged only when its landing/<source>/ folder holds a file, never the raw volume's root, and runs.source_approval refuses a run that stages no source, so an empty stage is never approved as zero sources (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.193"]
+because = { "F.193" = "F.193 pins landing as the watched folder; this step makes the C.20 run check read the same folder" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f194.toml" },
+  { kind = "proof", test = "tests/test_src_stage_run.py::test_an_empty_stage_refuses_the_run" },
+  { kind = "proof", test = "tests/test_src_stage_run.py::test_only_source_folders_holding_a_file_are_staged" },
+  { kind = "proof", test = "tests/test_src_stage_run.py::test_the_run_lists_the_landing_folder" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
