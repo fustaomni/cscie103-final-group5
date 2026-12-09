@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
 
 import pytest
 import yaml
@@ -16,8 +17,9 @@ import yaml
 import job_dispatch
 import spine
 from ci_dispatch import _GateWorkflow
-from job_dispatch import ENTRYPOINT, POLICY, ROOT, JobRequest, _JobRuns, _Jobs, _read, main
+from job_dispatch import ENTRYPOINT, POLICY, JobRequest, _JobRuns, _Jobs, _read, main
 
+ROOT = Path(__file__).resolve().parent.parent
 HEAD = "e" * 40
 RUN_ID = 12
 DATABRICKS_RUN = 455644833
