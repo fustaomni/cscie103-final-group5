@@ -53,6 +53,19 @@ def test_a_pending_check_waits() -> None:
     assert readiness(_pr("CLEAN", ("quality gate", ""))).decision == "wait"
 
 
+def test_an_unstable_pr_with_a_running_check_waits() -> None:
+    """F.190: UNSTABLE while a check still runs is GitHub mid-flight, so the merge waits."""
+    observed = _pr("UNSTABLE", ("quality gate", "SUCCESS"), ("CodeQL", ""))
+    assert readiness(observed).decision == "wait"
+
+
+def test_an_unstable_pr_with_every_check_concluded_refuses() -> None:
+    """F.190: once every check has concluded, a still-UNSTABLE pull request is refused."""
+    verdict = readiness(_pr("UNSTABLE", ("quality gate", "SUCCESS")))
+    assert verdict.decision == "refuse"
+    assert any(r.startswith("[ERR_MERGE_UNSTABLE]") for r in verdict.reasons)
+
+
 def test_a_failed_check_refuses_naming_it() -> None:
     verdict = readiness(_pr("BLOCKED", ("quality gate", "FAILURE")))
     assert verdict.decision == "refuse"
