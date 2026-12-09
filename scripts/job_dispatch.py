@@ -41,6 +41,7 @@ from deploy_dispatch import (
 )
 from environment_portability import deployed_job
 from library_errors import ToolFailedError, ToolOutputUnreadableError
+from run_output import FailedTask, failed_tasks, read_output, read_run
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 COMMAND = "job:dispatch"
@@ -54,6 +55,7 @@ SKEW_MS = 60_000
 
 Resolve = Callable[[str], str | None]
 Read = Callable[[str, int], int | None]
+Output = Callable[[int], tuple[FailedTask, ...] | None]
 
 
 class JobRequest(Contract):
@@ -105,6 +107,16 @@ def _read(name: str, since: int) -> int | None:
         return None
     started = [one for one in runs if one.start_time >= since]
     return max(started, key=lambda one: one.start_time).run_id if started else None
+
+
+def _output(run_id: int) -> tuple[FailedTask, ...] | None:
+    """Each failed task of the Databricks run with its own error; None when the run is unread."""
+    run = read_run(run_id)
+    return None if run is None else failed_tasks(run, read_output)
+
+
+def _completed(seen: DeployRun | None) -> bool:
+    return seen is not None and seen.status == "completed"
 
 
 def _observe(job: str, gh: Gh, resolve: Resolve) -> JobRequest:
@@ -172,6 +184,7 @@ def main(
     gh: Gh = _gh,
     resolve: Resolve = _resolve,
     read: Read = _read,
+    output: Output = _output,
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
     """job:dispatch <job> -- deploy main's head, run the job on prod, then name its run."""
@@ -195,11 +208,20 @@ def main(
         return enforce(announce(COMMAND, stopped, "dispatch_unnamed", reason, sent))
     seen = _follow(gh, made, sleep)
     ran = read(request.deployed or "", since) if _succeeded(seen) else None
+    if ran is None and _completed(seen):
+        # A FAILED WORKFLOW STILL NAMES ITS RUN (F.191): the job may have started, then failed.
+        ran = read(request.deployed or "", since)
+    failed = None if ran is None or _succeeded(seen) else output(ran)
     workflow_run = None if seen is None else seen.model_dump(mode="json")
+    reported = None if failed is None else [task.model_dump(mode="json") for task in failed]
     named = {**sent, "workflow_run": workflow_run, "databricks_run": ran}
+    named["failed_tasks"] = reported
     failure = _failure(seen, made, ran)
     if failure is not None:
         code, reason = failure
+        if failed:
+            keys = ", ".join(task.task_key for task in failed)
+            reason = f"{reason}; Databricks run {ran} failed in {keys}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, code, reason, named))
     message = f"{request.job} ran on prod as Databricks run {ran} after {WORKFLOW} run {made}"

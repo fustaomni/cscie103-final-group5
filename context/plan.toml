@@ -4940,6 +4940,18 @@ done_when = [
   { kind = "proof", test = "tests/test_merge_readiness.py::test_an_unstable_pr_with_a_running_check_waits" },
   { kind = "proof", test = "tests/test_merge_readiness.py::test_an_unstable_pr_with_every_check_concluded_refuses" },
 ]
+[[steps]]
+id = "F.191"
+title = "run:output names why a prod job run failed, task by task: jobs get-run, then jobs get-run-output on each failed task's own run id, because Databricks serves output for a single task run only; job:dispatch names the Databricks run even when deploy.yml fails and attaches each failed task's error and trace, so a failed prod run is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.189"]
+because = { "F.189" = "F.189 made job:dispatch, which ended job_failed naming no Databricks run and reading no task's error" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f191.toml" },
+  { kind = "proof", test = "tests/test_run_output.py::test_a_failed_task_reports_the_error_of_its_own_task_run" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_a_failed_job_names_its_run_and_each_failed_tasks_error" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
