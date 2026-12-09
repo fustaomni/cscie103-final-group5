@@ -4861,6 +4861,61 @@ done_when = [
   { kind = "proof", test = "tests/test_run_task.py::test_an_unparseable_task_effects_file_is_refused_as_data" },
   { kind = "proof", test = "tests/test_run_task.py::test_a_worktree_stopped_mid_merge_still_runs_its_recovery_tasks" },
 ]
+[[steps]]
+id = "F.185"
+title = "Every Actions variable CI reads is set through a recorded task, never by hand: contracts/repo-variables.toml declares each repository variable a workflow reads, RELEASER_LOGIN first, and repo:variable <NAME> <value> runs gh variable set only after runs.repo_variable finds the name declared, not GITHUB_-prefixed, which GitHub reserves, and the value non-empty, so the freeze author gate's releaser is set without naming a member in the repository (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/freeze-author"
+depends_on = ["F.182"]
+because = { "F.182" = "the freeze author gate reads RELEASER_LOGIN, which no task could set, so F.182 cannot pass its own CI without it" }
+done_when = [
+  { kind = "task", name = "repo:variable" },
+  { kind = "path", path = "contracts/repo-variables.toml" },
+  { kind = "path", path = "contracts/mutations/f185.toml" },
+  { kind = "proof", test = "tests/test_repo_variable.py::test_a_declared_variable_is_set_through_gh" },
+  { kind = "proof", test = "tests/test_repo_variable.py::test_an_undeclared_variable_is_refused_by_name" },
+  { kind = "proof", test = "tests/test_repo_variable.py::test_a_reserved_or_empty_variable_is_refused" },
+]
+[[steps]]
+id = "F.186"
+title = "The writer lock's holder is read as data, never guessed: run:holder reads a worktree's writer lock and reports the holding task, its pid, its start time and whether the pid is alive by a kill(pid, 0) probe, and runs.run_holder refuses to call a lock stale unless the pid is definitely gone, so ERR_RUN_DUPLICATE_EXECUTION is answered by a recorded read instead of retries (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/run-holder"
+depends_on = ["F.185"]
+because = { "F.185" = "planned after F.185's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "run:holder" },
+  { kind = "path", path = "contracts/mutations/f186.toml" },
+  { kind = "proof", test = "tests/test_run_holder.py::test_a_held_lock_names_its_task_pid_and_start" },
+  { kind = "proof", test = "tests/test_run_holder.py::test_a_lock_whose_pid_is_gone_reads_as_stale" },
+  { kind = "proof", test = "tests/test_run_holder.py::test_no_lock_reads_as_free" },
+]
+[[steps]]
+id = "F.187"
+title = "Every workflow that opens or updates a pull request does it with a GitHub App installation token, never GITHUB_TOKEN, because GitHub starts no pull_request workflow for a pull request GITHUB_TOKEN opened and evaluates only checks from pull_request-family events, so a bot pull request such as the readme refresh sits UNSTABLE forever: workflows:tokens reads every workflow under .github/workflows and runs.workflow_tokens refuses a step that opens, pushes to or updates a pull request with GITHUB_TOKEN, and the readme refresh mints its token with actions/create-github-app-token (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/bot-pr-token"
+depends_on = ["F.185"]
+because = { "F.185" = "planned after F.185's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "workflows:tokens" },
+  { kind = "path", path = "contracts/mutations/f187.toml" },
+  { kind = "proof", test = "tests/test_workflow_tokens.py::test_a_pull_request_opened_with_github_token_is_refused" },
+  { kind = "proof", test = "tests/test_workflow_tokens.py::test_a_pull_request_opened_with_an_app_token_passes" },
+  { kind = "proof", test = "tests/test_workflow_tokens.py::test_the_readme_refresh_mints_an_app_token" },
+]
+[[steps]]
+id = "F.188"
+title = "commit commits a deletion source:apply staged: a named path absent from disk is accepted when the index or HEAD tracks it, and is staged with git rm --cached because a staged deletion is already out of the index and git add refuses it as an unmatched pathspec; a missing path neither the index nor HEAD tracks is still refused as path_not_found (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.150"]
+because = { "F.150" = "F.150 made commit commit its index as it stands; F.188 lets that index hold a staged deletion" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f188.toml" },
+  { kind = "proof", test = "tests/test_commit.py::test_a_named_staged_deletion_is_committed" },
+  { kind = "proof", test = "tests/test_commit.py::test_a_named_path_git_does_not_track_is_still_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

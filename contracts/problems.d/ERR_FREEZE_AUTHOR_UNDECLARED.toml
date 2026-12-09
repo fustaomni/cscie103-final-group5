@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_FREEZE_AUTHOR_UNDECLARED.toml
+code = "ERR_FREEZE_AUTHOR_UNDECLARED"
+title = "While the freeze holds, only the releaser or the README bot authors a change"
+severity = "error"

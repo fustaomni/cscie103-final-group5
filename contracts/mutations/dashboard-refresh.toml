@@ -25,13 +25,13 @@ killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task
 [[mutants]]
 id = "dashboard-id-hardcoded"
 file = "resources/daily_job.yml"
-before = "            dashboard_id: ${var.dashboard_id}"
+before = "            dashboard_id: ${resources.dashboards.prosumers_dashboard.id}"
 after = "            dashboard_id: 0123456789abcdef"
 killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task"]
 
 [[mutants]]
 id = "refresh-is-compute-again"
 file = "resources/daily_job.yml"
-before = "          dashboard_task:\n            dashboard_id: ${var.dashboard_id}"
+before = "          dashboard_task:\n            dashboard_id: ${resources.dashboards.prosumers_dashboard.id}"
 after = "          environment_key: pipeline"
 killers = ["tests/test_daily_job.py::test_the_dashboard_refresh_is_the_last_task"]

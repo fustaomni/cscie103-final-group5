@@ -36,6 +36,6 @@ killers = [
 [[mutants]]
 id = "queue-branch-unnamed"
 file = "scripts/prs_status.py"
-before = '        f"branch={INTEGRATION_BRANCH}",'
+before = '        f"branch={branch}",'
 after = '        "branch=",'
 killers = ["tests/test_prs_status.py::test_the_queue_read_names_the_integration_branch"]

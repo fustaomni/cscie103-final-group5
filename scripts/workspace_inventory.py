@@ -30,7 +30,12 @@ COMMAND = "workspace:inventory"
 SUBJECT = "workspace_inventory"
 POLICY = ROOT / "policies" / "runs" / "workspace_inventory"
 ENTRYPOINT = "data.runs.workspace_inventory.deny"
-USAGE = "usage: mise run run workspace:inventory"
+USAGE = "usage: mise run run workspace:inventory [--ids]"
+# F.181: the deploy's inputs read by id -- the SQL warehouse, the principal jobs run as and the
+# Slack destination -- keeping only the fields that name them, so nothing else is printed.
+IDS_FLAG = "--ids"
+ID_KINDS = ("warehouses", "service_principals", "notification_destinations")
+ID_FIELDS = ("id", "name", "applicationId", "displayName", "display_name", "destination_type")
 # THE API'S OWN HOME PATHS: workspace list names objects as /Users/<email>/...
 HOMES = "/Users"
 SHARED = "/Shared"
@@ -74,6 +79,8 @@ KINDS: tuple[Kind, ...] = (
     Kind(name="users", argv=("users", "list")),
     Kind(name="groups", argv=("groups", "list")),
     Kind(name="service_principals", argv=("service-principals", "list")),
+    # F.181: prod's Slack alerts reach a destination looked up by name; list it read-only.
+    Kind(name="notification_destinations", argv=("notification-destinations", "list")),
 )
 
 
@@ -164,10 +171,24 @@ def _kinds(run: Runner) -> dict[str, JsonValue]:
     return counts
 
 
+def _ids(run: Runner) -> dict[str, JsonValue]:
+    """Each deploy-input kind's items, cut to the naming fields (F.181)."""
+    listed: dict[str, JsonValue] = {}
+    for kind in KINDS:
+        if kind.name in ID_KINDS:
+            rows: list[JsonValue] = [
+                {key: item[key] for key in ID_FIELDS if key in item}
+                for item in _listing(run, kind.argv)
+            ]
+            listed[kind.name] = rows
+    return listed
+
+
 def main(argv: Sequence[str] | None = None, *, run: Runner | None = None) -> int:
     """workspace:inventory -- judge every command first, then list each kind and every bundle."""
     args = list(sys.argv[1:] if argv is None else argv)
-    if args:
+    by_id = args == [IDS_FLAG]
+    if args and not by_id:
         rejected = schema_verdict(SUBJECT, InventoryRequest, USAGE)
         return enforce(announce(COMMAND, decide(rejected), "usage_invalid", reasons(rejected), {}))
     request = proposal()
@@ -177,6 +198,15 @@ def main(argv: Sequence[str] | None = None, *, run: Runner | None = None) -> int
     if decision.action != "proceed":
         return enforce(announce(COMMAND, decision, "verb_refused", reasons(found), observation))
     reader = run or _cli
+    if by_id:
+        try:
+            ids = _ids(reader)
+        except (OSError, ValueError, ToolFailedError) as unreadable:
+            reason = f"the workspace could not be read: {unreadable}"
+            stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
+            return enforce(announce(COMMAND, stopped, "evidence_unreadable", reason, observation))
+        message = f"{len(ids)} deploy-input kind(s) listed by name and id, read-only"
+        return enforce(announce(COMMAND, decision, "ids_listed", message, ids))
     try:
         kinds, bundles = _kinds(reader), _bundles(reader)
     except (OSError, ValueError, ToolFailedError) as unreadable:
