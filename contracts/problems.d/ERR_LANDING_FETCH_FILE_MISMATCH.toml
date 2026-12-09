@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_FILE_MISMATCH.toml
+code = "ERR_LANDING_FETCH_FILE_MISMATCH"
+title = "Every declared file matches its size and SHA-256"
+severity = "error"

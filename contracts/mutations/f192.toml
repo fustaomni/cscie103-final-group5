@@ -1,0 +1,38 @@
+# contracts/mutations/f192.toml
+# The declared source files land in raw/landing/<source>/ only once each matches the manifest
+# (F.192): each mutant removes one decision landing:fetch makes, and the named proof notices.
+
+[[mutants]]
+id = "token-not-required"
+file = "policies/runs/landing_fetch/landing_fetch.rego"
+before = "\t_request.credentials == false"
+after = "\tfalse"
+killers = ["tests/test_landing_fetch.py::test_a_missing_token_refuses_before_any_download"]
+
+[[mutants]]
+id = "missing-file-lands"
+file = "policies/runs/landing_fetch/landing_fetch.rego"
+before = "\tfile.sha256 == null"
+after = "\tfalse"
+killers = ["tests/test_landing_fetch.py::test_a_declared_file_missing_lands_nothing"]
+
+[[mutants]]
+id = "digest-not-compared"
+file = "policies/runs/landing_fetch/landing_fetch.rego"
+before = "_differs(file) if file.sha256 != file.declared_sha256"
+after = "_differs(file) if false"
+killers = ["tests/test_landing_fetch.py::test_a_file_whose_bytes_differ_lands_nothing"]
+
+[[mutants]]
+id = "landed-file-copied-again"
+file = "scripts/landing_fetch.py"
+before = "        kept = volume.size(destination) == one.declared_size"
+after = "        kept = False"
+killers = ["tests/test_landing_fetch.py::test_a_file_already_landed_is_not_copied_again"]
+
+[[mutants]]
+id = "source-folder-dropped"
+file = "scripts/landing_fetch.py"
+before = "        folder = f\"{landing}/{Path(one.name).stem}\""
+after = "        folder = landing"
+killers = ["tests/test_landing_fetch.py::test_declared_files_land_in_each_sources_folder"]

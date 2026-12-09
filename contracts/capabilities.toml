@@ -520,6 +520,18 @@ implementation = "scripts/job_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "run:output"
+version = "1.0.0"
+implementation = "scripts/run_output.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "landing:fetch"
+version = "1.0.0"
+implementation = "scripts/landing_fetch.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "deploy:rollback"
 version = "1.0.0"
 implementation = "scripts/deploy_rollback.py"
