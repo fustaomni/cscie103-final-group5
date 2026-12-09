@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_DISPATCH_UNOBSERVED.toml
+code = "ERR_JOB_DISPATCH_UNOBSERVED"
+title = "Every state a run depends on was read"
+severity = "error"

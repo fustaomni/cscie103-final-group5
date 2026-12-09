@@ -26,8 +26,8 @@ killers = ["tests/test_deploy_workflow.py::test_the_deploy_holds_only_contents_r
 [[mutants]]
 id = "deploy-ungoverned"
 file = ".github/workflows/deploy.yml"
-before = "        run: mise run run bundle:deploy prod"
-after = "        run: databricks bundle deploy -t prod"
+before = "          mise run run bundle:deploy prod"
+after = "          databricks bundle deploy -t prod"
 killers = ["tests/test_deploy_workflow.py::test_the_deploy_validates_strictly_before_it_deploys_prod"]
 
 [[mutants]]

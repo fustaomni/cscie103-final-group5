@@ -514,6 +514,12 @@ implementation = "scripts/deploy_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "job:dispatch"
+version = "1.0.0"
+implementation = "scripts/job_dispatch.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "deploy:rollback"
 version = "1.0.0"
 implementation = "scripts/deploy_rollback.py"
@@ -1264,9 +1270,21 @@ implementation = "scripts/repo_report.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "workflows:tokens"
+version = "1.0.0"
+implementation = "scripts/workflow_tokens.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "repo:variable"
 version = "1.0.0"
 implementation = "scripts/repo_variable.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run:holder"
+version = "1.0.0"
+implementation = "scripts/run_holder.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
