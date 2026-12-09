@@ -31,7 +31,7 @@ killers = ["tests/test_deploy_preflight.py::test_the_prod_deploy_runs_the_prefli
 id = "f181-unset-unjudged"
 file = "policies/runs/deploy_preflight/deploy_preflight.rego"
 before = "\tsome name in _request.unset"
-after = "\tsome name in []"
+after = "\tsome name in _request.unset\n\tname == \"never-a-variable-name\""
 killers = ["tests/test_deploy_preflight.py::test_an_unset_required_variable_is_refused_by_name"]
 
 [[mutants]]
