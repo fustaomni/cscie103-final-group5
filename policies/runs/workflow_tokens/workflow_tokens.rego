@@ -4,6 +4,8 @@ package runs.workflow_tokens
 
 import rego.v1
 
+_template := "%s job %s step %d opens or updates a pull request with GITHUB_TOKEN"
+
 # METADATA
 # title: pull request written with GITHUB_TOKEN
 # description: GitHub starts no pull_request workflow for it, so its checks never count.
@@ -12,7 +14,6 @@ import rego.v1
 deny contains denial if {
 	some step in input.workflow_tokens.pr_steps
 	step.uses_github_token == true
-	template := "%s job %s step %d opens or updates a pull request with GITHUB_TOKEN"
-	said := sprintf(template, [step.workflow, step.job, step.step])
+	said := sprintf(_template, [step.workflow, step.job, step.step])
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
