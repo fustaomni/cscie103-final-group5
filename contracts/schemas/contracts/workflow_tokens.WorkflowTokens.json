@@ -1,0 +1,71 @@
+{
+  "ids": [
+    "workflow-tokens/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "PrStep": {
+        "additionalProperties": false,
+        "description": "One step that opens or updates a pull request, and the token it does it with.",
+        "properties": {
+          "job": {
+            "title": "Job",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "uses_github_token": {
+            "title": "Uses Github Token",
+            "type": "boolean"
+          },
+          "workflow": {
+            "title": "Workflow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow",
+          "job",
+          "step",
+          "name",
+          "token",
+          "uses_github_token"
+        ],
+        "title": "PrStep",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "workflow-tokens/v1: every pull-request-writing step under .github/workflows.",
+    "properties": {
+      "contract": {
+        "const": "workflow-tokens/v1",
+        "default": "workflow-tokens/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "pr_steps": {
+        "items": {
+          "$ref": "#/$defs/PrStep"
+        },
+        "title": "Pr Steps",
+        "type": "array"
+      }
+    },
+    "required": [
+      "pr_steps"
+    ],
+    "title": "WorkflowTokens",
+    "type": "object"
+  }
+}
