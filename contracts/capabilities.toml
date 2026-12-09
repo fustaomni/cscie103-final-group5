@@ -1270,6 +1270,12 @@ implementation = "scripts/repo_variable.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "run:holder"
+version = "1.0.0"
+implementation = "scripts/run_holder.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "report-grain:gate"
 version = "1.0.0"
 implementation = "scripts/report_grain.py"

@@ -47,6 +47,7 @@ read_only = [
   "workspace:inventory",
   "secrets:check",
   "repo:state",
+  "run:holder",
   "runs:verify",
   "secrets:report",
   "source:outline",
