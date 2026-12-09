@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_OWNER_UNDECLARED.toml
+code = "ERR_DEPLOY_PREFLIGHT_OWNER_UNDECLARED"
+title = "The account owner is declared"
+severity = "error"

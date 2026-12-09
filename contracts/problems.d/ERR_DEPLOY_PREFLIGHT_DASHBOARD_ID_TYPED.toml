@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_DASHBOARD_ID_TYPED.toml
+code = "ERR_DEPLOY_PREFLIGHT_DASHBOARD_ID_TYPED"
+title = "No dashboard id is typed as a variable"
+severity = "error"

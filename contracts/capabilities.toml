@@ -530,6 +530,11 @@ task = "landing:fetch"
 version = "1.0.0"
 implementation = "scripts/landing_fetch.py"
 emits = "command-outcome/v1"
+[[capabilities]]
+task = "deploy:preflight"
+version = "1.0.0"
+implementation = "scripts/deploy_preflight.py"
+emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "deploy:rollback"
