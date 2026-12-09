@@ -11,7 +11,7 @@ required_complete := ["materialized", "checksum_match", "ingested", "one_disposi
 # METADATA
 # title: admit_files lists landing/<source> once, at its start
 # custom:
-#   code: ERR_ADMISSION_COMPLETENESS_LISTING
+#   code: ERR_ADMISSION_COMPLETENESS_LANDING
 deny contains denial if {
 	m := input.admission_completeness
 	m.listing != "ONCE_AT_START"

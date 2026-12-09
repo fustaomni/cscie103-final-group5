@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_STORAGE_LAYOUT_LANDING.toml
+code = "ERR_STORAGE_LAYOUT_LANDING"
+title = "The arrival trigger watches landing"
+severity = "error"

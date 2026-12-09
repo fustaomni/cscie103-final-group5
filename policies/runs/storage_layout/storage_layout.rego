@@ -22,7 +22,7 @@ deny contains denial if {
 # METADATA
 # title: The arrival trigger watches landing
 # custom:
-#   code: ERR_STORAGE_LAYOUT_WATCHED
+#   code: ERR_STORAGE_LAYOUT_LANDING
 deny contains denial if {
 	r := input.storage_layout
 	r.watched != "landing"
