@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_LANDING_UNRESOLVED.toml
+code = "ERR_LANDING_FETCH_LANDING_UNRESOLVED"
+title = "The target's landing folder was resolved"
+severity = "error"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_SOURCE_UNSUPPORTED.toml
+code = "ERR_LANDING_FETCH_SOURCE_UNSUPPORTED"
+title = "The manifest names a Kaggle competition as its source"
+severity = "error"
