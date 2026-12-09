@@ -1010,6 +1010,12 @@ description = "Read every open pull request: its checks, merge state and merge-q
 # runs.prs_status: an answer gh could not give, or that does not parse, is refused, never empty.
 run = "uv run --no-sync python scripts/prs_status.py"
 
+[tasks."code-scanning:alerts"]
+description = "Read the open code scanning alerts on a pull request: <pull request number>"
+# F.196: the CodeQL results check is not a workflow run, so pr:logs cannot read it; this reads
+# the alerts on refs/pull/<n>/merge, and runs.code_scanning names each blocking one.
+run = "uv run --no-sync python scripts/code_scanning_alerts.py"
+
 [tasks."bundle:deploy"]
 description = "Validate the bundle strictly, then deploy it to a target (dev unless named)"
 # VALIDATE --strict BEFORE EVERY DEPLOY. 2026 practice makes validate the reflex

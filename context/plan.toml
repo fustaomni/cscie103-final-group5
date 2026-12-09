@@ -5002,6 +5002,20 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f195.toml" },
   { kind = "proof", test = "tests/test_task_effects_plan_status.py::test_plan_status_is_declared_read_only" },
 ]
+[[steps]]
+id = "F.196"
+title = "code-scanning:alerts <pr> reads the open code scanning alerts on a pull request's merge ref through gh api, and runs.code_scanning names each open alert of error severity or of high or critical security severity by its tool, rule, file and line, so a promotion CodeQL blocks is diagnosed from a terminal, never by hand (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.195"]
+because = { "F.195" = "planned after F.195's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "code-scanning:alerts" },
+  { kind = "path", path = "contracts/mutations/f196.toml" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_an_open_error_alert_is_named" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_high_security_alert_is_named" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_an_unreadable_answer_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
