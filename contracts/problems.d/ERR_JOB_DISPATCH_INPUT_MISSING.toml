@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_DISPATCH_INPUT_MISSING.toml
+code = "ERR_JOB_DISPATCH_INPUT_MISSING"
+title = "The job request is supplied, never assumed"
+severity = "error"

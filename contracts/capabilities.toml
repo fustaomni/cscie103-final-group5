@@ -514,6 +514,12 @@ implementation = "scripts/deploy_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "job:dispatch"
+version = "1.0.0"
+implementation = "scripts/job_dispatch.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "deploy:rollback"
 version = "1.0.0"
 implementation = "scripts/deploy_rollback.py"
