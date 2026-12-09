@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import os
 import re
-import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -28,6 +27,8 @@ from pydantic import Field, JsonValue, RootModel
 from bundle import observe, plan_command
 from command_outcome import announce
 from contract_base import Contract, Reading
+from databricks_cli import cli
+from library_errors import ToolFailedError, ToolOutputUnreadableError
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +37,6 @@ SUBJECT = "deploy_preflight"
 POLICY = ROOT / "policies" / "runs" / "deploy_preflight"
 ENTRYPOINT = "data.runs.deploy_preflight.deny"
 USAGE = "usage: mise run run deploy:preflight <target>   e.g. prod"
-CLI = "databricks"
 WORKFLOW = Path(".github") / "workflows" / "deploy.yml"
 SUPPLIED = re.compile(r"^\s+BUNDLE_VAR_(\w+):", re.MULTILINE)
 OWNER = "BUNDLE_VAR_owner_email"
@@ -49,6 +49,7 @@ NAMED: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("dashboards", "display_name", ("lakeview", "list"), ("display_name",)),
 )
 UNTOUCHED = frozenset({"skip", "delete"})
+UNREADABLE = (OSError, ValueError, yaml.YAMLError, ToolFailedError, ToolOutputUnreadableError)
 
 Reader = Callable[[tuple[str, ...]], str]
 
@@ -86,6 +87,10 @@ class _Listing(RootModel[tuple[dict[str, JsonValue], ...]]):
     """A CLI list command's JSON answer: one object per item."""
 
 
+class _Json(RootModel[JsonValue]):
+    """Any databricks command's JSON answer, typed at the boundary before a model reads it."""
+
+
 class PreflightRequest(Contract):
     """What deploy:preflight observed before a deploy: facts only, judged by policy (F.181)."""
 
@@ -103,13 +108,12 @@ class PreflightRequest(Contract):
 
 
 def _read(argv: tuple[str, ...]) -> str:
-    """One read-only databricks command whose output is data; an exit other than 0 raises."""
-    command = (CLI, *argv)
-    return subprocess.run(command, check=True, capture_output=True, text=True).stdout
+    """One read-only databricks command, its JSON answer read through databricks_cli."""
+    return cli(_Json, *argv).model_dump_json()
 
 
 def _config(path: Path) -> _Config:
-    return _Config.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")) or {})
+    return _Config.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
 def declared(root: Path, target: str) -> dict[str, tuple[str, ...]]:
@@ -233,7 +237,7 @@ def main(
         request = static(root, args[0], env)
         if request.target_declared and not request.unset:
             request = live(root, request, env.get(OWNER, ""), read)
-    except (OSError, ValueError, yaml.YAMLError, subprocess.SubprocessError) as unread:
+    except UNREADABLE as unread:
         reason = f"the deploy could not be read: {unread}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, "evidence_unreadable", reason, {}))

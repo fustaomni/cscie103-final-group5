@@ -8,6 +8,7 @@ replace the workspace with a script of its answers, so nothing here reaches Data
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -64,7 +65,7 @@ class Workspace:
 
     def __init__(
         self,
-        plan: dict[str, object],
+        plan: Mapping[str, object],
         *,
         groups: tuple[str, ...] = ("admins",),
         jobs: tuple[str, ...] = (),
