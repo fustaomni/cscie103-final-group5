@@ -45,6 +45,22 @@ from run_task import main as run
 Edit = Callable[[dict[str, object]], None]
 
 
+def _proceed() -> spine.Decision:
+    """The toolchain and identity verdicts, injected: these proofs judge signing, not the copy.
+
+    mutation:check runs each killer in a copy of the tree with a scrubbed environment, where
+    neither the toolchain nor the repository identity can be observed (as in the hub's D.729).
+    """
+    return spine.Decision.model_validate(
+        {
+            "contract": "decision/v1",
+            "action": "proceed",
+            "reason_code": "ALL_RULES_PASS",
+            "verdict_digest": "0" * 64,
+        }
+    )
+
+
 def _outcome() -> CommandOutcome:
     return CommandOutcome.model_validate(
         {
@@ -262,7 +278,15 @@ def test_the_gateway_signs_its_records(tmp_path: Path) -> None:
     signer = CryptoSigner.generate_ed25519()
     ledger = tmp_path / "ledger.jsonl"
     launcher = (sys.executable, str(script))
-    code = run(["ok"], ledger=ledger, launcher=launcher, declared=frozenset({"ok"}), signer=signer)
+    code = run(
+        ["ok"],
+        ledger=ledger,
+        launcher=launcher,
+        declared=frozenset({"ok"}),
+        signer=signer,
+        identity=_proceed,
+        toolchain=_proceed,
+    )
     assert code == 0
     report = verify(ledger, (signer.public_key,))
     assert (report.records, report.signed) == (1, 1), report
@@ -280,7 +304,13 @@ def test_a_run_whose_record_cannot_be_written_never_starts(tmp_path: Path) -> No
     code: int | None
     try:
         code = run(
-            ["ok"], ledger=ledger, launcher=launcher, declared=frozenset({"ok"}), signer=None
+            ["ok"],
+            ledger=ledger,
+            launcher=launcher,
+            declared=frozenset({"ok"}),
+            signer=None,
+            identity=_proceed,
+            toolchain=_proceed,
         )
     except PreconditionError:
         code = None

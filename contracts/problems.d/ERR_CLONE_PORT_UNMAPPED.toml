@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_PORT_UNMAPPED.toml
+code = "ERR_CLONE_PORT_UNMAPPED"
+title = "Every base has a rewritten counterpart"
+severity = "error"

@@ -1,0 +1,91 @@
+{
+  "ids": [
+    "host-attribution/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Shown": {
+        "additionalProperties": false,
+        "description": "One thing the host shows, named for a reader, with the trailer keys it carries.",
+        "properties": {
+          "trailers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Trailers",
+            "type": "array"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "where",
+          "trailers"
+        ],
+        "title": "Shown",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "host-attribution/v1: what the host shows beside what the repository declares.",
+    "properties": {
+      "contract": {
+        "const": "host-attribution/v1",
+        "default": "host-attribution/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "contributors": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Contributors",
+        "type": "array"
+      },
+      "declared_keys": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Declared Keys",
+        "type": "array"
+      },
+      "declared_people": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Declared People",
+        "type": "array"
+      },
+      "kept": {
+        "items": {
+          "$ref": "#/$defs/Shown"
+        },
+        "title": "Kept",
+        "type": "array"
+      },
+      "repository": {
+        "title": "Repository",
+        "type": "string"
+      },
+      "texts": {
+        "items": {
+          "$ref": "#/$defs/Shown"
+        },
+        "title": "Texts",
+        "type": "array"
+      }
+    },
+    "required": [
+      "repository",
+      "declared_keys",
+      "declared_people",
+      "contributors",
+      "kept",
+      "texts"
+    ],
+    "title": "HostAttribution",
+    "type": "object"
+  }
+}

@@ -76,7 +76,7 @@ def _lines(root: Path, *args: str) -> list[str]:
 
 
 def _show(root: Path, ref: str, path: str) -> str | None:
-    shown = git("show", f"{ref}:{path}", cwd=root)
+    shown = git("show", "--end-of-options", f"{ref}:{path}", cwd=root)
     return shown.stdout if shown.returncode == 0 else None
 
 
@@ -97,7 +97,7 @@ def gather(
     root: Path, ref: str, *, merged_prs: Callable[[], frozenset[int]] | None = None
 ) -> PlanFacts:
     """Observe the evidence ON THE REF, and pair it with the plan's own steps."""
-    paths = _lines(root, "ls-tree", "-r", "--name-only", ref)
+    paths = _lines(root, "ls-tree", "-r", "--name-only", "--end-of-options", ref)
     mise = _show(root, ref, "mise.toml")
     tasks = tuple(_MiseTasks.model_validate(tomllib.loads(mise)).tasks) if mise else ()
     proofs: set[str] = set()
@@ -119,7 +119,7 @@ def gather(
         name.removeprefix("origin/")
         for tip, name in (line.split(" ", 1) for line in listing)
         if name not in BASE_REFS
-        and int(_lines(root, "rev-list", "--count", f"{ref}..{tip}")[0]) > 0
+        and int(_lines(root, "rev-list", "--count", "--end-of-options", f"{ref}..{tip}")[0]) > 0
     )
     blind: tuple[Kind, ...] = () if merged_prs is not None else ("pr",)
     facts = Facts(
@@ -153,7 +153,7 @@ def _status_at(root: Path, ref: str) -> PlanStatus:
 
 def _merge_base(root: Path, base: str, head: str) -> str:
     """Where the head forked from the base: what its own changes are measured against."""
-    found = git("merge-base", base, head, cwd=root)
+    found = git("merge-base", "--end-of-options", base, head, cwd=root)
     if found.returncode != 0:
         raise ToolFailedError(
             f"git merge-base {base} {head} failed: {found.stderr.strip()}",
@@ -225,4 +225,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

@@ -1,0 +1,30 @@
+# contracts/mutations/d682.toml
+# D.682: the gateway gives a task a terminal when it has one, and keeps pipes otherwise.
+
+[[mutants]]
+id = "terminal-ignored"
+file = "scripts/gateway_runner.py"
+before = '    if sys.stdout.isatty() and sys.stderr.isatty():'
+after = '    if False:'
+killers = ["tests/test_gateway_terminal.py::test_a_task_runs_on_a_terminal_when_the_gateway_has_one"]
+
+[[mutants]]
+id = "terminal-assumed"
+file = "scripts/gateway_runner.py"
+before = '    if sys.stdout.isatty() and sys.stderr.isatty():'
+after = '    if True:'
+killers = ["tests/test_gateway_terminal.py::test_a_redirected_gateway_keeps_pipes"]
+
+[[mutants]]
+id = "raw-dropped"
+file = "scripts/gateway_runner.py"
+before = '    return [*head, RAW] if head and head[-1] == "run" else head'
+after = '    return head'
+killers = ["tests/test_gateway_terminal.py::test_the_terminal_launch_asks_mise_for_raw_streams"]
+
+[[mutants]]
+id = "bytes-normalised"
+file = "scripts/gateway_runner.py"
+before = '                hashed.update(chunk)'
+after = '                hashed.update(chunk.replace(b"\r\n", b"\n"))'
+killers = ["tests/test_gateway_terminal.py::test_the_record_keeps_what_the_terminal_showed"]

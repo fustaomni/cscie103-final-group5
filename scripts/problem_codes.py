@@ -33,6 +33,8 @@ from spine import Decision, decide, declared_problems, enforce, evaluate, reason
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = "contracts/problems.toml"
+# ONE FILE PER NEW CODE (D.605): the registry above is frozen; every code registered after it
+# is its own fragment here, so concurrent branches that register codes never edit one file.
 FRAGMENTS = "contracts/problems.d"
 COMMAND = "audit:problems"
 SUBJECT = "problems"
@@ -94,7 +96,7 @@ class ProblemInventory(Contract):
 
 
 def load(root: Path = ROOT) -> Registry:
-    """The frozen registry, then every fragment beside it, one code per fragment (F.112)."""
+    """The frozen registry, then every fragment beside it, one code per fragment (D.605)."""
     path = root / REGISTRY
     frozen = from_document(Registry, tomllib.loads(path.read_text(encoding="utf-8")))
     fragments = tuple(
@@ -124,7 +126,7 @@ def _base(root: Path) -> tuple[Problem, ...] | None:
 
 
 def _fragments_at(root: Path, commit: str) -> tuple[Problem, ...]:
-    """The fragments a commit holds, read from its tree, so none is removed unseen (F.112)."""
+    """The fragments a commit holds, read from its tree, so none is removed unseen (D.605)."""
     tree = f"{commit}:{FRAGMENTS}"
     listed = git("ls-tree", "--name-only", "--end-of-options", tree, cwd=root)
     if listed.returncode != 0:
@@ -198,7 +200,7 @@ def _fragment(code: str, title: str) -> str:
 def register(root: Path = ROOT) -> tuple[str, ...]:
     """Write every declared, unregistered code as its own fragment; never rewrite a file.
 
-    ONE FILE PER CODE (F.112): concurrent branches that register codes add different files, so
+    ONE FILE PER CODE (D.605): concurrent branches that register codes add different files, so
     they never edit the same one; the frozen registry is read, never written again.
     """
     declared = declared_problems(root / "policies") or {}
@@ -229,4 +231,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

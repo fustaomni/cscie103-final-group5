@@ -43,6 +43,7 @@ def test_setup_runs_without_the_callers_virtual_env(
     monkeypatch.setattr(worktree, "claim", lambda path, branch: True)
     monkeypatch.setattr(worktree, "sibling_path", lambda slug: tmp_path / slug)
     # THE REQUEST IS JUDGED FIRST (D.135); test_worktree_request.py proves its own refusals.
+
     proceed = Decision(action="proceed", reason_code="ALL_RULES_PASS", verdict_digest="0" * 64)
     monkeypatch.setattr(worktree_request, "verdict", lambda _request: (proceed, ""))
     # THE TRUSTS ARE D.427's OWN PROOFS, faked at the names cmd_add looks up; this proof is the

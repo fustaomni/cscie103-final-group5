@@ -54,7 +54,7 @@ def _ancestry(root: Path, local: str, remote: str) -> Ancestry:
         return "new"
     if set(local) == {"0"}:
         return "delete"
-    found = git("merge-base", "--is-ancestor", remote, local, cwd=root)
+    found = git("merge-base", "--is-ancestor", "--end-of-options", remote, local, cwd=root)
     return ANSWERS.get(found.returncode, "unknown")
 
 
@@ -97,4 +97,6 @@ def main(stream: TextIO | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

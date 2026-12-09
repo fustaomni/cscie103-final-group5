@@ -1,0 +1,31 @@
+# contracts/mutations/f165.toml
+# F.165: secrets:check refuses a secret deploy.yml references that neither the repository nor
+# the production environment holds, and never reads a failed gh as an empty listing.
+
+[[mutants]]
+id = "exit-code-ignored"
+file = "scripts/secrets_check.py"
+before = "    if code != 0:\n        return None\n"
+after = "    if code < 0:\n        return None\n"
+killers = ["tests/test_secrets_check.py::test_a_gh_that_failed_is_refused_not_passed"]
+
+[[mutants]]
+id = "github-token-not-given"
+file = "policies/runs/secrets_check/secrets_check.rego"
+before = 'given := {"GITHUB_TOKEN"}'
+after = 'given := {"GITHUB_TOKEN_UNLISTED"}'
+killers = ["tests/test_secrets_check.py::test_every_referenced_secret_set_passes"]
+
+[[mutants]]
+id = "environment-level-unread"
+file = "policies/runs/secrets_check/secrets_check.rego"
+before = "\tnot name in input.secrets_check.environment\n"
+after = "\tnot name in input.secrets_check.repository\n"
+killers = ["tests/test_secrets_check.py::test_every_referenced_secret_set_passes"]
+
+[[mutants]]
+id = "unset-name-allowed"
+file = "policies/runs/secrets_check/secrets_check.rego"
+before = "\tnot name in input.secrets_check.repository\n\tnot name"
+after = "\tname in input.secrets_check.repository\n\tnot name"
+killers = ["tests/test_secrets_check.py::test_an_unset_referenced_secret_is_refused_by_name"]

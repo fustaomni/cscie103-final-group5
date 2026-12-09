@@ -227,7 +227,14 @@ def main(
             message = f"gh repo create exited {created}"
             stopped = halted(SUBJECT, ENTRYPOINT, POLICY, message)
             return enforce(announce(COMMAND, stopped, "create_failed", message, observed))
-    added = git("remote", "add", "origin", remote_url(made.repository), cwd=destination)
+    added = git(
+        "remote",
+        "add",
+        "--end-of-options",
+        "origin",
+        remote_url(made.repository),
+        cwd=destination,
+    )
     if added.returncode != 0:
         reason = _reason(added.stderr)
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
@@ -253,4 +260,6 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

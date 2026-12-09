@@ -1,0 +1,16 @@
+# contracts/mutations/d128.toml
+# D.128: no gate needing Databricks starts without a confirmed credential; offline never asks.
+
+[[mutants]]
+id = "credential-never-checked"
+file = "scripts/check_all.py"
+before = "    if needing and not offline and not credential_confirmed():"
+after = "    if False:"
+killers = ["tests/test_check_credential.py::test_a_gate_needing_databricks_is_not_started_without_a_credential"]
+
+[[mutants]]
+id = "offline-asks-for-credential"
+file = "scripts/check_all.py"
+before = "    if needing and not offline and not credential_confirmed():"
+after = "    if needing and not credential_confirmed():"
+killers = ["tests/test_check_credential.py::test_an_offline_check_asks_for_no_credential"]

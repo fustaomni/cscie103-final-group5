@@ -53,7 +53,7 @@ class FakeGh:
     def __call__(self, args: list[str]) -> tuple[int, str]:
         self.calls.append(list(args))
         if args[:2] == ["pr", "view"]:
-            return 0, json.dumps({"number": 2, "headRefOid": HEAD})
+            return 0, json.dumps({"number": 2, "headRefOid": HEAD, "state": "OPEN"})
         if args[0] == "api" and args[-1].endswith("/actions/permissions"):
             if self.permissions is None:
                 return 1, ""

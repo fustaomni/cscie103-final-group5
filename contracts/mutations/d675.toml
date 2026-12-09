@@ -1,0 +1,23 @@
+# contracts/mutations/d675.toml
+# D.675: a branch whose every change the fresh clone holds by patch-id is held.
+
+[[mutants]]
+id = "patch-ids-ignored"
+file = "scripts/clone_port.py"
+before = '    if mine and mine <= _changes(fresh, held):'
+after = '    if False:'
+killers = ["tests/test_clone_port.py::test_a_rewritten_branch_whose_changes_the_fresh_clone_holds_is_skipped"]
+
+[[mutants]]
+id = "any-shared-change-held"
+file = "scripts/clone_port.py"
+before = '    if mine and mine <= _changes(fresh, held):'
+after = '    if mine & _changes(fresh, held):'
+killers = ["tests/test_clone_port.py::test_a_rewritten_branch_with_a_change_the_fresh_clone_lacks_is_diverged"]
+
+[[mutants]]
+id = "commit-ids-compared"
+file = "scripts/clone_port.py"
+before = '    return frozenset(line.split()[0] for line in summed.stdout.splitlines() if line.strip())'
+after = '    return frozenset(line.split()[1] for line in summed.stdout.splitlines() if line.strip())'
+killers = ["tests/test_clone_port.py::test_a_rewritten_branch_whose_changes_the_fresh_clone_holds_is_skipped"]

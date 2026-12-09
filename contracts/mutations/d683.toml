@@ -1,0 +1,30 @@
+# contracts/mutations/d683.toml
+# D.683: a branch past its reflog is based on its mapped merge-base, and a replacement is kept.
+
+[[mutants]]
+id = "merged-base-dropped"
+file = "scripts/clone_port.py"
+before = '        fork = _fork_point(checkout, tip) or _merged_base(checkout, tip, mapped)'
+after = '        fork = _fork_point(checkout, tip)'
+killers = ["tests/test_clone_port.py::test_a_branch_forked_below_every_reflog_tip_is_based_on_its_mapped_merge_base"]
+
+[[mutants]]
+id = "unmapped-base-accepted"
+file = "scripts/clone_port.py"
+before = '    if not base or not mapped((base,)):'
+after = '    if not base:'
+killers = ["tests/test_clone_port.py::test_a_merge_base_the_commit_map_lacks_is_still_refused"]
+
+[[mutants]]
+id = "own-commits-unchecked"
+file = "scripts/clone_port.py"
+before = '    return None if shas and mapped(shas) else base'
+after = '    return base'
+killers = ["tests/test_clone_port.py::test_a_branch_with_no_fork_point_is_refused"]
+
+[[mutants]]
+id = "replace-not-carried"
+file = "scripts/clone_port.py"
+before = '    if item.replaces_branch is not None:'
+after = '    if False:'
+killers = ["tests/test_clone_port.py::test_a_branch_without_a_worktree_is_carried_in_the_run_that_replaces_worktrees"]

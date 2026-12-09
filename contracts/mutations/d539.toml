@@ -1,0 +1,81 @@
+# contracts/mutations/d539.toml
+# No person is named in a plan or a contract (D.539): both halves of the pair must bite.
+# The roles/v1 observation and the runs.roles decision are each reverted, one mutant at a time,
+# and each mutant is killed by the one proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "contract-owner-unread"
+file = "scripts/check_roles.py"
+before = '            if role is not None:'
+after = '            if False:'
+killers = ["tests/test_roles.py::test_a_contract_owner_that_is_not_a_declared_role_is_refused"]
+
+[[mutants]]
+id = "title-clause-unread"
+file = "scripts/check_roles.py"
+before = '        for name, role in CLAUSE.findall(step.title):'
+after = '        for name, role in CLAUSE.findall(""):'
+killers = [
+  "tests/test_roles.py::test_a_plan_title_whose_owner_clause_is_not_a_declared_role_is_refused",
+]
+
+[[mutants]]
+id = "registry-widened"
+file = "scripts/check_roles.py"
+before = '    return tuple(sorted(role.id for role in registry.roles))'
+after = '    return tuple(sorted(role.id for role in registry.roles)) + ("phong", "alice")'
+killers = [
+  "tests/test_roles.py::test_a_contract_owner_that_is_not_a_declared_role_is_refused",
+  "tests/test_roles.py::test_a_plan_title_whose_owner_clause_is_not_a_declared_role_is_refused",
+]
+
+[[mutants]]
+id = "contract-rule-blind"
+file = "policies/runs/roles/roles.rego"
+before = 'some claim in input.roles.contract_claims'
+after = 'some claim in input.roles.title_claims'
+killers = ["tests/test_roles.py::test_a_contract_owner_that_is_not_a_declared_role_is_refused"]
+
+[[mutants]]
+id = "title-rule-blind"
+file = "policies/runs/roles/roles.rego"
+before = 'some claim in input.roles.title_claims'
+after = 'some claim in input.roles.contract_claims'
+killers = [
+  "tests/test_roles.py::test_a_plan_title_whose_owner_clause_is_not_a_declared_role_is_refused",
+]
+
+[[mutants]]
+id = "pass-code-renamed"
+file = "scripts/check_roles.py"
+before = '"roles_declared", message, data'
+after = '"roles_judged", message, data'
+killers = ["tests/test_roles.py::test_declared_roles_in_contracts_and_titles_pass"]
+
+[[mutants]]
+id = "hook-unwired"
+file = "lefthook.yml"
+before = 'run: mise run check:roles'
+after = 'run: mise run lint'
+killers = ["tests/test_roles.py::test_every_commit_runs_check_roles_without_a_glob"]
+
+[[mutants]]
+id = "gate-unlisted"
+file = "scripts/check_all.py"
+before = 'command=("mise", "run", "check:roles"),'
+after = 'command=("mise", "run", "check:policy"),'
+killers = ["tests/test_roles.py::test_every_push_and_ci_run_check_roles"]
+
+[[mutants]]
+id = "publication-unexpected"
+file = "contracts/publish-expectations.toml"
+before = '"roles",'
+after = '"repo hygiene",'
+killers = ["tests/test_publish_policy.py::test_the_expectations_are_the_hook_gates"]
+
+[[mutants]]
+id = "boundary-bypassed"
+file = "scripts/check_roles.py"
+before = 'raise SystemExit(boundary(__file__, main))'
+after = 'raise SystemExit(main())'
+killers = ["tests/test_failure_boundary.py::test_no_entrypoint_exits_with_prose"]

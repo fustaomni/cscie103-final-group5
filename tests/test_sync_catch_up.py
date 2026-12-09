@@ -71,3 +71,26 @@ def test_a_develop_that_diverged_is_refused_never_forced(tmp_path: Path) -> None
     with pytest.raises(SystemExit, match="ff-only"):
         sync.catch_up(clone)
     assert _git(clone, "rev-parse", "HEAD") == local
+
+
+def _linked(tmp_path: Path, clone: Path) -> Path:
+    """A linked worktree on a feature branch, while the clone itself holds develop (F.170)."""
+    linked = tmp_path / "linked"
+    _git(clone, "worktree", "add", "-q", "-b", "feature/probe", str(linked))
+    return linked
+
+
+def test_sync_from_a_linked_worktree_never_switches(tmp_path: Path) -> None:
+    _author, clone = _remote_and_clone(tmp_path)
+    linked = _linked(tmp_path, clone)
+    where = sync.prepare(linked)
+    assert where.resolve() == clone.resolve()
+    assert _git(linked, "rev-parse", "--abbrev-ref", "HEAD") == "feature/probe"
+
+
+def test_sync_from_a_linked_worktree_brings_develop_current(tmp_path: Path) -> None:
+    author, clone = _remote_and_clone(tmp_path)
+    linked = _linked(tmp_path, clone)
+    head = _advance(tmp_path, author)
+    sync.catch_up(sync.prepare(linked))
+    assert _git(clone, "rev-parse", "HEAD") == head

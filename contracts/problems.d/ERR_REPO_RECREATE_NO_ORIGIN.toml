@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPO_RECREATE_NO_ORIGIN.toml
+code = "ERR_REPO_RECREATE_NO_ORIGIN"
+title = "The checkout names a repository"
+severity = "error"

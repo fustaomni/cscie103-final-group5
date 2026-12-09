@@ -1,0 +1,7 @@
+# contracts/freeze.toml
+# The code freeze (F.182): while it holds, only the releaser or the README refresh's Actions bot
+# authors a change. No member is named here: CI reads the releaser's login from RELEASER_LOGIN.
+contract = "freeze/v1"
+holds = true
+releaser_role = "data-engineer-platform"
+bots = ["github-actions[bot]", "app/github-actions"]

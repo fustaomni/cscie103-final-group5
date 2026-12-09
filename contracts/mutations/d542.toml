@@ -1,0 +1,51 @@
+# contracts/mutations/d542.toml
+# D.542: every tool a task runs resolves from the flake, judged at the gateway before every task.
+
+[[mutants]]
+id = "outside-store-admitted"
+file = "policies/runs/toolchain/toolchain.rego"
+before = "\tnot startswith(tool.path, \"/nix/store/\")"
+after = "\tfalse"
+killers = ["tests/test_toolchain.py::test_a_tool_resolved_outside_the_nix_store_is_refused"]
+
+[[mutants]]
+id = "unprovided-tool-admitted"
+file = "policies/runs/toolchain/toolchain.rego"
+before = "\tnot pname(tool) in provided"
+after = "\tfalse"
+killers = ["tests/test_toolchain.py::test_a_tool_the_devshell_does_not_provide_is_refused"]
+
+[[mutants]]
+id = "undeclared-package-admitted"
+file = "policies/runs/toolchain/toolchain.rego"
+before = "\tnot name in declared_pnames"
+after = "\tfalse"
+killers = ["tests/test_toolchain.py::test_a_devshell_package_the_declaration_omits_is_refused"]
+
+[[mutants]]
+id = "old-version-admitted"
+file = "policies/runs/toolchain/toolchain.rego"
+before = "\tsemver.compare(semantic(seen.version), semantic(tool.minimum)) < 0"
+after = "\tfalse"
+killers = ["tests/test_toolchain.py::test_a_tool_below_its_declared_minimum_is_refused"]
+
+[[mutants]]
+id = "gateway-ignores-toolchain"
+file = "scripts/run_task.py"
+before = "    if toolchain_decision.action != \"proceed\":"
+after = "    if False:"
+killers = ["tests/test_toolchain.py::test_the_gateway_refuses_a_task_before_it_runs"]
+
+[[mutants]]
+id = "devshell-inputs-dropped"
+file = "scripts/snapshot_gate.py"
+before = "ALLOWED = DEVSHELL_INPUTS | frozenset("
+after = "ALLOWED = frozenset("
+killers = ["tests/test_gate_toolchain.py::test_the_snapshot_keeps_the_devshell_inputs"]
+
+[[mutants]]
+id = "fast-import-fed-nothing"
+file = "scripts/gitenv.py"
+before = "        input=stdin,"
+after = "        input=None,"
+killers = ["tests/test_toolchain.py::test_the_devshell_git_imports_commit_signatures_verbatim"]

@@ -159,6 +159,7 @@
             betterleaks
             (databricksFor pkgs)
             gh
+            git
             lefthook
             nixpkgs-mise.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mise
             open-policy-agent

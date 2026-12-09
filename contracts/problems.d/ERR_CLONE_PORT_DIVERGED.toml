@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_PORT_DIVERGED.toml
+code = "ERR_CLONE_PORT_DIVERGED"
+title = "A branch the fresh clone holds with other content would be carried"
+severity = "error"

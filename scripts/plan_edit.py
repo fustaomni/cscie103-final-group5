@@ -187,11 +187,30 @@ def _report(command: str, outcome: str, code: str, message: str, data: dict[str,
     return envelope.exit_code
 
 
-def _spec_text(argv: Sequence[str] | None, verb: str) -> str:
-    args = list(sys.argv[2:] if argv is None else argv)
-    if len(args) != 1:
-        raise SystemExit(f"usage: mise run run plan:{verb} <spec.toml>")
-    return Path(args[0]).read_text(encoding="utf-8")
+def _load_spec[S: Contract](model: type[S], argv: Sequence[str] | None, verb: str) -> S | int:
+    """The spec a plan writer was handed, or its refusal as data, exit 2 (D.132).
+
+    VALIDATED BEFORE ANY SIDE EFFECT: a wrong argument count, an unreadable file, malformed TOML
+    and a spec its model refuses are each refused before any plan file is read or written.
+    """
+    command = f"plan:{verb}"
+    named = list(sys.argv[2:] if argv is None else argv)
+    if len(named) != 1:
+        usage = f"usage: mise run run {command} <spec.toml>"
+        return _report(command, "refused", "usage", usage, {"arguments": len(named)})
+    try:
+        text = Path(named[0]).read_text(encoding="utf-8")
+    except OSError as unreadable:
+        reason = f"{named[0]}: {unreadable.strerror}"
+        return _report(command, "refused", "spec_unreadable", reason, {"path": named[0]})
+    try:
+        return from_document(model, tomllib.loads(text))
+    except tomllib.TOMLDecodeError as malformed:
+        reason = f"{named[0]}: {malformed}"
+        return _report(command, "refused", "spec_unparseable", reason, {"path": named[0]})
+    except ValidationError as error:
+        first = str(error).splitlines()[0]
+        return _report(command, "refused", "spec_invalid", first, {"errors": _errors(error)})
 
 
 def _issued_elsewhere(root: Path) -> dict[str, str] | None:
@@ -236,11 +255,27 @@ def _locked(common: Path | None) -> Iterator[None]:
             fcntl.flock(handle, fcntl.LOCK_UN)
 
 
-def _reserved(common: Path | None, ids: Sequence[str]) -> list[str]:
-    """Every id another worktree of this clone has already issued (D.162)."""
+def _checkouts(common: Path, root: Path) -> list[Path]:
+    """Every other checkout of this clone: the main one and each linked worktree (D.685)."""
+    found = [common.parent] if common.name == ".git" else []
+    for gitdir in sorted((common / "worktrees").glob("*/gitdir")):
+        found.append(Path(gitdir.read_text(encoding="utf-8").strip()).parent)
+    return [one for one in found if one.resolve() != root.resolve()]
+
+
+def _reserved(common: Path | None, ids: Sequence[str], root: Path = ROOT) -> list[str]:
+    """Every id another checkout of this clone issued and still holds (D.162, D.685).
+
+    A reservation outlives the worktree that made it. It refuses a new id only while another
+    checkout's own ledger still holds that id; once none does, its holder is gone and the id
+    is reclaimed rather than refused for ever.
+    """
     if common is None:
         return []
-    return [new for new in ids if (common / RESERVED / new).exists()]
+    ledgers = [one / IDS for one in _checkouts(common, root)]
+    held = "\n".join(path.read_text(encoding="utf-8") for path in ledgers if path.is_file())
+    reserved = [new for new in ids if (common / RESERVED / new).exists()]
+    return [new for new in reserved if f'id = "{new}"' in held]
 
 
 def _reserve(common: Path | None, ids: Sequence[str]) -> None:
@@ -271,7 +306,9 @@ def _write_all(root: Path, rendered: dict[Path, str], before: dict[Path, bytes])
 
 def add(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """plan:add <spec> -- threads, steps, their ids and one trace entry, all or nothing."""
-    spec = from_document(AddSpec, tomllib.loads(_spec_text(argv, "add")))
+    spec = _load_spec(AddSpec, argv, "add")
+    if isinstance(spec, int):
+        return spec
     common = _common(root)
     with _locked(common):
         return _add(spec, root, common)
@@ -330,7 +367,7 @@ def _add(spec: AddSpec, root: Path, common: Path | None) -> int:
             f"already issued on another branch: {named}",
             {"taken": clashing},
         )
-    reserved = _reserved(common, new_ids)
+    reserved = _reserved(common, new_ids, root)
     if reserved:
         message = f"reserved by another worktree of this clone: {', '.join(reserved)}"
         return _report("plan:add", "refused", "id_reserved", message, {"taken": list(reserved)})
@@ -428,7 +465,9 @@ def _entries(document: TOMLDocument) -> list[Table]:
 
 def amend(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """plan:amend <spec> -- replace named fields of one step or decision, in place."""
-    spec = from_document(AmendSpec, tomllib.loads(_spec_text(argv, "amend")))
+    spec = _load_spec(AmendSpec, argv, "amend")
+    if isinstance(spec, int):
+        return spec
     document = _parse(root, PLAN)
     target = next((t for t in _entries(document) if t["id"] == spec.id), None)
     if target is None:
@@ -486,7 +525,9 @@ def _mapped(candidate: dict[str, JsonValue]) -> list[str]:
 
 def record(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """plan:record <spec> -- sources, and candidates mapped to planned steps or declared not."""
-    spec = from_document(TraceSpec, tomllib.loads(_spec_text(argv, "record")))
+    spec = _load_spec(TraceSpec, argv, "record")
+    if isinstance(spec, int):
+        return spec
     documents = {relative: _parse(root, relative) for relative in (PLAN, TRACE)}
     # A TRACE THIS WRITER CANNOT EXTEND IS REFUSED FIRST, before anything else reads it (A.7).
     keys = ("sources", "candidates")
@@ -580,11 +621,9 @@ def retire(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     commits naming it still trace to it and its ledger entry stays issued. The plan's own
     model refuses a step a live step still depends on; nothing is written unless all holds.
     """
-    try:
-        spec = from_document(RetireSpec, tomllib.loads(_spec_text(argv, "retire")))
-    except ValidationError as error:
-        first = str(error).splitlines()[0]
-        return _report("plan:retire", "refused", "spec_invalid", first, {"errors": _errors(error)})
+    spec = _load_spec(RetireSpec, argv, "retire")
+    if isinstance(spec, int):
+        return spec
     documents = {PLAN: _parse(root, PLAN)}
     steps = _steps(documents[PLAN])
     reasons = {r.id: r.reason for r in spec.steps}
@@ -634,11 +673,9 @@ def retract(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """plan:retract <spec> -- withdraw candidates, never leaving a step untraced."""
     from plan_models import untraced
 
-    try:
-        spec = from_document(RetractSpec, tomllib.loads(_spec_text(argv, "retract")))
-    except ValidationError as error:
-        first = str(error).splitlines()[0]
-        return _report("plan:retract", "refused", "spec_invalid", first, {"errors": _errors(error)})
+    spec = _load_spec(RetractSpec, argv, "retract")
+    if isinstance(spec, int):
+        return spec
     documents = {relative: _parse(root, relative) for relative in (PLAN, TRACE)}
     text = (root / TRACE).read_text(encoding="utf-8")
     current = from_document(PlanTrace, tomllib.loads(text)).candidates
@@ -689,4 +726,6 @@ if __name__ == "__main__":
     verbs = {"add": add, "amend": amend, "record": record, "retract": retract, "retire": retire}
     if len(sys.argv) < 2 or sys.argv[1] not in verbs:
         raise SystemExit("usage: plan_edit.py add|amend|record|retract <spec.toml>")
-    sys.exit(verbs[sys.argv[1]]())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, verbs[sys.argv[1]]))

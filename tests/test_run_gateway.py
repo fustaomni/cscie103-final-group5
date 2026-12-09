@@ -26,6 +26,22 @@ ROOT = Path(__file__).resolve().parent.parent
 FAKE_TASK = "\n".join(("import sys", "", 'print("hello")', ""))
 
 
+def _proceed() -> spine.Decision:
+    """The toolchain and identity verdicts, injected: these proofs judge the gateway, not the copy.
+
+    mutation:check runs each killer in a copy of the tree with a scrubbed environment, where
+    neither the toolchain nor the repository identity can be observed (as in the hub's D.729).
+    """
+    return spine.Decision.model_validate(
+        {
+            "contract": "decision/v1",
+            "action": "proceed",
+            "reason_code": "ALL_RULES_PASS",
+            "verdict_digest": "0" * 64,
+        }
+    )
+
+
 @pytest.fixture
 def launcher(tmp_path: Path) -> tuple[str, ...]:
     script = tmp_path / "fake_task.py"
@@ -37,25 +53,43 @@ def test_a_dispatched_read_only_task_takes_no_lock(
     tmp_path: Path, launcher: tuple[str, ...]
 ) -> None:
     """D.491: a read-only dispatch takes no lock, so even its own key held never refuses it."""
-    own = "sibling:run cs1090a-recsys source:read"
-    held = run_task._hold(run_task.lock_path(tmp_path / "locks", ROOT, own))
+    own = "sibling:run cs1090a-recsys"
+    held = run_task._hold(run_task.lock_path(tmp_path / "locks", ROOT, own), own)
     assert held is not None, "the probe could not take the lock"
     args = ["sibling:run", "cs1090a-recsys", "source:read", "a.py"]
     known, reads = frozenset({"sibling:run"}), frozenset({"source:read"})
     ledger = tmp_path / "ledger.jsonl"
-    assert main(args, ledger=ledger, launcher=launcher, declared=known, read_only=reads) == 0
+    code = main(
+        args,
+        ledger=ledger,
+        launcher=launcher,
+        declared=known,
+        read_only=reads,
+        identity=_proceed,
+        toolchain=_proceed,
+    )
+    assert code == 0
 
 
 def test_dispatches_of_different_tasks_never_refuse_each_other(
     tmp_path: Path, launcher: tuple[str, ...]
 ) -> None:
-    """D.491: a dispatch of one mutating task runs while a dispatch of another holds a lock."""
-    held = run_task._hold(run_task.lock_path(tmp_path / "locks", ROOT, "sibling:run"))
+    """D.554: a dispatch locks the sibling it names, so a held hub worktree never refuses it."""
+    held = run_task._hold(run_task.lock_path(tmp_path / "locks", ROOT), "commit")
     assert held is not None, "the probe could not take the lock"
     args = ["sibling:run", "cs1090a-recsys", "plan:trace"]
     known, reads = frozenset({"sibling:run"}), frozenset[str]()
     ledger = tmp_path / "ledger.jsonl"
-    assert main(args, ledger=ledger, launcher=launcher, declared=known, read_only=reads) == 0
+    code = main(
+        args,
+        ledger=ledger,
+        launcher=launcher,
+        declared=known,
+        read_only=reads,
+        identity=_proceed,
+        toolchain=_proceed,
+    )
+    assert code == 0
 
 
 def _summary(out: str) -> RunSummary:
@@ -71,7 +105,15 @@ def test_the_summary_is_a_typed_contract_carrying_its_evidence(
     tmp_path: Path, launcher: tuple[str, ...], capsys: pytest.CaptureFixture[str]
 ) -> None:
     ledger = tmp_path / "ledger.jsonl"
-    assert main(["ok"], ledger=ledger, launcher=launcher, declared=frozenset({"ok"})) == 0
+    code = main(
+        ["ok"],
+        ledger=ledger,
+        launcher=launcher,
+        declared=frozenset({"ok"}),
+        identity=_proceed,
+        toolchain=_proceed,
+    )
+    assert code == 0
     summary = _summary(capsys.readouterr().out)
     record = _only_record(ledger)
     run = from_document(TaskRun, record.outcome["data"])
@@ -87,7 +129,15 @@ def test_an_undeclared_task_is_refused_before_it_runs(
 ) -> None:
     """Decide before act: a refused task is never launched, and its refusal is recorded."""
     ledger = tmp_path / "ledger.jsonl"
-    assert main(["ok"], ledger=ledger, launcher=launcher, declared=frozenset({"other"})) == 2
+    code = main(
+        ["ok"],
+        ledger=ledger,
+        launcher=launcher,
+        declared=frozenset({"other"}),
+        identity=_proceed,
+        toolchain=_proceed,
+    )
+    assert code == 2
     out = capsys.readouterr().out
     assert "hello" not in out, "a task the policy refused must never start"
     decision = _summary(out).decision

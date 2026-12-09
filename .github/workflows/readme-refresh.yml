@@ -109,15 +109,16 @@ jobs:
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit --message "docs(readme): show the plan's live status" \
             --message "Plan-Step: F.117"
+          committed="$(git rev-parse HEAD)"
           open="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')"
           for number in $open; do
-            gh pr close "$number" --delete-branch
+            gh pr close "$number"
           done
           if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
             git push origin --delete "$BRANCH"
           fi
-          git push origin "HEAD:refs/heads/$BRANCH"
+          git push origin "$committed:refs/heads/$BRANCH"
           gh pr create --base develop --head "$BRANCH" \
             --title "docs(readme): show the plan's live status" \
             --body "README.md rendered from plan:status on develop (F.117)."
-          gh workflow run ci.yml --ref develop -f head="$(git rev-parse HEAD)"
+          gh workflow run ci.yml --ref develop -f head="$committed"

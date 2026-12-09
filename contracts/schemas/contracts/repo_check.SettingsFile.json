@@ -1,6 +1,6 @@
 {
   "ids": [
-    "repository-settings/v2"
+    "repository-settings/v3"
   ],
   "json_schema": {
     "$defs": {
@@ -43,10 +43,34 @@
         ],
         "title": "MergeSettings",
         "type": "object"
+      },
+      "WorkflowPermissions": {
+        "additionalProperties": false,
+        "description": "The Actions workflow permissions the repository must hold (F.169).\n\nThe README refresh opens its pull request with GITHUB_TOKEN, which GitHub refuses unless\nActions may create pull requests; the token itself reads by default.",
+        "properties": {
+          "can_approve_pull_request_reviews": {
+            "title": "Can Approve Pull Request Reviews",
+            "type": "boolean"
+          },
+          "default_workflow_permissions": {
+            "enum": [
+              "read",
+              "write"
+            ],
+            "title": "Default Workflow Permissions",
+            "type": "string"
+          }
+        },
+        "required": [
+          "default_workflow_permissions",
+          "can_approve_pull_request_reviews"
+        ],
+        "title": "WorkflowPermissions",
+        "type": "object"
       }
     },
     "additionalProperties": false,
-    "description": "repository-settings/v2: contracts/repository-settings.json, as committed.",
+    "description": "repository-settings/v3: contracts/repository-settings.json, as committed.",
     "properties": {
       "$comment": {
         "default": "",
@@ -54,17 +78,21 @@
         "type": "string"
       },
       "contract": {
-        "const": "repository-settings/v2",
-        "default": "repository-settings/v2",
+        "const": "repository-settings/v3",
+        "default": "repository-settings/v3",
         "title": "Contract",
         "type": "string"
       },
       "settings": {
         "$ref": "#/$defs/MergeSettings"
+      },
+      "workflow": {
+        "$ref": "#/$defs/WorkflowPermissions"
       }
     },
     "required": [
-      "settings"
+      "settings",
+      "workflow"
     ],
     "title": "SettingsFile",
     "type": "object"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_FREEZE_COLLABORATOR_WRITES.toml
+code = "ERR_FREEZE_COLLABORATOR_WRITES"
+title = "While the freeze holds, every declared collaborator holds pull"
+severity = "error"

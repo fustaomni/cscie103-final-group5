@@ -1,0 +1,4 @@
+# contracts/recreate.toml
+# D.670: whether repo:recreate sends the invitations its target declares; held until declared sent.
+contract = "recreate/v1"
+invitations = "held"

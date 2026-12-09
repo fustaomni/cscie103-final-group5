@@ -1,0 +1,16 @@
+# contracts/mutations/f172.toml
+# F.172: source:apply names every refused field; dropping the errors or their fields must bite.
+
+[[mutants]]
+id = "refusal-carries-no-errors"
+file = "scripts/source_apply.py"
+before = "            errors = _errors(invalid)"
+after = "            errors = []"
+killers = ["tests/test_source_apply_refusal.py::test_a_spec_missing_the_contract_is_refused_naming_the_field"]
+
+[[mutants]]
+id = "error-names-no-field"
+file = "scripts/source_apply.py"
+before = '            "field": ".".join(str(part) for part in error["loc"]),'
+after = '            "field": "",'
+killers = ["tests/test_source_apply_refusal.py::test_every_validation_error_is_reported_with_its_location"]

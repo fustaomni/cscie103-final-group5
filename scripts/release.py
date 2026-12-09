@@ -234,7 +234,7 @@ def refuse_if_dirty() -> None:
 
 
 def refuse_if_tag_exists(tag: str) -> None:
-    if _git("tag", "-l", tag).strip():
+    if _git("tag", "-l", "--end-of-options", tag).strip():
         raise SystemExit(
             f"refusing: tag {tag} already exists.\n"
             "Releases are immutable. For a correction, cut a hotfix from the tag."
@@ -380,4 +380,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

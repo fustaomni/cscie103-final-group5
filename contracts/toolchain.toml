@@ -1,0 +1,56 @@
+# contracts/toolchain.toml
+# D.542: every tool a task runs. name is the binary a task calls, attribute the nixpkgs attribute
+# flake.nix's devShell installs it from, pname the package name its store path carries when that
+# differs, and minimum the oldest version allowed. policies/runs/toolchain decides at the task
+# gateway before every task and in CI.
+contract = "toolchain-declaration/v1"
+
+[[tools]]
+name = "betterleaks"
+attribute = "betterleaks"
+
+[[tools]]
+name = "databricks"
+attribute = "databricks-cli"
+
+[[tools]]
+name = "gh"
+attribute = "gh"
+
+[[tools]]
+name = "git"
+attribute = "git"
+minimum = "2.54"
+
+[[tools]]
+name = "java"
+attribute = "temurin-bin-17"
+pname = "temurin-bin"
+
+[[tools]]
+name = "lefthook"
+attribute = "lefthook"
+
+[[tools]]
+name = "mise"
+attribute = "mise"
+
+[[tools]]
+name = "opa"
+attribute = "open-policy-agent"
+
+[[tools]]
+name = "osv-scanner"
+attribute = "osv-scanner"
+
+[[tools]]
+name = "regal"
+attribute = "regal"
+
+[[tools]]
+name = "uv"
+attribute = "uv"
+
+[[tools]]
+name = "zizmor"
+attribute = "zizmor"

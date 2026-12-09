@@ -1,0 +1,24 @@
+# contracts/mutations/d612.toml
+# Contract before code (D.612): each half of the pair is reverted, one mutant at a time,
+# and each mutant is killed by the one proof that sees the behaviour it removes.
+
+[[mutants]]
+id = "draft-rule-blind"
+file = "policies/merge/contract_before_code/contract_before_code.rego"
+before = 'step.state == "draft"'
+after = 'step.state == "never"'
+killers = ["tests/test_contract_before_code.py::test_code_governed_by_a_draft_contract_is_refused"]
+
+[[mutants]]
+id = "late-rule-blind"
+file = "policies/merge/contract_before_code/contract_before_code.rego"
+before = 'step.approved_in_range'
+after = 'step.approved_in_range == "never"'
+killers = ["tests/test_contract_before_code.py::test_a_contract_approved_after_the_merge_base_is_refused"]
+
+[[mutants]]
+id = "reasons-dropped"
+file = "scripts/contract_before_code.py"
+before = '    return decide(found), reasons(found)'
+after = '    return decide(found), ""'
+killers = ["tests/test_contract_before_code.py::test_code_governed_by_a_draft_contract_is_refused"]

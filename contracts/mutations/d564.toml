@@ -1,0 +1,23 @@
+# contracts/mutations/d564.toml
+# D.564: worktree:adopt continues only what origin holds, never over local work, and tracks it.
+
+[[mutants]]
+id = "absent-branch-adopted"
+file = "policies/runs/worktree_adopt/adopt.rego"
+before = "\tnot input.worktree_adopt.held"
+after = "\tfalse"
+killers = ["tests/test_worktree_adopt.py::test_a_branch_origin_does_not_hold_is_refused"]
+
+[[mutants]]
+id = "diverged-branch-adopted"
+file = "policies/runs/worktree_adopt/adopt.rego"
+before = "\tinput.worktree_adopt.diverged"
+after = "\tfalse"
+killers = ["tests/test_worktree_adopt.py::test_a_local_branch_that_diverged_from_origin_is_refused"]
+
+[[mutants]]
+id = "upstream-not-tracked"
+file = "scripts/worktree.py"
+before = '    _git("branch", f"--set-upstream-to={upstream}", branch, cwd=path)'
+after = "    pass"
+killers = ["tests/test_worktree_adopt.py::test_an_origin_branch_is_adopted_at_origins_tip_and_tracks_it"]

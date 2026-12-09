@@ -1,0 +1,67 @@
+{
+  "ids": [
+    "commit-map/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Pair": {
+        "additionalProperties": false,
+        "description": "A cited commit, as the trace writes it, and the commit a rewrite made of it.",
+        "properties": {
+          "cited": {
+            "title": "Cited",
+            "type": "string"
+          },
+          "rewrite": {
+            "title": "Rewrite",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cited",
+          "rewrite"
+        ],
+        "title": "Pair",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "commit-map/v1: each HISTORY citation paired with its rewrite, or why it could not be.",
+    "properties": {
+      "ambiguous": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Ambiguous",
+        "type": "array"
+      },
+      "contract": {
+        "const": "commit-map/v1",
+        "default": "commit-map/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "pairs": {
+        "items": {
+          "$ref": "#/$defs/Pair"
+        },
+        "title": "Pairs",
+        "type": "array"
+      },
+      "unmatched": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Unmatched",
+        "type": "array"
+      }
+    },
+    "required": [
+      "pairs",
+      "unmatched",
+      "ambiguous"
+    ],
+    "title": "CommitMap",
+    "type": "object"
+  }
+}

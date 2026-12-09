@@ -1,0 +1,49 @@
+{
+  "ids": [
+    "claim-refusal/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "claim-refusal/v1: a refused claim push, as git and its pre-push hook reported it.",
+    "properties": {
+      "branch": {
+        "title": "Branch",
+        "type": "string"
+      },
+      "contract": {
+        "const": "claim-refusal/v1",
+        "default": "claim-refusal/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "exit_code": {
+        "title": "Exit Code",
+        "type": "integer"
+      },
+      "failed_jobs": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Failed Jobs",
+        "type": "array"
+      },
+      "stderr": {
+        "title": "Stderr",
+        "type": "string"
+      },
+      "stdout": {
+        "title": "Stdout",
+        "type": "string"
+      }
+    },
+    "required": [
+      "branch",
+      "exit_code",
+      "stdout",
+      "stderr",
+      "failed_jobs"
+    ],
+    "title": "ClaimRefusal",
+    "type": "object"
+  }
+}

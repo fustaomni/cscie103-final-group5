@@ -1,0 +1,33 @@
+# contracts/mutations/f169.toml
+# F.169: repo:check reads the Actions workflow permissions and compares them with the declared
+# ones. A read that drops them, or asks the wrong endpoint, must fail both proofs.
+
+[[mutants]]
+id = "workflow-unread"
+file = "scripts/repo_check.py"
+before = "    observed = {**merge, **flow}"
+after = "    observed = {**merge}"
+killers = [
+  "tests/test_repo_check.py::test_the_actions_workflow_permissions_are_declared_and_verified",
+  "tests/test_repo_check.py::test_an_actions_permission_that_differs_is_refused_by_name",
+]
+
+[[mutants]]
+id = "workflow-not-put"
+file = "scripts/repo_configure.py"
+before = '    _wrote(gh, ["api", WORKFLOW, "-X", "PUT", *fields], WORKFLOW)'
+after = "    _ = fields"
+killers = [
+  "tests/test_repo_settings.py::test_the_workflow_permissions_are_put_as_declared",
+  "tests/test_repo_settings.py::test_settings_and_ruleset_are_applied_then_verified",
+]
+
+[[mutants]]
+id = "workflow-endpoint-wrong"
+file = "scripts/repo_check.py"
+before = 'WORKFLOW = f"{SETTINGS}/actions/permissions/workflow"'
+after = 'WORKFLOW = f"{SETTINGS}/actions/permissions/workflows"'
+killers = [
+  "tests/test_repo_check.py::test_the_actions_workflow_permissions_are_declared_and_verified",
+  "tests/test_repo_check.py::test_an_actions_permission_that_differs_is_refused_by_name",
+]

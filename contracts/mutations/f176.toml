@@ -1,0 +1,16 @@
+# contracts/mutations/f176.toml
+# F.176: pr:logs reads a queue run only when its merge holds the head; dropping the check must bite.
+
+[[mutants]]
+id = "older-head-queue-run-read"
+file = "scripts/pr_logs.py"
+before = "        runs = tuple(run for run in _queue_runs(branch) if _holds(run, sha))"
+after = "        runs = _queue_runs(branch)"
+killers = ["tests/test_pr_logs_queue.py::test_a_queue_run_left_by_an_older_head_is_not_read"]
+
+[[mutants]]
+id = "any-parent-holds"
+file = "scripts/pr_logs.py"
+before = "    return any(parent.sha == head for parent in commit.parents)"
+after = "    return bool(commit.parents)"
+killers = ["tests/test_pr_logs_queue.py::test_a_queue_run_left_by_an_older_head_is_not_read"]

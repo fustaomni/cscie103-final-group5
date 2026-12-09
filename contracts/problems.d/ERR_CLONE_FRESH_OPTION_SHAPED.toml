@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_FRESH_OPTION_SHAPED.toml
+code = "ERR_CLONE_FRESH_OPTION_SHAPED"
+title = "Neither the origin nor the destination reaches git as an option"
+severity = "error"

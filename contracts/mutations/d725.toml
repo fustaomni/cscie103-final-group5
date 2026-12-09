@@ -12,8 +12,8 @@ killers = ["tests/test_source_apply.py::test_a_delete_is_recorded_in_the_index"]
 [[mutants]]
 id = "refused-delete-kept"
 file = "scripts/source_apply.py"
-before = "        _restore(done, before)\n        return [recorded]"
-after = "        return [recorded]"
+before = "        _restore(done, before)\n        return recorded"
+after = "        return recorded"
 killers = ["tests/test_source_apply.py::test_a_delete_the_index_refuses_is_put_back"]
 
 [[mutants]]

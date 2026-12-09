@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_RETIRE_NOT_A_CHECKOUT.toml
+code = "ERR_CLONE_RETIRE_NOT_A_CHECKOUT"
+title = "The checkout is one git can list"
+severity = "error"

@@ -1,0 +1,16 @@
+# contracts/mutations/d628.toml
+# D.628: a lost signature is recorded only when the declared host committed the commit.
+
+[[mutants]]
+id = "host-check-dropped"
+file = "scripts/history_scrub.py"
+before = '    hosted = tuple(old for old in lost if _committer(repo, old) in hosts)'
+after = '    hosted: tuple[str, ...] = ()'
+killers = ["tests/test_history_scrub.py::test_a_signature_only_the_host_could_make_is_recorded_not_refused"]
+
+[[mutants]]
+id = "every-loss-hosted"
+file = "scripts/history_scrub.py"
+before = '    hosted = tuple(old for old in lost if _committer(repo, old) in hosts)'
+after = '    hosted = lost'
+killers = ["tests/test_history_scrub.py::test_a_lost_signature_the_host_did_not_make_is_still_refused"]

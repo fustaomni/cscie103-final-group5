@@ -27,6 +27,14 @@
             "title": "Found",
             "type": "boolean"
           },
+          "message_patterns": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/MessagePattern"
+            },
+            "title": "Message Patterns",
+            "type": "array"
+          },
           "refs": {
             "items": {
               "type": "string"
@@ -50,6 +58,38 @@
           "bypass_actor_count"
         ],
         "title": "ForceGuard",
+        "type": "object"
+      },
+      "MessagePattern": {
+        "additionalProperties": false,
+        "description": "One commit_message_pattern rule of the every-branch ruleset, facts only (D.563).",
+        "properties": {
+          "negate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Negate"
+          },
+          "operator": {
+            "title": "Operator",
+            "type": "string"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string"
+          }
+        },
+        "required": [
+          "negate",
+          "operator",
+          "pattern"
+        ],
+        "title": "MessagePattern",
         "type": "object"
       },
       "RequiredCheck": {
@@ -99,6 +139,13 @@
         "default": "ruleset-state/v3",
         "title": "Contract",
         "type": "string"
+      },
+      "declared_message_patterns": {
+        "items": {
+          "$ref": "#/$defs/MessagePattern"
+        },
+        "title": "Declared Message Patterns",
+        "type": "array"
       },
       "declared_rule_types": {
         "items": {

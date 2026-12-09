@@ -1,0 +1,33 @@
+# contracts/mutations/d554.toml
+# One mutating task at a time in a worktree (D.554): the ways the lock could let a second writer
+# in, lock the wrong worktree, or refuse without naming who holds the worktree.
+
+[[mutants]]
+id = "lock-per-task"
+file = "scripts/run_task.py"
+before = "    else:\n        target = \"\""
+after = "    else:\n        target = task"
+killers = [
+  "tests/test_worktree_writer_lock.py::test_two_different_mutating_tasks_never_run_at_once_in_one_worktree",
+]
+
+[[mutants]]
+id = "holder-unrecorded"
+file = "scripts/gateway_enforcer.py"
+before = '    handle.write(record.model_dump_json())'
+after = '    handle.write("")'
+killers = ["tests/test_worktree_writer_lock.py::test_the_refusal_names_the_task_holding_the_worktree"]
+
+[[mutants]]
+id = "holder-unnamed"
+file = "scripts/run_task.py"
+before = '    holder = taken if isinstance(taken, Holder) else None'
+after = '    holder = None'
+killers = ["tests/test_worktree_writer_lock.py::test_the_refusal_names_the_task_holding_the_worktree"]
+
+[[mutants]]
+id = "dispatch-locks-the-hub"
+file = "scripts/run_task.py"
+before = '    taken = hold(lock_path(locks, ROOT, target), key) if mutating else None'
+after = '    taken = hold(lock_path(locks, ROOT), key) if mutating else None'
+killers = ["tests/test_run_gateway.py::test_dispatches_of_different_tasks_never_refuse_each_other"]

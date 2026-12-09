@@ -1,0 +1,20 @@
+# contracts/mutations/d685.toml
+# D.685: a reservation refuses a new id only while another checkout's ledger still holds it.
+
+[[mutants]]
+id = "stale-reservation-refused"
+file = "scripts/plan_edit.py"
+before = "    return [new for new in reserved if f'id = \"{new}\"' in held]"
+after = "    return reserved"
+killers = [
+  "tests/test_plan_add.py::test_a_reservation_no_other_worktree_holds_is_reclaimed",
+]
+
+[[mutants]]
+id = "held-reservation-reclaimed"
+file = "scripts/plan_edit.py"
+before = "    return [new for new in reserved if f'id = \"{new}\"' in held]"
+after = "    return []"
+killers = [
+  "tests/test_plan_add.py::test_a_reservation_another_worktree_still_holds_is_refused",
+]

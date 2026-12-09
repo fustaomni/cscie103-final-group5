@@ -14,13 +14,13 @@ from pathlib import Path
 import pytest
 
 import spine
-from evidence_record import ENTRYPOINT, POLICY, RecordRequest, main
+from evidence_record import ENTRYPOINT, JOB, POLICY, RecordRequest, main
 
 RUN_ID = 7701
 FINISHED = {
     "run_id": RUN_ID,
     "job_id": 31,
-    "run_name": "prosumers-daily",
+    "run_name": JOB,
     "state": {"life_cycle_state": "TERMINATED", "result_state": "SUCCESS", "state_message": ""},
     "start_time": 1,
     "end_time": 2,
