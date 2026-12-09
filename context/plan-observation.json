@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "3ddcebf8cbb4b26013a97573720d6994c4c183ae",
-  "observed_at": "2026-12-09T18:55:01.425912Z",
+  "commit": "3e966fa8a46c7c5b2be26b75dff7997badc23264",
+  "observed_at": "2026-12-09T20:07:20.481308Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "3ddcebf8cbb4b26013a97573720d6994c4c183ae",
+    "ref": "3e966fa8a46c7c5b2be26b75dff7997badc23264",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1290,7 +1290,7 @@
       "F.1": {
         "state": "ready",
         "unmet": [
-          "test tests/test_skeleton_run.py::test_every_acceptance_check_passes_on_one_run is not defined on 3ddcebf8cbb4b26013a97573720d6994c4c183ae"
+          "test tests/test_skeleton_run.py::test_every_acceptance_check_passes_on_one_run is not defined on 3e966fa8a46c7c5b2be26b75dff7997badc23264"
         ],
         "blocked_by": []
       },
@@ -1680,15 +1680,8 @@
         "blocked_by": []
       },
       "F.181": {
-        "state": "in_progress",
-        "unmet": [
-          "task deploy:preflight is not in mise.toml on 3ddcebf8cbb4b26013a97573720d6994c4c183ae",
-          "test tests/test_deploy_preflight.py::test_every_required_variable_is_supplied_to_the_prod_deploy is not defined on 3ddcebf8cbb4b26013a97573720d6994c4c183ae",
-          "test tests/test_deploy_preflight.py::test_an_unset_required_variable_is_refused_by_name is not defined on 3ddcebf8cbb4b26013a97573720d6994c4c183ae",
-          "test tests/test_deploy_preflight.py::test_the_prod_dashboard_is_a_bundle_resource_not_a_typed_id is not defined on 3ddcebf8cbb4b26013a97573720d6994c4c183ae",
-          "test tests/test_deploy_preflight.py::test_an_action_on_a_resource_the_bundle_did_not_create_is_refused is not defined on 3ddcebf8cbb4b26013a97573720d6994c4c183ae",
-          "test tests/test_deploy_preflight.py::test_a_workspace_without_the_account_owner_as_admin_is_refused is not defined on 3ddcebf8cbb4b26013a97573720d6994c4c183ae"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.182": {
@@ -1974,7 +1967,7 @@
       "F.6": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 3ddcebf8cbb4b26013a97573720d6994c4c183ae"
+          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 3e966fa8a46c7c5b2be26b75dff7997badc23264"
         ],
         "blocked_by": []
       },
@@ -2081,7 +2074,7 @@
       "F.8": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_release_candidate_checks_are_evidenced is not defined on 3ddcebf8cbb4b26013a97573720d6994c4c183ae"
+          "test tests/test_evidence.py::test_the_release_candidate_checks_are_evidenced is not defined on 3e966fa8a46c7c5b2be26b75dff7997badc23264"
         ],
         "blocked_by": []
       },
@@ -2138,7 +2131,7 @@
       "F.9": {
         "state": "blocked",
         "unmet": [
-          "test tests/test_evidence.py::test_the_release_and_its_rollback_are_evidenced is not defined on 3ddcebf8cbb4b26013a97573720d6994c4c183ae"
+          "test tests/test_evidence.py::test_the_release_and_its_rollback_are_evidenced is not defined on 3e966fa8a46c7c5b2be26b75dff7997badc23264"
         ],
         "blocked_by": [
           "F.8"
