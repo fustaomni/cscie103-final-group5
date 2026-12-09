@@ -38,7 +38,7 @@ BREACHES = [
     pytest.param(
         '"ONCE_AT_START"',
         '"EVERY_TASK"',
-        "admit_files lists landing/incoming once, at its start",
+        "admit_files lists landing/<source> once, at its start",
         id="listing",
     ),
     pytest.param(

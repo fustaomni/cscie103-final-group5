@@ -2877,6 +2877,7 @@ severity = "error"
 [[problems]]
 code = "ERR_STORAGE_LAYOUT_WATCHED"
 title = "The arrival trigger watches landing/incoming"
+retired = true
 severity = "error"
 
 [[problems]]
@@ -4186,6 +4187,7 @@ severity = "error"
 [[problems]]
 code = "ERR_CANDIDATE_LISTING_LISTINGS"
 title = "admit_files lists landing/incoming once per run"
+retired = true
 severity = "error"
 
 [[problems]]
@@ -4911,6 +4913,7 @@ severity = "error"
 [[problems]]
 code = "ERR_ADMISSION_COMPLETENESS_LISTING"
 title = "admit_files lists landing/incoming once, at its start"
+retired = true
 severity = "error"
 
 [[problems]]

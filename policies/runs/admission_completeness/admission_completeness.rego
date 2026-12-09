@@ -9,15 +9,15 @@ required_candidates := ["admitted", "rejected", "aliases"]
 required_complete := ["materialized", "checksum_match", "ingested", "one_disposition"]
 
 # METADATA
-# title: admit_files lists landing/incoming once, at its start
+# title: admit_files lists landing/<source> once, at its start
 # custom:
-#   code: ERR_ADMISSION_COMPLETENESS_LISTING
+#   code: ERR_ADMISSION_COMPLETENESS_LANDING
 deny contains denial if {
 	m := input.admission_completeness
 	m.listing != "ONCE_AT_START"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": "admit_files lists landing/incoming once, at its start",
+		"message": "admit_files lists landing/<source> once, at its start",
 	}
 }
 
