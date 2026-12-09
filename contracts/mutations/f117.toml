@@ -20,7 +20,7 @@ killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merg
 [[mutants]]
 id = "enqueued-by-github-token"
 file = ".github/workflows/readme-refresh.yml"
-before = '          GH_TOKEN="$DISPATCH_TOKEN" gh workflow run ci.yml --ref develop -f head="$committed"'
+before = '          gh workflow run ci.yml --ref develop -f head="$committed"'
 after = "          gh pr merge --auto --merge"
 killers = ["tests/test_readme_refresh.py::test_the_refresh_runs_after_every_merge_to_develop"]
 
