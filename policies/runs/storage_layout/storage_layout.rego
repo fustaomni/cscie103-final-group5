@@ -20,15 +20,28 @@ deny contains denial if {
 }
 
 # METADATA
-# title: The arrival trigger watches landing/incoming
+# title: The arrival trigger watches landing
 # custom:
 #   code: ERR_STORAGE_LAYOUT_WATCHED
 deny contains denial if {
 	r := input.storage_layout
-	r.watched != "landing/incoming"
+	r.watched != "landing"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": $"the arrival trigger watches {r.watched}, not landing/incoming",
+		"message": $"the arrival trigger watches {r.watched}, not landing",
+	}
+}
+
+# METADATA
+# title: The arrival trigger's url ends in the watched folder
+# custom:
+#   code: ERR_STORAGE_LAYOUT_TRIGGER
+deny contains denial if {
+	r := input.storage_layout
+	not endswith(r.trigger_url, concat("", ["/", r.watched, "/"]))
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"the arrival trigger's url {r.trigger_url} does not end in the declared {r.watched}/ folder",
 	}
 }
 

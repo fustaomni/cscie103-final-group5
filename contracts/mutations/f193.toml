@@ -1,0 +1,31 @@
+# contracts/mutations/f193.toml
+# The arrival trigger watches the declared landing folder (F.193): each mutant removes one part of
+# the check, from the committed url to the rule, and the named proof notices.
+
+[[mutants]]
+id = "trigger-unchecked"
+file = "policies/runs/storage_layout/storage_layout.rego"
+before = 'not endswith(r.trigger_url, concat("", ["/", r.watched, "/"]))'
+after = 'r.trigger_url == "never"'
+killers = ["tests/test_ing_007_pre.py::test_a_trigger_watching_another_folder_is_refused"]
+
+[[mutants]]
+id = "trigger-unread"
+file = "scripts/storage_layout.py"
+before = "        trigger_url=observed_trigger(root),"
+after = "        trigger_url=f\"/{declared.watched}/\","
+killers = ["tests/test_ing_007_pre.py::test_a_trigger_watching_another_folder_is_refused"]
+
+[[mutants]]
+id = "yaml-failure-escapes"
+file = "scripts/storage_layout.py"
+before = "    except yaml.YAMLError as failure:"
+after = "    except KeyError as failure:"
+killers = ["tests/test_ing_007_pre.py::test_an_unreadable_arrival_trigger_fails_closed"]
+
+[[mutants]]
+id = "volume-root-watched"
+file = "resources/arrival_job.yml"
+before = '${resources.volumes.prosumers_raw.name}/landing/"'
+after = '${resources.volumes.prosumers_raw.name}/"'
+killers = ["tests/test_ing_007_pre.py::test_the_committed_arrival_trigger_watches_the_declared_folder"]
