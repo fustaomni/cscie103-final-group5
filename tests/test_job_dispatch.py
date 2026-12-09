@@ -18,6 +18,7 @@ import job_dispatch
 import spine
 from ci_dispatch import _GateWorkflow
 from job_dispatch import ENTRYPOINT, POLICY, JobRequest, _JobRuns, _Jobs, _read, main
+from run_output import FailedTask
 
 ROOT = Path(__file__).resolve().parent.parent
 HEAD = "e" * 40
@@ -44,6 +45,14 @@ GATE_FAILED = {**GATE_PASSED, "id": 3, "conclusion": "failure"}
 RUNNING = {"id": RUN_ID, "path": WORKFLOW, "head_sha": HEAD, "status": "in_progress"}
 SUCCEEDED = {**RUNNING, "status": "completed", "conclusion": "success"}
 FAILED = {**RUNNING, "status": "completed", "conclusion": "failure"}
+ADMIT_FAILED = FailedTask(
+    task_key="admit_files",
+    run_id=DATABRICKS_RUN + 1,
+    result_state="FAILED",
+    state_message="Workload failed, see run output for details",
+    error="FileNotFoundError: landing",
+    error_trace="Traceback",
+)
 
 
 class FakeGh:
@@ -84,6 +93,7 @@ def _run(gh: FakeGh, *, deployed: str | None = DEPLOYED, ran: int | None = DATAB
         gh=gh,
         resolve=lambda _job: deployed,
         read=lambda _name, _since: ran,
+        output=lambda _ran: (ADMIT_FAILED,),
         sleep=lambda _: None,
     )
 
@@ -131,6 +141,21 @@ def test_a_failed_workflow_run_is_reported_failed(capsys: pytest.CaptureFixture[
     assert _run(gh) == 1
     printed = _printed(capsys)
     assert printed["code"] == "job_failed", printed
+
+
+def test_a_failed_job_names_its_run_and_each_failed_tasks_error(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A workflow that fails after its job started still names the run and its failed task."""
+    gh = FakeGh([GATE_PASSED], [RUNNING, FAILED])
+    assert _run(gh) == 1
+    printed = _printed(capsys)
+    assert printed["code"] == "job_failed", printed
+    assert "admit_files" in str(printed["message"]), printed
+    data = printed["data"]
+    assert isinstance(data, dict), printed
+    assert data["databricks_run"] == DATABRICKS_RUN, data
+    assert data["failed_tasks"] == [ADMIT_FAILED.model_dump(mode="json")], data
 
 
 def test_a_run_databricks_does_not_show_is_reported_unfound(

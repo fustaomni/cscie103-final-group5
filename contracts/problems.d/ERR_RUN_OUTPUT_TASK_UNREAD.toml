@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_OUTPUT_TASK_UNREAD.toml
+code = "ERR_RUN_OUTPUT_TASK_UNREAD"
+title = "Every failed task's output was read from its own task run"
+severity = "error"
