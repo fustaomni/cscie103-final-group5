@@ -74,6 +74,8 @@ KINDS: tuple[Kind, ...] = (
     Kind(name="users", argv=("users", "list")),
     Kind(name="groups", argv=("groups", "list")),
     Kind(name="service_principals", argv=("service-principals", "list")),
+    # F.181: prod's Slack alerts reach a destination looked up by name; list it read-only.
+    Kind(name="notification_destinations", argv=("notification-destinations", "list")),
 )
 
 

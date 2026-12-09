@@ -11,6 +11,7 @@ The rows are made up in the shape of each Enefit source. No row of a Kaggle file
 from __future__ import annotations
 
 import csv
+import fcntl
 import os
 import sys
 import tempfile
@@ -81,7 +82,13 @@ def session() -> SparkSession:
         .config("spark.databricks.delta.snapshotPartitions", "1")
         .config("spark.sql.warehouse.dir", tempfile.mkdtemp(prefix="warehouse-"))
     )
-    return configure_spark_with_delta_pip(builder).getOrCreate()
+    # ONE RESOLVER AT A TIME: every xdist worker resolves the Delta packages into one Ivy cache
+    # when its JVM starts, and two at once leave a part file the other reads as empty
+    # (SPARK-21507). The lock is held only while the session starts; closing it releases it.
+    lock = Path(tempfile.gettempdir()) / "data-layer-tests-ivy.lock"
+    with lock.open("a", encoding="utf-8") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        return configure_spark_with_delta_pip(builder).getOrCreate()
 
 
 @contextmanager
