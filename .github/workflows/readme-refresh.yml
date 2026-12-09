@@ -92,10 +92,27 @@ jobs:
           cp "$latest" context/plan-observation.json
           mise run readme:render
 
+      # F.187: THE BOT OPENS ITS PULL REQUEST AS A GITHUB APP. GitHub starts no pull_request run for
+      # a pull request GITHUB_TOKEN opened, so the README pull request sat UNSTABLE with no gate. The
+      # fustaomni-cscie103-bot App, installed on this repository alone with contents and pull
+      # requests write, mints a short-lived installation token here; its push and pull request
+      # start CI like a person's would.
+      - name: mint the README bot's installation token
+        if: steps.scope.outputs.refresh == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@1b10c78c7865c340bc4f6099eb2f838309f1e8c3 # v3.1.1
+        with:
+          client-id: ${{ vars.BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: open the README pull request and dispatch its gate
         if: steps.scope.outputs.refresh == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          # The App holds no Actions permission, so the gate dispatch (D.712) keeps this job's own.
+          DISPATCH_TOKEN: ${{ github.token }}
           BRANCH: feature/readme-plan-status
         run: |
           if git diff --quiet -- README.md; then
@@ -121,4 +138,4 @@ jobs:
           gh pr create --base develop --head "$BRANCH" \
             --title "docs(readme): show the plan's live status" \
             --body "README.md rendered from plan:status on develop (F.117)."
-          gh workflow run ci.yml --ref develop -f head="$committed"
+          GH_TOKEN="$DISPATCH_TOKEN" gh workflow run ci.yml --ref develop -f head="$committed"
