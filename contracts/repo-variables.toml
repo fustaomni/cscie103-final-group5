@@ -1,4 +1,4 @@
 # contracts/repo-variables.toml -- each Actions repository variable a workflow reads (F.185).
 # Names only: repo:variable sets each value on GitHub, so no member is named in the repository.
 contract = "repo-variables/v1"
-variables = ["RELEASER_LOGIN", "RUNTIME_PRINCIPAL", "SLACK_DESTINATION_ID", "WAREHOUSE_ID"]
+variables = ["BOT_APP_CLIENT_ID", "RELEASER_LOGIN", "RUNTIME_PRINCIPAL", "SLACK_DESTINATION_ID", "WAREHOUSE_ID"]

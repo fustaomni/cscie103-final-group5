@@ -1,7 +1,14 @@
 # contracts/freeze.toml
-# The code freeze (F.182): while it holds, only the releaser or the README refresh's Actions bot
-# authors a change. No member is named here: CI reads the releaser's login from RELEASER_LOGIN.
+# The code freeze (F.182): while it holds, only the releaser or the README refresh's bot authors a
+# change. No member is named here: CI reads the releaser's login from RELEASER_LOGIN. Since F.187
+# the README refresh opens its pull request as the fustaomni-cscie103-bot GitHub App, named here
+# in both forms GitHub reports an author in: login[bot] over REST and app/<slug> through gh.
 contract = "freeze/v1"
 holds = true
 releaser_role = "data-engineer-platform"
-bots = ["github-actions[bot]", "app/github-actions"]
+bots = [
+  "github-actions[bot]",
+  "app/github-actions",
+  "fustaomni-cscie103-bot[bot]",
+  "app/fustaomni-cscie103-bot",
+]
