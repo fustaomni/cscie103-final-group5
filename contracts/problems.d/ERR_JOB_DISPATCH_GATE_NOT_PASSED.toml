@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_DISPATCH_GATE_NOT_PASSED.toml
+code = "ERR_JOB_DISPATCH_GATE_NOT_PASSED"
+title = "The quality gate passed on the head the run deploys"
+severity = "error"

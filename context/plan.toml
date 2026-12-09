@@ -4916,6 +4916,18 @@ done_when = [
   { kind = "proof", test = "tests/test_commit.py::test_a_named_staged_deletion_is_committed" },
   { kind = "proof", test = "tests/test_commit.py::test_a_named_path_git_does_not_track_is_still_refused" },
 ]
+[[steps]]
+id = "F.189"
+title = "job:dispatch runs a deployed prod job through deploy.yml: given a job prod deploys, deploy.yml deploys main's head and then runs that job with the governed bundle:run as the CI principal, because the prod target needs owner_email, a repository secret no laptop can read back; refused for a job prod does not deploy or a head the gate did not pass, and done only once the workflow run succeeds and Databricks names the job run it started (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.161"]
+because = { "F.161" = "F.161 made deploy:dispatch, whose gate, dispatch and run readers job:dispatch reuses" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f189.toml" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_a_job_runs_after_main_deploys_and_its_databricks_run_is_named" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_a_job_prod_does_not_deploy_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
