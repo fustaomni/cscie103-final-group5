@@ -37,6 +37,7 @@ read_only = [
   "nix:flake-check",
   "nix:policy",
   "plan:read",
+  "plan:status",
   "plan:step",
   "plan:trace",
   "plan:trailers",
