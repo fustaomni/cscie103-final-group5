@@ -29,7 +29,12 @@ Dataset: Enefit: Predict Energy Behavior of Prosumers (Kaggle, CC BY-NC-SA 4.0)
 
 ## Plan status
 
-Not yet observed: context/plan-observation.json is not committed.
+Observed on origin/develop at bc12b0415ce9, 2026-12-09T16:18:56.343604+00:00.
+
+- blocked: 1
+- done: 428
+- in_progress: 2
+- ready: 3
 
 ## Rules the repository enforces
 
