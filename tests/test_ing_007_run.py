@@ -15,7 +15,8 @@ def test_a_run_breaking_ing_007_is_refused(
     monkeypatch.setattr(run, "observe", lambda _root: broken)
     assert run.main("dev") != 0
     captured = capsys.readouterr()
-    assert "not landing/incoming" in captured.out + captured.err
+    said = captured.out + captured.err
+    assert "the arrival trigger watches landing/elsewhere, not landing" in said, said
 
 
 @pytest.mark.parametrize("failure", [OSError("gone"), ValueError("bad"), KeyError("missing")])

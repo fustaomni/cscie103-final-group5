@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CODE_SCANNING_UNREADABLE.toml
+code = "ERR_CODE_SCANNING_UNREADABLE"
+title = "gh api answered with the pull request's alerts and the answer parsed"
+severity = "error"

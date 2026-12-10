@@ -9,3 +9,59 @@ after = ''
 killers = [
   "tests/test_dashboard_definition.py::test_every_dashboard_dataset_is_its_saved_query",
 ]
+
+# The prod deploy is preflighted before it deploys (part 2): each guard is reverted, one mutant at
+# a time, and the proof that names it kills the mutant.
+
+[[mutants]]
+id = "f181-variable-unsupplied"
+file = ".github/workflows/deploy.yml"
+before = "          BUNDLE_VAR_warehouse_id: ${{ vars.WAREHOUSE_ID }}"
+after = ""
+killers = ["tests/test_deploy_preflight.py::test_every_required_variable_is_supplied_to_the_prod_deploy"]
+
+[[mutants]]
+id = "f181-preflight-skipped"
+file = ".github/workflows/deploy.yml"
+before = "          mise run run deploy:preflight prod"
+after = "          true"
+killers = ["tests/test_deploy_preflight.py::test_the_prod_deploy_runs_the_preflight_before_it_deploys"]
+
+[[mutants]]
+id = "f181-unset-unjudged"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = "\tsome name in _request.unset"
+after = "\tsome name in _request.unset\n\tname == \"never-a-variable-name\""
+killers = ["tests/test_deploy_preflight.py::test_an_unset_required_variable_is_refused_by_name"]
+
+[[mutants]]
+id = "f181-dashboard-resource-dropped"
+file = "resources/dashboard.yml"
+before = "  dashboards:"
+after = "  dashboards_off:"
+killers = ["tests/test_deploy_preflight.py::test_the_prod_dashboard_is_a_bundle_resource_not_a_typed_id"]
+
+[[mutants]]
+id = "f181-foreign-unseen"
+file = "scripts/deploy_preflight.py"
+before = "    return tuple(sorted(key for key in acted if key not in ours))"
+after = "    return ()"
+killers = [
+  "tests/test_deploy_preflight.py::test_an_action_on_a_resource_the_bundle_did_not_create_is_refused",
+]
+
+[[mutants]]
+id = "f181-owner-admin-assumed"
+file = "scripts/deploy_preflight.py"
+before = "    return ADMINS in groups"
+after = "    return True"
+killers = [
+  "tests/test_deploy_preflight.py::test_a_workspace_without_the_account_owner_as_admin_is_refused",
+]
+
+[[mutants]]
+id = "f181-name-taken-unseen"
+file = "scripts/deploy_preflight.py"
+before = "            held.extend(sorted(wanted & names))"
+after = "            held.extend([])"
+killers = ["tests/test_deploy_preflight.py::test_a_create_whose_name_a_workspace_object_holds_is_refused"]

@@ -4928,6 +4928,130 @@ done_when = [
   { kind = "proof", test = "tests/test_job_dispatch.py::test_a_job_runs_after_main_deploys_and_its_databricks_run_is_named" },
   { kind = "proof", test = "tests/test_job_dispatch.py::test_a_job_prod_does_not_deploy_is_refused" },
 ]
+[[steps]]
+id = "F.190"
+title = "Merge readiness waits on an UNSTABLE pull request while any check still runs and refuses it only once every check has concluded, because GitHub reports UNSTABLE for pending as well as failed statuses it does not require, so release:promote no longer stops on a release pull request whose checks are still running (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/bot-pr-token"
+depends_on = ["F.189"]
+because = { "F.189" = "F.189 made a promotion the way every production job run reaches main, so a promotion that stops mid-flight stalls F.1" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f190.toml" },
+  { kind = "proof", test = "tests/test_merge_readiness.py::test_an_unstable_pr_with_a_running_check_waits" },
+  { kind = "proof", test = "tests/test_merge_readiness.py::test_an_unstable_pr_with_every_check_concluded_refuses" },
+]
+[[steps]]
+id = "F.191"
+title = "run:output names why a prod job run failed, task by task: jobs get-run, then jobs get-run-output on each failed task's own run id, because Databricks serves output for a single task run only; job:dispatch names the Databricks run even when deploy.yml fails and attaches each failed task's error and trace, so a failed prod run is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.189"]
+because = { "F.189" = "F.189 made job:dispatch, which ended job_failed naming no Databricks run and reading no task's error" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f191.toml" },
+  { kind = "proof", test = "tests/test_run_output.py::test_a_failed_task_reports_the_error_of_its_own_task_run" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_a_failed_job_names_its_run_and_each_failed_tasks_error" },
+]
+[[steps]]
+id = "F.192"
+title = "landing:fetch lands the declared source files in a target's raw volume: it downloads the Kaggle competition the source manifest names with the pinned Kaggle CLI, checks every declared file's size and SHA-256, and only then copies each to raw/landing/<source>/ where bronze reads it; deploy.yml runs it as the CI principal before a named job, so no person writes the raw volume (F.13) and a rerun lands nothing new (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.191"]
+because = { "F.191" = "F.191 read the failed admit_files task: raw/landing never existed in prod, because nothing landed the source files there" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f192.toml" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_declared_files_land_in_each_sources_folder" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_a_file_whose_bytes_differ_lands_nothing" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_the_deploy_workflow_lands_the_sources_before_running_a_job" },
+]
+[[steps]]
+id = "F.193"
+title = "The arrival trigger watches the folder bronze reads: resources/arrival_job.yml's file arrival url ends in raw/landing/, where landing:fetch puts each source's files in landing/<source>/ and the trigger checks every subdirectory, contracts/storage-layout.toml declares landing as the watched folder, and storage-layout:gate reads the trigger url from the arrival job and refuses one that does not end in the declared folder, so the declaration and the deployed trigger cannot drift apart again (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.192"]
+because = { "F.192" = "F.192 lands each source in raw/landing/<source>/, the folder this trigger now watches" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f193.toml" },
+  { kind = "proof", test = "tests/test_ing_007_pre.py::test_a_trigger_watching_another_folder_is_refused" },
+  { kind = "proof", test = "tests/test_ing_007_pre.py::test_the_committed_arrival_trigger_watches_the_declared_folder" },
+  { kind = "proof", test = "tests/test_ing_007_pre.py::test_an_unreadable_arrival_trigger_fails_closed" },
+]
+[[steps]]
+id = "F.194"
+title = "The C.20 run check reads the folders landing:fetch fills: source-approval:run and source-evidence:run list raw/landing/ and count a source as staged only when its landing/<source>/ folder holds a file, never the raw volume's root, and runs.source_approval refuses a run that stages no source, so an empty stage is never approved as zero sources (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.193"]
+because = { "F.193" = "F.193 pins landing as the watched folder; this step makes the C.20 run check read the same folder" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f194.toml" },
+  { kind = "proof", test = "tests/test_src_stage_run.py::test_an_empty_stage_refuses_the_run" },
+  { kind = "proof", test = "tests/test_src_stage_run.py::test_only_source_folders_holding_a_file_are_staged" },
+  { kind = "proof", test = "tests/test_src_stage_run.py::test_the_run_lists_the_landing_folder" },
+]
+[[steps]]
+id = "F.195"
+title = "plan:status takes no writer lock: contracts/task-effects.toml declares it read-only, since it reads only git refs and the merged pull requests gh lists, so a plan:status in one terminal never refuses a mutating task in another with ERR_RUN_DUPLICATE_EXECUTION (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.194"]
+because = { "F.194" = "planned after F.194's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f195.toml" },
+  { kind = "proof", test = "tests/test_task_effects_plan_status.py::test_plan_status_is_declared_read_only" },
+]
+[[steps]]
+id = "F.196"
+title = "code-scanning:alerts <pr> reads the open code scanning alerts on a pull request's merge ref through gh api, and runs.code_scanning names each open alert of error severity or of high or critical security severity by its tool, rule, file and line, so a promotion CodeQL blocks is diagnosed from a terminal, never by hand (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.195"]
+because = { "F.195" = "planned after F.195's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "code-scanning:alerts" },
+  { kind = "path", path = "contracts/mutations/f196.toml" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_an_open_error_alert_is_named" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_high_security_alert_is_named" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_an_unreadable_answer_is_refused" },
+]
+[[steps]]
+id = "F.197"
+title = "check-run:read <pr> <check> reads a pull request's named check runs on its head commit through gh api, with each run's conclusion, title and summary, and runs.check_run names a run that failed, timed out or was cancelled by its own title and summary, so a required check that fails with no code scanning alert, as CodeQL did on #480, is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.196"]
+because = { "F.196" = "F.196 read #480's code scanning alerts and found none open, so the failure is in the CodeQL check run itself" }
+done_when = [
+  { kind = "task", name = "check-run:read" },
+  { kind = "path", path = "contracts/mutations/f197.toml" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_failed_check_is_named_by_its_own_title_and_summary" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_check_with_no_run_on_the_head_is_refused" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_an_unreadable_answer_is_refused" },
+]
+[[steps]]
+id = "F.198"
+title = "check-run:read names the lines a failed check annotated: for each run with annotations it reads check-runs/<id>/annotations through gh api, and runs.check_run names each annotation on a failed run by path, line, level, title and message, so the alert behind CodeQL's \"1 new alert including 1 high severity security vulnerability\" on #480 is read from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.197"]
+because = { "F.197" = "check-run:read named CodeQL's failure on #480 only as 1 new high severity alert; the alert's line is in the run's annotations" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f198.toml" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_failed_checks_annotation_is_named" },
+]
+[[steps]]
+id = "F.199"
+title = "landing:fetch names a competition only from an exact Kaggle host: competition() matches the parsed hostname against kaggle.com and www.kaggle.com, never a hostname that merely ends in kaggle.com, closing CodeQL's high-severity py/incomplete-url-substring-sanitization alert that blocked #480 (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.198"]
+because = { "F.198" = "check-run:read 480 CodeQL named the alert: scripts/landing_fetch.py:107, Incomplete URL substring sanitization" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f199.toml" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_only_an_exact_kaggle_host_names_a_competition" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

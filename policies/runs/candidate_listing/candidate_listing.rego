@@ -13,15 +13,15 @@ missing_candidates contains part if {
 }
 
 # METADATA
-# title: admit_files lists landing/incoming once per run
+# title: admit_files lists landing/<source> once per run
 # custom:
-#   code: ERR_CANDIDATE_LISTING_LISTINGS
+#   code: ERR_CANDIDATE_LISTING_LANDING
 deny contains denial if {
 	l := input.candidate_listing
 	l.listings_per_run != 1
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": "admit_files lists landing/incoming once per run",
+		"message": "admit_files lists landing/<source> once per run",
 	}
 }
 

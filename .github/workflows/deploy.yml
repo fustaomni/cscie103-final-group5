@@ -110,7 +110,9 @@ jobs:
       - name: deploy the prod target
         # F.189: validate, deploy, then run the job job:dispatch named, if any, as bundle CI does.
         run: |
+          mise run run deploy:preflight prod
           mise run run bundle:deploy prod
+          if [ -n "$JOB" ]; then mise run run landing:fetch prod; fi
           if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi
         env:
           JOB: ${{ inputs.job }}
@@ -124,3 +126,5 @@ jobs:
           BUNDLE_VAR_runtime_principal: ${{ vars.RUNTIME_PRINCIPAL }}
           BUNDLE_VAR_slack_destination_id: ${{ vars.SLACK_DESTINATION_ID }}
           BUNDLE_VAR_warehouse_id: ${{ vars.WAREHOUSE_ID }}
+          # F.192: landing:fetch downloads the declared source with this token (secrets:set).
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}

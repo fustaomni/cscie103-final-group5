@@ -56,13 +56,17 @@ class SourceApproval(Contract):
     expected: tuple[str, ...]
     approvals: tuple[Approval, ...]
     touched: tuple[str, ...]
+    # F.194: set only by the run check, where staging nothing is itself a refusal.
+    at_run: bool = False
 
 
-def observe(touched: tuple[str, ...], root: Path = ROOT) -> SourceApproval:
+def observe(touched: tuple[str, ...], root: Path = ROOT, *, at_run: bool = False) -> SourceApproval:
     """The committed approvals, validated at the boundary, beside the sources touched."""
     text = (root / APPROVALS).read_text(encoding="utf-8")
     declared = from_document(Approvals, tomllib.loads(text))
-    return SourceApproval(expected=SOURCES, approvals=declared.approvals, touched=touched)
+    return SourceApproval(
+        expected=SOURCES, approvals=declared.approvals, touched=touched, at_run=at_run
+    )
 
 
 def judge(observed: SourceApproval) -> tuple[Decision, str]:

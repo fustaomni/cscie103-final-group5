@@ -35,7 +35,7 @@ BREACHES = [
     pytest.param(
         "listings_per_run = 1",
         "listings_per_run = 2",
-        "admit_files lists landing/incoming once per run",
+        "admit_files lists landing/<source> once per run",
         id="listings",
     ),
     pytest.param(
