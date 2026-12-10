@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CHECK_RUN_UNREADABLE.toml
+code = "ERR_CHECK_RUN_UNREADABLE"
+title = "gh api answered with the pull request's check runs and the answer parsed"
+severity = "error"

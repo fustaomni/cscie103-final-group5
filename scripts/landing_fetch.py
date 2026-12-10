@@ -100,11 +100,16 @@ def _manifest(root: Path) -> SourceManifest | None:
         return None
 
 
+# AN EXACT HOST (F.199): a hostname that merely ends in kaggle.com, such as evilkaggle.com, names
+# no competition (CodeQL py/incomplete-url-substring-sanitization).
+KAGGLE_HOSTS = frozenset({"kaggle.com", "www.kaggle.com"})
+
+
 def competition(source: str) -> str | None:
     """The competition a Kaggle competition URL names; None for any other source."""
     parsed = urlparse(source)
     parts = parsed.path.strip("/").split("/")
-    named = parsed.netloc.endswith("kaggle.com") and len(parts) >= 2
+    named = parsed.hostname in KAGGLE_HOSTS and len(parts) >= 2
     return parts[1] if named and parts[0] == "competitions" else None
 
 

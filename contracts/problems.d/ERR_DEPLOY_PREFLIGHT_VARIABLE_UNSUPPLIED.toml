@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_VARIABLE_UNSUPPLIED.toml
+code = "ERR_DEPLOY_PREFLIGHT_VARIABLE_UNSUPPLIED"
+title = "deploy.yml supplies every variable declared without a default"
+severity = "error"

@@ -967,6 +967,11 @@ description = "Land the source files the manifest declares in a target's raw vol
 # F.192: downloads the declared Kaggle competition with the pinned CLI, checks every file's size
 # and SHA-256, then copies each to raw/landing/<source>/. deploy.yml runs it as the CI principal.
 run = "uv run --no-sync python scripts/landing_fetch.py"
+[tasks."deploy:preflight"]
+description = "Judge a deploy before bundle deploy runs, read-only: <target>"
+# F.181: every variable without a default supplied and set, the dashboard a bundle resource, the
+# JSON plan on this bundle's own resources, and the account owner still a workspace admin.
+run = "uv run --no-sync python scripts/deploy_preflight.py"
 
 [tasks."secrets:check"]
 description = "Refuse a secret deploy.yml references that neither the repository nor production holds"
@@ -1004,6 +1009,24 @@ description = "Read every open pull request: its checks, merge state and merge-q
 # F.175: one read of all open pull requests and the merge queue, as prs-status/v1. Judged by
 # runs.prs_status: an answer gh could not give, or that does not parse, is refused, never empty.
 run = "uv run --no-sync python scripts/prs_status.py"
+
+[tasks."code-scanning:alerts"]
+description = "Read the open code scanning alerts on a pull request: <pull request number>"
+# F.196: the CodeQL results check is not a workflow run, so pr:logs cannot read it; this reads
+# the alerts on refs/pull/<n>/merge, and runs.code_scanning names each blocking one.
+run = "uv run --no-sync python scripts/code_scanning_alerts.py"
+
+[tasks."check-run:read"]
+description = "Read why a pull request's named check ended: <pull request number> <check name>"
+# F.197: a required check can fail with no alert behind it; this reads the check runs on the pull
+# request's head commit, and runs.check_run names each failed one by its own title and summary.
+run = "uv run --no-sync python scripts/check_run_read.py"
+
+[tasks."run:logs"]
+description = "Read why a workflow run ended, by its id: <workflow run id>"
+# F.201: a deploy.yml run on main has no pull request, so pr:logs cannot reach it; this reads the
+# run by its id, and runs.run_logs names each failed step and each error line it logged.
+run = "uv run --no-sync python scripts/run_logs.py"
 
 [tasks."bundle:deploy"]
 description = "Validate the bundle strictly, then deploy it to a target (dev unless named)"

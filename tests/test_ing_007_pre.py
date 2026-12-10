@@ -15,12 +15,12 @@ import pytest
 
 import storage_layout
 from check_all import GATES, selected
-from storage_layout import LAYOUT
+from storage_layout import ARRIVAL, LAYOUT, ROOT
 
 GATE = ("scripts/storage_layout.py",)
 DECLARED = (
     'contract = "storage-layout/v1"\n'
-    'watched = "landing/incoming"\n'
+    'watched = "landing"\n'
     'admitted_to = "archive"\n'
     'rejected_to = "rejected"\n'
     'volumes = ["staging", "monitored", "checkpoints"]\n'
@@ -28,13 +28,21 @@ DECLARED = (
     'production_references = ["daily_job"]\n'
     'test_catalog = "prosumers_ci"\n'
 )
-MISSING = DECLARED.replace('watched = "landing/incoming"\n', "")
+ARRIVAL_JOB = (
+    "resources:\n"
+    "  jobs:\n"
+    "    prosumers_arrival:\n"
+    "      trigger:\n"
+    "        file_arrival:\n"
+    "          url: /Volumes/${var.catalog}/${var.schema}/raw/landing/\n"
+)
+MISSING = DECLARED.replace('watched = "landing"\n', "")
 WRONG = DECLARED.replace('volumes = ["staging", "monitored", "checkpoints"]', 'volumes = "staging"')
 BREACHES = [
     pytest.param(
-        'watched = "landing/incoming"',
         'watched = "landing"',
-        "the arrival trigger watches landing, not landing/incoming",
+        'watched = "landing/incoming"',
+        "the arrival trigger watches landing/incoming, not landing",
         id="watched",
     ),
     pytest.param(
@@ -64,8 +72,10 @@ BREACHES = [
 ]
 
 
-def _repo(root: Path, layout: str | None) -> Path:
+def _repo(root: Path, layout: str | None, arrival: str = ARRIVAL_JOB) -> Path:
     (root / "contracts").mkdir(parents=True)
+    (root / "resources").mkdir()
+    (root / ARRIVAL).write_text(arrival, encoding="utf-8")
     if layout is not None:
         (root / LAYOUT).write_text(layout, encoding="utf-8")
     return root
@@ -126,3 +136,30 @@ def test_a_malformed_storage_layout_fails_closed(
     code, said = _gated(_repo(tmp_path / "repo", text), capsys)
     assert code != 0, said
     assert LAYOUT in said, said
+
+
+def test_a_trigger_watching_another_folder_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.193: an arrival trigger whose url does not end in the watched folder is refused."""
+    elsewhere = ARRIVAL_JOB.replace("/landing/", "/")
+    code, said = _gated(_repo(tmp_path, DECLARED, elsewhere), capsys)
+    assert code != 0, said
+    assert "does not end in the declared landing/ folder" in said, said
+
+
+def test_the_committed_arrival_trigger_watches_the_declared_folder(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.193: this repository's arrival job watches the folder its layout declares."""
+    code, said = _gated(ROOT, capsys)
+    assert code == 0, said
+
+
+def test_an_unreadable_arrival_trigger_fails_closed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.193: an arrival job that is not YAML is refused, naming it, never read as a pass."""
+    code, said = _gated(_repo(tmp_path, DECLARED, "resources: [\n"), capsys)
+    assert code != 0, said
+    assert f"{ARRIVAL} is not YAML" in said, said

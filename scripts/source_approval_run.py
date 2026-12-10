@@ -1,8 +1,9 @@
 # scripts/source_approval_run.py
 """Only approved sources reach a run (C.20, SRC-001 RUN).
 
-OBSERVATION, CONTRACT, POLICY, ENFORCEMENT, PROOF. The observation is every file staged in the
-project's raw volume, listed through the CLI boundary, each named as the source it carries.
+OBSERVATION, CONTRACT, POLICY, ENFORCEMENT, PROOF. The observation is every source folder under
+the raw volume's landing/ that holds a file, listed through the CLI boundary, each named as the
+source it carries: landing:fetch puts each source in landing/<source>/ (F.192, F.194).
 source-approval/v1 holds them beside contracts/source-approvals.toml, and runs.source_approval,
 the policy the merge gate (F.103) asks, refuses a staged source that is not approved or whose
 schema hash is missing. A listing that cannot be read refuses: nothing unread becomes a pass.
@@ -28,6 +29,8 @@ COMMAND = "source-approval:run"
 # D.52: the schema is the identity's declared slot, never a copy; its raw volume follows it.
 SCHEMA = load_identity(ROOT).default_schema
 VOLUME = f"{SCHEMA}_raw"
+# The folder runs.storage_layout pins as the arrival trigger's watched folder (F.193).
+LANDING = "landing"
 UNOBSERVED: tuple[type[Exception], ...] = (
     OSError,
     ValueError,
@@ -54,10 +57,21 @@ def staged_root(target: str, root: Path = ROOT) -> str:
     return f"dbfs:/Volumes/{schema['catalog_name']}/{schema['name']}/{volume['name']}"
 
 
+def _entries(path: str) -> tuple[_Entry, ...]:
+    return cli(_Listing, "fs", "ls", path, "--output", "json").root
+
+
 def listing(path: str) -> tuple[str, ...]:
-    """The file names the raw volume holds, through the CLI boundary."""
-    answer = cli(_Listing, "fs", "ls", path, "--output", "json").root
-    return tuple(entry.name for entry in answer if not entry.is_directory)
+    """Each source folder under landing that holds a file, through the CLI boundary (F.194).
+
+    A folder with no file stages nothing, and a file loose in landing is no source's.
+    """
+    found: list[str] = []
+    for entry in _entries(path):
+        folder = f"{path}/{Path(entry.name).name}"
+        if entry.is_directory and any(not one.is_directory for one in _entries(folder)):
+            found.append(entry.name)
+    return tuple(found)
 
 
 def staged(names: tuple[str, ...]) -> tuple[str, ...]:
@@ -77,7 +91,7 @@ def main(target: str = "dev", *, root: Path = ROOT) -> int:
         path = staged_root(target, root)
         if "${" in path:
             raise ValueError(f"{path} holds an unresolved name")
-        observed = observe(staged(listing(path)), root)
+        observed = observe(staged(listing(f"{path}/{LANDING}")), root, at_run=True)
     except UNOBSERVED as failure:
         return _unjudged(f"the sources staged for {target} cannot be observed: {failure}")
     decision, why = judge(observed)

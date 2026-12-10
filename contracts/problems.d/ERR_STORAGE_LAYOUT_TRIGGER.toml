@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_STORAGE_LAYOUT_TRIGGER.toml
+code = "ERR_STORAGE_LAYOUT_TRIGGER"
+title = "The arrival trigger's url ends in the watched folder"
+severity = "error"

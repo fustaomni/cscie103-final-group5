@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN.toml
+code = "ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN"
+title = "The account owner is still a workspace admin"
+severity = "error"

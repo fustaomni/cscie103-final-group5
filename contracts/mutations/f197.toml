@@ -1,0 +1,24 @@
+# contracts/mutations/f197.toml
+# A pull request's named check runs are read and each failed one named (F.197): each mutant
+# removes one decision, and the named proof notices.
+
+[[mutants]]
+id = "failure-passed"
+file = "policies/runs/check_run/check_run.rego"
+before = 'failed_conclusions := {"failure", "timed_out", "cancelled", "action_required", "stale"}'
+after = 'failed_conclusions := {"timed_out", "cancelled", "action_required", "stale"}'
+killers = ["tests/test_check_run_read.py::test_a_failed_check_is_named_by_its_own_title_and_summary"]
+
+[[mutants]]
+id = "absent-passed"
+file = "policies/runs/check_run/check_run.rego"
+before = 'count(input.check_run.runs) == 0'
+after = 'count(input.check_run.runs) == -1'
+killers = ["tests/test_check_run_read.py::test_a_check_with_no_run_on_the_head_is_refused"]
+
+[[mutants]]
+id = "unread-read-as-passed"
+file = "scripts/check_run_read.py"
+before = '        pull=pull, check=check, head=head or "", readable=runs is not None, runs=runs or ()'
+after = '        pull=pull, check=check, head=head or "", readable=True, runs=runs or ()'
+killers = ["tests/test_check_run_read.py::test_an_unreadable_answer_is_refused"]

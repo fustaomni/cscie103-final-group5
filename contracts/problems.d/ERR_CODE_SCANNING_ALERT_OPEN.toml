@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CODE_SCANNING_ALERT_OPEN.toml
+code = "ERR_CODE_SCANNING_ALERT_OPEN"
+title = "A pull request carries no open error or high-severity code scanning alert"
+severity = "error"

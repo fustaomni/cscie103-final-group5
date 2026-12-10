@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CHECK_RUN_ANNOTATED.toml
+code = "ERR_CHECK_RUN_ANNOTATED"
+title = "A failed check's annotated lines are named, never left behind its summary"
+severity = "error"

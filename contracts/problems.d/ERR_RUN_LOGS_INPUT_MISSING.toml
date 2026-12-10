@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_LOGS_INPUT_MISSING.toml
+code = "ERR_RUN_LOGS_INPUT_MISSING"
+title = "The run request is supplied, never assumed"
+severity = "error"

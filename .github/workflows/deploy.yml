@@ -110,6 +110,7 @@ jobs:
       - name: deploy the prod target
         # F.189: validate, deploy, then run the job job:dispatch named, if any, as bundle CI does.
         run: |
+          mise run run deploy:preflight prod
           mise run run bundle:deploy prod
           if [ -n "$JOB" ]; then mise run run landing:fetch prod; fi
           if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi
