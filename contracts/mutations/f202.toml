@@ -5,6 +5,6 @@
 [[mutants]]
 id = "refusal-code-unread"
 file = "scripts/pr_logs.py"
-before = '|\[ERR_[A-Z0-9_]+\]|FAIL'
-after = '|FAIL'
+before = '|\[ERR_[A-Z0-9_]+\]"'
+after = '"'
 killers = ["tests/test_run_logs.py::test_a_refusal_code_is_named"]
