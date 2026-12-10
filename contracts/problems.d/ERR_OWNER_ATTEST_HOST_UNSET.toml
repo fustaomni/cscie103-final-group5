@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_OWNER_ATTEST_HOST_UNSET.toml
+code = "ERR_OWNER_ATTEST_HOST_UNSET"
+title = "The workspace the reading is taken on is named"
+severity = "error"
