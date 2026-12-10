@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "4aa3992a56c3fbdcad9000196a2409227fdf40dd",
-  "observed_at": "2026-12-10T04:13:22.401808Z",
+  "commit": "d44cd1b4c93f0faf467d3732f33875438a033e1c",
+  "observed_at": "2026-12-10T12:47:47.360312Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "4aa3992a56c3fbdcad9000196a2409227fdf40dd",
+    "ref": "d44cd1b4c93f0faf467d3732f33875438a033e1c",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1290,7 +1290,7 @@
       "F.1": {
         "state": "ready",
         "unmet": [
-          "test tests/test_skeleton_run.py::test_every_acceptance_check_passes_on_one_run is not defined on 4aa3992a56c3fbdcad9000196a2409227fdf40dd"
+          "test tests/test_skeleton_run.py::test_every_acceptance_check_passes_on_one_run is not defined on d44cd1b4c93f0faf467d3732f33875438a033e1c"
         ],
         "blocked_by": []
       },
@@ -1774,12 +1774,22 @@
         "unmet": [],
         "blocked_by": []
       },
+      "F.199": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
       "F.2": {
         "state": "done",
         "unmet": [],
         "blocked_by": []
       },
       "F.20": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.200": {
         "state": "done",
         "unmet": [],
         "blocked_by": []
@@ -1997,7 +2007,7 @@
       "F.6": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 4aa3992a56c3fbdcad9000196a2409227fdf40dd"
+          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on d44cd1b4c93f0faf467d3732f33875438a033e1c"
         ],
         "blocked_by": []
       },
@@ -2104,7 +2114,7 @@
       "F.8": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_release_candidate_checks_are_evidenced is not defined on 4aa3992a56c3fbdcad9000196a2409227fdf40dd"
+          "test tests/test_evidence.py::test_the_release_candidate_checks_are_evidenced is not defined on d44cd1b4c93f0faf467d3732f33875438a033e1c"
         ],
         "blocked_by": []
       },
@@ -2161,7 +2171,7 @@
       "F.9": {
         "state": "blocked",
         "unmet": [
-          "test tests/test_evidence.py::test_the_release_and_its_rollback_are_evidenced is not defined on 4aa3992a56c3fbdcad9000196a2409227fdf40dd"
+          "test tests/test_evidence.py::test_the_release_and_its_rollback_are_evidenced is not defined on d44cd1b4c93f0faf467d3732f33875438a033e1c"
         ],
         "blocked_by": [
           "F.8"
