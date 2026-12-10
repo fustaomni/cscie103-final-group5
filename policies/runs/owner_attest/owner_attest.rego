@@ -27,7 +27,7 @@ deny contains denial if {
 	input.owner_attest.host_set == false
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": "DATABRICKS_HOST is unset, so the record could name no workspace to match",
+		"message": "the CLI names no signed-in workspace host; sign in with auth:login first",
 	}
 }
 

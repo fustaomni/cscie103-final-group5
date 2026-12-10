@@ -5129,6 +5129,17 @@ done_when = [
   { kind = "proof", test = "tests/test_owner_attest.py::test_the_owner_records_their_own_admin_membership" },
   { kind = "proof", test = "tests/test_owner_attest.py::test_an_unread_answer_means_no_record" },
 ]
+[[steps]]
+id = "F.206"
+title = "The recorded attest task names the workspace host the Databricks CLI is signed in to, as auth describe reports it, never DATABRICKS_HOST, which a laptop signed in through a profile leaves unset and which, when set, takes precedence over that profile (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.205"]
+because = { "F.205" = "the attest task read the host from DATABRICKS_HOST; signed in through a profile the variable is unset, and exported it overrides the profile in Databricks unified auth" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f206.toml" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_the_host_is_the_one_the_cli_is_signed_in_to" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

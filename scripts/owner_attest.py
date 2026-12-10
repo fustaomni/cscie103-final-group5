@@ -7,6 +7,11 @@ although every workspace user is in users, so an empty list is membership unseen
 owner can always read their own groups, so, signed in as the owner, this records them, and
 runs.deploy_preflight accepts the record only for the same host and owner, naming admins, fresh.
 
+THE HOST IS THE ONE THE CLI IS SIGNED IN TO (F.206), read from auth describe, never from
+DATABRICKS_HOST: a laptop signed in through a profile leaves it unset, and set, the variable
+takes precedence over the profile in unified auth, so requiring it would break the very sign-in
+whose reading this records.
+
 The address is never written: only its SHA-256, which the preflight compares with its own.
 Nothing in the workspace changes; current-user me is a read.
 """
@@ -14,9 +19,8 @@ Nothing in the workspace changes; current-user me is a read.
 from __future__ import annotations
 
 import hashlib
-import os
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -34,16 +38,27 @@ SUBJECT = "owner_attest"
 POLICY = ROOT / "policies" / "runs" / "owner_attest"
 ENTRYPOINT = "data.runs.owner_attest.deny"
 RECORD = Path("evidence") / "owner-attestation.json"
+# The variable the CI deploy sets; deploy:preflight compares the record's host with it.
 HOST = "DATABRICKS_HOST"
 ADMINS = "admins"
 UNREADABLE = (ValueError, ToolFailedError, ToolOutputUnreadableError)
-USAGE = "usage: mise run run owner:attest   (no arguments; signed in as the owner)"
+USAGE = "usage: mise run run owner:attest   (no arguments; signed in as the owner via auth:login)"
 
 Reader = Callable[[tuple[str, ...]], str]
 
 
 class _Json(RootModel[JsonValue]):
     """Any databricks command's JSON answer, typed at the boundary before a model reads it."""
+
+
+class _Details(Reading):
+    host: str = ""
+
+
+class _Described(Reading):
+    """auth describe -o json: the workspace host the CLI is signed in to."""
+
+    details: _Details = _Details()
 
 
 class _Group(Reading):
@@ -89,6 +104,15 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+def signed_in_host(read: Reader) -> str:
+    """The workspace host the CLI is signed in to, as auth describe names it; empty when unread."""
+    try:
+        described = _Described.model_validate_json(read(("auth", "describe", "-o", "json")))
+    except UNREADABLE:
+        return ""
+    return described.details.host.rstrip("/")
+
+
 def observe(host: str, read: Reader, now: datetime) -> OwnerAttestation | None:
     """The signed-in user's groups as the workspace shows them, or None when unread."""
     try:
@@ -109,7 +133,6 @@ def main(
     argv: Sequence[str] | None = None,
     *,
     root: Path = ROOT,
-    environ: Mapping[str, str] | None = None,
     read: Reader = _read,
     clock: Callable[[], datetime] = _now,
 ) -> int:
@@ -118,7 +141,7 @@ def main(
     if args:
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
         return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
-    host = (os.environ if environ is None else environ).get(HOST, "")
+    host = signed_in_host(read)
     record = observe(host, read, clock()) if host else None
     request = OwnerAttestRequest(
         host_set=bool(host),
