@@ -146,6 +146,14 @@ def test_a_file_already_landed_is_not_copied_again(
     assert volume.copied == [CLIENT], volume.copied
 
 
+def test_only_an_exact_kaggle_host_names_a_competition() -> None:
+    """F.199: kaggle.com and www.kaggle.com name a competition; look-alike hosts name none."""
+    assert competition("https://www.kaggle.com/competitions/x/data") == "x"
+    assert competition("https://kaggle.com/competitions/x/data") == "x"
+    assert competition("https://evilkaggle.com/competitions/x/data") is None
+    assert competition("https://kaggle.com.evil.test/competitions/x/data") is None
+
+
 def test_the_competition_is_read_from_the_manifest_source() -> None:
     """Only a Kaggle competition URL names a competition to download."""
     assert competition(SOURCE) == SLUG
