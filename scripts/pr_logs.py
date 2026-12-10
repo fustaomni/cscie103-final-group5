@@ -37,8 +37,9 @@ CONTEXT = 5
 # BOTH FORMS OF THE ESCAPE: the byte itself, and gh's caret notation, ^[ as two characters.
 ANSI = re.compile(r"(?:\x1b|\^\[)\[[0-9;]*[A-Za-z]")
 TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$")
-# ##[error] is GitHub's own annotation for the exact line where a step failed.
-SIGNAL = re.compile(r"##\[error\]|FAIL|Error|error:|Traceback|assert")
+# ##[error] is GitHub's own annotation for the exact line where a step failed. [ERR_<CODE>] is
+# this project's own refusal (F.202): a task that refused inside a step says why on that line.
+SIGNAL = re.compile(r"##\[error\]|\[ERR_[A-Z0-9_]+\]|FAIL|Error|error:|Traceback|assert")
 # GitHub opens every step with this header, even where gh cannot place the step (D.125).
 HEADER = "##[group]Run "
 

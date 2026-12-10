@@ -5077,6 +5077,17 @@ done_when = [
   { kind = "proof", test = "tests/test_run_logs.py::test_a_failed_step_is_named" },
   { kind = "proof", test = "tests/test_run_logs.py::test_an_unreadable_run_is_refused" },
 ]
+[[steps]]
+id = "F.202"
+title = "pr:logs and run:logs name the project's own refusal codes: a log line carrying [ERR_<CODE>] is a signal like ##[error], so a task that refused inside a failed CI step, as deploy:preflight did in deploy.yml run 48549412034, is named by its code and message, not lost above the step's tail (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.201"]
+because = { "F.201" = "run:logs 48549412034 named deploy:preflight prod as the failed step, and its refusal code sat above the step's 40-line tail, matched by no signal" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f202.toml" },
+  { kind = "proof", test = "tests/test_run_logs.py::test_a_refusal_code_is_named" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
