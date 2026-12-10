@@ -46,6 +46,7 @@ points = [
   { package = "runs.run_output", kind = "task", name = "run:output" },
   { package = "runs.landing_fetch", kind = "task", name = "landing:fetch" },
   { package = "runs.code_scanning", kind = "task", name = "code-scanning:alerts" },
+  { package = "runs.check_run", kind = "task", name = "check-run:read" },
   { package = "runs.deploy_preflight", kind = "task", name = "deploy:preflight" },
   { package = "runs.secrets_check", kind = "task", name = "secrets:check" },
   { package = "runs.evidence_record", kind = "task", name = "evidence:record" },

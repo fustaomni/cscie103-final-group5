@@ -5016,6 +5016,20 @@ done_when = [
   { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_high_security_alert_is_named" },
   { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_an_unreadable_answer_is_refused" },
 ]
+[[steps]]
+id = "F.197"
+title = "check-run:read <pr> <check> reads a pull request's named check runs on its head commit through gh api, with each run's conclusion, title and summary, and runs.check_run names a run that failed, timed out or was cancelled by its own title and summary, so a required check that fails with no code scanning alert, as CodeQL did on #480, is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.196"]
+because = { "F.196" = "F.196 read #480's code scanning alerts and found none open, so the failure is in the CodeQL check run itself" }
+done_when = [
+  { kind = "task", name = "check-run:read" },
+  { kind = "path", path = "contracts/mutations/f197.toml" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_failed_check_is_named_by_its_own_title_and_summary" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_check_with_no_run_on_the_head_is_refused" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_an_unreadable_answer_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
