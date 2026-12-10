@@ -49,6 +49,18 @@ def test_a_failed_step_is_named(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Error: boom" in said, said
 
 
+def test_a_refusal_code_is_named(capsys: pytest.CaptureFixture[str]) -> None:
+    """F.202: a task's own [ERR_<CODE>] refusal inside a failed step is named with its message."""
+    refused = 'deploy prod\tpreflight\t2026-12-10T12:51:27.0Z "[ERR_EXAMPLE_REFUSED] why"\n'
+
+    def gh(args: list[str]) -> tuple[int, str]:
+        return 0, (refused if "--log-failed" in args else _view("failure"))
+
+    code, said = _ran(gh, capsys)
+    assert code != 0, said
+    assert "[ERR_EXAMPLE_REFUSED] why" in said, said
+
+
 def test_a_successful_run_passes(capsys: pytest.CaptureFixture[str]) -> None:
     """F.201: a run that concluded in success is reported, and nothing is refused."""
     code, said = _ran(_gh(_view("success")), capsys)

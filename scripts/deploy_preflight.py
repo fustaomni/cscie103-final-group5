@@ -105,6 +105,8 @@ class PreflightRequest(Contract):
     taken: tuple[str, ...]
     owner_declared: bool
     owner_admin: bool | None
+    owner_listed: int | None = None
+    owner_groups: tuple[str, ...] = ()
 
 
 def _read(argv: tuple[str, ...]) -> str:
@@ -197,11 +199,11 @@ def _groups(user: Mapping[str, JsonValue]) -> list[str]:
     return [_at(row, ("display",)) for row in rows if isinstance(row, dict)]
 
 
-def owner_admin(owner: str, read: Reader) -> bool:
-    """Whether the workspace still lists the declared owner in its admins group."""
+def owner_seen(owner: str, read: Reader) -> tuple[int, tuple[str, ...]]:
+    """How many users hold the declared owner's address, and the groups shown for them (F.203)."""
     query = ("users", "list", "--filter", f"userName eq '{owner}'", "--attributes", "groups")
-    groups = [group for user in _items(read, query) for group in _groups(user)]
-    return ADMINS in groups
+    users = _items(read, query)
+    return len(users), tuple(sorted({group for user in users for group in _groups(user)} - {""}))
 
 
 def live(root: Path, request: PreflightRequest, owner: str, read: Reader) -> PreflightRequest:
@@ -211,11 +213,17 @@ def live(root: Path, request: PreflightRequest, owner: str, read: Reader) -> Pre
     changes = [(key, entry.action) for key, entry in plan.plan.items()]
     validated = read(("bundle", "validate", "-t", target, "-o", "json"))
     resolved = _Resolved.model_validate_json(validated)
+    listed: int | None = None
+    groups: tuple[str, ...] = ()
+    if owner:
+        listed, groups = owner_seen(owner, read)
     return request.model_copy(
         update={
             "foreign": foreign(changes, declared(root, target)),
             "taken": taken(changes, resolved, read),
-            "owner_admin": owner_admin(owner, read) if owner else None,
+            "owner_listed": listed,
+            "owner_groups": groups,
+            "owner_admin": ADMINS in groups if owner else None,
         }
     )
 
