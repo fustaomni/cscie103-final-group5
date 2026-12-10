@@ -48,6 +48,7 @@ points = [
   { package = "runs.code_scanning", kind = "task", name = "code-scanning:alerts" },
   { package = "runs.check_run", kind = "task", name = "check-run:read" },
   { package = "runs.run_logs", kind = "task", name = "run:logs" },
+  { package = "runs.owner_attest", kind = "task", name = "owner:attest" },
   { package = "runs.deploy_preflight", kind = "task", name = "deploy:preflight" },
   { package = "runs.secrets_check", kind = "task", name = "secrets:check" },
   { package = "runs.evidence_record", kind = "task", name = "evidence:record" },

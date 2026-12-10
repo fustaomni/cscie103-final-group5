@@ -19,6 +19,7 @@ import os
 import re
 import sys
 from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -29,6 +30,7 @@ from command_outcome import announce
 from contract_base import Contract, Reading
 from databricks_cli import cli
 from library_errors import ToolFailedError, ToolOutputUnreadableError
+from owner_attest import HOST, RECORD, OwnerAttestation, digest
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -107,6 +109,10 @@ class PreflightRequest(Contract):
     owner_admin: bool | None
     owner_listed: int | None = None
     owner_groups: tuple[str, ...] = ()
+    attested_host: bool | None = None
+    attested_owner: bool | None = None
+    attested_admin: bool | None = None
+    attested_age_hours: float | None = None
 
 
 def _read(argv: tuple[str, ...]) -> str:
@@ -206,6 +212,24 @@ def owner_seen(owner: str, read: Reader) -> tuple[int, tuple[str, ...]]:
     return len(users), tuple(sorted({group for user in users for group in _groups(user)} - {""}))
 
 
+def attestation(root: Path, owner: str, host: str, now: datetime) -> dict[str, JsonValue]:
+    """The owner's own committed record, compared with this deploy's host and owner (F.205)."""
+    path = root / RECORD
+    if not path.is_file():
+        return {}
+    record = OwnerAttestation.model_validate_json(path.read_text(encoding="utf-8"))
+    return {
+        "attested_host": bool(host) and record.host == host.rstrip("/"),
+        "attested_owner": record.owner_sha256 == digest(owner),
+        "attested_admin": record.admin,
+        "attested_age_hours": round((now - record.observed_at).total_seconds() / 3600, 3),
+    }
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
 def live(root: Path, request: PreflightRequest, owner: str, read: Reader) -> PreflightRequest:
     """The plan, the resolved bundle and the owner's groups, read from the workspace."""
     target = request.target
@@ -234,6 +258,7 @@ def main(
     root: Path = ROOT,
     environ: Mapping[str, str] | None = None,
     read: Reader = _read,
+    clock: Callable[[], datetime] = _now,
 ) -> int:
     """deploy:preflight <target> -- observe the checkout, then the workspace, then judge."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -245,6 +270,9 @@ def main(
         request = static(root, args[0], env)
         if request.target_declared and not request.unset:
             request = live(root, request, env.get(OWNER, ""), read)
+            if env.get(OWNER, ""):
+                attested = attestation(root, env[OWNER], env.get(HOST, ""), clock())
+                request = request.model_copy(update=attested)
     except UNREADABLE as unread:
         reason = f"the deploy could not be read: {unread}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
