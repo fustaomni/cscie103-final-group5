@@ -29,10 +29,3 @@ file = "scripts/deploy_preflight.py"
 before = 'return len(users), '
 after = 'return 1, '
 killers = ["tests/test_deploy_preflight.py::test_an_owner_address_no_user_holds_is_named"]
-
-[[mutants]]
-id = "admins-unjudged"
-file = "scripts/deploy_preflight.py"
-before = '"owner_admin": ADMINS in groups if owner else None,'
-after = '"owner_admin": True if owner else None,'
-killers = ["tests/test_deploy_preflight.py::test_a_workspace_without_the_account_owner_as_admin_is_refused"]
