@@ -5064,6 +5064,19 @@ done_when = [
   { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_failed_check_with_no_listed_alert_is_refused" },
   { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_check_with_no_run_is_refused" },
 ]
+[[steps]]
+id = "F.201"
+title = "run:logs <run id> reads a failed workflow run by its id, as data: gh run view's jobs and --log-failed, parsed by pr:logs' own parser, and runs.run_logs names each step or job that ended unsuccessfully and each error line it logged, so a deploy.yml run on main, which no pull request holds, is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.200"]
+because = { "F.200" = "planned after F.200's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "run:logs" },
+  { kind = "path", path = "contracts/mutations/f201.toml" },
+  { kind = "proof", test = "tests/test_run_logs.py::test_a_failed_step_is_named" },
+  { kind = "proof", test = "tests/test_run_logs.py::test_an_unreadable_run_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
