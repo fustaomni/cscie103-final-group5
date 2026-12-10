@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CODE_SCANNING_CHECK_UNREADABLE.toml
+code = "ERR_CODE_SCANNING_CHECK_UNREADABLE"
+title = "The pull request's CodeQL check runs were read, never assumed passed"
+severity = "error"

@@ -15,6 +15,7 @@ import pytest
 import code_scanning_alerts
 
 PATH = ".github/workflows/readme-refresh.yml"
+HEAD = "a184a9c6d205"
 
 
 def _alert(number: int, severity: str, security: str | None) -> dict[str, object]:
@@ -35,11 +36,24 @@ def _alert(number: int, severity: str, security: str | None) -> dict[str, object
     }
 
 
-def _gh(answer: str, code: int = 0) -> tuple[Callable[[list[str]], tuple[int, str]], list[str]]:
+def _check(conclusion: str) -> dict[str, object]:
+    output = {"title": "t", "summary": "s", "annotations_count": 0}
+    run = {"id": 1, "name": "CodeQL", "status": "completed", "conclusion": conclusion}
+    return {**run, "output": output}
+
+
+def _gh(
+    answer: str, code: int = 0, check: str | None = "success"
+) -> tuple[Callable[[list[str]], tuple[int, str]], list[str]]:
     asked: list[str] = []
+    runs = [] if check is None else [_check(check)]
 
     def gh(args: list[str]) -> tuple[int, str]:
         asked.extend(args)
+        if args[-1].endswith("/pulls/480"):
+            return code, json.dumps({"head": {"sha": HEAD}})
+        if args[-1].endswith(f"/commits/{HEAD}/check-runs?check_name=CodeQL"):
+            return code, json.dumps({"total_count": len(runs), "check_runs": runs})
         return code, answer
 
     return gh, asked
@@ -76,6 +90,24 @@ def test_a_pull_request_with_only_notes_passes(capsys: pytest.CaptureFixture[str
     gh, _ = _gh(json.dumps([[_alert(3, "note", "low")], []]))
     code, said = _ran(gh, capsys)
     assert code == 0, said
+
+
+def test_a_failed_check_with_no_listed_alert_is_refused(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.200: CodeQL failing on the head is refused though the alert list names nothing."""
+    gh, _ = _gh(json.dumps([[]]), check="failure")
+    code, said = _ran(gh, capsys)
+    assert code != 0, said
+    assert "CodeQL concluded failure on pull request 480" in said, said
+
+
+def test_a_check_with_no_run_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
+    """F.200: an empty list with no CodeQL run on the head is refused, never clear."""
+    gh, _ = _gh(json.dumps([[]]), check=None)
+    code, said = _ran(gh, capsys)
+    assert code != 0, said
+    assert "no CodeQL check runs on pull request 480" in said, said
 
 
 def test_an_unreadable_answer_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
