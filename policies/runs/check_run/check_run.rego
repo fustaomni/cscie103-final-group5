@@ -63,3 +63,19 @@ deny contains denial if {
 		"message": sprintf(said, facts),
 	}
 }
+
+# METADATA
+# title: A failed check's annotated lines are named, never left behind its summary
+# custom:
+#   code: ERR_CHECK_RUN_ANNOTATED
+deny contains denial if {
+	said := "%s annotation at %s:%d (%s): %s -- %s"
+	some one in input.check_run.runs
+	one.conclusion in failed_conclusions
+	some note in one.annotations
+	facts := [one.name, note.path, note.line, note.level, note.title, note.message]
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf(said, facts),
+	}
+}
