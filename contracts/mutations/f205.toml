@@ -75,8 +75,8 @@ killers = ["tests/test_owner_attest.py::test_an_unread_answer_means_no_record"]
 [[mutants]]
 id = "failed-answer-read"
 file = "scripts/owner_attest.py"
-before = '    except UNREADABLE:'
-after = '    except ():'
+before = "    except UNREADABLE:\n        return None"
+after = "    except ():\n        return None"
 killers = ["tests/test_owner_attest.py::test_an_unread_answer_means_no_record"]
 
 [[mutants]]
