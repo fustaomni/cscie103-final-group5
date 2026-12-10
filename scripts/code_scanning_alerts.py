@@ -9,6 +9,10 @@ the boundary, and runs.code_scanning names every blocking one by tool, rule, fil
 
 UNREAD IS NEVER CLEAR. An answer gh could not give, or that does not parse, is refused, never
 reported as no alerts.
+
+THE CHECK OUTRANKS THE LIST (F.200). On #480 the alert list read empty while CodeQL failed on a
+high-severity alert. The CodeQL check runs on the head are read too, and a failed run is refused
+whatever the list says; check-run:read <pr> CodeQL then names its annotated lines.
 """
 
 from __future__ import annotations
@@ -20,6 +24,7 @@ from pathlib import Path
 from pydantic import RootModel, ValidationError
 
 from bounded import Exited, run
+from check_run_read import observe as read_check
 from command_outcome import announce
 from contract_base import Contract, Reading
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
@@ -30,6 +35,7 @@ SUBJECT = "code_scanning"
 POLICY = ROOT / "policies" / "runs" / "code_scanning"
 ENTRYPOINT = "data.runs.code_scanning.deny"
 GH_DEADLINE = 60.0
+CHECK = "CodeQL"
 USAGE = "usage: mise run run code-scanning:alerts <pull request number>   e.g. 480"
 
 Gh = Callable[[list[str]], tuple[int, str]]
@@ -54,6 +60,9 @@ class AlertsRequest(Contract):
     pull: int
     readable: bool
     alerts: tuple[Alert, ...]
+    check: str = CHECK
+    check_readable: bool = False
+    check_conclusions: tuple[str, ...] = ()
 
 
 class _Rule(Reading):
@@ -117,7 +126,15 @@ def observe(pull: int, gh: Gh) -> AlertsRequest:
     except ValidationError:
         pages = None
     alerts = () if pages is None else tuple(_alert(one) for page in pages for one in page)
-    return AlertsRequest(pull=pull, readable=pages is not None, alerts=alerts)
+    runs = read_check(pull, CHECK, gh)
+    return AlertsRequest(
+        pull=pull,
+        readable=pages is not None,
+        alerts=alerts,
+        check=CHECK,
+        check_readable=runs.readable and bool(runs.runs),
+        check_conclusions=tuple(one.conclusion or one.status for one in runs.runs),
+    )
 
 
 def main(argv: Sequence[str] | None = None, *, gh: Gh = _gh) -> int:

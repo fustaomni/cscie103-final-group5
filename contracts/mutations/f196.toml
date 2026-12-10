@@ -26,6 +26,6 @@ killers = ["tests/test_code_scanning_alerts.py::test_an_open_error_alert_is_name
 [[mutants]]
 id = "unread-read-as-clear"
 file = "scripts/code_scanning_alerts.py"
-before = '    return AlertsRequest(pull=pull, readable=pages is not None, alerts=alerts)'
-after = '    return AlertsRequest(pull=pull, readable=True, alerts=alerts)'
+before = '        readable=pages is not None,'
+after = '        readable=True,'
 killers = ["tests/test_code_scanning_alerts.py::test_an_unreadable_answer_is_refused"]

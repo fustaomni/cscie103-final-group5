@@ -5052,6 +5052,18 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f199.toml" },
   { kind = "proof", test = "tests/test_landing_fetch.py::test_only_an_exact_kaggle_host_names_a_competition" },
 ]
+[[steps]]
+id = "F.200"
+title = "code-scanning:alerts never reports clear while the CodeQL check failed: it also reads the CodeQL check runs on the pull request's head, and runs.code_scanning refuses a failed run whose alert list names nothing blocking, and a check it could not read, so the false clear it gave #480 cannot recur (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.199"]
+because = { "F.199" = "planned after F.199's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f200.toml" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_failed_check_with_no_listed_alert_is_refused" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_check_with_no_run_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

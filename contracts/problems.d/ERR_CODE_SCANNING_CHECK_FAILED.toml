@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CODE_SCANNING_CHECK_FAILED.toml
+code = "ERR_CODE_SCANNING_CHECK_FAILED"
+title = "A failed CodeQL check is never reported clear because the alert list is empty"
+severity = "error"
