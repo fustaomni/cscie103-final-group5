@@ -1,0 +1,24 @@
+# contracts/mutations/f204.toml
+# merged_prs_from_github reads past gateway errors and nothing else (F.204): each mutant breaks
+# one bound of the retry, and a named proof notices.
+
+[[mutants]]
+id = "gateway-error-not-retried"
+file = "scripts/plan_status.py"
+before = 'if result.returncode == 0 or not TRANSIENT.search(result.stderr):'
+after = 'if True:'
+killers = ["tests/test_merged_prs.py::test_a_gateway_error_is_read_again"]
+
+[[mutants]]
+id = "any-failure-retried"
+file = "scripts/plan_status.py"
+before = ' or not TRANSIENT.search(result.stderr):'
+after = ':'
+killers = ["tests/test_merged_prs.py::test_a_failure_github_did_not_call_transient_is_refused_at_once"]
+
+[[mutants]]
+id = "retries-unbounded"
+file = "scripts/plan_status.py"
+before = 'for attempt in range(1, ATTEMPTS):'
+after = 'for attempt in range(1, ATTEMPTS + 1):'
+killers = ["tests/test_merged_prs.py::test_a_gateway_error_that_persists_is_refused"]

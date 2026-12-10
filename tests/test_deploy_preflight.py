@@ -69,9 +69,11 @@ class Workspace:
         *,
         groups: tuple[str, ...] = ("admins",),
         jobs: tuple[str, ...] = (),
+        listed: bool = True,
     ) -> None:
         self.plan = plan
         self.groups = groups
+        self.listed = listed
         self.jobs = jobs
         self.asked: list[tuple[str, ...]] = []
 
@@ -83,7 +85,8 @@ class Workspace:
             return json.dumps({"resources": {"jobs": {"daily": {"name": "daily"}}}})
         if argv[:2] == ("users", "list"):
             rows = [{"display": group} for group in self.groups]
-            return json.dumps([{"userName": "u", "groups": rows}])
+            users = [{"userName": "u", "groups": rows}] if self.listed else []
+            return json.dumps(users)
         if argv[:2] == ("jobs", "list"):
             return json.dumps([{"settings": {"name": name}} for name in self.jobs])
         return "[]"
@@ -170,6 +173,31 @@ def test_a_workspace_without_the_account_owner_as_admin_is_refused(
     assert code == 2, printed
     assert "ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN" in str(printed["message"]), printed
     assert OWNED not in out, out
+
+
+def test_an_owner_address_no_user_holds_is_named(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.203: an address no workspace user holds is named so, not as an owner outside admins."""
+    skipped = {"plan": {"resources.jobs.daily": {"action": "skip"}}}
+    code, printed, out = _run(tmp_path, Workspace(skipped, listed=False), capsys)
+    assert code == 2, printed
+    message = str(printed["message"])
+    assert "ERR_DEPLOY_PREFLIGHT_OWNER_UNLISTED" in message, message
+    assert "ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN" not in message, message
+    assert OWNED not in out, out
+
+
+def test_an_owner_shown_without_groups_is_named_unread(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.203: a listed owner shown no groups is unproven admin, not refused as outside admins."""
+    skipped = {"plan": {"resources.jobs.daily": {"action": "skip"}}}
+    code, printed, _ = _run(tmp_path, Workspace(skipped, groups=()), capsys)
+    assert code == 2, printed
+    message = str(printed["message"])
+    assert "ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD" in message, message
+    assert "ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN" not in message, message
 
 
 def test_a_create_whose_name_a_workspace_object_holds_is_refused(

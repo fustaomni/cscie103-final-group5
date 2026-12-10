@@ -13,6 +13,13 @@ blocking(alert) if alert.severity == "error"
 
 blocking(alert) if alert.security_severity in blocking_security
 
+failed_conclusions := {"failure", "timed_out", "cancelled", "action_required", "stale"}
+
+blocking_open if {
+	some alert in input.code_scanning.alerts
+	blocking(alert)
+}
+
 # METADATA
 # title: The code scanning request is supplied, never assumed
 # custom:
@@ -47,6 +54,35 @@ deny contains denial if {
 	some alert in input.code_scanning.alerts
 	blocking(alert)
 	facts := [alert.tool, alert.number, alert.rule, alert.severity, alert.path, alert.line, alert.description]
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf(said, facts),
+	}
+}
+
+# METADATA
+# title: The pull request's CodeQL check runs were read, never assumed passed
+# custom:
+#   code: ERR_CODE_SCANNING_CHECK_UNREADABLE
+deny contains denial if {
+	input.code_scanning.check_readable == false
+	said := "gh api gave no %s check runs on pull request %d that parse: the list alone is never clear"
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf(said, [input.code_scanning.check, input.code_scanning.pull]),
+	}
+}
+
+# METADATA
+# title: A failed CodeQL check is never reported clear because the alert list is empty
+# custom:
+#   code: ERR_CODE_SCANNING_CHECK_FAILED
+deny contains denial if {
+	not blocking_open
+	said := "%s concluded %s on pull request %d with no blocking alert listed; check-run:read names its lines"
+	some conclusion in input.code_scanning.check_conclusions
+	conclusion in failed_conclusions
+	facts := [input.code_scanning.check, conclusion, input.code_scanning.pull]
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": sprintf(said, facts),

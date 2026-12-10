@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_LOGS_ERROR_LINE.toml
+code = "ERR_RUN_LOGS_ERROR_LINE"
+title = "Each error line a failed step logged is named"
+severity = "error"

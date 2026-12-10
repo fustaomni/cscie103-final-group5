@@ -5052,6 +5052,68 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f199.toml" },
   { kind = "proof", test = "tests/test_landing_fetch.py::test_only_an_exact_kaggle_host_names_a_competition" },
 ]
+[[steps]]
+id = "F.200"
+title = "code-scanning:alerts never reports clear while the CodeQL check failed: it also reads the CodeQL check runs on the pull request's head, and runs.code_scanning refuses a failed run whose alert list names nothing blocking, and a check it could not read, so the false clear it gave #480 cannot recur (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.199"]
+because = { "F.199" = "planned after F.199's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f200.toml" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_failed_check_with_no_listed_alert_is_refused" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_check_with_no_run_is_refused" },
+]
+[[steps]]
+id = "F.201"
+title = "run:logs <run id> reads a failed workflow run by its id, as data: gh run view's jobs and --log-failed, parsed by pr:logs' own parser, and runs.run_logs names each step or job that ended unsuccessfully and each error line it logged, so a deploy.yml run on main, which no pull request holds, is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.200"]
+because = { "F.200" = "planned after F.200's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "run:logs" },
+  { kind = "path", path = "contracts/mutations/f201.toml" },
+  { kind = "proof", test = "tests/test_run_logs.py::test_a_failed_step_is_named" },
+  { kind = "proof", test = "tests/test_run_logs.py::test_an_unreadable_run_is_refused" },
+]
+[[steps]]
+id = "F.202"
+title = "pr:logs and run:logs name the project's own refusal codes: a log line carrying [ERR_<CODE>] is a signal like ##[error], so a task that refused inside a failed CI step, as deploy:preflight did in deploy.yml run 48549412034, is named by its code and message, not lost above the step's tail (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.201"]
+because = { "F.201" = "run:logs 48549412034 named deploy:preflight prod as the failed step, and its refusal code sat above the step's 40-line tail, matched by no signal" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f202.toml" },
+  { kind = "proof", test = "tests/test_run_logs.py::test_a_refusal_code_is_named" },
+]
+[[steps]]
+id = "F.203"
+title = "deploy:preflight names why the declared owner was not proven admin: no workspace user holds the owner's address (ERR_DEPLOY_PREFLIGHT_OWNER_UNLISTED), the owner was shown without groups (ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD), or the groups shown lack admins (ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN), so every owner_admin false still stops the deploy under exactly one cause (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.202"]
+because = { "F.202" = "deploy.yml run 48549412034 stopped at deploy:preflight prod with owner_admin false, a single fact that could not say whether the address named no user, the groups went unshown, or the owner left admins" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f203.toml" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_owner_address_no_user_holds_is_named" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_owner_shown_without_groups_is_named_unread" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_a_workspace_without_the_account_owner_as_admin_is_refused" },
+]
+[[steps]]
+id = "F.204"
+title = "plan:status and load-bearing:tally read merged pull requests through GitHub's gateway errors: merged_prs_from_github retries a gh read that failed with HTTP 500, 502, 503 or 504, with exponential backoff up to four reads, and any other failure, or one that persists, still stops the read (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.203"]
+because = { "F.203" = "the CI run 48584165063 that gated F.202 failed 1 of 134 gates, load bearing tally, only because gh pr list met HTTP 502 Bad Gateway once and merged_prs_from_github read it a single time" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f204.toml" },
+  { kind = "proof", test = "tests/test_merged_prs.py::test_a_gateway_error_is_read_again" },
+  { kind = "proof", test = "tests/test_merged_prs.py::test_a_failure_github_did_not_call_transient_is_refused_at_once" },
+  { kind = "proof", test = "tests/test_merged_prs.py::test_a_gateway_error_that_persists_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

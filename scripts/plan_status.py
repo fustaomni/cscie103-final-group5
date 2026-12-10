@@ -20,8 +20,10 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import subprocess
 import sys
+import time
 import tomllib
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -44,6 +46,15 @@ RECORDS = ROOT / ".artifacts" / "plan-status"
 BASE_REFS = frozenset(
     {"HEAD", "origin/HEAD", "origin", "main", "origin/main", "develop", "origin/develop"}
 )
+# GITHUB'S OWN GATEWAY ERRORS ARE TRANSIENT (F.204): a read that failed with one is read again,
+# with exponential backoff, up to ATTEMPTS reads. Only reads are retried, never a write, and any
+# other failure stops the read at once. One caller, so no jitter is needed to spread a herd.
+TRANSIENT = re.compile(r"HTTP (?:500|502|503|504)\b")
+ATTEMPTS = 4
+BACKOFF_SECONDS = 2.0
+MERGED = ["pr", "list", "--state", "merged", "--limit", "1000", "--json", "number"]
+
+Gh = Callable[[list[str]], "subprocess.CompletedProcess[str]"]
 
 
 class _MiseTasks(Reading):
@@ -80,14 +91,20 @@ def _show(root: Path, ref: str, path: str) -> str | None:
     return shown.stdout if shown.returncode == 0 else None
 
 
-def merged_prs_from_github() -> frozenset[int]:
-    """Every merged pull request, read through a model of what gh answers."""
-    result = subprocess.run(
-        ["gh", "pr", "list", "--state", "merged", "--limit", "1000", "--json", "number"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+def _gh(args: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["gh", *args], capture_output=True, text=True, check=False)
+
+
+def merged_prs_from_github(
+    gh: Gh = _gh, sleep: Callable[[float], None] = time.sleep
+) -> frozenset[int]:
+    """Every merged pull request, read through a model of what gh answers, past gateway errors."""
+    result = gh(MERGED)
+    for attempt in range(1, ATTEMPTS):
+        if result.returncode == 0 or not TRANSIENT.search(result.stderr):
+            break
+        sleep(BACKOFF_SECONDS * 2 ** (attempt - 1))
+        result = gh(MERGED)
     if result.returncode != 0:
         raise SystemExit(f"gh pr list failed: {result.stderr.strip()}")
     return frozenset(pr.number for pr in _MergedPrs.model_validate_json(result.stdout).root)
