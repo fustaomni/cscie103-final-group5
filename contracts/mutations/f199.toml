@@ -1,0 +1,10 @@
+# contracts/mutations/f199.toml
+# A competition is named only from an exact Kaggle host (F.199): the suffix check CodeQL flagged
+# comes back as the mutant, and the named proof notices.
+
+[[mutants]]
+id = "suffix-host-accepted"
+file = "scripts/landing_fetch.py"
+before = '    named = parsed.hostname in KAGGLE_HOSTS and len(parts) >= 2'
+after = '    named = (parsed.hostname or "").endswith("kaggle.com") and len(parts) >= 2'
+killers = ["tests/test_landing_fetch.py::test_only_an_exact_kaggle_host_names_a_competition"]

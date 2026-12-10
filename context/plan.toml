@@ -5041,6 +5041,17 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f198.toml" },
   { kind = "proof", test = "tests/test_check_run_read.py::test_a_failed_checks_annotation_is_named" },
 ]
+[[steps]]
+id = "F.199"
+title = "landing:fetch names a competition only from an exact Kaggle host: competition() matches the parsed hostname against kaggle.com and www.kaggle.com, never a hostname that merely ends in kaggle.com, closing CodeQL's high-severity py/incomplete-url-substring-sanitization alert that blocked #480 (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.198"]
+because = { "F.198" = "check-run:read 480 CodeQL named the alert: scripts/landing_fetch.py:107, Incomplete URL substring sanitization" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f199.toml" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_only_an_exact_kaggle_host_names_a_competition" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
