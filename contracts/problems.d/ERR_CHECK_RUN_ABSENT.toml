@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CHECK_RUN_ABSENT.toml
+code = "ERR_CHECK_RUN_ABSENT"
+title = "The named check has a run on the pull request's head commit"
+severity = "error"

@@ -536,6 +536,12 @@ task = "code-scanning:alerts"
 version = "1.0.0"
 implementation = "scripts/code_scanning_alerts.py"
 emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "check-run:read"
+version = "1.0.0"
+implementation = "scripts/check_run_read.py"
+emits = "command-outcome/v1"
 [[capabilities]]
 task = "deploy:preflight"
 version = "1.0.0"

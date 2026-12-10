@@ -1016,6 +1016,12 @@ description = "Read the open code scanning alerts on a pull request: <pull reque
 # the alerts on refs/pull/<n>/merge, and runs.code_scanning names each blocking one.
 run = "uv run --no-sync python scripts/code_scanning_alerts.py"
 
+[tasks."check-run:read"]
+description = "Read why a pull request's named check ended: <pull request number> <check name>"
+# F.197: a required check can fail with no alert behind it; this reads the check runs on the pull
+# request's head commit, and runs.check_run names each failed one by its own title and summary.
+run = "uv run --no-sync python scripts/check_run_read.py"
+
 [tasks."bundle:deploy"]
 description = "Validate the bundle strictly, then deploy it to a target (dev unless named)"
 # VALIDATE --strict BEFORE EVERY DEPLOY. 2026 practice makes validate the reflex

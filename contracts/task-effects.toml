@@ -28,6 +28,7 @@ read_only = [
   "check:prereqs",
   "check:ruleset",
   "ci:state",
+  "check-run:read",
   "code-scanning:alerts",
   "commit:message",
   "env:describe",
