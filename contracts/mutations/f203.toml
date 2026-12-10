@@ -1,0 +1,38 @@
+# contracts/mutations/f203.toml
+# deploy:preflight names why the owner was not proven admin (F.203): each mutant blurs one cause
+# into another or into silence, and a named proof notices.
+
+[[mutants]]
+id = "unlisted-unnamed"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = '_owner_listed == 0'
+after = '_owner_listed == -1'
+killers = ["tests/test_deploy_preflight.py::test_an_owner_address_no_user_holds_is_named"]
+
+[[mutants]]
+id = "groups-unread-unnamed"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = '_owner_groups == []'
+after = '_owner_groups == ["never"]'
+killers = ["tests/test_deploy_preflight.py::test_an_owner_shown_without_groups_is_named_unread"]
+
+[[mutants]]
+id = "unread-blamed-as-not-admin"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = '_owner_groups != []'
+after = 'true'
+killers = ["tests/test_deploy_preflight.py::test_an_owner_shown_without_groups_is_named_unread"]
+
+[[mutants]]
+id = "owner-count-dropped"
+file = "scripts/deploy_preflight.py"
+before = 'return len(users), '
+after = 'return 1, '
+killers = ["tests/test_deploy_preflight.py::test_an_owner_address_no_user_holds_is_named"]
+
+[[mutants]]
+id = "admins-unjudged"
+file = "scripts/deploy_preflight.py"
+before = '"owner_admin": ADMINS in groups if owner else None,'
+after = '"owner_admin": True if owner else None,'
+killers = ["tests/test_deploy_preflight.py::test_a_workspace_without_the_account_owner_as_admin_is_refused"]

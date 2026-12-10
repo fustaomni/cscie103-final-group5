@@ -9,6 +9,12 @@ import rego.v1
 
 _request := input.deploy_preflight
 
+# What the workspace showed for the owner's address (F.203). Absent fields read as unknown, so
+# an older observation's owner_admin false still meets exactly one owner rule below.
+_owner_listed := object.get(_request, "owner_listed", null)
+
+_owner_groups := object.get(_request, "owner_groups", null)
+
 # METADATA
 # title: The preflight request is supplied, never assumed
 # custom:
@@ -120,11 +126,39 @@ deny contains denial if {
 }
 
 # METADATA
+# title: The declared owner's address names a workspace user
+# custom:
+#   code: ERR_DEPLOY_PREFLIGHT_OWNER_UNLISTED
+deny contains denial if {
+	_request.owner_admin == false
+	_owner_listed == 0
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "no workspace user is listed under the owner address: not a userName here, or not listable",
+	}
+}
+
+# METADATA
+# title: The declared owner's groups are shown to the deploying principal
+# custom:
+#   code: ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD
+deny contains denial if {
+	_request.owner_admin == false
+	_owner_listed != 0
+	_owner_groups == []
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "the owner is listed with no groups shown to this principal, so admin is unproven",
+	}
+}
+
+# METADATA
 # title: The account owner is still a workspace admin
 # custom:
 #   code: ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN
 deny contains denial if {
 	_request.owner_admin == false
+	_owner_groups != []
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": "the declared account owner is no longer in the workspace admins group: nothing deploys",

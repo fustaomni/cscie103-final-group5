@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD.toml
+code = "ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD"
+title = "The declared owner's groups are shown to the deploying principal"
+severity = "error"

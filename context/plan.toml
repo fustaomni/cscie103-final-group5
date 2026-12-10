@@ -5088,6 +5088,19 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f202.toml" },
   { kind = "proof", test = "tests/test_run_logs.py::test_a_refusal_code_is_named" },
 ]
+[[steps]]
+id = "F.203"
+title = "deploy:preflight names why the declared owner was not proven admin: no workspace user holds the owner's address (ERR_DEPLOY_PREFLIGHT_OWNER_UNLISTED), the owner was shown without groups (ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD), or the groups shown lack admins (ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN), so every owner_admin false still stops the deploy under exactly one cause (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.202"]
+because = { "F.202" = "deploy.yml run 48549412034 stopped at deploy:preflight prod with owner_admin false, a single fact that could not say whether the address named no user, the groups went unshown, or the owner left admins" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f203.toml" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_owner_address_no_user_holds_is_named" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_owner_shown_without_groups_is_named_unread" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_a_workspace_without_the_account_owner_as_admin_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
