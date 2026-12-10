@@ -212,18 +212,22 @@ def owner_seen(owner: str, read: Reader) -> tuple[int, tuple[str, ...]]:
     return len(users), tuple(sorted({group for user in users for group in _groups(user)} - {""}))
 
 
-def attestation(root: Path, owner: str, host: str, now: datetime) -> dict[str, JsonValue]:
+def attestation(
+    root: Path, request: PreflightRequest, owner: str, host: str, now: datetime
+) -> PreflightRequest:
     """The owner's own committed record, compared with this deploy's host and owner (F.205)."""
     path = root / RECORD
     if not path.is_file():
-        return {}
+        return request
     record = OwnerAttestation.model_validate_json(path.read_text(encoding="utf-8"))
-    return {
-        "attested_host": bool(host) and record.host == host.rstrip("/"),
-        "attested_owner": record.owner_sha256 == digest(owner),
-        "attested_admin": record.admin,
-        "attested_age_hours": round((now - record.observed_at).total_seconds() / 3600, 3),
-    }
+    return request.model_copy(
+        update={
+            "attested_host": bool(host) and record.host == host.rstrip("/"),
+            "attested_owner": record.owner_sha256 == digest(owner),
+            "attested_admin": record.admin,
+            "attested_age_hours": round((now - record.observed_at).total_seconds() / 3600, 3),
+        }
+    )
 
 
 def _now() -> datetime:
@@ -271,8 +275,7 @@ def main(
         if request.target_declared and not request.unset:
             request = live(root, request, env.get(OWNER, ""), read)
             if env.get(OWNER, ""):
-                attested = attestation(root, env[OWNER], env.get(HOST, ""), clock())
-                request = request.model_copy(update=attested)
+                request = attestation(root, request, env[OWNER], env.get(HOST, ""), clock())
     except UNREADABLE as unread:
         reason = f"the deploy could not be read: {unread}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)

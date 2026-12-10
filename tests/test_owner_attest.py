@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from library_errors import ToolFailedError
 from owner_attest import HOST, RECORD, OwnerAttestation, digest, main
 
 NOW = datetime(2026, 12, 10, 20, 0, tzinfo=UTC)
@@ -25,9 +26,14 @@ def _me(*groups: str) -> str:
     return json.dumps({"id": "1", "userName": ADDRESS, "groups": [{"display": g} for g in groups]})
 
 
-def _attest(root: Path, *groups: str, environ: Mapping[str, str] = WORKSPACE, code: int = 0) -> int:
-    def read(_argv: tuple[str, ...]) -> tuple[int, str]:
-        return code, _me(*groups)
+def _attest(
+    root: Path, *groups: str, environ: Mapping[str, str] = WORKSPACE, answered: bool = True
+) -> int:
+    def read(argv: tuple[str, ...]) -> str:
+        if not answered:
+            said = f"databricks {' '.join(argv)} failed"
+            raise ToolFailedError(said, remediation="sign in as the owner", tool="databricks")
+        return _me(*groups)
 
     return main([], root=root, environ=environ, read=read, clock=lambda: NOW)
 
@@ -69,6 +75,6 @@ def test_an_unread_answer_means_no_record(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A databricks answer that failed is never recorded as the owner's groups."""
-    assert _attest(tmp_path, "admins", code=1) != 0
+    assert _attest(tmp_path, "admins", answered=False) != 0
     assert "ERR_OWNER_ATTEST_UNREADABLE" in _said(capsys)
     assert not (tmp_path / RECORD).exists()

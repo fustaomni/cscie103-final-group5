@@ -75,8 +75,8 @@ killers = ["tests/test_owner_attest.py::test_an_unread_answer_means_no_record"]
 [[mutants]]
 id = "failed-answer-read"
 file = "scripts/owner_attest.py"
-before = 'me = _Me.model_validate_json(out) if code == 0 else None'
-after = 'me = _Me.model_validate_json(out)'
+before = '    except UNREADABLE:'
+after = '    except ():'
 killers = ["tests/test_owner_attest.py::test_an_unread_answer_means_no_record"]
 
 [[mutants]]

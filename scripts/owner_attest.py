@@ -20,11 +20,12 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pydantic import AwareDatetime, Field, JsonValue, ValidationError
+from pydantic import AwareDatetime, Field, JsonValue, RootModel
 
-from bounded import Exited, run
 from command_outcome import announce
 from contract_base import Contract, Reading
+from databricks_cli import cli
+from library_errors import ToolFailedError, ToolOutputUnreadableError
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,10 +36,14 @@ ENTRYPOINT = "data.runs.owner_attest.deny"
 RECORD = Path("evidence") / "owner-attestation.json"
 HOST = "DATABRICKS_HOST"
 ADMINS = "admins"
-CLI_DEADLINE = 120.0
+UNREADABLE = (ValueError, ToolFailedError, ToolOutputUnreadableError)
 USAGE = "usage: mise run run owner:attest   (no arguments; signed in as the owner)"
 
-Reader = Callable[[tuple[str, ...]], tuple[int, str]]
+Reader = Callable[[tuple[str, ...]], str]
+
+
+class _Json(RootModel[JsonValue]):
+    """Any databricks command's JSON answer, typed at the boundary before a model reads it."""
 
 
 class _Group(Reading):
@@ -75,10 +80,9 @@ def digest(address: str) -> str:
     return hashlib.sha256(address.strip().lower().encode("utf-8")).hexdigest()
 
 
-def _read(argv: tuple[str, ...]) -> tuple[int, str]:
-    result = run(["databricks", *argv], deadline=CLI_DEADLINE, cwd=ROOT)
-    ended = result.termination
-    return (ended.code if isinstance(ended, Exited) else -1), result.stdout
+def _read(argv: tuple[str, ...]) -> str:
+    """One read-only databricks command, its JSON answer read through databricks_cli."""
+    return cli(_Json, *argv).model_dump_json()
 
 
 def _now() -> datetime:
@@ -87,12 +91,9 @@ def _now() -> datetime:
 
 def observe(host: str, read: Reader, now: datetime) -> OwnerAttestation | None:
     """The signed-in user's groups as the workspace shows them, or None when unread."""
-    code, out = read(("current-user", "me", "-o", "json"))
     try:
-        me = _Me.model_validate_json(out) if code == 0 else None
-    except ValidationError:
-        me = None
-    if me is None:
+        me = _Me.model_validate_json(read(("current-user", "me", "-o", "json")))
+    except UNREADABLE:
         return None
     groups = tuple(sorted({group.display for group in me.groups} - {""}))
     return OwnerAttestation(
