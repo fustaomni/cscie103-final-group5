@@ -1,8 +1,8 @@
 # scripts/source_evidence_run.py
 """Only sources with their whole evidence chain reach a run (C.28, SRC-010 RUN).
 
-OBSERVATION, CONTRACT, POLICY, ENFORCEMENT, PROOF. The observation is every file staged in
-the project's raw volume, read as C.20 reads it, each beside its evidence chain.
+OBSERVATION, CONTRACT, POLICY, ENFORCEMENT, PROOF. The observation is every source staged
+under the raw volume's landing/, read as C.20 reads it, each beside its evidence chain.
 source-evidence/v1 validates the declaration at the boundary, and runs.source_evidence, the
 policy the merge gate (C.18) asks, refuses a staged source that is not admitted or lacks a
 link. A listing or an evidence file that cannot be read refuses: nothing unread passes.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 from command_outcome import announce
-from source_approval_run import UNOBSERVED, listing, staged, staged_root
+from source_approval_run import LANDING, UNOBSERVED, listing, staged, staged_root
 from source_evidence import SUBJECT, SourceChain, SourceEvidenceCheck, judge, observe
 from spine import decide, enforce, reasons, refusal_code, schema_verdict
 
@@ -43,7 +43,7 @@ def main(target: str = "dev", *, root: Path = ROOT) -> int:
         path = staged_root(target, root)
         if "${" in path:
             raise ValueError(f"{path} holds an unresolved name")
-        observed = chains(staged(listing(path)), root)
+        observed = chains(staged(listing(f"{path}/{LANDING}")), root)
     except UNOBSERVED as failure:
         return _unjudged(f"the sources staged for {target} cannot be observed: {failure}")
     decision, why = judge(observed)

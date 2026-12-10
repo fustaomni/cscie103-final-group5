@@ -530,6 +530,12 @@ task = "landing:fetch"
 version = "1.0.0"
 implementation = "scripts/landing_fetch.py"
 emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "code-scanning:alerts"
+version = "1.0.0"
+implementation = "scripts/code_scanning_alerts.py"
+emits = "command-outcome/v1"
 [[capabilities]]
 task = "deploy:preflight"
 version = "1.0.0"
