@@ -18,7 +18,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from urllib.parse import quote
 
-from pydantic import ValidationError
+from pydantic import RootModel, ValidationError
 
 from bounded import Exited, run
 from command_outcome import announce
@@ -36,6 +36,16 @@ USAGE = "usage: mise run run check-run:read <pull request number> <check name>  
 Gh = Callable[[list[str]], tuple[int, str]]
 
 
+class Annotation(Contract):
+    """One line a check run annotated, as the check wrote it (F.198)."""
+
+    path: str
+    line: int
+    level: str
+    title: str
+    message: str
+
+
 class CheckRun(Contract):
     """One check run on the pull request's head commit, and why it ended."""
 
@@ -45,6 +55,7 @@ class CheckRun(Contract):
     title: str
     summary: str
     url: str
+    annotations: tuple[Annotation, ...] = ()
 
 
 class CheckRunRequest(Contract):
@@ -68,9 +79,11 @@ class _Pull(Reading):
 class _Output(Reading):
     title: str | None = None
     summary: str | None = None
+    annotations_count: int = 0
 
 
 class _Run(Reading):
+    id: int = 0
     name: str
     status: str
     conclusion: str | None = None
@@ -82,13 +95,48 @@ class _Runs(Reading):
     check_runs: tuple[_Run, ...] = ()
 
 
+class _Annotation(Reading):
+    path: str = ""
+    start_line: int = 0
+    annotation_level: str = ""
+    title: str | None = None
+    message: str = ""
+
+
+class _Annotations(RootModel[tuple[_Annotation, ...]]):
+    """check-runs/<id>/annotations answers with a top-level array."""
+
+
 def _gh(args: list[str]) -> tuple[int, str]:
     result = run(["gh", *args], deadline=GH_DEADLINE, cwd=ROOT)
     ended = result.termination
     return (ended.code if isinstance(ended, Exited) else -1), result.stdout
 
 
-def _run(one: _Run) -> CheckRun:
+def _notes(one: _Run, gh: Gh) -> tuple[Annotation, ...] | None:
+    """The lines a run annotated (F.198); none asked for when the run reports none."""
+    if one.output.annotations_count == 0:
+        return ()
+    code, out = gh(["api", f"repos/{{owner}}/{{repo}}/check-runs/{one.id}/annotations"])
+    try:
+        read = _Annotations.model_validate_json(out).root if code == 0 else None
+    except ValidationError:
+        read = None
+    if read is None:
+        return None
+    return tuple(
+        Annotation(
+            path=note.path,
+            line=note.start_line,
+            level=note.annotation_level,
+            title=note.title or "",
+            message=note.message,
+        )
+        for note in read
+    )
+
+
+def _run(one: _Run, notes: tuple[Annotation, ...]) -> CheckRun:
     return CheckRun(
         name=one.name,
         status=one.status,
@@ -96,6 +144,7 @@ def _run(one: _Run) -> CheckRun:
         title=one.output.title or "",
         summary=one.output.summary or "",
         url=one.html_url,
+        annotations=notes,
     )
 
 
@@ -118,7 +167,11 @@ def observe(pull: int, check: str, gh: Gh) -> CheckRunRequest:
             answer = _Runs.model_validate_json(out) if code == 0 else None
         except ValidationError:
             answer = None
-        runs = None if answer is None else tuple(_run(one) for one in answer.check_runs)
+        read = () if answer is None else answer.check_runs
+        notes = [_notes(one, gh) for one in read]
+        unread = answer is None or any(note is None for note in notes)
+        pairs = zip(read, notes, strict=True)
+        runs = None if unread else tuple(_run(one, note or ()) for one, note in pairs)
     return CheckRunRequest(
         pull=pull, check=check, head=head or "", readable=runs is not None, runs=runs or ()
     )

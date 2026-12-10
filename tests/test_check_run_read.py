@@ -15,6 +15,13 @@ import pytest
 import check_run_read
 
 HEAD = "a184a9c6d205"
+NOTE = {
+    "path": ".github/workflows/readme-refresh.yml",
+    "start_line": 41,
+    "annotation_level": "failure",
+    "title": "Example rule",
+    "message": "An example finding",
+}
 
 
 def _run(conclusion: str) -> dict[str, object]:
@@ -33,6 +40,8 @@ def _gh(runs: list[dict[str, object]], code: int = 0) -> Callable[[list[str]], t
             return 0, json.dumps({"head": {"sha": HEAD}})
         if f"/commits/{HEAD}/check-runs?check_name=CodeQL" in args[1]:
             return code, json.dumps({"total_count": len(runs), "check_runs": runs})
+        if args[1].endswith("/check-runs/7/annotations"):
+            return 0, json.dumps([NOTE])
         return 1, ""
 
     return gh
@@ -67,6 +76,16 @@ def test_a_check_with_no_run_on_the_head_is_refused(capsys: pytest.CaptureFixtur
     code, said = _ran(_gh([]), capsys)
     assert code != 0, said
     assert f"no CodeQL check run on pull request 480's head {HEAD}" in said, said
+
+
+def test_a_failed_checks_annotation_is_named(capsys: pytest.CaptureFixture[str]) -> None:
+    """F.198: each line a failed run annotated is refused by path, line, level and message."""
+    annotated = {**_run("failure"), "id": 7}
+    annotated["output"] = {"title": "1 new alert", "summary": "s", "annotations_count": 1}
+    code, said = _ran(_gh([annotated]), capsys)
+    assert code != 0, said
+    named = "CodeQL annotation at .github/workflows/readme-refresh.yml:41 (failure): Example rule"
+    assert named in said, said
 
 
 def test_an_unreadable_answer_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
