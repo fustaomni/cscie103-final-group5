@@ -1022,6 +1022,12 @@ description = "Read why a pull request's named check ended: <pull request number
 # request's head commit, and runs.check_run names each failed one by its own title and summary.
 run = "uv run --no-sync python scripts/check_run_read.py"
 
+[tasks."run:logs"]
+description = "Read why a workflow run ended, by its id: <workflow run id>"
+# F.201: a deploy.yml run on main has no pull request, so pr:logs cannot reach it; this reads the
+# run by its id, and runs.run_logs names each failed step and each error line it logged.
+run = "uv run --no-sync python scripts/run_logs.py"
+
 [tasks."bundle:deploy"]
 description = "Validate the bundle strictly, then deploy it to a target (dev unless named)"
 # VALIDATE --strict BEFORE EVERY DEPLOY. 2026 practice makes validate the reflex

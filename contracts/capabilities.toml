@@ -542,6 +542,12 @@ task = "check-run:read"
 version = "1.0.0"
 implementation = "scripts/check_run_read.py"
 emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run:logs"
+version = "1.0.0"
+implementation = "scripts/run_logs.py"
+emits = "command-outcome/v1"
 [[capabilities]]
 task = "deploy:preflight"
 version = "1.0.0"
