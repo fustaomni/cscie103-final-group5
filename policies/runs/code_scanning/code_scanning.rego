@@ -43,9 +43,9 @@ deny contains denial if {
 # custom:
 #   code: ERR_CODE_SCANNING_ALERT_OPEN
 deny contains denial if {
+	said := "%s alert %d (%s, %s) is open at %s:%d: %s"
 	some alert in input.code_scanning.alerts
 	blocking(alert)
-	said := "%s alert %d (%s, %s) is open at %s:%d: %s"
 	facts := [alert.tool, alert.number, alert.rule, alert.severity, alert.path, alert.line, alert.description]
 	denial := {
 		"code": rego.metadata.rule().custom.code,
