@@ -1,0 +1,9 @@
+# contracts/mutations/f207.toml
+# The attestation record holds digests, never the workspace host (F.207).
+
+[[mutants]]
+id = "host-literal-recorded"
+file = "scripts/owner_attest.py"
+before = 'host_sha256=digest(host.rstrip("/")),'
+after = 'host_sha256=host.rstrip("/"),'
+killers = ["tests/test_owner_attest.py::test_the_owner_records_their_own_admin_membership"]

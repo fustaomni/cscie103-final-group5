@@ -1,0 +1,11 @@
+{
+  "host_sha256": "5581b82e5a562cf9a871f16f0549a1218ab01e3792c51fe3573099a03853a98b",
+  "owner_sha256": "3babfcb5648f9a624f1ecd24f1fef0fca8f53d1aa49cc820eca04fa5663d9859",
+  "admin": true,
+  "groups": [
+    "admins",
+    "users",
+    "users-clone-2026-08-28-1626-UTC (created by Databricks)"
+  ],
+  "observed_at": "2026-12-11T00:21:47.261537Z"
+}

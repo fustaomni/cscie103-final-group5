@@ -216,7 +216,7 @@ def _attested(
 ) -> tuple[int, str]:
     """A preflight shown no groups, with the owner's own record of theirs committed (F.205)."""
     record = OwnerAttestation(
-        host=host,
+        host_sha256=digest(host),
         owner_sha256=digest(owner),
         admin=admin,
         groups=("admins", "users") if admin else ("users",),

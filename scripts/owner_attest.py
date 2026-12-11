@@ -12,7 +12,8 @@ DATABRICKS_HOST: a laptop signed in through a profile leaves it unset, and set, 
 takes precedence over the profile in unified auth, so requiring it would break the very sign-in
 whose reading this records.
 
-The address is never written: only its SHA-256, which the preflight compares with its own.
+Neither the address nor the host is written: only their SHA-256 digests, which the preflight
+compares with its own, so the record holds no identity literal outside a declared slot (F.207).
 Nothing in the workspace changes; current-user me is a read.
 """
 
@@ -75,7 +76,7 @@ class _Me(Reading):
 class OwnerAttestation(Contract):
     """The owner's own reading of their workspace groups, judged by deploy:preflight (F.205)."""
 
-    host: str
+    host_sha256: str
     owner_sha256: str
     admin: bool
     groups: tuple[str, ...]
@@ -121,7 +122,7 @@ def observe(host: str, read: Reader, now: datetime) -> OwnerAttestation | None:
         return None
     groups = tuple(sorted({group.display for group in me.groups} - {""}))
     return OwnerAttestation(
-        host=host.rstrip("/"),
+        host_sha256=digest(host.rstrip("/")),
         owner_sha256=digest(me.user_name),
         admin=ADMINS in groups,
         groups=groups,
@@ -157,7 +158,7 @@ def main(
     path = root / RECORD
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    message = f"{RECORD}: admin {record.admin} on {record.host}"
+    message = f"{RECORD}: admin {record.admin} on the signed-in workspace"
     return enforce(announce(COMMAND, decision, "attested", message, data))
 
 
