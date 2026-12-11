@@ -272,13 +272,17 @@ def land_references(
     for one in references:
         if one.declared_size is None:
             continue
-        destination = f"{folder}/{one.name}"
         volume.mkdir(folder)
-        kept = volume.size(destination) == one.declared_size
-        if not kept:
-            volume.copy(into / one.name, destination)
-        landed.append(Landed(path=destination, size=one.declared_size, copied=not kept))
+        landed.append(_land_one(volume, into / one.name, f"{folder}/{one.name}", one.declared_size))
     return tuple(landed)
+
+
+def _land_one(volume: Volume, local: Path, destination: str, size: int) -> Landed:
+    """One file to its destination; one already there at its declared size is not copied again."""
+    kept = volume.size(destination) == size
+    if not kept:
+        volume.copy(local, destination)
+    return Landed(path=destination, size=size, copied=not kept)
 
 
 def land(
@@ -288,12 +292,8 @@ def land(
     landed: list[Landed] = []
     for one in files:
         folder = f"{landing}/{Path(one.name).stem}"
-        destination = f"{folder}/{one.name}"
         volume.mkdir(folder)
-        kept = volume.size(destination) == one.declared_size
-        if not kept:
-            volume.copy(into / one.name, destination)
-        landed.append(Landed(path=destination, size=one.declared_size, copied=not kept))
+        landed.append(_land_one(volume, into / one.name, f"{folder}/{one.name}", one.declared_size))
     return tuple(landed)
 
 
