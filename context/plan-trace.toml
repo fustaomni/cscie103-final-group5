@@ -130,6 +130,7 @@ candidates = [
   { source = "TEAM", ref = "2026-12-10 deploy:preflight groups unread", text = "run:logs 48634405059: deploy:preflight prod refused ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD with owner_listed 1 and owner_groups []; every workspace user is in users, so the CI principal is shown no membership; the owner's own reading is the only one that sees it, without changing Databricks permissions.", maps_to = ["F.205"] },
   { source = "TEAM", ref = "2026-12-10 owner:attest host", text = "Before the attest task first ran: it required DATABRICKS_HOST, which a profile sign-in leaves unset; an earlier project showed exporting it locally made the CLI abandon the profile. Databricks documents that auth describe reports the host the CLI is signed in to.", maps_to = ["F.206"] },
   { source = "TEAM", ref = "2026-12-10 attestation identity literal", text = "pr refused commit 2a52a27: policy decisions named ERR_IDENTITY_LITERAL for evidence/owner-attestation.json line 2, the workspace host outside a declared slot, and test_project_identity and test_workspace_identity failed on the same value.", maps_to = ["F.207"] },
+  { source = "TEAM", ref = "2026-12-10 landing fetch silent failure", text = "run:logs 48705833865: landing:fetch prod refused ERR_LANDING_FETCH_FILE_MISSING for all seven files with credentials true and every size null; scripts/landing_fetch.py lines 145-147 return on a non-zero Kaggle CLI exit and keep none of what it printed.", maps_to = ["F.208"] },
 ]
 
 [[sources]]

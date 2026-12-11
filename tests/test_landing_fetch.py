@@ -15,7 +15,8 @@ from pathlib import Path
 import pytest
 
 import spine
-from landing_fetch import ENTRYPOINT, POLICY, FetchRequest, competition, main
+from bounded import BoundedResult, Exited
+from landing_fetch import ENTRYPOINT, POLICY, FetchOutcome, FetchRequest, competition, main, outcome
 
 REPO = Path(__file__).resolve().parent.parent
 LANDING = "dbfs:/Volumes/c/s/raw/landing"
@@ -24,19 +25,22 @@ SOURCE = f"https://www.kaggle.com/competitions/{SLUG}/data"
 FILES = {"train.csv": b"a,b\n1,2\n", "client.csv": b"c,d\n3,4\n"}
 TRAIN = f"{LANDING}/train/train.csv"
 CLIENT = f"{LANDING}/client/client.csv"
+DOWNLOADED = FetchOutcome(ended="kind=exited code=0", exit_code=0, said="")
 
 
 class FakeFetch:
     """The download as landing:fetch calls it: the competition asked for, the files left."""
 
-    def __init__(self, files: dict[str, bytes]) -> None:
+    def __init__(self, files: dict[str, bytes], answer: FetchOutcome = DOWNLOADED) -> None:
         self.files = files
+        self.answer = answer
         self.asked: list[str] = []
 
-    def __call__(self, slug: str, into: Path) -> None:
+    def __call__(self, slug: str, into: Path) -> FetchOutcome:
         self.asked.append(slug)
         for name, data in self.files.items():
             (into / name).write_bytes(data)
+        return self.answer
 
 
 class FakeVolume:
@@ -123,6 +127,35 @@ def test_a_declared_file_missing_lands_nothing(
     message = str(_printed(capsys)["message"])
     assert "ERR_LANDING_FETCH_FILE_MISSING" in message, message
     assert volume.copied == [], volume.copied
+
+
+def test_a_failed_download_is_named_with_kaggles_own_words(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.208: a Kaggle CLI that failed is named with how it ended and what it said."""
+    refused = FetchOutcome(ended="kind=exited code=1", exit_code=1, said="403 - Forbidden")
+    fetch, volume = FakeFetch({}, refused), FakeVolume()
+    assert _run(tmp_path, fetch, volume) == 2
+    message = str(_printed(capsys)["message"])
+    assert "ERR_LANDING_FETCH_DOWNLOAD_FAILED" in message, message
+    assert "403 - Forbidden" in message, message
+    assert volume.copied == [], volume.copied
+
+
+def test_the_cli_outcome_keeps_its_exit_and_last_words() -> None:
+    """F.208: a non-zero exit is a failure, and what the CLI printed travels with it."""
+    failed = BoundedResult(
+        argv=("kaggle",),
+        termination=Exited(code=1),
+        stdout="",
+        stderr="403 - Forbidden\n",
+        duration_seconds=0.1,
+    )
+    read = outcome(failed)
+    assert read.exit_code == 1, read
+    assert "403 - Forbidden" in read.said and "code=1" in read.ended, read
+    clean = failed.model_copy(update={"termination": Exited(code=0), "stderr": ""})
+    assert outcome(clean).exit_code == 0
 
 
 def test_a_missing_token_refuses_before_any_download(
