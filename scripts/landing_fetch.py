@@ -26,7 +26,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from urllib.parse import urlparse
 
-from bounded import Exited, run
+from bounded import BoundedResult, Exited, run
 from command_outcome import announce
 from contract_base import Contract, Reading
 from library_errors import ToolFailedError, ToolOutputUnreadableError
@@ -44,9 +44,9 @@ MANIFEST = Path("contracts") / "source-manifest.toml"
 KAGGLE = "kaggle==2.0.1"
 CREDENTIAL = "KAGGLE_API_TOKEN"
 FETCH_DEADLINE = 1800.0
+SAID_LIMIT = 600
 
 Resolve = Callable[[str], str | None]
-Fetch = Callable[[str, Path], None]
 
 
 class DeclaredFile(Reading):
@@ -80,6 +80,17 @@ class Landed(Contract):
     copied: bool
 
 
+class FetchOutcome(Contract):
+    """How the Kaggle CLI ended and the last words it printed (F.208); policy judges it."""
+
+    ended: str
+    exit_code: int | None
+    said: str
+
+
+Fetch = Callable[[str, Path], FetchOutcome]
+
+
 class FetchRequest(Contract):
     """What landing:fetch observed before deciding: the manifest, the folder, the files."""
 
@@ -89,6 +100,7 @@ class FetchRequest(Contract):
     landing: str | None
     credentials: bool
     files: tuple[FetchedFile, ...]
+    download: FetchOutcome | None = None
 
 
 def _manifest(root: Path) -> SourceManifest | None:
@@ -126,7 +138,23 @@ def _credentials() -> bool:
     return bool(os.environ.get(CREDENTIAL))
 
 
-def _fetch(slug: str, into: Path) -> None:
+def outcome(result: BoundedResult) -> FetchOutcome:
+    """How the CLI ended and its last lines, so a failed download is named, not read as absent.
+
+    F.208: a failed download used to return silently, and every declared file then read as
+    ERR_LANDING_FETCH_FILE_MISSING with Kaggle's own error (a 403, a refused token) thrown away.
+    """
+    ended = result.termination
+    lines = [line.strip() for line in f"{result.stderr}\n{result.stdout}".splitlines()]
+    said = " | ".join(line for line in lines if line)[-SAID_LIMIT:]
+    return FetchOutcome(
+        ended=" ".join(f"{key}={value}" for key, value in ended.model_dump().items()),
+        exit_code=ended.code if isinstance(ended, Exited) else None,
+        said=said,
+    )
+
+
+def _fetch(slug: str, into: Path) -> FetchOutcome:
     """The competition's archive downloaded with the pinned Kaggle CLI, then extracted."""
     command = [
         "uv",
@@ -142,12 +170,12 @@ def _fetch(slug: str, into: Path) -> None:
         str(into),
         "-q",
     ]
-    ended = run(command, deadline=FETCH_DEADLINE, cwd=ROOT).termination
-    if not isinstance(ended, Exited) or ended.code != 0:
-        return
-    for archive in sorted(into.glob("*.zip")):
-        with zipfile.ZipFile(archive) as opened:
-            opened.extractall(into)
+    fetched = outcome(run(command, deadline=FETCH_DEADLINE, cwd=ROOT))
+    if fetched.exit_code == 0:
+        for archive in sorted(into.glob("*.zip")):
+            with zipfile.ZipFile(archive) as opened:
+                opened.extractall(into)
+    return fetched
 
 
 def _digest(path: Path) -> str:
@@ -203,10 +231,11 @@ def main(
     slug = None if manifest is None else competition(manifest.source)
     landing = resolve(target)
     allowed = credentials()
+    download: FetchOutcome | None = None
     with tempfile.TemporaryDirectory() as scratch:
         into = Path(scratch)
         if manifest is not None and slug is not None and landing is not None and allowed:
-            fetch(slug, into)
+            download = fetch(slug, into)
         files = () if manifest is None else tuple(measured(one, into) for one in manifest.files)
         request = FetchRequest(
             target=target,
@@ -215,6 +244,7 @@ def main(
             landing=landing,
             credentials=allowed,
             files=files,
+            download=download,
         )
         observed = request.model_dump(mode="json")
         found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)

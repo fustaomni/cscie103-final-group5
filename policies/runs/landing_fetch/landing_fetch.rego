@@ -76,6 +76,21 @@ deny contains denial if {
 }
 
 # METADATA
+# title: The Kaggle download succeeded
+# custom:
+#   code: ERR_LANDING_FETCH_DOWNLOAD_FAILED
+deny contains denial if {
+	download := _request.download
+	download.exit_code != 0
+	ended := download.ended
+	said := download.said
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"the Kaggle CLI failed ({ended}): {said}",
+	}
+}
+
+# METADATA
 # title: Every declared file was downloaded
 # custom:
 #   code: ERR_LANDING_FETCH_FILE_MISSING
