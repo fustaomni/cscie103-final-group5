@@ -1,0 +1,94 @@
+# contracts/mutations/f205.toml
+# The owner's own record proves admin only when it matches and is fresh (F.205): each mutant drops
+# one condition, and the proof of the record it would wrongly accept notices.
+
+[[mutants]]
+id = "host-unchecked-in-policy"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = '_request.attested_host == true'
+after = '_request.attested_host != "never"'
+killers = ["tests/test_deploy_preflight.py::test_an_attestation_for_another_workspace_proves_nothing"]
+
+[[mutants]]
+id = "owner-unchecked-in-policy"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = '_request.attested_owner == true'
+after = '_request.attested_owner != "never"'
+killers = ["tests/test_deploy_preflight.py::test_an_attestation_by_another_user_proves_nothing"]
+
+[[mutants]]
+id = "admins-unchecked-in-policy"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = '_request.attested_admin == true'
+after = '_request.attested_admin != "never"'
+killers = ["tests/test_deploy_preflight.py::test_an_attestation_without_admins_proves_nothing"]
+
+[[mutants]]
+id = "staleness-unchecked"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = '_request.attested_age_hours <= _attestation_hours'
+after = '_request.attested_age_hours <= 1000000'
+killers = ["tests/test_deploy_preflight.py::test_a_stale_owner_attestation_proves_nothing"]
+
+[[mutants]]
+id = "future-accepted"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = '_request.attested_age_hours >= 0'
+after = '_request.attested_age_hours >= -1000000'
+killers = ["tests/test_deploy_preflight.py::test_a_future_owner_attestation_proves_nothing"]
+
+[[mutants]]
+id = "attestation-ignored"
+file = "policies/runs/deploy_preflight/deploy_preflight.rego"
+before = "\tnot _attested\n"
+after = ''
+killers = ["tests/test_deploy_preflight.py::test_a_fresh_owner_attestation_proves_admin_the_principal_cannot_see"]
+
+[[mutants]]
+id = "host-unread"
+file = "scripts/deploy_preflight.py"
+before = 'record.host_sha256 == digest(host.rstrip("/"))'
+after = 'True'
+killers = ["tests/test_deploy_preflight.py::test_an_attestation_for_another_workspace_proves_nothing"]
+
+[[mutants]]
+id = "owner-unread"
+file = "scripts/deploy_preflight.py"
+before = 'record.owner_sha256 == digest(owner)'
+after = 'True'
+killers = ["tests/test_deploy_preflight.py::test_an_attestation_by_another_user_proves_nothing"]
+
+[[mutants]]
+id = "host-unset-unnamed"
+file = "policies/runs/owner_attest/owner_attest.rego"
+before = 'input.owner_attest.host_set == false'
+after = 'input.owner_attest.host_set == "never"'
+killers = ["tests/test_owner_attest.py::test_no_host_means_no_record"]
+
+[[mutants]]
+id = "unread-unnamed"
+file = "policies/runs/owner_attest/owner_attest.rego"
+before = 'input.owner_attest.readable == false'
+after = 'input.owner_attest.readable == "never"'
+killers = ["tests/test_owner_attest.py::test_an_unread_answer_means_no_record"]
+
+[[mutants]]
+id = "failed-answer-read"
+file = "scripts/owner_attest.py"
+before = "    except UNREADABLE:\n        return None"
+after = "    except ():\n        return None"
+killers = ["tests/test_owner_attest.py::test_an_unread_answer_means_no_record"]
+
+[[mutants]]
+id = "admin-assumed-when-attesting"
+file = "scripts/owner_attest.py"
+before = 'admin=ADMINS in groups,'
+after = 'admin=True,'
+killers = ["tests/test_owner_attest.py::test_an_owner_outside_admins_is_recorded_as_such"]
+
+[[mutants]]
+id = "address-written"
+file = "scripts/owner_attest.py"
+before = 'owner_sha256=digest(me.user_name),'
+after = 'owner_sha256=me.user_name,'
+killers = ["tests/test_owner_attest.py::test_the_owner_records_their_own_admin_membership"]

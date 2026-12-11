@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
 from deploy_preflight import OWNER, main, static
+from owner_attest import HOST, RECORD, OwnerAttestation, digest
 
 REPO = Path(__file__).resolve().parent.parent
 OWNED = "the-declared-owner"
@@ -198,6 +200,84 @@ def test_an_owner_shown_without_groups_is_named_unread(
     message = str(printed["message"])
     assert "ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD" in message, message
     assert "ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN" not in message, message
+
+
+WORKSPACE_URL = "https://example.cloud.databricks.com"
+
+
+def _attested(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    host: str = WORKSPACE_URL,
+    owner: str = OWNED,
+    admin: bool = True,
+    hours: float = 1.0,
+) -> tuple[int, str]:
+    """A preflight shown no groups, with the owner's own record of theirs committed (F.205)."""
+    record = OwnerAttestation(
+        host_sha256=digest(host),
+        owner_sha256=digest(owner),
+        admin=admin,
+        groups=("admins", "users") if admin else ("users",),
+        observed_at=datetime.now(UTC) - timedelta(hours=hours),
+    )
+    root = _checkout(tmp_path)
+    (root / RECORD).parent.mkdir(parents=True, exist_ok=True)
+    (root / RECORD).write_text(record.model_dump_json(), encoding="utf-8")
+    skipped = {"plan": {"resources.jobs.daily": {"action": "skip"}}}
+    environ = {**SET, HOST: WORKSPACE_URL}
+    code = main(["prod"], root=root, environ=environ, read=Workspace(skipped, groups=()))
+    printed = json.loads(capsys.readouterr().out or "{}")
+    return code, str(printed.get("message", ""))
+
+
+def test_a_fresh_owner_attestation_proves_admin_the_principal_cannot_see(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.205: groups unseen, but the owner's own fresh record for this host names admins."""
+    code, message = _attested(tmp_path, capsys)
+    assert code == 0, message
+
+
+def test_a_stale_owner_attestation_proves_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.205: a record older than the policy's limit leaves admin unproven."""
+    code, message = _attested(tmp_path, capsys, hours=200)
+    assert code == 2 and "ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD" in message, message
+
+
+def test_a_future_owner_attestation_proves_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.205: a record dated after the deploy was not observed before it."""
+    code, message = _attested(tmp_path, capsys, hours=-5)
+    assert code == 2 and "ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD" in message, message
+
+
+def test_an_attestation_for_another_workspace_proves_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.205: a record read on another host says nothing of this one."""
+    code, message = _attested(tmp_path, capsys, host="https://other.cloud.databricks.com")
+    assert code == 2 and "ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD" in message, message
+
+
+def test_an_attestation_by_another_user_proves_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.205: a record of someone else's groups says nothing of the declared owner."""
+    code, message = _attested(tmp_path, capsys, owner="someone-else")
+    assert code == 2 and "ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD" in message, message
+
+
+def test_an_attestation_without_admins_proves_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.205: the owner's own record outside admins proves no admin."""
+    code, message = _attested(tmp_path, capsys, admin=False)
+    assert code == 2 and "ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD" in message, message
 
 
 def test_a_create_whose_name_a_workspace_object_holds_is_refused(

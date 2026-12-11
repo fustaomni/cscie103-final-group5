@@ -1,0 +1,9 @@
+# contracts/mutations/f206.toml
+# owner:attest records the host the CLI is signed in to (F.206): the mutant assumes one instead.
+
+[[mutants]]
+id = "host-assumed"
+file = "scripts/owner_attest.py"
+before = '    return described.details.host.rstrip("/")'
+after = '    return "https://assumed.cloud.databricks.com"'
+killers = ["tests/test_owner_attest.py::test_the_host_is_the_one_the_cli_is_signed_in_to"]

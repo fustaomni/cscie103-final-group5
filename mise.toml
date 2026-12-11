@@ -1028,6 +1028,12 @@ description = "Read why a workflow run ended, by its id: <workflow run id>"
 # run by its id, and runs.run_logs names each failed step and each error line it logged.
 run = "uv run --no-sync python scripts/run_logs.py"
 
+[tasks."owner:attest"]
+description = "Record, signed in as the workspace owner, the owner's own workspace groups"
+# F.205: the CI principal is shown no user's groups, so deploy:preflight cannot see the owner's
+# admin membership; the owner records their own, and the preflight judges it fresh and matching.
+run = "uv run --no-sync python scripts/owner_attest.py"
+
 [tasks."bundle:deploy"]
 description = "Validate the bundle strictly, then deploy it to a target (dev unless named)"
 # VALIDATE --strict BEFORE EVERY DEPLOY. 2026 practice makes validate the reflex
