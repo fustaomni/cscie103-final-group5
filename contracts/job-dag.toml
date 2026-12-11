@@ -14,7 +14,8 @@ writes = ["bronze"]
 task = "ingest_silver"
 upstream = ["admit_files"]
 reads = ["bronze"]
-writes = ["silver", "quarantine"]
+# F.210: ingest_silver builds the frozen expected-coverage profile once silver train is written.
+writes = ["silver", "quarantine", "ops_expected_coverage"]
 
 [[tasks]]
 task = "manifest"
@@ -25,8 +26,9 @@ writes = ["ops_manifest"]
 [[tasks]]
 task = "dispositions"
 upstream = ["manifest"]
-reads = ["silver", "quarantine", "ops_manifest"]
-writes = ["quarantine"]
+# F.210: completeness reads the frozen profile and writes ops_daily_completeness.
+reads = ["silver", "quarantine", "ops_manifest", "ops_expected_coverage"]
+writes = ["quarantine", "ops_daily_completeness"]
 
 [[tasks]]
 task = "gold_merge"

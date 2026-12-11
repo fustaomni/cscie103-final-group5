@@ -50,3 +50,11 @@ def test_the_committed_job_runs_the_declared_dag() -> None:
     assert len(observed.job) == 14, "the daily job does not declare its fourteen tasks"
     decision, said = job_dag.judge(observed)
     assert decision.action == "proceed", said
+
+
+def test_the_frozen_profile_is_written_upstream_of_its_reader() -> None:
+    """F.210: dispositions reads ops_expected_coverage, which ingest_silver writes before it."""
+    declared = {task.task: task for task in job_dag.observe().declared}
+    assert "ops_expected_coverage" in declared["ingest_silver"].writes, declared["ingest_silver"]
+    assert "ops_expected_coverage" in declared["dispositions"].reads, declared["dispositions"]
+    assert "ops_daily_completeness" in declared["dispositions"].writes, declared["dispositions"]
