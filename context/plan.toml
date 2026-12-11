@@ -5140,6 +5140,17 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f206.toml" },
   { kind = "proof", test = "tests/test_owner_attest.py::test_the_host_is_the_one_the_cli_is_signed_in_to" },
 ]
+[[steps]]
+id = "F.207"
+title = "The recorded attest task writes SHA-256 digests of the workspace host and of the address, and deploy:preflight compares digests, so the committed record holds no identity literal outside a declared slot (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.206"]
+because = { "F.206" = "the first record wrote the workspace host verbatim, and pr's gate refused it with ERR_IDENTITY_LITERAL: identity lives only in declared slots" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f207.toml" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_the_owner_records_their_own_admin_membership" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

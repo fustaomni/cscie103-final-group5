@@ -129,6 +129,7 @@ candidates = [
   { source = "TEAM", ref = "2026-12-10 tally gate 502", text = "pr:logs 495 read run 48584165063: gates (gate 1) failed 1 of 134 gates, load bearing tally, with gh pr list failed: HTTP 502: 502 Bad Gateway, while the test and integration tiers passed; plan_status.merged_prs_from_github, shared by plan:status and the tally, read gh once.", maps_to = ["F.204"] },
   { source = "TEAM", ref = "2026-12-10 deploy:preflight groups unread", text = "run:logs 48634405059: deploy:preflight prod refused ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD with owner_listed 1 and owner_groups []; every workspace user is in users, so the CI principal is shown no membership; the owner's own reading is the only one that sees it, without changing Databricks permissions.", maps_to = ["F.205"] },
   { source = "TEAM", ref = "2026-12-10 owner:attest host", text = "Before the attest task first ran: it required DATABRICKS_HOST, which a profile sign-in leaves unset; an earlier project showed exporting it locally made the CLI abandon the profile. Databricks documents that auth describe reports the host the CLI is signed in to.", maps_to = ["F.206"] },
+  { source = "TEAM", ref = "2026-12-10 attestation identity literal", text = "pr refused commit 2a52a27: policy decisions named ERR_IDENTITY_LITERAL for evidence/owner-attestation.json line 2, the workspace host outside a declared slot, and test_project_identity and test_workspace_identity failed on the same value.", maps_to = ["F.207"] },
 ]
 
 [[sources]]

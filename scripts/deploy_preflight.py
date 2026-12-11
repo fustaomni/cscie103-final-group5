@@ -222,7 +222,7 @@ def attestation(
     record = OwnerAttestation.model_validate_json(path.read_text(encoding="utf-8"))
     return request.model_copy(
         update={
-            "attested_host": bool(host) and record.host == host.rstrip("/"),
+            "attested_host": bool(host) and record.host_sha256 == digest(host.rstrip("/")),
             "attested_owner": record.owner_sha256 == digest(owner),
             "attested_admin": record.admin,
             "attested_age_hours": round((now - record.observed_at).total_seconds() / 3600, 3),

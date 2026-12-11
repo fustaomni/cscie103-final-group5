@@ -43,15 +43,16 @@ def _record(root: Path) -> OwnerAttestation:
 
 
 def test_the_owner_records_their_own_admin_membership(tmp_path: Path) -> None:
-    """Signed in as the owner: admins, the host and a digest are recorded, never the address."""
+    """Signed in as the owner: admins and digests are recorded, never the address or the host."""
     assert _attest(tmp_path, "admins", "users") == 0
     record = _record(tmp_path)
     assert record.admin, record
-    assert record.host == "https://example.cloud.databricks.com", record
+    assert record.host_sha256 == digest("https://example.cloud.databricks.com"), record
     assert record.owner_sha256 == digest(ADDRESS.lower()), record
     assert record.observed_at == NOW, record
     text = (tmp_path / RECORD).read_text(encoding="utf-8")
     assert ADDRESS.lower() not in text.lower(), text
+    assert "databricks.com" not in text, text
 
 
 def test_an_owner_outside_admins_is_recorded_as_such(tmp_path: Path) -> None:
@@ -63,7 +64,7 @@ def test_an_owner_outside_admins_is_recorded_as_such(tmp_path: Path) -> None:
 def test_the_host_is_the_one_the_cli_is_signed_in_to(tmp_path: Path) -> None:
     """F.206: the record names the workspace auth describe names, not an environment variable."""
     assert _attest(tmp_path, "admins", host="https://other.cloud.databricks.com/") == 0
-    assert _record(tmp_path).host == "https://other.cloud.databricks.com"
+    assert _record(tmp_path).host_sha256 == digest("https://other.cloud.databricks.com")
 
 
 def _said(capsys: pytest.CaptureFixture[str]) -> str:

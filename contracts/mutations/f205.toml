@@ -47,7 +47,7 @@ killers = ["tests/test_deploy_preflight.py::test_a_fresh_owner_attestation_prove
 [[mutants]]
 id = "host-unread"
 file = "scripts/deploy_preflight.py"
-before = 'record.host == host.rstrip("/")'
+before = 'record.host_sha256 == digest(host.rstrip("/"))'
 after = 'True'
 killers = ["tests/test_deploy_preflight.py::test_an_attestation_for_another_workspace_proves_nothing"]
 
