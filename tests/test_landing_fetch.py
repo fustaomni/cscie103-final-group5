@@ -16,7 +16,17 @@ import pytest
 
 import spine
 from bounded import BoundedResult, Exited
-from landing_fetch import ENTRYPOINT, POLICY, FetchOutcome, FetchRequest, competition, main, outcome
+from landing_fetch import (
+    ENTRYPOINT,
+    POLICY,
+    SIX,
+    FetchOutcome,
+    FetchRequest,
+    competition,
+    download_command,
+    main,
+    outcome,
+)
 
 REPO = Path(__file__).resolve().parent.parent
 LANDING = "dbfs:/Volumes/c/s/raw/landing"
@@ -156,6 +166,13 @@ def test_the_cli_outcome_keeps_its_exit_and_last_words() -> None:
     assert "403 - Forbidden" in read.said and "code=1" in read.ended, read
     clean = failed.model_copy(update={"termination": Exited(code=0), "stderr": ""})
     assert outcome(clean).exit_code == 0
+
+
+def test_the_cli_runs_with_the_six_it_imports_but_does_not_declare(tmp_path: Path) -> None:
+    """F.209: the pinned Kaggle CLI starts only beside six, which it imports undeclared."""
+    command = download_command(SLUG, tmp_path)
+    assert command[command.index("--with") + 1] == SIX, command
+    assert command.index("--with") < command.index("kaggle"), command
 
 
 def test_a_missing_token_refuses_before_any_download(

@@ -42,6 +42,9 @@ ENTRYPOINT = "data.runs.landing_fetch.deny"
 USAGE = "usage: mise run run landing:fetch <target>   e.g. prod"
 MANIFEST = Path("contracts") / "source-manifest.toml"
 KAGGLE = "kaggle==2.0.1"
+# F.209: the Kaggle CLI imports six without declaring it (kaggle-cli PR #1239, unreleased); six
+# used to arrive through python-dateutil, which dropped it in 4.0.0, so it is pinned beside it.
+SIX = "six==1.17.0"
 CREDENTIAL = "KAGGLE_API_TOKEN"
 FETCH_DEADLINE = 1800.0
 SAID_LIMIT = 600
@@ -154,14 +157,16 @@ def outcome(result: BoundedResult) -> FetchOutcome:
     )
 
 
-def _fetch(slug: str, into: Path) -> FetchOutcome:
-    """The competition's archive downloaded with the pinned Kaggle CLI, then extracted."""
-    command = [
+def download_command(slug: str, into: Path) -> list[str]:
+    """The pinned Kaggle CLI, with the six it imports but does not declare (F.209)."""
+    return [
         "uv",
         "tool",
         "run",
         "--from",
         KAGGLE,
+        "--with",
+        SIX,
         "kaggle",
         "competitions",
         "download",
@@ -170,6 +175,11 @@ def _fetch(slug: str, into: Path) -> FetchOutcome:
         str(into),
         "-q",
     ]
+
+
+def _fetch(slug: str, into: Path) -> FetchOutcome:
+    """The competition's archive downloaded with the pinned Kaggle CLI, then extracted."""
+    command = download_command(slug, into)
     fetched = outcome(run(command, deadline=FETCH_DEADLINE, cwd=ROOT))
     if fetched.exit_code == 0:
         for archive in sorted(into.glob("*.zip")):
