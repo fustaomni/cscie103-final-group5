@@ -1,0 +1,38 @@
+# contracts/mutations/f211.toml
+# A reference gold reads lands only when declared, present and matching its pin (F.211): each
+# mutant drops one of those conditions, and a proof notices.
+
+[[mutants]]
+id = "unpinned-accepted"
+file = "policies/runs/landing_fetch/landing_fetch.rego"
+before = "\treference.sha256 != null\n\t_unpinned(reference)\n"
+after = "\treference.sha256 != null\n\treference.name == \"never\"\n"
+killers = ["tests/test_landing_references.py::test_an_unpinned_reference_is_refused_naming_its_size_and_digest"]
+
+[[mutants]]
+id = "changed-accepted"
+file = "policies/runs/landing_fetch/landing_fetch.rego"
+before = "\tnot _unpinned(reference)\n\t_differs(reference)\n"
+after = "\tnot _unpinned(reference)\n\treference.name == \"never\"\n"
+killers = ["tests/test_landing_references.py::test_a_changed_reference_is_refused"]
+
+[[mutants]]
+id = "missing-accepted"
+file = "policies/runs/landing_fetch/landing_fetch.rego"
+before = "\tsome reference in _request.references\n\treference.sha256 == null\n"
+after = "\tsome reference in _request.references\n\treference.sha256 == \"never\"\n"
+killers = ["tests/test_landing_references.py::test_a_missing_reference_is_refused"]
+
+[[mutants]]
+id = "reference-not-landed"
+file = "scripts/landing_fetch.py"
+before = "            landed += land_references(references, into, landing, into_volume)\n"
+after = ""
+killers = ["tests/test_landing_references.py::test_a_pinned_reference_lands_in_the_reference_folder"]
+
+[[mutants]]
+id = "reference-undeclared"
+file = "contracts/reference-manifest.toml"
+before = "[[references]]\nname = \"county_id_to_name_map.json\"\n"
+after = "references = []\n"
+killers = ["tests/test_reference_manifest.py::test_every_reference_path_the_pipeline_reads_is_declared"]
