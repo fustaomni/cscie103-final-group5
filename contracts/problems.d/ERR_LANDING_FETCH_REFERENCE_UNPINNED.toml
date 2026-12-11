@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_REFERENCE_UNPINNED.toml
+code = "ERR_LANDING_FETCH_REFERENCE_UNPINNED"
+title = "Every declared reference is pinned before it lands"
+severity = "error"

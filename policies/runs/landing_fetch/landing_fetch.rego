@@ -13,6 +13,10 @@ _differs(file) if file.sha256 != file.declared_sha256
 
 _differs(file) if file.size != file.declared_size
 
+_unpinned(reference) if reference.declared_sha256 == null
+
+_unpinned(reference) if reference.declared_size == null
+
 # METADATA
 # title: The landing request is supplied, never assumed
 # custom:
@@ -101,6 +105,65 @@ deny contains denial if {
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": $"{name} was not downloaded: one missing file lands nothing",
+	}
+}
+
+# METADATA
+# title: The reference manifest was read
+# custom:
+#   code: ERR_LANDING_FETCH_REFERENCES_UNREAD
+deny contains denial if {
+	_request.references_read == false
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "contracts/reference-manifest.toml could not be read: nothing is landed unchecked",
+	}
+}
+
+# METADATA
+# title: Every declared reference is in the archive
+# custom:
+#   code: ERR_LANDING_FETCH_REFERENCE_MISSING
+deny contains denial if {
+	some reference in _request.references
+	reference.sha256 == null
+	name := reference.name
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"{name} is a declared reference the download does not hold: nothing is landed",
+	}
+}
+
+# METADATA
+# title: Every declared reference is pinned before it lands
+# custom:
+#   code: ERR_LANDING_FETCH_REFERENCE_UNPINNED
+deny contains denial if {
+	some reference in _request.references
+	reference.sha256 != null
+	_unpinned(reference)
+	name := reference.name
+	size := reference.size
+	sha256 := reference.sha256
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"{name} is unpinned: the archive holds {size} bytes, sha256 {sha256}; pin both",
+	}
+}
+
+# METADATA
+# title: Every pinned reference matches its size and SHA-256
+# custom:
+#   code: ERR_LANDING_FETCH_REFERENCE_CHANGED
+deny contains denial if {
+	some reference in _request.references
+	reference.sha256 != null
+	not _unpinned(reference)
+	_differs(reference)
+	name := reference.name
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"{name} differs from its pinned size or SHA-256: nothing is landed",
 	}
 }
 

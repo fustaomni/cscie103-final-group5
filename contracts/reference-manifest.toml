@@ -1,0 +1,12 @@
+# contracts/reference-manifest.toml
+# Reference files a pipeline module reads from the raw volume's reference folder (F.211).
+# landing:fetch lands each from the competition archive into raw/reference/<name>, checked like
+# the sources in contracts/source-manifest.toml. A reference is pinned from the archive's own
+# bytes: until size_bytes and sha256 are set, landing:fetch refuses it with
+# ERR_LANDING_FETCH_REFERENCE_UNPINNED, naming the size and digest the archive holds, and lands
+# nothing. tests/test_reference_manifest.py holds every reference/ path the pipeline reads
+# declared here.
+contract = "reference-manifest/v1"
+
+[[references]]
+name = "county_id_to_name_map.json"

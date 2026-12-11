@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_REFERENCE_MISSING.toml
+code = "ERR_LANDING_FETCH_REFERENCE_MISSING"
+title = "Every declared reference is in the archive"
+severity = "error"
