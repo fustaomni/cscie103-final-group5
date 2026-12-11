@@ -132,6 +132,7 @@ candidates = [
   { source = "TEAM", ref = "2026-12-10 attestation identity literal", text = "pr refused commit 2a52a27: policy decisions named ERR_IDENTITY_LITERAL for evidence/owner-attestation.json line 2, the workspace host outside a declared slot, and test_project_identity and test_workspace_identity failed on the same value.", maps_to = ["F.207"] },
   { source = "TEAM", ref = "2026-12-10 landing fetch silent failure", text = "run:logs 48705833865: landing:fetch prod refused ERR_LANDING_FETCH_FILE_MISSING for all seven files with credentials true and every size null; scripts/landing_fetch.py lines 145-147 return on a non-zero Kaggle CLI exit and keep none of what it printed.", maps_to = ["F.208"] },
   { source = "TEAM", ref = "2026-12-11 kaggle six", text = "deploy.yml run 48780320754: landing:fetch prod refused ERR_LANDING_FETCH_DOWNLOAD_FAILED with ModuleNotFoundError: No module named 'six' from kaggle/models/upload_file.py; kaggle-cli issue 1248 and PR 1239 record the undeclared import, unreleased as of kaggle 2.2.5.", maps_to = ["F.209"] },
+  { source = "TEAM", ref = "2026-12-11 expected coverage unbuilt", text = "prod job run 958819045199152 (deploy.yml run 48828520029, v8) failed in dispositions twice: TABLE_OR_VIEW_NOT_FOUND cscie103_final_group5.prosumers_gh.ops_expected_coverage at quality/completeness.py _expected; build_profile (B.109) was called by no task, and contracts/job-dag.toml declared neither that write nor the reads of dispositions.", maps_to = ["F.210"] },
 ]
 
 [[sources]]
