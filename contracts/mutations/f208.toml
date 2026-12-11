@@ -1,0 +1,30 @@
+# contracts/mutations/f208.toml
+# A failed Kaggle download is named in its own words (F.208): each mutant hides the failure.
+
+[[mutants]]
+id = "download-failure-unnamed"
+file = "policies/runs/landing_fetch/landing_fetch.rego"
+before = "\tdownload.exit_code != 0"
+after = "\tdownload.exit_code == \"never\""
+killers = ["tests/test_landing_fetch.py::test_a_failed_download_is_named_with_kaggles_own_words"]
+
+[[mutants]]
+id = "failed-exit-read-as-success"
+file = "scripts/landing_fetch.py"
+before = 'exit_code=ended.code if isinstance(ended, Exited) else None,'
+after = 'exit_code=0,'
+killers = ["tests/test_landing_fetch.py::test_the_cli_outcome_keeps_its_exit_and_last_words"]
+
+[[mutants]]
+id = "cli-words-dropped"
+file = "scripts/landing_fetch.py"
+before = '    said = " | ".join(line for line in lines if line)[-SAID_LIMIT:]'
+after = '    said = ""'
+killers = ["tests/test_landing_fetch.py::test_the_cli_outcome_keeps_its_exit_and_last_words"]
+
+[[mutants]]
+id = "outcome-not-carried"
+file = "scripts/landing_fetch.py"
+before = '            download=download,'
+after = '            download=None,'
+killers = ["tests/test_landing_fetch.py::test_a_failed_download_is_named_with_kaggles_own_words"]
