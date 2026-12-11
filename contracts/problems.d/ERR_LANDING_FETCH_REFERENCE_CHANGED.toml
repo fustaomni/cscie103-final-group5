@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_REFERENCE_CHANGED.toml
+code = "ERR_LANDING_FETCH_REFERENCE_CHANGED"
+title = "Every pinned reference matches its size and SHA-256"
+severity = "error"

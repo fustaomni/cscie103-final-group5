@@ -5188,6 +5188,22 @@ done_when = [
   { kind = "proof", test = "tests/test_job_dag.py::test_the_frozen_profile_is_written_upstream_of_its_reader" },
   { kind = "proof", test = "tests/test_expected_coverage_profile.py::test_the_profile_is_built_once_from_the_training_period" },
 ]
+[[steps]]
+id = "F.211"
+title = "landing:fetch lands the reference files gold reads: contracts/reference-manifest.toml declares county_id_to_name_map.json, landing:fetch lands each declared reference into raw/reference once its size and SHA-256 are pinned, runs.landing_fetch refuses a reference that is missing, unpinned (naming the archive's size and digest) or changed, and a proof holds every reference/ path the pipeline reads declared (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.210"]
+because = { "F.210" = "deploy.yml run 48864902377 (v9): gold_merge failed with FileNotFoundError on /Volumes/cscie103_final_group5/prosumers_gh/raw/reference/county_id_to_name_map.json; runtime.py defaults county_map to raw/reference, and no plan step, task or manifest ever declared or landed that file" }
+done_when = [
+  { kind = "path", path = "contracts/reference-manifest.toml" },
+  { kind = "path", path = "contracts/mutations/f211.toml" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_an_unpinned_reference_is_refused_naming_its_size_and_digest" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_a_pinned_reference_lands_in_the_reference_folder" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_a_changed_reference_is_refused" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_a_missing_reference_is_refused" },
+  { kind = "proof", test = "tests/test_reference_manifest.py::test_every_reference_path_the_pipeline_reads_is_declared" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

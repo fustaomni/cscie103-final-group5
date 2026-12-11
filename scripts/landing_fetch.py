@@ -41,6 +41,8 @@ POLICY = ROOT / "policies" / "runs" / "landing_fetch"
 ENTRYPOINT = "data.runs.landing_fetch.deny"
 USAGE = "usage: mise run run landing:fetch <target>   e.g. prod"
 MANIFEST = Path("contracts") / "source-manifest.toml"
+# F.211: the reference files a pipeline module reads from raw/reference, pinned like the sources.
+REFERENCES = Path("contracts") / "reference-manifest.toml"
 KAGGLE = "kaggle==2.0.1"
 # F.209: the Kaggle CLI imports six without declaring it (kaggle-cli PR #1239, unreleased); six
 # used to arrive through python-dateutil, which dropped it in 4.0.0, so it is pinned beside it.
@@ -63,6 +65,30 @@ class SourceManifest(Reading):
 
     source: str
     files: tuple[DeclaredFile, ...]
+
+
+class DeclaredReference(Reading):
+    """A reference file a pipeline module reads, pinned once the archive's bytes are seen."""
+
+    name: str
+    size_bytes: int | None = None
+    sha256: str | None = None
+
+
+class ReferenceManifest(Reading):
+    """contracts/reference-manifest.toml: the files landed in the raw volume's reference folder."""
+
+    references: tuple[DeclaredReference, ...] = ()
+
+
+class FetchedReference(Contract):
+    """A declared reference as the download left it, beside its pin; None where either is absent."""
+
+    name: str
+    declared_size: int | None
+    declared_sha256: str | None
+    size: int | None
+    sha256: str | None
 
 
 class FetchedFile(Contract):
@@ -104,6 +130,8 @@ class FetchRequest(Contract):
     credentials: bool
     files: tuple[FetchedFile, ...]
     download: FetchOutcome | None = None
+    references_read: bool = True
+    references: tuple[FetchedReference, ...] = ()
 
 
 def _manifest(root: Path) -> SourceManifest | None:
@@ -111,6 +139,17 @@ def _manifest(root: Path) -> SourceManifest | None:
     try:
         text = (root / MANIFEST).read_text(encoding="utf-8")
         return SourceManifest.model_validate(tomllib.loads(text))
+    except (OSError, ValueError):
+        return None
+
+
+def _references(root: Path) -> ReferenceManifest | None:
+    """The committed reference manifest; empty when absent, None when it cannot be read."""
+    path = root / REFERENCES
+    if not path.is_file():
+        return ReferenceManifest()
+    try:
+        return ReferenceManifest.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
     except (OSError, ValueError):
         return None
 
@@ -206,6 +245,42 @@ def measured(declared: DeclaredFile, into: Path) -> FetchedFile:
     )
 
 
+def measured_reference(declared: DeclaredReference, into: Path) -> FetchedReference:
+    """The reference's bytes as downloaded, beside its pin (F.211)."""
+    path = into / declared.name
+    present = path.is_file()
+    return FetchedReference(
+        name=declared.name,
+        declared_size=declared.size_bytes,
+        declared_sha256=declared.sha256,
+        size=path.stat().st_size if present else None,
+        sha256=_digest(path) if present else None,
+    )
+
+
+def land_references(
+    references: Sequence[FetchedReference], into: Path, landing: str, volume: Volume
+) -> tuple[Landed, ...]:
+    """Each pinned reference to raw/reference/<file>; one already there at its size is kept.
+
+    F.211: gold reads raw/reference/county_id_to_name_map.json, which no task ever landed, so a
+    fresh volume failed gold_merge on FileNotFoundError. runs.landing_fetch refuses a reference
+    that is missing, unpinned or changed before anything here runs.
+    """
+    folder = f"{landing.removesuffix('/landing')}/reference"
+    landed: list[Landed] = []
+    for one in references:
+        if one.declared_size is None:
+            continue
+        destination = f"{folder}/{one.name}"
+        volume.mkdir(folder)
+        kept = volume.size(destination) == one.declared_size
+        if not kept:
+            volume.copy(into / one.name, destination)
+        landed.append(Landed(path=destination, size=one.declared_size, copied=not kept))
+    return tuple(landed)
+
+
 def land(
     files: Sequence[FetchedFile], into: Path, landing: str, volume: Volume
 ) -> tuple[Landed, ...]:
@@ -238,6 +313,7 @@ def main(
         return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
     target = args[0]
     manifest = _manifest(root)
+    declared = _references(root)
     slug = None if manifest is None else competition(manifest.source)
     landing = resolve(target)
     allowed = credentials()
@@ -247,6 +323,8 @@ def main(
         if manifest is not None and slug is not None and landing is not None and allowed:
             download = fetch(slug, into)
         files = () if manifest is None else tuple(measured(one, into) for one in manifest.files)
+        held = () if declared is None else declared.references
+        references = tuple(measured_reference(one, into) for one in held)
         request = FetchRequest(
             target=target,
             manifest_read=manifest is not None,
@@ -255,6 +333,8 @@ def main(
             credentials=allowed,
             files=files,
             download=download,
+            references_read=declared is not None,
+            references=references,
         )
         observed = request.model_dump(mode="json")
         found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
@@ -263,7 +343,9 @@ def main(
             code = refusal_code(decision, "fetch_refused")
             return enforce(announce(COMMAND, decision, code, reasons(found), observed))
         try:
-            landed = land(files, into, landing, volume or DatabricksVolume())
+            into_volume = volume or DatabricksVolume()
+            landed = land(files, into, landing, into_volume)
+            landed += land_references(references, into, landing, into_volume)
         except (ToolFailedError, ToolOutputUnreadableError, OSError) as failure:
             reason = f"landing stopped: {failure}"
             stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
