@@ -1,0 +1,79 @@
+{
+  "ids": [
+    "freeze-author/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Collaborator": {
+        "additionalProperties": false,
+        "description": "One declared collaborator and the permission contracts/collaborators.toml gives them.",
+        "properties": {
+          "github": {
+            "title": "Github",
+            "type": "string"
+          },
+          "permission": {
+            "title": "Permission",
+            "type": "string"
+          }
+        },
+        "required": [
+          "github",
+          "permission"
+        ],
+        "title": "Collaborator",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "freeze-author/v1: the change's author beside the freeze, the releaser and the bots.",
+    "properties": {
+      "author": {
+        "title": "Author",
+        "type": "string"
+      },
+      "bots": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Bots",
+        "type": "array"
+      },
+      "collaborators": {
+        "items": {
+          "$ref": "#/$defs/Collaborator"
+        },
+        "title": "Collaborators",
+        "type": "array"
+      },
+      "contract": {
+        "const": "freeze-author/v1",
+        "default": "freeze-author/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "event": {
+        "title": "Event",
+        "type": "string"
+      },
+      "holds": {
+        "title": "Holds",
+        "type": "boolean"
+      },
+      "releaser": {
+        "title": "Releaser",
+        "type": "string"
+      }
+    },
+    "required": [
+      "holds",
+      "releaser",
+      "bots",
+      "event",
+      "author",
+      "collaborators"
+    ],
+    "title": "FreezeAuthor",
+    "type": "object"
+  }
+}

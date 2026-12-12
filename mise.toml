@@ -952,6 +952,32 @@ description = "Deploy main's head to prod through deploy.yml once the quality ga
 # F.161: dispatches deploy.yml on main, follows the run GitHub names to success or failure.
 run = "uv run --no-sync python scripts/deploy_dispatch.py"
 
+[tasks."job:dispatch"]
+description = "Run a deployed prod job through deploy.yml once main's head deploys: <job>"
+# F.189: dispatches deploy.yml with the job, follows it, then names the Databricks run it made.
+run = "uv run --no-sync python scripts/job_dispatch.py"
+
+[tasks."run:output"]
+description = "Read why a Databricks job run failed, from each failed task's own run: <run_id>"
+# F.191: jobs get-run, then jobs get-run-output per failed task run; reads only, writes nothing.
+run = "uv run --no-sync python scripts/run_output.py"
+
+[tasks."landing:fetch"]
+description = "Land the source files the manifest declares in a target's raw volume: <target>"
+# F.192: downloads the declared Kaggle competition with the pinned CLI, checks every file's size
+# and SHA-256, then copies each to raw/landing/<source>/. deploy.yml runs it as the CI principal.
+run = "uv run --no-sync python scripts/landing_fetch.py"
+[tasks."deploy:preflight"]
+description = "Judge a deploy before bundle deploy runs, read-only: <target>"
+# F.181: every variable without a default supplied and set, the dashboard a bundle resource, the
+# JSON plan on this bundle's own resources, and the account owner still a workspace admin.
+run = "uv run --no-sync python scripts/deploy_preflight.py"
+
+[tasks."secrets:check"]
+description = "Refuse a secret deploy.yml references that neither the repository nor production holds"
+# F.165: reads secret names only (gh secret list --json name), and gh's exit code first.
+run = "uv run --no-sync python scripts/secrets_check.py"
+
 [tasks."evidence:record"]
 description = "Save a finished prod run of the daily job as evidence: <run_id>"
 # F.159: reads the run by its id, refuses an unfinished run or another job's, writes evidence/runs.
@@ -977,6 +1003,36 @@ description = "Re-request an app's check suite on this PR's head when a declared
 # THE CHECK THAT NEVER REGISTERED (D.217): GitGuardian posted nothing on PR #157. Decided by
 # runs.pr_checks, only suites awaiting a run, and done only when the check is seen on the head.
 run = "uv run --no-sync python scripts/pr_checks.py"
+
+[tasks."prs:status"]
+description = "Read every open pull request: its checks, merge state and merge-queue entry"
+# F.175: one read of all open pull requests and the merge queue, as prs-status/v1. Judged by
+# runs.prs_status: an answer gh could not give, or that does not parse, is refused, never empty.
+run = "uv run --no-sync python scripts/prs_status.py"
+
+[tasks."code-scanning:alerts"]
+description = "Read the open code scanning alerts on a pull request: <pull request number>"
+# F.196: the CodeQL results check is not a workflow run, so pr:logs cannot read it; this reads
+# the alerts on refs/pull/<n>/merge, and runs.code_scanning names each blocking one.
+run = "uv run --no-sync python scripts/code_scanning_alerts.py"
+
+[tasks."check-run:read"]
+description = "Read why a pull request's named check ended: <pull request number> <check name>"
+# F.197: a required check can fail with no alert behind it; this reads the check runs on the pull
+# request's head commit, and runs.check_run names each failed one by its own title and summary.
+run = "uv run --no-sync python scripts/check_run_read.py"
+
+[tasks."run:logs"]
+description = "Read why a workflow run ended, by its id: <workflow run id>"
+# F.201: a deploy.yml run on main has no pull request, so pr:logs cannot reach it; this reads the
+# run by its id, and runs.run_logs names each failed step and each error line it logged.
+run = "uv run --no-sync python scripts/run_logs.py"
+
+[tasks."owner:attest"]
+description = "Record, signed in as the workspace owner, the owner's own workspace groups"
+# F.205: the CI principal is shown no user's groups, so deploy:preflight cannot see the owner's
+# admin membership; the owner records their own, and the preflight judges it fresh and matching.
+run = "uv run --no-sync python scripts/owner_attest.py"
 
 [tasks."bundle:deploy"]
 description = "Validate the bundle strictly, then deploy it to a target (dev unless named)"
@@ -1575,6 +1631,10 @@ run = "uv run --no-sync python scripts/host_attribution.py"
 description = "Add the declared team to the workspace and its team group with the schema's privileges, a dry run unless --yes"
 run = "uv run --no-sync python scripts/workspace_members.py"
 
+[tasks."workspace:inventory"]
+description = "List every aspect of the shared Databricks workspace read-only, each teammate's bundle deployments included"
+run = "uv run --no-sync python scripts/workspace_inventory.py"
+
 [tasks."branches:retire"]
 description = "Retire a superseded unmerged branch for a plan step: archive its tip, then delete it; a dry run unless --yes"
 run = "uv run --no-sync python scripts/branches_retire.py"
@@ -1869,6 +1929,22 @@ run = "uv run --no-sync python scripts/forecast_acceptance.py"
 [tasks."forecast-eligibility:gate"]
 description = "Run the forecast-eligibility:gate gate on its own, as check:ci runs it (F.167)"
 run = "uv run --no-sync python scripts/forecast_eligibility.py"
+
+[tasks."freeze-author:gate"]
+description = "Run the freeze-author:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/freeze_author.py"
+
+[tasks."workflows:tokens"]
+description = "Refuse a workflow step that opens or updates a pull request with GITHUB_TOKEN, judged by runs.workflow_tokens (F.187)"
+run = "uv run --no-sync python scripts/workflow_tokens.py"
+
+[tasks."repo:variable"]
+description = "Set one declared Actions repository variable through gh, judged by runs.repo_variable (F.185)"
+run = "uv run --no-sync python scripts/repo_variable.py"
+
+[tasks."run:holder"]
+description = "Read who holds this worktree's writer lock, its pid and whether it lives, judged by runs.run_holder (F.186)"
+run = "uv run --no-sync python scripts/run_holder.py"
 
 [tasks."freeze-exception:gate"]
 description = "Run the freeze-exception:gate gate on its own, as check:ci runs it (F.167)"

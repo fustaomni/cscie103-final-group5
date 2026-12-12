@@ -1,5 +1,5 @@
 # contracts/admission-completeness.toml
-# ING-008 (B.33): admit_files lists landing/incoming ONCE at its start, and that listing is the
+# ING-008 (B.33): admit_files lists landing/<source> ONCE at its start, and that listing is the
 # frozen set of selected candidates, each decided in the same run: the candidates are exactly the
 # admitted, rejected and aliases. Payloads pending recovery are reconciled apart, never counted as
 # candidates; a file landing after the listing is selected by the next run; a decision stays

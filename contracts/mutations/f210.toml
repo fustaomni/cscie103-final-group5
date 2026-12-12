@@ -1,0 +1,31 @@
+# contracts/mutations/f210.toml
+# The frozen profile is built once, upstream of its reader, from ML-003's training period (F.210):
+# each mutant drops one of those, and a proof notices.
+
+[[mutants]]
+id = "profile-never-built"
+file = "src/prosumers_pipeline/silver/job.py"
+before = "    added = build_once(spark, known.names)\n"
+after = "    added = 0\n"
+killers = ["tests/test_expected_coverage_wiring.py::test_the_silver_task_builds_the_frozen_profile"]
+
+[[mutants]]
+id = "profile-write-undeclared"
+file = "contracts/job-dag.toml"
+before = 'writes = ["silver", "quarantine", "ops_expected_coverage"]'
+after = 'writes = ["silver", "quarantine"]'
+killers = ["tests/test_job_dag.py::test_the_committed_job_runs_the_declared_dag"]
+
+[[mutants]]
+id = "split-weeks-drift"
+file = "src/prosumers_pipeline/quality/coverage.py"
+before = "TEST_WEEKS = 8\n"
+after = "TEST_WEEKS = 2\n"
+killers = ["tests/test_expected_coverage_wiring.py::test_the_training_end_follows_the_temporal_split"]
+
+[[mutants]]
+id = "rebuilt-every-run"
+file = "src/prosumers_pipeline/quality/coverage.py"
+before = "    if profile.where(fn.col(\"profile_version\") == fn.lit(PROFILE_VERSION)).limit(1).count():\n        return 0\n"
+after = ""
+killers = ["tests/test_expected_coverage_profile.py::test_the_profile_is_built_once_from_the_training_period"]

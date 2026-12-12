@@ -101,6 +101,9 @@ deny contains denial if {
 	}
 }
 
+# UNSTABLE WHILE A CHECK RUNS IS A WAIT (F.190): GitHub reports UNSTABLE for pending as well as
+# failed statuses it does not require, so the refusal holds only once every check has concluded.
+
 # METADATA
 # title: An unstable pull request does not merge
 # description: A non-passing status GitHub does not require still blocks this repository's merge.
@@ -108,6 +111,7 @@ deny contains denial if {
 #   code: ERR_MERGE_UNSTABLE
 deny contains denial if {
 	input.pull_request.merge_state == "UNSTABLE"
+	count(pending) == 0
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": "GitHub reports a non-passing status on the pull request",

@@ -140,10 +140,10 @@ def test_an_absent_request_is_refused_by_the_policy() -> None:
 
 
 def test_the_deploy_job_checks_a_release_before_it_deploys_it() -> None:
-    """deploy.yml takes release and commit, and its deploy job confirms the tag before deploying."""
+    """deploy.yml takes release, commit and job (F.189); its deploy job confirms the tag first."""
     workflow = yaml.safe_load((ROOT / WORKFLOW).read_text(encoding="utf-8"))
     inputs = workflow[True]["workflow_dispatch"]["inputs"]
-    assert set(inputs) == {"release", "commit"}, inputs
+    assert set(inputs) == {"release", "commit", "job"}, inputs
     steps = [step.get("name", "") for step in workflow["jobs"]["deploy"]["steps"]]
     check = steps.index("confirm a rollback release is a gated release tag on main")
     assert check < steps.index("deploy the prod target"), steps

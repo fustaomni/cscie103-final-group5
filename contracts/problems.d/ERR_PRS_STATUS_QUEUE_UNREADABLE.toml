@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRS_STATUS_QUEUE_UNREADABLE.toml
+code = "ERR_PRS_STATUS_QUEUE_UNREADABLE"
+title = "The merge queue answered and the answer parsed"
+severity = "error"

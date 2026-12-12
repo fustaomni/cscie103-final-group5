@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_HOLDER_FREE_HELD.toml
+code = "ERR_RUN_HOLDER_FREE_HELD"
+title = "A writer lock a run holds was read as free"
+severity = "error"

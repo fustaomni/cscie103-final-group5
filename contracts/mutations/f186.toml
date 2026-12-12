@@ -1,0 +1,29 @@
+# contracts/mutations/f186.toml
+# F.186: each mutant must be killed by a named proof.
+
+[[mutants]]
+id = "f186-probe-always-alive"
+file = "scripts/run_holder.py"
+before = "        os.kill(pid, 0)"
+after = "        pass"
+killers = [
+  "tests/test_run_holder.py::test_a_lock_whose_pid_is_gone_reads_as_stale",
+]
+
+[[mutants]]
+id = "f186-held-read-as-free"
+file = "scripts/run_holder.py"
+before = "            held = True"
+after = "            held = False"
+killers = [
+  "tests/test_run_holder.py::test_a_held_lock_names_its_task_pid_and_start",
+]
+
+[[mutants]]
+id = "f186-missing-lock-not-free"
+file = "scripts/run_holder.py"
+before = "        return \"free: no run holds this worktree's writer lock\""
+after = "        return \"held\""
+killers = [
+  "tests/test_run_holder.py::test_no_lock_reads_as_free",
+]

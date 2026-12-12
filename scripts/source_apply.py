@@ -439,6 +439,18 @@ def _write_checked(
         return _judged_again(request, {"unwritten": (failure,)})
 
 
+def _errors(invalid: ValidationError) -> list[JsonValue]:
+    """Each refused field as data: its dotted location, type and message (F.172, as F.171)."""
+    return [
+        {
+            "field": ".".join(str(part) for part in error["loc"]),
+            "type": error["type"],
+            "message": error["msg"],
+        }
+        for error in invalid.errors(include_url=False)
+    ]
+
+
 def _spec_text(args: list[str], stdin: TextIO) -> tuple[str | None, str | None]:
     if len(args) != 1:
         return None, USAGE
@@ -457,14 +469,21 @@ def main(
     args = list(sys.argv[1:] if argv is None else argv)
     text, error = _spec_text(args, stdin or sys.stdin)
     spec: ApplySpec | None = None
+    # EVERY REFUSED FIELD IS NAMED (F.172): the first line alone said only how many there were.
+    errors: list[JsonValue] = []
     if text is not None:
         try:
             spec = from_document(ApplySpec, tomllib.loads(text))
-        except (tomllib.TOMLDecodeError, ValidationError) as invalid:
+        except tomllib.TOMLDecodeError as unparsed:
+            error = str(unparsed).splitlines()[0]
+        except ValidationError as invalid:
             error = str(invalid).splitlines()[0]
+            errors = _errors(invalid)
     if spec is None:
         rejected = schema_verdict(SUBJECT, ApplySpec, error or USAGE)
-        return enforce(announce(COMMAND, decide(rejected), "spec_invalid", reasons(rejected), {}))
+        named: dict[str, JsonValue] = {"errors": errors}
+        denied = announce(COMMAND, decide(rejected), "spec_invalid", reasons(rejected), named)
+        return enforce(denied)
     # THE PRE-IMAGE, READ FIRST (D.206): what each file held before anything was decided.
     before = _pre_images(spec, root.resolve())
     request, staged = observe(spec, root)

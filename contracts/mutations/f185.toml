@@ -1,0 +1,38 @@
+# contracts/mutations/f185.toml
+# F.185: each mutant must be killed by a named proof.
+
+[[mutants]]
+id = "f185-undeclared"
+file = "policies/runs/repo_variable/repo_variable.rego"
+before = "\tnot input.repo_variable.name in input.repo_variable.declared"
+after = "\tinput.repo_variable.name == \"never\""
+killers = [
+  "tests/test_repo_variable.py::test_an_undeclared_variable_is_refused_by_name",
+]
+
+[[mutants]]
+id = "f185-reserved"
+file = "policies/runs/repo_variable/repo_variable.rego"
+before = "\tstartswith(input.repo_variable.name, \"GITHUB_\")"
+after = "\tstartswith(input.repo_variable.name, \"NEVER_\")"
+killers = [
+  "tests/test_repo_variable.py::test_a_reserved_or_empty_variable_is_refused",
+]
+
+[[mutants]]
+id = "f185-empty"
+file = "policies/runs/repo_variable/repo_variable.rego"
+before = "\tinput.repo_variable.value_given == false"
+after = "\tinput.repo_variable.value_given == \"never\""
+killers = [
+  "tests/test_repo_variable.py::test_a_reserved_or_empty_variable_is_refused",
+]
+
+[[mutants]]
+id = "f185-setter"
+file = "scripts/repo_variable.py"
+before = "    returned = setter(name, value)"
+after = "    returned = 0"
+killers = [
+  "tests/test_repo_variable.py::test_a_declared_variable_is_set_through_gh",
+]

@@ -213,4 +213,8 @@ def test_a_missing_path_never_reaches_git(tmp_path: Path) -> None:
     assert outcome.code == "path_not_found"
     # A READ IS NOT A WRITE (D.79): git's index is asked whether the path is tracked,
     # and nothing is staged or committed.
-    assert git.calls == [["ls-files", "--error-unmatch", "--", "scripts/nope.py"]]
+    # F.188: the second read asks whether the index stages the path's deletion; a typo has none.
+    assert git.calls == [
+        ["ls-files", "--error-unmatch", "--", "scripts/nope.py"],
+        ["diff", "--cached", "--name-only", "--diff-filter=D", "-z", "--", "scripts/nope.py"],
+    ]

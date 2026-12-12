@@ -59,7 +59,7 @@ def _record_runs(root: Path, *run_ids: int) -> None:
         run = {
             "run_id": run_id,
             "job_id": 31,
-            "run_name": "prosumers-daily",
+            "run_name": "prosumers-daily_gh",
             "state": {"life_cycle_state": "TERMINATED", "result_state": "SUCCESS"},
             "run_page_url": f"https://example/run/{run_id}",
         }
@@ -210,7 +210,7 @@ def _record(root: Path, run_id: int, history: list[dict[str, object]] | None = N
     run: dict[str, object] = {
         "run_id": run_id,
         "job_id": 31,
-        "run_name": "prosumers-daily",
+        "run_name": "prosumers-daily_gh",
         "state": {"life_cycle_state": "TERMINATED", "result_state": "SUCCESS"},
     }
     if history is not None:

@@ -118,7 +118,7 @@ targets:
       owner_email: owner@example.invalid
       runtime_principal: fixture-runtime-principal
       slack_destination_id: fixture-slack-destination
-      dashboard_id: fixture-dashboard
+      warehouse_id: fixture-warehouse
 
   prod:
     mode: production
@@ -159,11 +159,21 @@ targets:
       # Empty: production mode does not prefix. Names deploy exactly as declared,
       # so prod holds the plain ${var.catalog}.${var.schema}.
       schema_prefix: ''
+      # F.178: the group's prod namespace is its own, the schema prosumers_gh and _gh jobs,
+      # so prod never deploys into a schema or a job a teammate's bundle created.
+      schema: prosumers_gh
+      job_suffix: _gh
 
 # --- Variables -----------------------------------------------------------------
 # Declared once, overridden per target. This is what makes dev/prod promotion a
 # parameter change rather than a second copy of the configuration.
 variables:
+  job_suffix:
+    description: >-
+      Appended to every job name (F.178). Empty by default; prod sets _gh so the group's
+      jobs never share a name with a teammate's jobs in the shared workspace. Presets offer
+      name_prefix only, and production mode refuses it, so the suffix is a variable.
+    default: ''
   catalog:
     description: Unity Catalog catalog. NOT created by this bundle - prerequisite.
     default: cscie103_final_group5
@@ -220,11 +230,11 @@ variables:
       alerts reach beside email (F.3). Jobs reference destinations by id, never by webhook URL.
       NO DEFAULT: each target supplies its own, a placeholder for fixture capture and the real
       id via BUNDLE_VAR_slack_destination_id when deploying.
-  dashboard_id:
+  warehouse_id:
     description: >-
-      The published AI/BI dashboard the daily job's last task refreshes (D.5). A dashboard task
-      needs a dashboard that already exists. NO DEFAULT: each target supplies its own, a
-      placeholder for fixture capture and the real id via BUNDLE_VAR_dashboard_id when deploying.
+      The SQL warehouse the prod dashboard's datasets run on (F.181). The dashboard itself is a
+      bundle resource, so no dashboard id is typed. NO DEFAULT: each target supplies its own, a
+      placeholder for fixture capture and the real id via BUNDLE_VAR_warehouse_id when deploying.
   environment_version:
     description: >-
       Databricks serverless environment version. AUTHORITATIVE: this value

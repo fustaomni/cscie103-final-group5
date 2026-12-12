@@ -37,8 +37,10 @@ CONTEXT = 5
 # BOTH FORMS OF THE ESCAPE: the byte itself, and gh's caret notation, ^[ as two characters.
 ANSI = re.compile(r"(?:\x1b|\^\[)\[[0-9;]*[A-Za-z]")
 TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$")
-# ##[error] is GitHub's own annotation for the exact line where a step failed.
-SIGNAL = re.compile(r"##\[error\]|FAIL|Error|error:|Traceback|assert")
+# ##[error] is GitHub's own annotation for the exact line where a step failed. [ERR_<CODE>] is
+# this project's own refusal (F.202): a task that refused inside a step says why on that line. It
+# goes last: d125's error-annotation-dropped mutant anchors on the opening alternatives.
+SIGNAL = re.compile(r"##\[error\]|FAIL|Error|error:|Traceback|assert|\[ERR_[A-Z0-9_]+\]")
 # GitHub opens every step with this header, even where gh cannot place the step (D.125).
 HEADER = "##[group]Run "
 
@@ -173,6 +175,32 @@ def _gh(*args: str) -> str:
 
 class _Pull(Reading):
     number: int
+
+
+class _Parent(Reading):
+    sha: str
+
+
+class _Commit(Reading):
+    """gh api repos/{owner}/{repo}/commits/<sha>: only the commit's parents are read."""
+
+    parents: tuple[_Parent, ...] = ()
+
+
+def _holds(run: _Run, head: str) -> bool:
+    """Whether the queue run's merge commit has the head among its parents (F.176).
+
+    The queue merges each pull request's head into the base and the entries ahead of it, so a
+    queue run that tested this head has it as a parent; one left by an older head does not.
+    An answer gh cannot give, or that does not parse, holds nothing.
+    """
+    try:
+        listed = _gh("api", f"repos/{{owner}}/{{repo}}/commits/{run.head_sha}")
+        commit = _Commit.model_validate_json(listed)
+    # ONE ANCHOR PER LINE (D.385's no-pull-escapes owns the other spelling): same two exceptions.
+    except (ValueError, SystemExit):
+        return False
+    return any(parent.sha == head for parent in commit.parents)
 
 
 def _queue_runs(branch: str) -> tuple[_Run, ...]:
@@ -316,8 +344,9 @@ def main(
     )
     runs = _Runs.model_validate_json(listed).root
     if not runs:
-        # ITS OWN CHECKS PASSED, THE QUEUE'S DID NOT (D.385): read the queue's run instead.
-        runs = _queue_runs(branch)
+        # ITS OWN CHECKS PASSED, THE QUEUE'S DID NOT (D.385): read the queue's run instead, and
+        # ONLY ONE THAT MERGED THIS HEAD (F.176): an older head's eviction is not this head's.
+        runs = tuple(run for run in _queue_runs(branch) if _holds(run, sha))
     reported = "success"
     if not runs:
         failure = CiFailure(

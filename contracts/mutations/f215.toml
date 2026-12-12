@@ -1,0 +1,31 @@
+# contracts/mutations/f215.toml
+# The model task holds a champion before score runs (F.215): each mutant breaks one promise of
+# ensure_champion or of the baseline, and a proof notices.
+
+[[mutants]]
+id = "held-champion-replaced"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "    else:\n        return None\n"
+after = "    else:\n        pass\n"
+killers = ["tests/test_model_task.py::test_a_held_champion_is_kept"]
+
+[[mutants]]
+id = "other-error-swallowed"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "        if error.error_code != ABSENT:\n"
+after = "        if error.error_code == \"never\":\n"
+killers = ["tests/test_model_task.py::test_another_registry_error_is_raised"]
+
+[[mutants]]
+id = "champion-never-set"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "    registry.set_registered_model_alias(full, CHAMPION, version)\n"
+after = ""
+killers = ["tests/test_model_task.py::test_an_absent_champion_is_filled_by_the_baseline"]
+
+[[mutants]]
+id = "baseline-wrong-lag"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "INPUT = \"target_lag_2d\"\n"
+after = "INPUT = \"target_lag_7d\"\n"
+killers = ["tests/test_model_task.py::test_the_baseline_forecasts_the_latest_eligible_day"]

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_WORKSPACE_INVENTORY_VERB_WRITE.toml
+code = "ERR_WORKSPACE_INVENTORY_VERB_WRITE"
+title = "Every command reads"
+severity = "error"

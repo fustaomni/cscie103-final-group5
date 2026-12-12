@@ -1,0 +1,9 @@
+# contracts/mutations/f209.toml
+# The Kaggle CLI starts only with the six it imports undeclared (F.209).
+
+[[mutants]]
+id = "six-dropped"
+file = "scripts/landing_fetch.py"
+before = "        \"--with\",\n        SIX,\n"
+after = ""
+killers = ["tests/test_landing_fetch.py::test_the_cli_runs_with_the_six_it_imports_but_does_not_declare"]

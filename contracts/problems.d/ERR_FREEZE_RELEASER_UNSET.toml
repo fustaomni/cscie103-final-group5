@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_FREEZE_RELEASER_UNSET.toml
+code = "ERR_FREEZE_RELEASER_UNSET"
+title = "While the freeze holds, the releaser's login is set"
+severity = "error"

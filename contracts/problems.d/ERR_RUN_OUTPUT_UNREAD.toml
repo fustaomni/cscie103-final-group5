@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_OUTPUT_UNREAD.toml
+code = "ERR_RUN_OUTPUT_UNREAD"
+title = "The job run was read"
+severity = "error"

@@ -51,6 +51,11 @@
         "title": "Approvals",
         "type": "array"
       },
+      "at_run": {
+        "default": false,
+        "title": "At Run",
+        "type": "boolean"
+      },
       "contract": {
         "const": "source-approval/v2",
         "default": "source-approval/v2",

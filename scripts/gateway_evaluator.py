@@ -30,6 +30,10 @@ class RunRequest(Contract):
     # D.149: a mutating task starts only while it holds its own lock in this worktree.
     mutating: bool = False
     exclusive: bool = True
+    # F.184: a contracts/task-effects.toml that cannot be parsed stops every task but recovery.
+    effects_readable: bool = True
+    effects_problem: str = ""
+    recovery: bool = False
 
 
 def judge(request: RunRequest) -> Decision:

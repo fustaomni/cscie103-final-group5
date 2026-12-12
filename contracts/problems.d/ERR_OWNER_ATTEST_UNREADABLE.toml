@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_OWNER_ATTEST_UNREADABLE.toml
+code = "ERR_OWNER_ATTEST_UNREADABLE"
+title = "The signed-in user's own groups were read"
+severity = "error"

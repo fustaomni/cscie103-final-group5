@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_TASK_EFFECTS_UNREADABLE.toml
+code = "ERR_TASK_EFFECTS_UNREADABLE"
+title = "contracts/task-effects.toml parses, or only the recovery tasks run"
+severity = "error"

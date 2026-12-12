@@ -1,0 +1,10 @@
+# contracts/mutations/f202.toml
+# A refusal code inside a failed step is a signal (F.202): the mutant drops it from the pattern,
+# and the named proof notices.
+
+[[mutants]]
+id = "refusal-code-unread"
+file = "scripts/pr_logs.py"
+before = '|\[ERR_[A-Z0-9_]+\]"'
+after = '"'
+killers = ["tests/test_run_logs.py::test_a_refusal_code_is_named"]

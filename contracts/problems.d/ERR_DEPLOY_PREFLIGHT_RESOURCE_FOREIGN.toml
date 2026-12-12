@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_RESOURCE_FOREIGN.toml
+code = "ERR_DEPLOY_PREFLIGHT_RESOURCE_FOREIGN"
+title = "The plan acts only on resources this bundle declares"
+severity = "error"

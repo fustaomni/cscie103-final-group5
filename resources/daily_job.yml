@@ -19,7 +19,7 @@
 resources:
   jobs:
     prosumers_daily:
-      name: prosumers-daily
+      name: prosumers-daily${var.job_suffix}
       max_concurrent_runs: 1
       queue:
         enabled: true
@@ -135,9 +135,20 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: features
-        - task_key: score
+        # F.215: the model task holds a champion before score loads it.
+        - task_key: model
           depends_on:
             - task_key: features
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: model
+        - task_key: score
+          depends_on:
+            - task_key: model
           environment_key: pipeline
           timeout_seconds: 3600
           max_retries: 1
@@ -214,4 +225,4 @@ resources:
           # THE REFRESH IS THE JOB'S LAST TASK (D.5): a dashboard task refreshes the published
           # dashboard on its own warehouse once gold_energy_price has finished, so it runs no compute.
           dashboard_task:
-            dashboard_id: ${var.dashboard_id}
+            dashboard_id: ${resources.dashboards.prosumers_dashboard.id}

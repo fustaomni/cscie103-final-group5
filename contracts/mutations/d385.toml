@@ -4,7 +4,7 @@
 [[mutants]]
 id = "queue-unread"
 file = "scripts/pr_logs.py"
-before = "        runs = _queue_runs(branch)"
+before = "        runs = tuple(run for run in _queue_runs(branch) if _holds(run, sha))"
 after = "        runs = ()"
 killers = ["tests/test_pr_logs_queue.py::test_a_failed_queue_run_is_read_when_the_branch_has_none"]
 

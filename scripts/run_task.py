@@ -125,6 +125,9 @@ def lock_key(task: str, arguments: tuple[str, ...]) -> str:
 
 
 EFFECTS = Path("contracts") / "task-effects.toml"
+# THE TASKS THAT REPAIR A STOPPED MERGE (F.184): they still run when task-effects cannot be read,
+# because a merge stopped on that very file is when they are needed.
+RECOVERY = frozenset({"worktree:conflicts", "worktree:continue", "worktree:apply"})
 
 
 class _Effects(Contract):
@@ -256,7 +259,13 @@ def main(
     # DECIDE BEFORE ACT (M44): the request is judged first, and only a proceed starts it.
     # Fail-closed: a verdict that cannot be reached refuses exactly as a denial does.
     known = declared_tasks() if declared is None else declared
-    reads = read_only_tasks(ROOT) if read_only is None else read_only
+    # AN UNPARSEABLE TASK-EFFECTS FILE IS REFUSED AS DATA (F.184), never an internal error: every
+    # task then counts as mutating, and runs.run_request lets only the recovery tasks through.
+    try:
+        reads = read_only_tasks(ROOT) if read_only is None else read_only
+        unreadable = ""
+    except (OSError, ValueError) as problem:
+        reads, unreadable = frozenset(), f"{EFFECTS} cannot be read: {problem}"
     # A DISPATCHER TAKES WHAT IT DISPATCHES (D.491): its effect and lock are the inner task's.
     inner = _dispatched(task, arguments)
     mutating = (inner or task) not in reads
@@ -286,6 +295,9 @@ def main(
         declared=task in known,
         mutating=mutating,
         exclusive=held is not None or not mutating,
+        effects_readable=not unreadable,
+        effects_problem=unreadable,
+        recovery=(inner or task) in RECOVERY,
     )
     decision = judge(request)
     try:

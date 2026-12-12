@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_LOGS_UNEXPLAINED.toml
+code = "ERR_RUN_LOGS_UNEXPLAINED"
+title = "A failed run always says why"
+severity = "error"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_OWNER_UNLISTED.toml
+code = "ERR_DEPLOY_PREFLIGHT_OWNER_UNLISTED"
+title = "The declared owner's address names a workspace user"
+severity = "error"
