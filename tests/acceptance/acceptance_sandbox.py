@@ -113,7 +113,12 @@ class Sandbox:
             shutil.copytree(source, root, ignore=shutil.ignore_patterns(*EXCLUDED), symlinks=True)
         else:
             _carry(source, root, listed)
+        # THE SANDBOX'S OWN ENVIRONMENT (D.74): entry points check the runtime contract against
+        # ROOT/.venv, and the gateway runs on sys.executable, so .venv resolves to that one.
+        (root / ".venv").symlink_to(Path(sys.prefix), target_is_directory=True)
         _git(root, "init", "-q", "-b", "develop")
+        # THE PROJECT'S OWN ORIGIN (D.160): a sandbox is always the repository the project pins.
+        _git(root, "remote", "add", "origin", _git(SOURCE, "remote", "get-url", "origin").strip())
         _git(root, "add", "-A")
         _git(root, "commit", "-q", "-m", "chore(sandbox): the working tree under test")
         return cls(root)

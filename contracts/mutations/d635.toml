@@ -1,0 +1,16 @@
+# contracts/mutations/d635.toml
+# D.635: a checkout whose HEAD does not descend from the lineage epoch is refused.
+
+[[mutants]]
+id = "unheld-epoch-held"
+file = "scripts/clone_lineage.py"
+before = '    head: Held = ANSWERS.get(found.returncode, "unknown")'
+after = '    head: Held = "held"'
+killers = ["tests/test_clone_lineage.py::test_a_checkout_without_the_epoch_is_refused"]
+
+[[mutants]]
+id = "held-lineage-announced-refused"
+file = "scripts/clone_lineage.py"
+before = '    code = "lineage_held" if held else refusal_code(decision, "lineage_refused")'
+after = '    code = "lineage_refused"'
+killers = ["tests/test_clone_lineage.py::test_a_checkout_with_the_epoch_proceeds"]

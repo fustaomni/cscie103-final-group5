@@ -1,7 +1,7 @@
 # contracts/task-effects.toml
 # The tasks that only observe, verify or report (D.149). They take no lock and may run
 # alongside anything. Every task NOT listed here is mutating: the gateway runs it only while
-# it holds that task's lock in its worktree, and refuses a second concurrent run.
+# it holds its worktree's one writer lock (D.554), and refuses any second mutating run there.
 
 contract = "task-effects/v1"
 read_only = [
@@ -16,6 +16,7 @@ read_only = [
   "audit:models",
   "audit:schemas",
   "audit:workflows",
+  "workflows:tokens",
   "auth:describe",
   "check",
   "check:deps",
@@ -26,21 +27,32 @@ read_only = [
   "check:policy-decisions",
   "check:prereqs",
   "check:ruleset",
+  "ci:state",
+  "check-run:read",
+  "run:logs",
+  "code-scanning:alerts",
   "commit:message",
   "env:describe",
+  "host:attribution",
   "lint",
   "mutation:check",
   "nix:contract",
   "nix:flake-check",
   "nix:policy",
+  "plan:read",
+  "plan:status",
   "plan:step",
   "plan:trace",
   "plan:trailers",
   "pr-status",
   "pr:logs",
+  "prs:status",
   "repo:check",
   "repo:history",
+  "workspace:inventory",
+  "secrets:check",
   "repo:state",
+  "run:holder",
   "runs:verify",
   "secrets:report",
   "source:outline",

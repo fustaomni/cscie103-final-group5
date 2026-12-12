@@ -1,0 +1,16 @@
+# contracts/mutations/d555.toml
+# D.555: a ref only origin holds refuses the whole push. Each mutant drops a part.
+
+[[mutants]]
+id = "uncovered-ignored"
+file = "scripts/history_scrub.py"
+before = '    return tuple(sorted(ref for ref in origin_refs(repo, remote) if ref not in held))'
+after = '    return ()'
+killers = ["tests/test_history_scrub.py::test_a_branch_origin_holds_that_the_mirror_lacks_refuses_the_whole_push"]
+
+[[mutants]]
+id = "uncovered-allowed"
+file = "policies/runs/history_scrub/history_scrub.rego"
+before = "\tsome ref in scrub.uncovered\n"
+after = "\tsome ref in scrub.uncovered\n\tfalse\n"
+killers = ["tests/test_history_scrub.py::test_a_branch_origin_holds_that_the_mirror_lacks_refuses_the_whole_push"]

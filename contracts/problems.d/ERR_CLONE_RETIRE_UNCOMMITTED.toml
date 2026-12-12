@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_RETIRE_UNCOMMITTED.toml
+code = "ERR_CLONE_RETIRE_UNCOMMITTED"
+title = "No worktree holds uncommitted work"
+severity = "error"

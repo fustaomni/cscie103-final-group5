@@ -1,0 +1,30 @@
+# contracts/mutations/d679.toml
+# D.679: gh runs attached to the person's terminal, and never starts without one.
+
+[[mutants]]
+id = "approval-captured"
+file = "scripts/gh_scope.py"
+before = '    done = run(argv, deadline=deadline, cwd=ROOT, attached=True)'
+after = '    done = run(argv, deadline=deadline, cwd=ROOT)'
+killers = ["tests/test_gh_scope.py::test_the_refresh_runs_attached_to_the_terminal"]
+
+[[mutants]]
+id = "terminal-unchecked"
+file = "scripts/gh_scope.py"
+before = '    if not _terminal():'
+after = '    if False:'
+killers = ["tests/test_gh_scope.py::test_a_refresh_without_a_terminal_is_refused_before_gh_runs"]
+
+[[mutants]]
+id = "terminal-assumed"
+file = "scripts/gh_scope.py"
+before = '    return sys.stdin.isatty() and sys.stderr.isatty()'
+after = '    return True'
+killers = ["tests/test_gh_scope.py::test_a_refresh_with_stdin_from_a_pipe_never_starts_gh"]
+
+[[mutants]]
+id = "runner-ignores-attached"
+file = "scripts/bounded.py"
+before = '    if attached:'
+after = '    if False:'
+killers = ["tests/test_bounded_attached.py::test_an_attached_run_writes_to_the_terminal_not_a_pipe"]

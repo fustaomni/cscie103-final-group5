@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_HOST_ATTRIBUTION_TEXT_TRAILER.toml
+code = "ERR_HOST_ATTRIBUTION_TEXT_TRAILER"
+title = "A text the host shows carries only declared trailers"
+severity = "error"

@@ -204,7 +204,7 @@ def test_an_n_plus_one_run_that_touches_more_than_its_day_is_refused(
 
 
 def _roles(ids: tuple[str, ...]) -> str:
-    rows = "".join(f'  {{ id = "{role}", title = "role" }},\n' for role in ids)
+    rows = "".join(f'  {{ id = "{role}", duty = "role" }},\n' for role in ids)
     return f"roles = [\n{rows}]\n"
 
 

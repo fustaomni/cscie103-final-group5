@@ -1,0 +1,56 @@
+# contracts/mutations/f183.toml
+# F.183: each mutant must be killed by a named proof.
+
+[[mutants]]
+id = "f183-mergeable-readable"
+file = "scripts/prs_status.py"
+before = "        mergeable_readable=all(state is not None for state in mergeable.values()),"
+after = "        mergeable_readable=True,"
+killers = [
+  "tests/test_prs_status.py::test_an_unreadable_mergeable_state_is_refused",
+]
+
+[[mutants]]
+id = "f183-age"
+file = "scripts/prs_status.py"
+before = "    age = int((now - listed.created_at).total_seconds())"
+after = "    age = 0"
+killers = [
+  "tests/test_prs_status.py::test_each_open_pull_request_reports_its_age_and_mergeable_state",
+]
+
+[[mutants]]
+id = "f183-mergeable-state"
+file = "scripts/prs_status.py"
+before = "        mergeable_state=mergeable,"
+after = "        mergeable_state=\"clean\","
+killers = [
+  "tests/test_prs_status.py::test_each_open_pull_request_reports_its_age_and_mergeable_state",
+]
+
+[[mutants]]
+id = "f183-mergeable-policy"
+file = "policies/runs/prs_status/mergeable.rego"
+before = "\tinput.prs_status.mergeable_readable == false"
+after = "\tinput.prs_status.mergeable_readable == \"never\""
+killers = [
+  "tests/test_prs_status.py::test_an_unreadable_mergeable_state_is_refused",
+]
+
+[[mutants]]
+id = "f183-carrier-first-parent"
+file = "scripts/repo_history.py"
+before = "        if merge in line and held.returncode != 0:"
+after = "        if merge in line:"
+killers = [
+  "tests/test_repo_history.py::test_the_merge_that_carried_a_commit_is_read_as_data",
+]
+
+[[mutants]]
+id = "f183-carried-dash-commit"
+file = "scripts/repo_history.py"
+before = '    if named.startswith("-"):'
+after = '    if named.startswith("--x"):'
+killers = [
+  "tests/test_repo_history.py::test_an_option_shaped_carried_commit_is_refused",
+]

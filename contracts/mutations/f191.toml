@@ -1,0 +1,38 @@
+# contracts/mutations/f191.toml
+# A failed prod job run is diagnosed from its failed tasks' own runs (F.191): each mutant removes
+# one decision run:output or job:dispatch makes, and the named proof notices.
+
+[[mutants]]
+id = "task-output-asked-of-the-job-run"
+file = "scripts/run_output.py"
+before = "        said = output(task.run_id)"
+after = "        said = output(run.run_id)"
+killers = ["tests/test_run_output.py::test_a_failed_task_reports_the_error_of_its_own_task_run"]
+
+[[mutants]]
+id = "failed-task-never-reported"
+file = "scripts/run_output.py"
+before = "    return task.state.life_cycle_state == INTERNAL or task.state.result_state in FAILED_STATES"
+after = "    return False"
+killers = ["tests/test_run_output.py::test_a_failed_task_reports_the_error_of_its_own_task_run"]
+
+[[mutants]]
+id = "unread-run-passes"
+file = "policies/runs/run_output/run_output.rego"
+before = "\t_request.run == null"
+after = "\tfalse"
+killers = ["tests/test_run_output.py::test_a_run_that_cannot_be_read_is_refused"]
+
+[[mutants]]
+id = "unread-task-output-passes"
+file = "policies/runs/run_output/run_output.rego"
+before = "\ttask.error == null"
+after = "\tfalse"
+killers = ["tests/test_run_output.py::test_a_failed_task_whose_output_cannot_be_read_is_refused"]
+
+[[mutants]]
+id = "failed-workflow-run-unnamed"
+file = "scripts/job_dispatch.py"
+before = "    if ran is None and _completed(seen):"
+after = "    if False:"
+killers = ["tests/test_job_dispatch.py::test_a_failed_job_names_its_run_and_each_failed_tasks_error"]

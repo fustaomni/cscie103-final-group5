@@ -164,7 +164,14 @@ def _evidence(
 
 def _resolve(root: Path, tag: str) -> str:
     """The tag's commit, or nothing: asked before any tree or workspace is touched."""
-    done = git("rev-parse", "--verify", "--quiet", f"{tag}^{{commit}}", cwd=root)
+    done = git(
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        "--end-of-options",
+        f"{tag}^{{commit}}",
+        cwd=root,
+    )
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
@@ -175,7 +182,7 @@ def _checkout(root: Path, tag: str, commit: str) -> Iterator[Path]:
     tree.parent.mkdir(parents=True, exist_ok=True)
     # FILLED, NEVER CHECKED OUT (D.500): the tree needs nothing before its files, and a checkout's
     # reset would run the reference-transaction hook inside it first.
-    failure = add_filled(root, tree, ("--detach",), commit, unprovisioned)
+    failure = add_filled(root, tree, None, commit, unprovisioned)
     if failure is not None:
         git("worktree", "remove", "--force", str(tree), cwd=root)
         raise OSError(failure)
@@ -339,4 +346,6 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT, cli: Cli = run_cl
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

@@ -1,0 +1,31 @@
+# contracts/mutations/f194.toml
+# The C.20 run check reads landing/<source>/ and refuses an empty stage (F.194): each mutant
+# removes one of those decisions, and the named proof notices.
+
+[[mutants]]
+id = "empty-stage-passed"
+file = "policies/runs/source_approval/source_approval.rego"
+before = 'count(input.source_approval.touched) == 0'
+after = 'count(input.source_approval.touched) == -1'
+killers = ["tests/test_src_stage_run.py::test_an_empty_stage_refuses_the_run"]
+
+[[mutants]]
+id = "run-marker-dropped"
+file = "scripts/source_approval_run.py"
+before = ', root, at_run=True)'
+after = ', root)'
+killers = ["tests/test_src_stage_run.py::test_an_empty_stage_refuses_the_run"]
+
+[[mutants]]
+id = "empty-folder-staged"
+file = "scripts/source_approval_run.py"
+before = '        if entry.is_directory and any(not one.is_directory for one in _entries(folder)):'
+after = '        if entry.is_directory:'
+killers = ["tests/test_src_stage_run.py::test_only_source_folders_holding_a_file_are_staged"]
+
+[[mutants]]
+id = "volume-root-listed"
+file = "scripts/source_approval_run.py"
+before = 'observe(staged(listing(f"{path}/{LANDING}"))'
+after = 'observe(staged(listing(path))'
+killers = ["tests/test_src_stage_run.py::test_the_run_lists_the_landing_folder"]

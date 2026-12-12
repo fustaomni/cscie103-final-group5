@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_DOWNLOAD_FAILED.toml
+code = "ERR_LANDING_FETCH_DOWNLOAD_FAILED"
+title = "The Kaggle download succeeded"
+severity = "error"

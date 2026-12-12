@@ -1,0 +1,6 @@
+# contracts/lineage.toml
+# The epoch every checkout of the hub's current history descends from (D.635): the first commit
+# its rewrite changed, matched to the original by subject and author date. A checkout whose HEAD
+# does not descend from it predates the rewrite and is refused before any push.
+contract = "clone-lineage/v1"
+epoch = "936d5fc97a258cc3a13231d4f9742873962b8932"

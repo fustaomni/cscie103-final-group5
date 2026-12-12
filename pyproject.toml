@@ -28,6 +28,7 @@ gold = "prosumers_pipeline.gold.job:main"
 scoring = "prosumers_pipeline.scoring.job:main"
 manifest = "prosumers_pipeline.bronze.manifest:main"
 features = "prosumers_pipeline.scoring.features:main"
+model = "prosumers_pipeline.scoring.model:main"
 report_staging = "prosumers_pipeline.gold.report_staging:main"
 verify = "prosumers_pipeline.quality.verify:main"
 publish = "prosumers_pipeline.gold.publish:main"
@@ -108,6 +109,7 @@ dev = [
   "sqlalchemy>=2.1.10",
   "alembic>=1.20.1",
   "sqlparse>=0.6.1",
+  "pytest-xdist==3.8.0",
 ]
 
 [tool.ruff]

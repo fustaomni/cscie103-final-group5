@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_INPUT_MISSING.toml
+code = "ERR_DEPLOY_PREFLIGHT_INPUT_MISSING"
+title = "The preflight request is supplied, never assumed"
+severity = "error"

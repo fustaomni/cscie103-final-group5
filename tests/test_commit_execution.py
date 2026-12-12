@@ -41,6 +41,7 @@ class FakeGit:
         self.code = code
         self.stderr = stderr
         self.tracked = tracked
+        self.staged = False
 
     def __call__(self, argv: list[str]) -> tuple[int, str]:
         self.calls.append(list(argv))
@@ -48,6 +49,12 @@ class FakeGit:
             if argv[3] in self.tracked:
                 return 0, ""
             return 1, f"error: pathspec '{argv[3]}' did not match any file(s) known to git"
+        if argv[0] == "add":
+            self.staged = True
+        if argv == ["diff", "--cached", "--quiet"]:
+            # THE INDEX QUESTION IS ANSWERED AS GIT DOES (D.508): exit 1 once a path was
+            # staged, exit 0 while the index still matches HEAD.
+            return (1 if self.staged else 0), ""
         return self.code, self.stderr
 
 
@@ -206,4 +213,8 @@ def test_a_missing_path_never_reaches_git(tmp_path: Path) -> None:
     assert outcome.code == "path_not_found"
     # A READ IS NOT A WRITE (D.79): git's index is asked whether the path is tracked,
     # and nothing is staged or committed.
-    assert git.calls == [["ls-files", "--error-unmatch", "--", "scripts/nope.py"]]
+    # F.188: the second read asks whether the index stages the path's deletion; a typo has none.
+    assert git.calls == [
+        ["ls-files", "--error-unmatch", "--", "scripts/nope.py"],
+        ["diff", "--cached", "--name-only", "--diff-filter=D", "-z", "--", "scripts/nope.py"],
+    ]

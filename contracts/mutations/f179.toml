@@ -1,0 +1,31 @@
+# contracts/mutations/f179.toml
+# F.179: repo:state refuses a git rev-list that failed, naming the worktree, the revisions and
+# git's reason. Each mutant undoes one part of that and must be killed by its proof.
+
+[[mutants]]
+id = "exit-code-unread"
+file = "scripts/repo_report.py"
+before = "    if counted.returncode != 0 or not answered.isdigit():"
+after = "    if not answered.isdigit():"
+killers = ["tests/test_repo_report_count.py::test_a_failed_rev_list_is_refused_naming_the_worktree"]
+
+[[mutants]]
+id = "worktree-unnamed"
+file = "scripts/repo_report.py"
+before = 'failed in {cwd}: {reason}",'
+after = 'failed: {reason}",'
+killers = ["tests/test_repo_report_count.py::test_a_failed_rev_list_is_refused_naming_the_worktree"]
+
+[[mutants]]
+id = "reason-dropped"
+file = "scripts/repo_report.py"
+before = '        reason = counted.stderr.strip() or f"it answered {answered!r}"'
+after = '        reason = f"it answered {answered!r}"'
+killers = ["tests/test_repo_report_count.py::test_a_failed_rev_list_is_refused_naming_the_worktree"]
+
+[[mutants]]
+id = "count-unparsed"
+file = "scripts/repo_report.py"
+before = "    return int(answered)"
+after = "    return 0"
+killers = ["tests/test_repo_report_count.py::test_a_counted_worktree_reports_its_counts"]

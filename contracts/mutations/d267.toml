@@ -1,0 +1,12 @@
+# contracts/mutations/d267.toml
+# D.267: an option-shaped revision is refused as data before git runs.
+
+[[mutants]]
+id = "dash-revision-passed"
+file = "scripts/repo_history.py"
+before = '    if revision.startswith("-"):'
+after = '    if revision.startswith("--x"):'
+killers = [
+  "tests/test_git_end_of_options.py::test_an_option_shaped_revision_is_refused",
+  "tests/test_git_end_of_options.py::test_an_output_revision_writes_no_file",
+]

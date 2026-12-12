@@ -1,0 +1,17 @@
+# contracts/mutations/f190.toml
+# Merge readiness waits on an UNSTABLE pull request while a check runs, and refuses it once every
+# check has concluded (F.190): each mutant removes one half, and the named proof notices.
+
+[[mutants]]
+id = "unstable-refused-mid-flight"
+file = "policies/merge/readiness/readiness.rego"
+before = "\tcount(pending) == 0"
+after = "\ttrue"
+killers = ["tests/test_merge_readiness.py::test_an_unstable_pr_with_a_running_check_waits"]
+
+[[mutants]]
+id = "unstable-never-refused"
+file = "policies/merge/readiness/readiness.rego"
+before = "\tinput.pull_request.merge_state == \"UNSTABLE\""
+after = "\tinput.pull_request.merge_state == \"NEVER\""
+killers = ["tests/test_merge_readiness.py::test_an_unstable_pr_with_every_check_concluded_refuses"]

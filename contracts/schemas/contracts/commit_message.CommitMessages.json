@@ -1,6 +1,6 @@
 {
   "ids": [
-    "commit-message/v1"
+    "commit-message/v2"
   ],
   "json_schema": {
     "$defs": {
@@ -8,6 +8,11 @@
         "additionalProperties": false,
         "description": "One commit message, saved or held by the hook, and its trailer block.",
         "properties": {
+          "merged": {
+            "default": false,
+            "title": "Merged",
+            "type": "boolean"
+          },
           "sha": {
             "title": "Sha",
             "type": "string"
@@ -59,18 +64,11 @@
       },
       "TrailerDeclaration": {
         "additionalProperties": false,
-        "description": "trailers/v1: the trailer keys a message may carry and the co-authors it may name.",
+        "description": "trailers/v2: the trailer keys a message may carry; any other key is refused (D.552).",
         "properties": {
-          "co_authors": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Co Authors",
-            "type": "array"
-          },
           "contract": {
-            "const": "trailers/v1",
-            "default": "trailers/v1",
+            "const": "trailers/v2",
+            "default": "trailers/v2",
             "title": "Contract",
             "type": "string"
           },
@@ -83,15 +81,14 @@
           }
         },
         "required": [
-          "keys",
-          "co_authors"
+          "keys"
         ],
         "title": "TrailerDeclaration",
         "type": "object"
       }
     },
     "additionalProperties": false,
-    "description": "commit-message/v1: the observed messages and the declaration they are judged by.",
+    "description": "commit-message/v2: the observed messages and the trailers/v2 declaration (D.552).",
     "properties": {
       "commits": {
         "items": {
@@ -101,8 +98,8 @@
         "type": "array"
       },
       "contract": {
-        "const": "commit-message/v1",
-        "default": "commit-message/v1",
+        "const": "commit-message/v2",
+        "default": "commit-message/v2",
         "title": "Contract",
         "type": "string"
       },

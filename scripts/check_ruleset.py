@@ -95,6 +95,10 @@ class _Parameters(_GitHub):
     required_approving_review_count: int | None = None
     # THE MERGE QUEUE'S METHOD (D.331): only MERGE keeps a queued pull request's commit ids.
     merge_method: str | None = None
+    # A COMMIT MESSAGE PATTERN'S PARAMETERS (D.563), as GitHub reports them.
+    negate: bool | None = None
+    operator: str | None = None
+    pattern: str | None = None
 
 
 class _Rule(_GitHub):
@@ -160,6 +164,14 @@ class RequiredCheck(Contract):
     integration_id: int | None
 
 
+class MessagePattern(Contract):
+    """One commit_message_pattern rule of the every-branch ruleset, facts only (D.563)."""
+
+    negate: bool | None
+    operator: str
+    pattern: str
+
+
 class ForceGuard(Contract):
     """The every-branch ruleset as GitHub reports it, facts only (D.302)."""
 
@@ -168,6 +180,7 @@ class ForceGuard(Contract):
     refs: tuple[str, ...]
     rule_types: tuple[str, ...]
     bypass_actor_count: int | None
+    message_patterns: tuple[MessagePattern, ...] = ()
 
 
 class RulesetState(Contract):
@@ -191,6 +204,11 @@ class RulesetState(Contract):
     queue_method: str | None
     declared_rule_types: tuple[str, ...]
     required_approvals: int | None = None
+    # EVERY STATE CARRIES THE DECLARED RULE (D.563): read when the state is built, late-bound
+    # because the reader is defined below, so no constructor can leave it out.
+    declared_message_patterns: tuple[MessagePattern, ...] = Field(
+        default_factory=lambda: _declared_messages()
+    )
 
 
 def _bypass_count(gh: Gh, name: str = RULESET_NAME) -> int | None:
@@ -281,7 +299,30 @@ def _guard(gh: Gh, listing: Sequence[_Summary]) -> ForceGuard:
         refs=tuple(sorted(ruleset.conditions.ref_name.include)),
         rule_types=tuple(sorted({rule.type for rule in ruleset.rules})),
         bypass_actor_count=_bypass_count(gh, FORCE_GUARD_NAME),
+        message_patterns=_messages(ruleset.rules),
     )
+
+
+GUARD_CONTRACT = Path(__file__).resolve().parent.parent / "contracts" / "ruleset-every-branch.json"
+
+
+def _messages(rules: Sequence[_Rule]) -> tuple[MessagePattern, ...]:
+    """Each commit_message_pattern rule among these, facts only (D.563)."""
+    return tuple(
+        MessagePattern(
+            negate=rule.parameters.negate,
+            operator=rule.parameters.operator or "",
+            pattern=rule.parameters.pattern or "",
+        )
+        for rule in rules
+        if rule.type == "commit_message_pattern" and rule.parameters is not None
+    )
+
+
+def _declared_messages() -> tuple[MessagePattern, ...]:
+    """The message rules the committed every-branch contract declares (D.563)."""
+    declared = _Ruleset.model_validate_json(GUARD_CONTRACT.read_text(encoding="utf-8"))
+    return _messages(declared.rules)
 
 
 def observe(gh: Gh) -> RulesetState:
@@ -330,6 +371,7 @@ def observe(gh: Gh) -> RulesetState:
         queue_method=queue,
         declared_rule_types=_declared(),
         required_approvals=approvals,
+        declared_message_patterns=_declared_messages(),
     )
 
 
@@ -354,4 +396,6 @@ def main(*, gh: Gh = _gh) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

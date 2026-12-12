@@ -32,6 +32,14 @@ from library_errors import PreconditionError
 DEADLINE = 30.0
 HEX = frozenset("0123456789abcdef")
 LENGTHS = {"sha1": 40, "sha256": 64}
+# NOTHING IN A REPOSITORY'S OWN CONFIG RUNS (D.160): a .git/config travels with the folder, and
+# core.fsmonitor names a program status would start. Command-scope pairs outrank every config
+# file, and they are merged last, so no caller's extra environment can lift them.
+NEUTRALISED = {
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "core.fsmonitor",
+    "GIT_CONFIG_VALUE_0": "false",
+}
 
 ObjectFormat = Literal["sha1", "sha256"]
 FailureReason = Literal["exited", "signaled", "timed_out", "launch_failed", "malformed"]
@@ -88,7 +96,7 @@ def git(
         ["git", "--no-replace-objects", *args],
         deadline=DEADLINE,
         cwd=root,
-        env={**scrubbed_env(), **(extra or {})},
+        env={**scrubbed_env(), **(extra or {}), **NEUTRALISED},
     )
     ended = result.termination
     if isinstance(ended, Exited):

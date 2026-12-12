@@ -1,0 +1,9 @@
+# contracts/mutations/d74.toml
+# D.74: every entry point enforces the runtime contract through the one boundary.
+
+[[mutants]]
+id = "boundary-skips-runtime-contract"
+file = "scripts/command_outcome.py"
+before = "        runtime_contract.enforce()"
+after = "        pass"
+killers = ["tests/test_runtime_contract.py::test_every_entry_point_enforces_the_runtime_contract"]

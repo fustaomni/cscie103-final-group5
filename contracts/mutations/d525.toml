@@ -1,0 +1,20 @@
+# contracts/mutations/d525.toml
+# Heavy gates take turns machine-wide (D.525): the ways a heavy gate could run beside another
+# or spend its deadline waiting.
+
+[[mutants]]
+id = "turn-skipped"
+file = "scripts/check_all.py"
+before = "    if not spec.heavy:"
+after = "    if True:"
+killers = [
+  "tests/test_gate_lock.py::test_two_checks_hold_the_heavy_gates_one_at_a_time",
+  "tests/test_gate_lock.py::test_a_gate_waiting_for_the_lock_does_not_spend_its_deadline",
+]
+
+[[mutants]]
+id = "lock-never-taken"
+file = "scripts/check_all.py"
+before = "        fcntl.flock(handle, fcntl.LOCK_EX)"
+after = "        pass"
+killers = ["tests/test_gate_lock.py::test_two_checks_hold_the_heavy_gates_one_at_a_time"]

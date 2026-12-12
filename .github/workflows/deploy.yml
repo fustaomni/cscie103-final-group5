@@ -8,6 +8,26 @@ name: Deploy
 # never cancelled midway.
 on:
   workflow_dispatch:
+    # A CODE ROLLBACK IS A RELEASE TAG REDEPLOYED FROM main (F.160, OPS-009). deploy:rollback names
+    # the tag and the commit it must resolve to; empty, the run deploys main's head as before.
+    inputs:
+      release:
+        description: "A release tag on main to redeploy (deploy:rollback); empty deploys main"
+        required: false
+        default: ""
+        type: string
+      commit:
+        description: "The commit that release tag must resolve to; its quality gate is read"
+        required: false
+        default: ""
+        type: string
+      # A PROD JOB RUN IS CI'S (F.189). job:dispatch names a bundle job; the deploy step runs it on
+      # prod right after deploying, because owner_email is a secret no laptop can read back.
+      job:
+        description: "A bundle job to run on prod once main's head deploys (job:dispatch); empty runs none"
+        required: false
+        default: ""
+        type: string
 
 # NO DEFAULT GRANT (F.137): each job names exactly the token scopes it needs, and nothing else.
 permissions: {}
@@ -33,7 +53,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          RELEASE_COMMIT: ${{ inputs.commit }}
         run: |
+          if [ -n "$RELEASE_COMMIT" ]; then SHA="$RELEASE_COMMIT"; fi
           runs="repos/$REPO/commits/$SHA/check-runs?check_name=quality%20gate"
           latest='[.check_runs[] | select(.status == "completed")] | sort_by(.completed_at)'
           check=$(gh api "$runs" --jq "$latest | last | .conclusion // \"\"")
@@ -55,13 +77,30 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read  # actions/checkout reads the release on main (D.523)
-    timeout-minutes: 30
+    timeout-minutes: 180  # F.189: a deploy, then a named job's own 2 h budget (F.3)
     env:
       UV_NO_SYNC: "1"
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+          ref: ${{ inputs.release != '' && format('refs/tags/{0}', inputs.release) || github.sha }}
+          fetch-depth: 0
+      - name: confirm a rollback release is a gated release tag on main
+        if: inputs.release != ''
+        env:
+          RELEASE: ${{ inputs.release }}
+          RELEASE_COMMIT: ${{ inputs.commit }}
+        run: |
+          if ! printf '%s' "$RELEASE" | grep -Eq '^v[0-9]+$'; then
+            echo "::error::$RELEASE is not a release tag"; exit 2
+          fi
+          if [ "$(git rev-parse "refs/tags/$RELEASE^{commit}")" != "$RELEASE_COMMIT" ]; then
+            echo "::error::$RELEASE does not resolve to $RELEASE_COMMIT"; exit 2
+          fi
+          if ! git merge-base --is-ancestor "$RELEASE_COMMIT" origin/main; then
+            echo "::error::$RELEASE_COMMIT is not on main"; exit 2
+          fi
       - uses: DeterminateSystems/determinate-nix-action@021c8a1bd3570eb21f5c20a054812b0c4d9ca614 # v3.22.3
       - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
       - name: enter the Nix devShell
@@ -69,10 +108,23 @@ jobs:
       - name: install dependencies
         run: mise run deps:install
       - name: deploy the prod target
-        run: mise run run bundle:deploy prod
+        # F.189: validate, deploy, then run the job job:dispatch named, if any, as bundle CI does.
+        run: |
+          mise run run deploy:preflight prod
+          mise run run bundle:deploy prod
+          if [ -n "$JOB" ]; then mise run run landing:fetch prod; fi
+          if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi
         env:
+          JOB: ${{ inputs.job }}
           DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
           DATABRICKS_AUTH_TYPE: oauth-m2m
           BUNDLE_VAR_owner_email: ${{ secrets.OWNER_EMAIL }}
+          # F.181: ids, not secrets, so repository variables declared in
+          # contracts/repo-variables.toml and set by repo:variable.
+          BUNDLE_VAR_runtime_principal: ${{ vars.RUNTIME_PRINCIPAL }}
+          BUNDLE_VAR_slack_destination_id: ${{ vars.SLACK_DESTINATION_ID }}
+          BUNDLE_VAR_warehouse_id: ${{ vars.WAREHOUSE_ID }}
+          # F.192: landing:fetch downloads the declared source with this token (secrets:set).
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}

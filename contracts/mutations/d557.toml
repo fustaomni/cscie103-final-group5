@@ -1,0 +1,9 @@
+# contracts/mutations/d557.toml
+# D.557, as D.626 left it: a rewritten commit's signature reaches fast-import with its data.
+
+[[mutants]]
+id = "signature-data-dropped"
+file = "scripts/history_scrub.py"
+before = "            out += line + b\"\\n\" + header + b\"\\n\" + body"
+after = "            out += line + b\"\\n\" + body"
+killers = ["tests/test_history_scrub.py::test_a_signed_descendant_is_rewritten_and_imports"]

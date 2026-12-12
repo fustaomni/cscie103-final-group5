@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_TARGET_UNDECLARED.toml
+code = "ERR_DEPLOY_PREFLIGHT_TARGET_UNDECLARED"
+title = "The target is one databricks.yml declares"
+severity = "error"

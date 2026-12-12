@@ -1,0 +1,37 @@
+# contracts/mutations/d680.toml
+# D.680: a retirement excuses only work the fresh clone holds byte for byte, under its name or twin.
+
+[[mutants]]
+id = "untracked-skipped"
+file = "scripts/content_tree.py"
+before = '    for args in (("read-tree", "--end-of-options", "HEAD"), ("add", "--all")):'
+after = '    for args in (("read-tree", "--end-of-options", "HEAD"), ("add", "--update")):'
+killers = ["tests/test_clone_retire.py::test_an_untracked_file_the_fresh_clone_lacks_is_refused"]
+
+[[mutants]]
+id = "twin-ignored"
+file = "scripts/clone_retire.py"
+before = '        for slot, name in enumerate((branch, f"{branch}-carried")):'
+after = '        for slot, name in enumerate((branch,)):'
+killers = ["tests/test_clone_retire.py::test_a_worktree_carried_beside_its_branch_is_found_by_its_twin"]
+
+[[mutants]]
+id = "content-compared-loosely"
+file = "scripts/clone_retire.py"
+before = '            if mine == content_tree(where, Path(scratch) / f"{slot}.index"):'
+after = '            if True:'
+killers = ["tests/test_clone_retire.py::test_a_dirty_worktree_the_fresh_clone_holds_differently_is_refused"]
+
+[[mutants]]
+id = "held-worktree-refused"
+file = "policies/runs/clone_retire/clone_retire.rego"
+before = "\tnot worktree.held"
+after = "\ttrue"
+killers = ["tests/test_clone_retire.py::test_a_dirty_worktree_the_fresh_clone_holds_identically_does_not_stop_the_retirement"]
+
+[[mutants]]
+id = "held-branch-refused"
+file = "policies/runs/clone_retire/clone_retire.rego"
+before = "\tnot branch in retiring.held"
+after = "\ttrue"
+killers = ["tests/test_clone_retire.py::test_an_unpushed_branch_the_fresh_clone_holds_identically_does_not_stop_the_retirement"]

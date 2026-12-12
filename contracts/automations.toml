@@ -1,0 +1,7 @@
+# contracts/automations.toml
+# F.213: the automation logins the host may list as contributors, beside maintainers.toml and
+# collaborators.toml. Each is a GitHub App bot login ending in [bot], so no person is declared
+# here; host:attribution's reading refuses any other. github-actions[bot] commits the README
+# refresh (readme-refresh.yml). Changed by reviewed pull request.
+contract = "automations/v1"
+automations = ["github-actions[bot]"]

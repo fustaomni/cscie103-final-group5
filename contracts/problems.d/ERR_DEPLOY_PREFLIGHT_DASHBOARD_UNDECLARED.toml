@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_DASHBOARD_UNDECLARED.toml
+code = "ERR_DEPLOY_PREFLIGHT_DASHBOARD_UNDECLARED"
+title = "The target deploys its dashboard as a bundle resource"
+severity = "error"

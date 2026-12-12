@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CHECK_RUN_FAILED.toml
+code = "ERR_CHECK_RUN_FAILED"
+title = "Every run of the named check on the head commit concluded acceptably"
+severity = "error"

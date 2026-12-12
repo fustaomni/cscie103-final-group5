@@ -49,3 +49,14 @@ deny contains denial if {
 	said := $"{source} is one of the seven sources, but no approval declares it"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
+
+# METADATA
+# title: A run stages at least one source under landing
+# custom:
+#   code: ERR_SOURCE_STAGE_EMPTY
+deny contains denial if {
+	input.source_approval.at_run
+	count(input.source_approval.touched) == 0
+	said := "a run stages no source under landing, so it would ingest nothing"
+	denial := {"code": rego.metadata.rule().custom.code, "message": said}
+}

@@ -4528,6 +4528,733 @@ done_when = [
   { kind = "proof", test = "tests/test_gate_markers.py::test_every_spark_shard_runs_its_own_share_of_the_proofs" },
   { kind = "path", path = "contracts/mutations/f157.toml" },
 ]
+[[steps]]
+id = "F.159"
+title = "evidence:record saves a prod job run as the committed evidence its proof judges: it reads the run Databricks names by its id through the CI service principal with GET /api/2.2/jobs/runs/get, refuses a run that has not reached a terminal life-cycle state or that belongs to a job other than the prod target's daily job, and writes evidence/<record>.json validated by the same model its proof reads, so F.1, F.6, F.8 and F.9 are evidenced by a governed task before Databricks removes the run after 60 days, never by a hand-written file (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["F.2", "F.137"]
+because = { "F.2" = "the daily job whose prod runs this task records", "F.137" = "production deploys only from main, so every recorded run is a released commit" }
+done_when = [
+  { kind = "task", name = "evidence:record" },
+  { kind = "path", path = "contracts/mutations/f159.toml" },
+  { kind = "proof", test = "tests/test_evidence_record.py::test_a_terminated_run_is_recorded_as_its_evidence" },
+  { kind = "proof", test = "tests/test_evidence_record.py::test_a_run_not_yet_terminal_is_refused" },
+  { kind = "proof", test = "tests/test_evidence_record.py::test_a_run_of_another_job_is_refused" },
+]
+[[steps]]
+id = "F.160"
+title = "deploy:rollback redeploys the previous release tag to prod and the release is then restored, without widening production: deploy.yml still runs only on main in the production environment, takes an optional release tag and its expected commit as inputs, its gate reads the quality gate on that commit, and its deploy job checks out the tag and refuses unless the tag matches v[0-9]+, resolves to the expected commit and is an ancestor of main; deploy:rollback dispatches deploy.yml on main with those inputs only for a v-tag main contains that passed the quality gate, follows the run GitHub names to its conclusion, and reports it as data, so OPS-009's code rollback is performed by a governed task while F.137's main-only guards and F.139's branch:main environment rule stay unchanged (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["F.40", "F.137"]
+because = { "F.40" = "the rollback distinction declaring that a code rollback redeploys the previous release tag", "F.137" = "the main-only production deploy this step widens to release tags under the same gate" }
+done_when = [
+  { kind = "task", name = "deploy:rollback" },
+  { kind = "path", path = "contracts/mutations/f160.toml" },
+  { kind = "proof", test = "tests/test_deploy_rollback.py::test_the_previous_release_tag_is_dispatched_and_followed" },
+  { kind = "proof", test = "tests/test_deploy_rollback.py::test_a_ref_that_is_not_a_release_tag_is_refused" },
+  { kind = "proof", test = "tests/test_deploy_rollback.py::test_a_tag_main_does_not_contain_is_refused" },
+]
+[[steps]]
+id = "F.161"
+title = "deploy:dispatch runs the production deploy workflow on main in one recorded run: it refuses unless main's head passed the quality gate, dispatches .github/workflows/deploy.yml on main with return_run_details, follows the run GitHub names by its id to its conclusion, and reports the run, the deployed commit and its conclusion as data, so the prod target is deployed by a governed task and never by a hand-run gh command (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "task", name = "deploy:dispatch" },
+  { kind = "path", path = "contracts/mutations/f161.toml" },
+  { kind = "proof", test = "tests/test_deploy_dispatch.py::test_main_is_dispatched_and_followed_to_its_conclusion" },
+  { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_head_the_gate_did_not_pass_is_refused" },
+  { kind = "proof", test = "tests/test_deploy_dispatch.py::test_a_dispatch_github_names_no_run_for_is_refused" },
+]
+[[steps]]
+id = "F.162"
+title = "A failure can be injected into one prod run and repaired: the daily job declares an inject_failure parameter, empty by default, and a repair_count parameter bound to {{job.repair_count}}; a stage named in inject_failure raises before or after its write only while repair_count is 0, any name contracts/retry-recovery.toml does not declare is refused, and bundle:repair repairs that run by its id, so F.8's candidate batch fails once and is repaired to a run equal to a clean one (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["F.2", "F.5"]
+because = { "F.2" = "the daily job whose parameters and stages this step extends", "F.5" = "the job-level retry and reconcile proofs this step brings to a prod run" }
+done_when = [
+  { kind = "task", name = "bundle:repair" },
+  { kind = "path", path = "contracts/mutations/f162.toml" },
+  { kind = "proof", test = "tests/test_fault_injection.py::test_the_named_stage_fails_only_before_any_repair" },
+  { kind = "proof", test = "tests/test_fault_injection.py::test_no_stage_fails_when_nothing_is_injected" },
+  { kind = "proof", test = "tests/test_fault_injection.py::test_an_undeclared_stage_is_refused" },
+]
+[[steps]]
+id = "F.163"
+title = "evidence:compose writes evidence/skeleton-run.json from recorded runs and declared queries: given the deployed commit, the catalog and schema, and the two run ids evidence:record saved, it reads each run from evidence/runs, refuses a run that is not recorded, runs one defect query per component contracts/skeleton-acceptance.toml declares on a SQL warehouse through the Statement Execution API and the Databricks CLI boundary, halts on a query that does not succeed rather than composing from an empty answer, and writes the record tests/test_skeleton_run.py judges, so F.1 is evidenced by a governed task, never by hand (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["F.2", "F.21"]
+because = { "F.2" = "the daily job whose recorded runs the records are composed from", "F.21" = "the walking skeleton's nine checks, the first record composed" }
+done_when = [
+  { kind = "task", name = "evidence:compose" },
+  { kind = "path", path = "contracts/evidence-queries.toml" },
+  { kind = "path", path = "contracts/mutations/f163.toml" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_the_skeleton_record_is_composed_from_its_runs_and_queries" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_a_run_that_is_not_recorded_is_refused" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_a_query_that_fails_is_refused_not_composed_empty" },
+]
+[[steps]]
+id = "F.164"
+title = "evidence:compose writes the second-run, release-candidate and release records from recorded runs and declared queries, as it writes the skeleton record: contracts/evidence-queries.toml declares each record's runs and defect queries, the snapshot diffs are read from ops_batch_manifest's versions and each table's history by version, the candidate's retry from the failed and repaired runs bundle:repair left, and the release's reruns and rollback from the runs deploy:dispatch and deploy:rollback made, so F.6, F.8 and F.9 are evidenced by a governed task, never by hand (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/release-candidate"
+depends_on = ["F.163", "F.162", "F.160"]
+because = { "F.163" = "the composer and query runner this step extends to three more records", "F.162" = "the injected failure and repair the candidate record reads", "F.160" = "the rollback the release record reads" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f164.toml" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_the_second_run_record_is_composed_from_three_runs" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_the_release_candidate_record_is_composed_from_a_failed_and_repaired_run" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_the_release_record_is_composed_from_its_reruns_and_rollback" },
+]
+[[steps]]
+id = "F.165"
+title = "secrets:check reads, by name only, the secrets deploy.yml references and refuses while any is set neither on the repository nor on its production environment, because GitHub resolves an unset secret to an empty string and the deploy would fail later inside the job; no value is ever read, printed or recorded (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/secrets-check"
+depends_on = ["F.161"]
+because = { "F.161" = "the deploy:dispatch whose production run needs these secrets set" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f165.toml" },
+  { kind = "proof", test = "tests/test_secrets_check.py::test_every_referenced_secret_set_passes" },
+  { kind = "proof", test = "tests/test_secrets_check.py::test_an_unset_referenced_secret_is_refused_by_name" },
+  { kind = "proof", test = "tests/test_secrets_check.py::test_a_listing_that_cannot_be_read_is_refused_not_passed" },
+]
+[[steps]]
+id = "F.166"
+title = "pr:logs reads the pull request it is named, on that pull request's own head, and ci:state names only an open pull request: given a number, pr:logs resolves it through gh pr view to its head branch and sha and reads only runs on that sha, refusing a number it cannot resolve; with no number it reads only runs on the current branch's head sha, so a failed run on an older head never hides the failure of the head being merged; ci:state reports a branch whose latest pull request is merged or closed as having no open pull request (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/pr-logs-named"
+depends_on = ["F.164"]
+because = { "F.164" = "the release-candidate carrier this step is planned on" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f166.toml" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_named_pull_request_is_read_on_its_own_head" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_number_that_names_no_pull_request_is_refused" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_no_number_reads_the_current_branch" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_no_number_reads_only_runs_on_the_branch_head" },
+  { kind = "proof", test = "tests/test_pr_logs_named.py::test_a_merged_pull_request_is_not_reported_as_open" },
+]
+[[steps]]
+id = "F.167"
+title = "Every gate's command-outcome envelope names a command a person can run: a gate whose envelope command is not a declared mise task is refused by name, and scripts/commit.py no longer says it only plans, since execute_commit stages and commits (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/gate-command-names"
+depends_on = ["F.164"]
+because = { "F.164" = "the release-candidate carrier this step is planned on" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f167.toml" },
+  { kind = "proof", test = "tests/test_gate_command_names.py::test_every_gate_envelope_names_a_declared_task" },
+  { kind = "proof", test = "tests/test_gate_command_names.py::test_an_undeclared_envelope_command_is_refused_by_name" },
+]
+[[steps]]
+id = "F.168"
+title = "ci:state is declared read-only in contracts/task-effects.toml, so a GitHub status read takes no worktree lock and runs while pr holds the worktree, as pr:logs, repo:history and source:search already do (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/ci-state-read-only"
+depends_on = ["F.164"]
+because = { "F.164" = "the release-candidate carrier this step is planned on" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f168.toml" },
+  { kind = "proof", test = "tests/test_ci_state_read_only.py::test_ci_state_is_declared_read_only" },
+  { kind = "proof", test = "tests/test_ci_state_read_only.py::test_ci_state_runs_while_a_mutating_task_holds_the_worktree" },
+]
+[[steps]]
+id = "F.169"
+title = "repo:check declares and verifies the repository's Actions workflow permissions: contracts/repository-settings.json declares default_workflow_permissions read and can_approve_pull_request_reviews true, which the README refresh's pull request needs (F.117, D.712), repo:check reads both back from GitHub's actions/permissions/workflow and refuses any difference by name, and repo:configure applies them (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/actions-workflow-permissions"
+depends_on = ["F.117"]
+because = { "F.117" = "the README refresh whose pull request GitHub refuses while Actions may not open pull requests" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f169.toml" },
+  { kind = "proof", test = "tests/test_repo_check.py::test_the_actions_workflow_permissions_are_declared_and_verified" },
+  { kind = "proof", test = "tests/test_repo_check.py::test_an_actions_permission_that_differs_is_refused_by_name" },
+]
+[[steps]]
+id = "F.170"
+title = "sync run from a linked worktree never switches that worktree to develop: scripts/sync.py catches develop up in the worktree that holds it, through the same fast-forward inside its holder it already uses for any held long-lived branch, so sync from a feature worktree no longer fails with develop is already used by worktree, and a dirty holder is still reported, never forced (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/sync-from-linked-worktree"
+depends_on = ["F.133"]
+because = { "F.133" = "the explicit fetch and fast-forward sync makes, which this step runs in develop's holder" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f170.toml" },
+  { kind = "proof", test = "tests/test_sync_catch_up.py::test_sync_from_a_linked_worktree_never_switches" },
+  { kind = "proof", test = "tests/test_sync_catch_up.py::test_sync_from_a_linked_worktree_brings_develop_current" },
+]
+[[steps]]
+id = "F.171"
+title = "Every plan writer refuses an invalid spec as data: plan:add and plan:amend validate their spec inside the command boundary, so a spec with an undeclared field, a missing field or unparseable TOML ends as a typed command-outcome refusal naming each error's location and message, never a Python traceback (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/plan-spec-refused-as-data"
+depends_on = ["F.126"]
+because = { "F.126" = "the plan whose writers this step makes refuse as data" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f171.toml" },
+  { kind = "proof", test = "tests/test_plan_spec_refusal.py::test_a_spec_with_an_undeclared_field_is_refused_as_data" },
+  { kind = "proof", test = "tests/test_plan_spec_refusal.py::test_an_unparseable_spec_is_refused_as_data" },
+]
+[[steps]]
+id = "F.175"
+title = "prs:status reads every open pull request on GitHub as typed data: its number, head branch and sha, merge state, merge-queue entry and each status check's name, status and conclusion, read-only beside a running pr, refusing an answer gh cannot give or that does not parse by naming the command (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/prs-status"
+depends_on = ["F.166", "F.168"]
+because = { "F.166" = "pr:logs reads one pull request's failed logs; this reads every open one's state", "F.168" = "a GitHub status read is declared read-only, so it runs while pr holds a worktree" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f175.toml" },
+  { kind = "proof", test = "tests/test_prs_status.py::test_every_open_pull_request_is_listed_with_its_checks_and_merge_state" },
+  { kind = "proof", test = "tests/test_prs_status.py::test_an_unreadable_answer_is_refused_naming_the_command" },
+]
+[[steps]]
+id = "F.176"
+title = "pr:logs reads a merge-queue run only when its merge commit holds the pull request's current head: when the head has no failed run of its own, a failed queue run is reported only if one of its head commit's parents is the head pr:logs resolved, so a queue failure left by an older head is never reported as the current one (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/pr-logs-queue-run-own-head"
+depends_on = ["F.166"]
+because = { "F.166" = "pr:logs <n> resolves the pull request's own head, which this step holds the queue fallback to" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f176.toml" },
+  { kind = "proof", test = "tests/test_pr_logs_queue.py::test_a_queue_run_left_by_an_older_head_is_not_read" },
+  { kind = "proof", test = "tests/test_pr_logs_queue.py::test_a_queue_run_whose_merge_holds_the_head_is_read" },
+]
+[[steps]]
+id = "F.172"
+title = "source:apply names every refused field: a spec_invalid refusal carries each Pydantic error's loc, type and msg, not only the error count, so a spec missing contract = \"source-apply/v1\" is refused naming that field (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/source-apply-refusal-names-field"
+depends_on = ["F.171"]
+because = { "F.171" = "the typed spec refusal plan:add and plan:amend give, which source:apply's refusal matches" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f172.toml" },
+  { kind = "proof", test = "tests/test_source_apply_refusal.py::test_a_spec_missing_the_contract_is_refused_naming_the_field" },
+  { kind = "proof", test = "tests/test_source_apply_refusal.py::test_every_validation_error_is_reported_with_its_location" },
+]
+[[steps]]
+id = "F.173"
+title = "mutation:check keeps why a killer or baseline run failed: each failed run's tail carries pytest's one-line failure (--tb=line), not only its short summary, so a failed baseline names the assertion that failed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/mutation-tail-reason"
+depends_on = ["A.22"]
+because = { "A.22" = "the tally whose baseline failure named no reason, and the mutation check it runs" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f173.toml" },
+  { kind = "proof", test = "tests/test_mutation_tail_reason.py::test_a_failed_killer_records_the_line_that_failed" },
+]
+[[steps]]
+id = "F.174"
+title = "source:units refuses a path it cannot read as typed data: a missing or unreadable file ends in a command-outcome/v1 refusal naming the path, never a FileNotFoundError traceback (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/source-units-refused-as-data"
+depends_on = ["F.171"]
+because = { "F.171" = "the refusal-as-data shape this step gives source:units" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f174.toml" },
+  { kind = "proof", test = "tests/test_source_units_refusal.py::test_a_missing_file_is_refused_naming_its_path" },
+]
+[[steps]]
+id = "F.179"
+title = "repo:state refuses a git rev-list that failed, naming the worktree, the revisions and git's error, instead of crashing on int(''): repo_report._count reads the exit code before the count, so one worktree git cannot count in under concurrent gates is named evidence, never a ValueError that fails every gate running beside it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/rev-list-count"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f179.toml" },
+  { kind = "proof", test = "tests/test_repo_report_count.py::test_a_failed_rev_list_is_refused_naming_the_worktree" },
+  { kind = "proof", test = "tests/test_repo_report_count.py::test_a_counted_worktree_reports_its_counts" },
+]
+[[steps]]
+id = "F.177"
+title = "workspace:inventory reads every aspect of the shared Databricks workspace read-only from the group: the workspace tree (notebooks, files, directories, Git folders), jobs, clusters, instance pools, cluster policies, pipelines, SQL warehouses, dashboards, queries, alerts, experiments, registered models, Unity Catalog catalogs, schemas, tables, volumes and external locations, users, groups and service principals, and every teammate's bundle deployment, each through databricks_cli.cli under a default-deny allowlist of list and get verbs judged by runs.workspace_inventory, refusing any other verb before a call and refusing an answer it cannot read by naming the command, so the group sees what teammates already deployed before its own deploy and an unreadable kind never reads as an empty one (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/workspace-inventory"
+depends_on = ["F.168"]
+because = { "F.168" = "a status read declared read-only runs beside a writer; the inventory is declared read-only the same way, so it runs while a pr holds a worktree" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f177.toml" },
+  { kind = "proof", test = "tests/test_workspace_inventory.py::test_every_declared_kind_is_listed_read_only" },
+  { kind = "proof", test = "tests/test_workspace_inventory.py::test_a_verb_outside_the_read_allowlist_is_refused_before_any_call" },
+  { kind = "proof", test = "tests/test_workspace_inventory.py::test_every_teammate_bundle_deployment_is_listed" },
+  { kind = "proof", test = "tests/test_workspace_inventory.py::test_an_unreadable_listing_is_refused_naming_the_command" },
+]
+[[steps]]
+id = "F.178"
+title = "The group's production namespace is its own: the prod target deploys the schema prosumers_gh and _gh-suffixed jobs into cscie103_final_group5, run as the CI service principal, and F.125's foreign-schema guard refuses a deploy into any schema workspace:inventory lists that the bundle did not create, so the group's first production deploy cannot overwrite a teammate's prosumers schema, jobs or bundle deployment in the shared workspace (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/gh-namespace"
+depends_on = ["F.177"]
+because = { "F.177" = "the guard refuses the schemas and deployments the inventory lists, so the inventory must read them first" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f178.toml" },
+  { kind = "proof", test = "tests/test_gh_namespace.py::test_prod_deploys_only_the_gh_schema_and_jobs" },
+  { kind = "proof", test = "tests/test_gh_namespace.py::test_a_teammate_schema_from_the_inventory_is_refused" },
+  { kind = "proof", test = "tests/test_gh_namespace.py::test_prod_runs_as_the_ci_service_principal_never_a_person" },
+]
+[[steps]]
+id = "F.180"
+title = "readme-refresh pushes the README commit it made, never a checkout gh switched it to: the job captures the commit's sha after git commit and pushes that sha and dispatches the gate on it, and closes a superseded README pull request without --delete-branch (which deletes the local branch and checks out the default branch), so a refresh after any merge opens its pull request instead of failing with no commits between develop and the branch (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/readme-refresh-commit"
+depends_on = ["F.117"]
+because = { "F.117" = "the README refresh workflow F.117 built is the one whose push step this fixes" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f180.toml" },
+  { kind = "proof", test = "tests/test_readme_refresh_push.py::test_the_refresh_pushes_the_sha_it_committed" },
+  { kind = "proof", test = "tests/test_readme_refresh_push.py::test_a_superseded_readme_pull_request_is_closed_keeping_the_checkout" },
+]
+[[steps]]
+id = "F.181"
+title = "The prod deploy is preflighted before it deploys: deploy.yml supplies every variable databricks.yml declares without a default from the production environment, the prod target deploys its own dashboard as a bundle resource so no dashboard id is typed, and a JSON plan of the prod target is judged by runs.deploy_preflight, which refuses an unset required variable by name, an action on a resource this bundle did not create, a create whose name an inventoried teammate object holds, and a workspace whose admins no longer include the declared account owner, before bundle deploy runs (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.161", "F.177", "F.178"]
+because = { "F.161" = "deploy:dispatch runs the deploy workflow this preflight guards", "F.177" = "the workspace inventory names every teammate object and the /Shared bundle root the plan is judged against", "F.178" = "prod's own schema and job names are the names the plan may create" }
+done_when = [
+  { kind = "task", name = "deploy:preflight" },
+  { kind = "path", path = "contracts/mutations/f181.toml" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_every_required_variable_is_supplied_to_the_prod_deploy" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_unset_required_variable_is_refused_by_name" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_the_prod_dashboard_is_a_bundle_resource_not_a_typed_id" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_action_on_a_resource_the_bundle_did_not_create_is_refused" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_a_workspace_without_the_account_owner_as_admin_is_refused" },
+]
+[[steps]]
+id = "F.182"
+title = "The code freeze is enforced before merge, not only in GitHub settings: contracts/freeze.toml declares the freeze, the releaser role and the README refresh's Actions bot, contracts/collaborators.toml holds every teammate at pull while the freeze holds, and runs.freeze_author refuses any pull request or merge-queue entry whose author is neither the releaser nor that bot; CI reads the releaser's login from the RELEASER_LOGIN variable, so no member is named in the repository and an unset variable fails closed (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/freeze-author"
+depends_on = ["F.24", "F.109"]
+because = { "F.24" = "contracts/freeze-exceptions.toml declares what may change after the freeze; this declares who", "F.109" = "the freeze exception gate is the enforcement point this gate sits beside" }
+done_when = [
+  { kind = "path", path = "contracts/freeze.toml" },
+  { kind = "path", path = "contracts/mutations/f182.toml" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_a_pull_request_from_the_releaser_passes" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_a_pull_request_from_anyone_else_is_refused_while_the_freeze_holds" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_a_merge_group_entry_is_judged_by_its_pull_request_author" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_an_unset_releaser_variable_fails_closed" },
+  { kind = "proof", test = "tests/test_freeze_author.py::test_the_declared_collaborators_hold_pull_while_the_freeze_holds" },
+]
+[[steps]]
+id = "F.183"
+title = "Every read the release lanes need is a recorded mise task, never raw gh or git: prs:status reports each open pull request's created_at, updated_at, age and REST mergeable_state, and repo:history names the merge commit that carried a given commit into a branch (ancestry path, merges only), each as typed data with a run record (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/reads-as-tasks"
+depends_on = ["F.175"]
+because = { "F.175" = "prs:status is the typed pull request read this extends with age and mergeable_state" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f183.toml" },
+  { kind = "proof", test = "tests/test_prs_status.py::test_each_open_pull_request_reports_its_age_and_mergeable_state" },
+  { kind = "proof", test = "tests/test_repo_history.py::test_the_merge_that_carried_a_commit_is_read_as_data" },
+]
+[[steps]]
+id = "F.184"
+title = "run_task refuses a contracts/task-effects.toml it cannot parse as typed data, ERR_TASK_EFFECTS_UNREADABLE naming the file, line and a runnable recovery, instead of ending on an internal error, so a worktree stopped mid-merge on that file still runs worktree:conflicts and worktree:continue (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/task-effects-unreadable"
+depends_on = ["F.167"]
+because = { "F.167" = "every gate's envelope names a command a person can run; run_task's own failure must too" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f184.toml" },
+  { kind = "proof", test = "tests/test_run_task.py::test_an_unparseable_task_effects_file_is_refused_as_data" },
+  { kind = "proof", test = "tests/test_run_task.py::test_a_worktree_stopped_mid_merge_still_runs_its_recovery_tasks" },
+]
+[[steps]]
+id = "F.185"
+title = "Every Actions variable CI reads is set through a recorded task, never by hand: contracts/repo-variables.toml declares each repository variable a workflow reads, RELEASER_LOGIN first, and repo:variable <NAME> <value> runs gh variable set only after runs.repo_variable finds the name declared, not GITHUB_-prefixed, which GitHub reserves, and the value non-empty, so the freeze author gate's releaser is set without naming a member in the repository (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/freeze-author"
+depends_on = ["F.182"]
+because = { "F.182" = "the freeze author gate reads RELEASER_LOGIN, which no task could set, so F.182 cannot pass its own CI without it" }
+done_when = [
+  { kind = "task", name = "repo:variable" },
+  { kind = "path", path = "contracts/repo-variables.toml" },
+  { kind = "path", path = "contracts/mutations/f185.toml" },
+  { kind = "proof", test = "tests/test_repo_variable.py::test_a_declared_variable_is_set_through_gh" },
+  { kind = "proof", test = "tests/test_repo_variable.py::test_an_undeclared_variable_is_refused_by_name" },
+  { kind = "proof", test = "tests/test_repo_variable.py::test_a_reserved_or_empty_variable_is_refused" },
+]
+[[steps]]
+id = "F.186"
+title = "The writer lock's holder is read as data, never guessed: run:holder reads a worktree's writer lock and reports the holding task, its pid, its start time and whether the pid is alive by a kill(pid, 0) probe, and runs.run_holder refuses to call a lock stale unless the pid is definitely gone, so ERR_RUN_DUPLICATE_EXECUTION is answered by a recorded read instead of retries (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/run-holder"
+depends_on = ["F.185"]
+because = { "F.185" = "planned after F.185's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "run:holder" },
+  { kind = "path", path = "contracts/mutations/f186.toml" },
+  { kind = "proof", test = "tests/test_run_holder.py::test_a_held_lock_names_its_task_pid_and_start" },
+  { kind = "proof", test = "tests/test_run_holder.py::test_a_lock_whose_pid_is_gone_reads_as_stale" },
+  { kind = "proof", test = "tests/test_run_holder.py::test_no_lock_reads_as_free" },
+]
+[[steps]]
+id = "F.187"
+title = "Every workflow that opens or updates a pull request does it with a GitHub App installation token, never GITHUB_TOKEN, because GitHub starts no pull_request workflow for a pull request GITHUB_TOKEN opened and evaluates only checks from pull_request-family events, so a bot pull request such as the readme refresh sits UNSTABLE forever: workflows:tokens reads every workflow under .github/workflows and runs.workflow_tokens refuses a step that opens, pushes to or updates a pull request with GITHUB_TOKEN, and the readme refresh mints its token with actions/create-github-app-token (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/bot-pr-token"
+depends_on = ["F.185"]
+because = { "F.185" = "planned after F.185's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "workflows:tokens" },
+  { kind = "path", path = "contracts/mutations/f187.toml" },
+  { kind = "proof", test = "tests/test_workflow_tokens.py::test_a_pull_request_opened_with_github_token_is_refused" },
+  { kind = "proof", test = "tests/test_workflow_tokens.py::test_a_pull_request_opened_with_an_app_token_passes" },
+  { kind = "proof", test = "tests/test_workflow_tokens.py::test_the_readme_refresh_mints_an_app_token" },
+]
+[[steps]]
+id = "F.188"
+title = "commit commits a deletion source:apply staged: a named path absent from disk is accepted when the index or HEAD tracks it, and is staged with git rm --cached because a staged deletion is already out of the index and git add refuses it as an unmatched pathspec; a missing path neither the index nor HEAD tracks is still refused as path_not_found (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.150"]
+because = { "F.150" = "F.150 made commit commit its index as it stands; F.188 lets that index hold a staged deletion" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f188.toml" },
+  { kind = "proof", test = "tests/test_commit.py::test_a_named_staged_deletion_is_committed" },
+  { kind = "proof", test = "tests/test_commit.py::test_a_named_path_git_does_not_track_is_still_refused" },
+]
+[[steps]]
+id = "F.189"
+title = "job:dispatch runs a deployed prod job through deploy.yml: given a job prod deploys, deploy.yml deploys main's head and then runs that job with the governed bundle:run as the CI principal, because the prod target needs owner_email, a repository secret no laptop can read back; refused for a job prod does not deploy or a head the gate did not pass, and done only once the workflow run succeeds and Databricks names the job run it started (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.161"]
+because = { "F.161" = "F.161 made deploy:dispatch, whose gate, dispatch and run readers job:dispatch reuses" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f189.toml" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_a_job_runs_after_main_deploys_and_its_databricks_run_is_named" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_a_job_prod_does_not_deploy_is_refused" },
+]
+[[steps]]
+id = "F.190"
+title = "Merge readiness waits on an UNSTABLE pull request while any check still runs and refuses it only once every check has concluded, because GitHub reports UNSTABLE for pending as well as failed statuses it does not require, so release:promote no longer stops on a release pull request whose checks are still running (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/bot-pr-token"
+depends_on = ["F.189"]
+because = { "F.189" = "F.189 made a promotion the way every production job run reaches main, so a promotion that stops mid-flight stalls F.1" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f190.toml" },
+  { kind = "proof", test = "tests/test_merge_readiness.py::test_an_unstable_pr_with_a_running_check_waits" },
+  { kind = "proof", test = "tests/test_merge_readiness.py::test_an_unstable_pr_with_every_check_concluded_refuses" },
+]
+[[steps]]
+id = "F.191"
+title = "run:output names why a prod job run failed, task by task: jobs get-run, then jobs get-run-output on each failed task's own run id, because Databricks serves output for a single task run only; job:dispatch names the Databricks run even when deploy.yml fails and attaches each failed task's error and trace, so a failed prod run is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.189"]
+because = { "F.189" = "F.189 made job:dispatch, which ended job_failed naming no Databricks run and reading no task's error" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f191.toml" },
+  { kind = "proof", test = "tests/test_run_output.py::test_a_failed_task_reports_the_error_of_its_own_task_run" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_a_failed_job_names_its_run_and_each_failed_tasks_error" },
+]
+[[steps]]
+id = "F.192"
+title = "landing:fetch lands the declared source files in a target's raw volume: it downloads the Kaggle competition the source manifest names with the pinned Kaggle CLI, checks every declared file's size and SHA-256, and only then copies each to raw/landing/<source>/ where bronze reads it; deploy.yml runs it as the CI principal before a named job, so no person writes the raw volume (F.13) and a rerun lands nothing new (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.191"]
+because = { "F.191" = "F.191 read the failed admit_files task: raw/landing never existed in prod, because nothing landed the source files there" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f192.toml" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_declared_files_land_in_each_sources_folder" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_a_file_whose_bytes_differ_lands_nothing" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_the_deploy_workflow_lands_the_sources_before_running_a_job" },
+]
+[[steps]]
+id = "F.193"
+title = "The arrival trigger watches the folder bronze reads: resources/arrival_job.yml's file arrival url ends in raw/landing/, where landing:fetch puts each source's files in landing/<source>/ and the trigger checks every subdirectory, contracts/storage-layout.toml declares landing as the watched folder, and storage-layout:gate reads the trigger url from the arrival job and refuses one that does not end in the declared folder, so the declaration and the deployed trigger cannot drift apart again (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.192"]
+because = { "F.192" = "F.192 lands each source in raw/landing/<source>/, the folder this trigger now watches" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f193.toml" },
+  { kind = "proof", test = "tests/test_ing_007_pre.py::test_a_trigger_watching_another_folder_is_refused" },
+  { kind = "proof", test = "tests/test_ing_007_pre.py::test_the_committed_arrival_trigger_watches_the_declared_folder" },
+  { kind = "proof", test = "tests/test_ing_007_pre.py::test_an_unreadable_arrival_trigger_fails_closed" },
+]
+[[steps]]
+id = "F.194"
+title = "The C.20 run check reads the folders landing:fetch fills: source-approval:run and source-evidence:run list raw/landing/ and count a source as staged only when its landing/<source>/ folder holds a file, never the raw volume's root, and runs.source_approval refuses a run that stages no source, so an empty stage is never approved as zero sources (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.193"]
+because = { "F.193" = "F.193 pins landing as the watched folder; this step makes the C.20 run check read the same folder" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f194.toml" },
+  { kind = "proof", test = "tests/test_src_stage_run.py::test_an_empty_stage_refuses_the_run" },
+  { kind = "proof", test = "tests/test_src_stage_run.py::test_only_source_folders_holding_a_file_are_staged" },
+  { kind = "proof", test = "tests/test_src_stage_run.py::test_the_run_lists_the_landing_folder" },
+]
+[[steps]]
+id = "F.195"
+title = "plan:status takes no writer lock: contracts/task-effects.toml declares it read-only, since it reads only git refs and the merged pull requests gh lists, so a plan:status in one terminal never refuses a mutating task in another with ERR_RUN_DUPLICATE_EXECUTION (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.194"]
+because = { "F.194" = "planned after F.194's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f195.toml" },
+  { kind = "proof", test = "tests/test_task_effects_plan_status.py::test_plan_status_is_declared_read_only" },
+]
+[[steps]]
+id = "F.196"
+title = "code-scanning:alerts <pr> reads the open code scanning alerts on a pull request's merge ref through gh api, and runs.code_scanning names each open alert of error severity or of high or critical security severity by its tool, rule, file and line, so a promotion CodeQL blocks is diagnosed from a terminal, never by hand (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.195"]
+because = { "F.195" = "planned after F.195's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "code-scanning:alerts" },
+  { kind = "path", path = "contracts/mutations/f196.toml" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_an_open_error_alert_is_named" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_high_security_alert_is_named" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_an_unreadable_answer_is_refused" },
+]
+[[steps]]
+id = "F.197"
+title = "check-run:read <pr> <check> reads a pull request's named check runs on its head commit through gh api, with each run's conclusion, title and summary, and runs.check_run names a run that failed, timed out or was cancelled by its own title and summary, so a required check that fails with no code scanning alert, as CodeQL did on #480, is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.196"]
+because = { "F.196" = "F.196 read #480's code scanning alerts and found none open, so the failure is in the CodeQL check run itself" }
+done_when = [
+  { kind = "task", name = "check-run:read" },
+  { kind = "path", path = "contracts/mutations/f197.toml" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_failed_check_is_named_by_its_own_title_and_summary" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_check_with_no_run_on_the_head_is_refused" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_an_unreadable_answer_is_refused" },
+]
+[[steps]]
+id = "F.198"
+title = "check-run:read names the lines a failed check annotated: for each run with annotations it reads check-runs/<id>/annotations through gh api, and runs.check_run names each annotation on a failed run by path, line, level, title and message, so the alert behind CodeQL's \"1 new alert including 1 high severity security vulnerability\" on #480 is read from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.197"]
+because = { "F.197" = "check-run:read named CodeQL's failure on #480 only as 1 new high severity alert; the alert's line is in the run's annotations" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f198.toml" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_failed_checks_annotation_is_named" },
+]
+[[steps]]
+id = "F.199"
+title = "landing:fetch names a competition only from an exact Kaggle host: competition() matches the parsed hostname against kaggle.com and www.kaggle.com, never a hostname that merely ends in kaggle.com, closing CodeQL's high-severity py/incomplete-url-substring-sanitization alert that blocked #480 (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.198"]
+because = { "F.198" = "check-run:read 480 CodeQL named the alert: scripts/landing_fetch.py:107, Incomplete URL substring sanitization" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f199.toml" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_only_an_exact_kaggle_host_names_a_competition" },
+]
+[[steps]]
+id = "F.200"
+title = "code-scanning:alerts never reports clear while the CodeQL check failed: it also reads the CodeQL check runs on the pull request's head, and runs.code_scanning refuses a failed run whose alert list names nothing blocking, and a check it could not read, so the false clear it gave #480 cannot recur (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.199"]
+because = { "F.199" = "planned after F.199's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f200.toml" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_failed_check_with_no_listed_alert_is_refused" },
+  { kind = "proof", test = "tests/test_code_scanning_alerts.py::test_a_check_with_no_run_is_refused" },
+]
+[[steps]]
+id = "F.201"
+title = "run:logs <run id> reads a failed workflow run by its id, as data: gh run view's jobs and --log-failed, parsed by pr:logs' own parser, and runs.run_logs names each step or job that ended unsuccessfully and each error line it logged, so a deploy.yml run on main, which no pull request holds, is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.200"]
+because = { "F.200" = "planned after F.200's row on the same branch, so the plan files take one append and not two that conflict" }
+done_when = [
+  { kind = "task", name = "run:logs" },
+  { kind = "path", path = "contracts/mutations/f201.toml" },
+  { kind = "proof", test = "tests/test_run_logs.py::test_a_failed_step_is_named" },
+  { kind = "proof", test = "tests/test_run_logs.py::test_an_unreadable_run_is_refused" },
+]
+[[steps]]
+id = "F.202"
+title = "pr:logs and run:logs name the project's own refusal codes: a log line carrying [ERR_<CODE>] is a signal like ##[error], so a task that refused inside a failed CI step, as deploy:preflight did in deploy.yml run 48549412034, is named by its code and message, not lost above the step's tail (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.201"]
+because = { "F.201" = "run:logs 48549412034 named deploy:preflight prod as the failed step, and its refusal code sat above the step's 40-line tail, matched by no signal" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f202.toml" },
+  { kind = "proof", test = "tests/test_run_logs.py::test_a_refusal_code_is_named" },
+]
+[[steps]]
+id = "F.203"
+title = "deploy:preflight names why the declared owner was not proven admin: no workspace user holds the owner's address (ERR_DEPLOY_PREFLIGHT_OWNER_UNLISTED), the owner was shown without groups (ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD), or the groups shown lack admins (ERR_DEPLOY_PREFLIGHT_OWNER_NOT_ADMIN), so every owner_admin false still stops the deploy under exactly one cause (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.202"]
+because = { "F.202" = "deploy.yml run 48549412034 stopped at deploy:preflight prod with owner_admin false, a single fact that could not say whether the address named no user, the groups went unshown, or the owner left admins" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f203.toml" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_owner_address_no_user_holds_is_named" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_an_owner_shown_without_groups_is_named_unread" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_a_workspace_without_the_account_owner_as_admin_is_refused" },
+]
+[[steps]]
+id = "F.204"
+title = "plan:status and load-bearing:tally read merged pull requests through GitHub's gateway errors: merged_prs_from_github retries a gh read that failed with HTTP 500, 502, 503 or 504, with exponential backoff up to four reads, and any other failure, or one that persists, still stops the read (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.203"]
+because = { "F.203" = "the CI run 48584165063 that gated F.202 failed 1 of 134 gates, load bearing tally, only because gh pr list met HTTP 502 Bad Gateway once and merged_prs_from_github read it a single time" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f204.toml" },
+  { kind = "proof", test = "tests/test_merged_prs.py::test_a_gateway_error_is_read_again" },
+  { kind = "proof", test = "tests/test_merged_prs.py::test_a_failure_github_did_not_call_transient_is_refused_at_once" },
+  { kind = "proof", test = "tests/test_merged_prs.py::test_a_gateway_error_that_persists_is_refused" },
+]
+[[steps]]
+id = "F.205"
+title = "deploy:preflight proves the declared owner is admin from that user's own reading when the CI principal is shown no groups: a recorded attest task, signed in as that user, writes the host, the SHA-256 of the address and whether admins holds it, and runs.deploy_preflight accepts the record only for the same host and address, naming admins, within 168 hours (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.203"]
+because = { "F.203" = "deploy.yml run 48634405059 named ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD: the CI principal found the owner (owner_listed 1) but was shown no groups, not even users, so admin membership is unseen by it" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f205.toml" },
+  { kind = "task", name = "owner:attest" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_a_fresh_owner_attestation_proves_admin_the_principal_cannot_see" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_a_stale_owner_attestation_proves_nothing" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_the_owner_records_their_own_admin_membership" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_an_unread_answer_means_no_record" },
+]
+[[steps]]
+id = "F.206"
+title = "The recorded attest task names the workspace host the Databricks CLI is signed in to, as auth describe reports it, never DATABRICKS_HOST, which a laptop signed in through a profile leaves unset and which, when set, takes precedence over that profile (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.205"]
+because = { "F.205" = "the attest task read the host from DATABRICKS_HOST; signed in through a profile the variable is unset, and exported it overrides the profile in Databricks unified auth" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f206.toml" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_the_host_is_the_one_the_cli_is_signed_in_to" },
+]
+[[steps]]
+id = "F.207"
+title = "The recorded attest task writes SHA-256 digests of the workspace host and of the address, and deploy:preflight compares digests, so the committed record holds no identity literal outside a declared slot (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.206"]
+because = { "F.206" = "the first record wrote the workspace host verbatim, and pr's gate refused it with ERR_IDENTITY_LITERAL: identity lives only in declared slots" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f207.toml" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_the_owner_records_their_own_admin_membership" },
+]
+[[steps]]
+id = "F.208"
+title = "landing:fetch names a failed Kaggle download in its own words: the CLI's exit and last lines travel in the request, and runs.landing_fetch refuses ERR_LANDING_FETCH_DOWNLOAD_FAILED instead of reading every declared file as missing (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.192"]
+because = { "F.192" = "job:dispatch run 48705833865 refused every declared file as not downloaded while KAGGLE_API_TOKEN was set: _fetch returned on a failed CLI exit and dropped Kaggle's own error" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f208.toml" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_a_failed_download_is_named_with_kaggles_own_words" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_the_cli_outcome_keeps_its_exit_and_last_words" },
+]
+[[steps]]
+id = "F.209"
+title = "landing:fetch runs the pinned Kaggle CLI with six beside it: the CLI imports six without declaring it and python-dateutil 4.0.0 stopped bringing it, so uv tool run adds the pinned six (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.208"]
+because = { "F.208" = "run:logs 48780320754 named ERR_LANDING_FETCH_DOWNLOAD_FAILED: kaggle/models/upload_file.py line 22 import six, ModuleNotFoundError: No module named 'six'" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f209.toml" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_the_cli_runs_with_the_six_it_imports_but_does_not_declare" },
+]
+[[steps]]
+id = "F.210"
+title = "The daily job builds the frozen expected-coverage profile before any task reads it: ingest_silver builds ops_expected_coverage once from ML-003's training period, which ends 12 weeks before silver train's last day, contracts/job-dag.toml declares that write and dispositions' reads of it and its write of ops_daily_completeness, and runs.job_dag refuses the DAG if the write is dropped (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.209"]
+because = { "F.209" = "prod run 958819045199152 failed in dispositions: TABLE_OR_VIEW_NOT_FOUND cscie103_final_group5.prosumers_gh.ops_expected_coverage, because build_profile (B.109) was called by no task and job-dag.toml declared no task writing it" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f210.toml" },
+  { kind = "proof", test = "tests/test_expected_coverage_wiring.py::test_the_silver_task_builds_the_frozen_profile" },
+  { kind = "proof", test = "tests/test_expected_coverage_wiring.py::test_the_training_end_follows_the_temporal_split" },
+  { kind = "proof", test = "tests/test_job_dag.py::test_the_frozen_profile_is_written_upstream_of_its_reader" },
+  { kind = "proof", test = "tests/test_expected_coverage_profile.py::test_the_profile_is_built_once_from_the_training_period" },
+]
+[[steps]]
+id = "F.211"
+title = "landing:fetch lands the reference files gold reads: contracts/reference-manifest.toml declares county_id_to_name_map.json, landing:fetch lands each declared reference into raw/reference once its size and SHA-256 are pinned, runs.landing_fetch refuses a reference that is missing, unpinned (naming the archive's size and digest) or changed, and a proof holds every reference/ path the pipeline reads declared (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.210"]
+because = { "F.210" = "deploy.yml run 48864902377 (v9): gold_merge failed with FileNotFoundError on /Volumes/cscie103_final_group5/prosumers_gh/raw/reference/county_id_to_name_map.json; runtime.py defaults county_map to raw/reference, and no plan step, task or manifest ever declared or landed that file" }
+done_when = [
+  { kind = "path", path = "contracts/reference-manifest.toml" },
+  { kind = "path", path = "contracts/mutations/f211.toml" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_an_unpinned_reference_is_refused_naming_its_size_and_digest" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_a_pinned_reference_lands_in_the_reference_folder" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_a_changed_reference_is_refused" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_a_missing_reference_is_refused" },
+  { kind = "proof", test = "tests/test_reference_manifest.py::test_every_reference_path_the_pipeline_reads_is_declared" },
+]
+[[steps]]
+id = "F.212"
+title = "county_id_to_name_map.json is pinned in contracts/reference-manifest.toml to the 301 bytes and SHA-256 the competition archive was measured at, so landing:fetch lands it into raw/reference and gold_merge reads the county names, and a proof refuses a declared reference without its pin (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.211"]
+because = { "F.211" = "deploy.yml run 48900943281 (v10) refused landing:fetch with ERR_LANDING_FETCH_REFERENCE_UNPINNED: county_id_to_name_map.json is unpinned, the archive holds 301 bytes, sha256 53ac8b0eb87b718f8156b28bfc73759fccba7b966a412b45a782f88f98162c95" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f212.toml" },
+  { kind = "proof", test = "tests/test_reference_manifest.py::test_every_declared_reference_is_pinned" },
+]
+[[steps]]
+id = "F.213"
+title = "The host shows only declared attribution, its own automation included: contracts/automations.toml declares github-actions[bot], the committer of the README refresh, host:attribution reads it beside maintainers.toml and collaborators.toml, its reading refuses any declared login that is not a GitHub App bot so no person is declared through it, and the host-attribution proofs carry no co-author trailer text (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["A.22"]
+because = { "A.22" = "host:attribution refused fustaomni/cscie103-final-group5 on 2026-12-11 with ERR_HOST_ATTRIBUTION_CONTRIBUTOR_UNDECLARED: contributor github-actions[bot] is not declared" }
+done_when = [
+  { kind = "path", path = "contracts/automations.toml" },
+  { kind = "path", path = "contracts/mutations/f213.toml" },
+  { kind = "proof", test = "tests/test_host_attribution.py::test_a_declared_automation_listed_as_a_contributor_passes" },
+  { kind = "proof", test = "tests/test_host_attribution.py::test_a_person_declared_as_an_automation_is_refused" },
+]
+[[steps]]
+id = "F.214"
+title = "The score task loads the champion by the run's Unity Catalog name: Names.model gives the unquoted catalog.schema.name of a registered model, and scoring resolves the champion alias and loads the model under that three-level name instead of the bare prosumers_baseline, which Unity Catalog reads as workspace.default.prosumers_baseline (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["E.6"]
+because = { "E.6" = "prod run 43986712410063 on v11 failed its score task with RESOURCE_DOES_NOT_EXIST: workspace.default.prosumers_baseline, because the champion is looked up under the bare model name" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f214.toml" },
+  { kind = "proof", test = "tests/test_model_name.py::test_a_run_names_its_model_by_catalog_and_schema" },
+  { kind = "proof", test = "tests/test_model_name.py::test_the_champion_is_loaded_by_the_runs_full_name" },
+]
+[[steps]]
+id = "F.215"
+title = "The daily job's model task holds a champion before score runs: when the run's registered model has no champion alias, the seasonal-naive baseline contracts/model.toml names is logged as a pyfunc whose signature is target_lag_2d, registered under the run's Unity Catalog name, tagged BASELINE and made champion, an existing champion is kept, and any other registry error is raised (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.214"]
+because = { "F.214" = "prod run 43986712410063 on v11 failed its score task with RESOURCE_DOES_NOT_EXIST: no daily-job task registers a model, so the champion score loads never exists in the run's catalog and schema" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f215.toml" },
+  { kind = "proof", test = "tests/test_model_task.py::test_an_absent_champion_is_filled_by_the_baseline" },
+  { kind = "proof", test = "tests/test_model_task.py::test_a_held_champion_is_kept" },
+  { kind = "proof", test = "tests/test_model_task.py::test_another_registry_error_is_raised" },
+  { kind = "proof", test = "tests/test_model_task.py::test_the_baseline_forecasts_the_latest_eligible_day" },
+  { kind = "proof", test = "tests/test_daily_job.py::test_the_dag_runs_every_stage_in_order" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

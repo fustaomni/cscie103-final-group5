@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_HOST_ATTRIBUTION_CONTRIBUTOR_UNDECLARED.toml
+code = "ERR_HOST_ATTRIBUTION_CONTRIBUTOR_UNDECLARED"
+title = "Every contributor the host lists is declared"
+severity = "error"

@@ -1,0 +1,92 @@
+{
+  "ids": [
+    "run-holder/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Holder": {
+        "additionalProperties": false,
+        "description": "Who holds a worktree's writer lock, as it recorded itself: read, never trusted (D.554).",
+        "properties": {
+          "pid": {
+            "title": "Pid",
+            "type": "integer"
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
+          "task": {
+            "minLength": 1,
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "pid",
+          "started_at"
+        ],
+        "title": "Holder",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "run-holder/v1: a worktree's writer lock, whether it is held, by whom, and if alive.",
+    "properties": {
+      "contract": {
+        "const": "run-holder/v1",
+        "default": "run-holder/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "held": {
+        "title": "Held",
+        "type": "boolean"
+      },
+      "holder": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Holder"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "lock": {
+        "title": "Lock",
+        "type": "string"
+      },
+      "pid_alive": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Pid Alive"
+      },
+      "reads_as": {
+        "enum": [
+          "free",
+          "held",
+          "stale"
+        ],
+        "title": "Reads As",
+        "type": "string"
+      }
+    },
+    "required": [
+      "lock",
+      "held",
+      "holder",
+      "pid_alive",
+      "reads_as"
+    ],
+    "title": "RunHolder",
+    "type": "object"
+  }
+}

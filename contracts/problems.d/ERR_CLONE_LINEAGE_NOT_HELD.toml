@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLONE_LINEAGE_NOT_HELD.toml
+code = "ERR_CLONE_LINEAGE_NOT_HELD"
+title = "HEAD descends from the lineage epoch"
+severity = "error"

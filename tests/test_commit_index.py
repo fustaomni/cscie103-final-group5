@@ -76,6 +76,9 @@ class _Scripted:
             return 0, self.cached.pop(0)
         if argv[:5] == ["diff", "--cached", "--name-only", "-z", "HEAD"]:
             return 0, self.left
+        # git exits 1 here while anything is staged (D.508), and every script here stages a path.
+        if argv == ["diff", "--cached", "--quiet"]:
+            return 1, ""
         if argv[:2] == ["rev-parse", "-q"]:
             return 1, ""
         return 0, ""

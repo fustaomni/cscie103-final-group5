@@ -1,0 +1,30 @@
+# contracts/mutations/d543.toml
+# D.543: a refused claim says why from both of git's streams. Each mutant drops one part of it.
+
+[[mutants]]
+id = "hook-stdout-dropped"
+file = "scripts/worktree.py"
+before = '        refusal = observe(branch, pushed.returncode, pushed.stdout, pushed.stderr)'
+after = '        refusal = observe(branch, pushed.returncode, "", pushed.stderr)'
+killers = ["tests/test_worktree_claim.py::test_a_refused_claim_carries_the_hook_stdout"]
+
+[[mutants]]
+id = "explanation-dropped"
+file = "scripts/worktree.py"
+before = '            f"{explained(refusal)}"'
+after = '            ""'
+killers = ["tests/test_worktree_claim.py::test_a_refused_claim_names_each_failed_hook_job"]
+
+[[mutants]]
+id = "summary-never-read"
+file = "scripts/worktree_claim.py"
+before = '            summarised = True'
+after = '            summarised = False'
+killers = ["tests/test_worktree_claim.py::test_a_refused_claim_names_each_failed_hook_job"]
+
+[[mutants]]
+id = "silence-allowed"
+file = "policies/runs/worktree_claim/worktree_claim.rego"
+before = "\trefusal.contract\n\tunexplained"
+after = "\trefusal.contract\n\tfalse"
+killers = ["tests/test_worktree_claim.py::test_a_refusal_with_neither_stream_is_denied"]

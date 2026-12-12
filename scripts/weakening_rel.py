@@ -32,7 +32,7 @@ UNOBSERVED: tuple[type[Exception], ...] = (OSError, ValueError, KeyError)
 def observe(root: Path, tag: str) -> RangeWeakening:
     """The range the tag carries since it left main, beside the exceptions it declares."""
     base = RELEASE_BASES["prod"]
-    found = git("merge-base", base, tag, cwd=root)
+    found = git("merge-base", "--end-of-options", base, tag, cwd=root)
     if found.returncode != 0:
         raise ValueError(f"cannot find where {tag} left {base}")
     return observe_range(str(found.stdout).strip(), tag, root=root)
@@ -70,4 +70,6 @@ def main(tag: str, *, root: Path = ROOT, policy: Path | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1] if len(sys.argv) > 1 else ""))
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, lambda: main(sys.argv[1] if len(sys.argv) > 1 else "")))

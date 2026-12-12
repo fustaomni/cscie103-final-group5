@@ -42,8 +42,25 @@ deny contains denial if {
 	not request.exclusive
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": sprintf("%s is already running in this worktree: it never runs twice at once", [
+		"message": sprintf("%s refused: another mutating task holds this worktree, which takes one writer at a time", [
 			request.task,
+		]),
+	}
+}
+
+# METADATA
+# title: A task-effects file that cannot be parsed stops every task but its own recovery
+# custom:
+#   code: ERR_TASK_EFFECTS_UNREADABLE
+deny contains denial if {
+	request := input.run_request
+	not request.effects_readable
+	not request.recovery
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("%s refused: %s; run worktree:conflicts, repair it, then worktree:continue", [
+			request.task,
+			request.effects_problem,
 		]),
 	}
 }

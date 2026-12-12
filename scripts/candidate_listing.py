@@ -1,7 +1,7 @@
 # scripts/candidate_listing.py
 """Enforce ING-006's pair: the candidate listing is frozen once per run (B.19).
 
-The declaration names how admit_files selects candidates: landing/incoming listed once at the
+The declaration names how admit_files selects candidates: landing/<source> listed once at the
 run's start, selected candidates equal to admitted plus rejected plus aliases, pending-recovery
 payloads reconciled apart, late arrivals logged and left to the next run, each decision bound
 to its contract revision, a migration adding a revalidation row, and an incomplete admission
@@ -75,4 +75,6 @@ def main(*, root: Path = ROOT) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

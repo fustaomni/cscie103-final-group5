@@ -1,0 +1,61 @@
+{
+  "ids": [
+    "exec-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "exec-request/v1: one program to run, its arguments, its environment and its deadline.",
+    "properties": {
+      "arguments": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Arguments",
+        "type": "array"
+      },
+      "contract": {
+        "const": "exec-request/v1",
+        "default": "exec-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "cwd": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Cwd"
+      },
+      "deadline_seconds": {
+        "exclusiveMinimum": 0,
+        "title": "Deadline Seconds",
+        "type": "number"
+      },
+      "environment": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Environment",
+        "type": "object"
+      },
+      "program": {
+        "minLength": 1,
+        "title": "Program",
+        "type": "string"
+      }
+    },
+    "required": [
+      "program",
+      "arguments",
+      "deadline_seconds",
+      "environment"
+    ],
+    "title": "ExecRequest",
+    "type": "object"
+  }
+}

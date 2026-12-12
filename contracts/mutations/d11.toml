@@ -32,8 +32,8 @@ killers = ["tests/test_branches_prune.py::test_only_a_proven_merged_branch_is_de
 [[mutants]]
 id = "local-unmerged-proposed"
 file = "scripts/branches_prune.py"
-before = "        if branch.is_merged\n"
-after = "        if True\n"
+before = "        for branch in inventory.local\n        if branch.is_merged\n"
+after = "        for branch in inventory.local\n        if True\n"
 killers = ["tests/test_branches_prune.py::test_only_a_proven_merged_branch_is_deleted"]
 
 [[mutants]]
@@ -53,8 +53,8 @@ killers = ["tests/test_branches_prune.py::test_a_protected_branch_is_never_delet
 [[mutants]]
 id = "remote-protected-proposed"
 file = "scripts/branches_prune.py"
-before = "if branch.is_merged and branch.name not in PROTECTED_BRANCHES"
-after = "if branch.is_merged"
+before = "        and branch.name not in PROTECTED_BRANCHES\n"
+after = "        and True\n"
 killers = ["tests/test_branches_prune.py::test_a_protected_branch_is_never_deleted"]
 
 [[mutants]]

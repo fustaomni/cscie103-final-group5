@@ -1,0 +1,16 @@
+# contracts/mutations/d520.toml
+# D.520: each mutant puts one test gate back on a single worker, and a parallel-suite proof kills it.
+
+[[mutants]]
+id = "test-on-one-worker"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "pytest", "-q", "-n", "auto", "--dist", "worksteal"),'
+after = 'command=("uv", "run", "pytest", "-q"),'
+killers = ["tests/test_parallel_suite.py::test_the_test_gates_run_across_workers"]
+
+[[mutants]]
+id = "integration-on-one-worker"
+file = "scripts/check_all.py"
+before = 'command=("uv", "run", "pytest", "-m", "integration", "-n", "auto", "--dist", "worksteal"),'
+after = 'command=("uv", "run", "pytest", "-m", "integration"),'
+killers = ["tests/test_parallel_suite.py::test_no_gate_runs_the_suite_on_one_worker"]

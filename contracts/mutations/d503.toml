@@ -6,15 +6,15 @@
 [[mutants]]
 id = "add-not-detached"
 file = "scripts/worktree.py"
-before = '    failure = add_filled(ROOT, path, ("--detach",), commit, unprovisioned)'
-after = '    failure = add_filled(ROOT, path, (), commit, unprovisioned)'
+before = '    failure = add_filled(ROOT, path, None, commit, unprovisioned)'
+after = '    failure = add_filled(ROOT, path, "probe", commit, unprovisioned)'
 killers = ["tests/test_worktree_inspect.py::test_an_inspection_is_checked_out_detached_at_the_named_ref"]
 
 [[mutants]]
 id = "checks-out-the-name"
 file = "scripts/worktree.py"
-before = '    failure = add_filled(ROOT, path, ("--detach",), commit, unprovisioned)'
-after = '    failure = add_filled(ROOT, path, ("--detach",), ref, unprovisioned)'
+before = '    failure = add_filled(ROOT, path, None, commit, unprovisioned)'
+after = '    failure = add_filled(ROOT, path, None, ref, unprovisioned)'
 killers = ["tests/test_worktree_inspect.py::test_an_inspection_is_checked_out_detached_at_the_named_ref"]
 
 [[mutants]]

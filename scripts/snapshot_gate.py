@@ -42,7 +42,11 @@ ENVIRONMENT_CHECK = ("uv", "sync", "--locked", "--check")
 GATE = ("uv", "run", "--no-sync", "python", "scripts/check_all.py", "--offline")
 CHECK_DEADLINE = 120.0
 GATE_DEADLINE = 1800.0
-ALLOWED = frozenset(
+# THE DEVSHELL'S INPUTS PASS BY NAME (D.542): nix develop exports mkShell's packages as
+# nativeBuildInputs and buildInputs, and toolchain/v1 is observed from them, so a snapshot
+# without them sees an empty devShell and refuses every task. Named, never a pattern.
+DEVSHELL_INPUTS = frozenset({"nativeBuildInputs", "buildInputs"})
+ALLOWED = DEVSHELL_INPUTS | frozenset(
     {"PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "TMPDIR"}
 )
 ALLOWED_PREFIXES = ("MISE_", "__MISE_", "NIX_", "XDG_")
@@ -174,7 +178,7 @@ def gate(
 
         # FILLED, NEVER CHECKED OUT (D.500): a checkout's reset moves a ref inside the new tree,
         # and the reference-transaction hook there needs an environment it does not have yet.
-        failure = add_filled(root, snapshot, ("--detach",), commit.hex, provision)
+        failure = add_filled(root, snapshot, None, commit.hex, provision)
         if failure is not None:
             git(root, "worktree", "remove", "--force", str(snapshot))
             reason = f"the snapshot was not created: {failure}"

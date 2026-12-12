@@ -1,0 +1,59 @@
+{
+  "ids": [
+    "gate-command-names/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "NamedCommand": {
+        "additionalProperties": false,
+        "description": "One module's envelope command: the COMMAND constant a script announces under.",
+        "properties": {
+          "command": {
+            "title": "Command",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "command"
+        ],
+        "title": "NamedCommand",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "gate-command-names/v1: every envelope command the scripts name, and every declared task.",
+    "properties": {
+      "contract": {
+        "const": "gate-command-names/v1",
+        "default": "gate-command-names/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "declared": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Declared",
+        "type": "array"
+      },
+      "named": {
+        "items": {
+          "$ref": "#/$defs/NamedCommand"
+        },
+        "title": "Named",
+        "type": "array"
+      }
+    },
+    "required": [
+      "named",
+      "declared"
+    ],
+    "title": "GateCommandNames",
+    "type": "object"
+  }
+}

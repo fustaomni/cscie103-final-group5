@@ -1,0 +1,36 @@
+{
+  "ids": [
+    "clone-request/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "clone-request/v1: where a fresh clone comes from and goes, observed before git runs.",
+    "properties": {
+      "contract": {
+        "const": "clone-request/v1",
+        "default": "clone-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "into": {
+        "title": "Into",
+        "type": "string"
+      },
+      "into_exists": {
+        "title": "Into Exists",
+        "type": "boolean"
+      },
+      "origin": {
+        "title": "Origin",
+        "type": "string"
+      }
+    },
+    "required": [
+      "origin",
+      "into",
+      "into_exists"
+    ],
+    "title": "CloneRequest",
+    "type": "object"
+  }
+}

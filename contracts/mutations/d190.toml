@@ -1,0 +1,26 @@
+# contracts/mutations/d190.toml
+# One trace from the gateway to every child (D.190): injected, continued, and shared with the ledger.
+
+[[mutants]]
+id = "trace-not-injected"
+file = "scripts/gateway_runner.py"
+before = 'env={**child_environment(os.environ, run_id), "PYTHONUNBUFFERED": "1"},'
+after = 'env={**os.environ, "PYTHONUNBUFFERED": "1"},'
+killers = [
+    "tests/test_one_trace.py::test_every_child_inherits_the_trace",
+    "tests/test_one_trace.py::test_an_inherited_traceparent_is_continued",
+]
+
+[[mutants]]
+id = "inherited-trace-replaced"
+file = "scripts/one_trace.py"
+before = 'return f"00-{trace_id or run_id}-{_span()}-01"'
+after = 'return f"00-{run_id}-{_span()}-01"'
+killers = ["tests/test_one_trace.py::test_an_inherited_traceparent_is_continued"]
+
+[[mutants]]
+id = "run-id-not-shared"
+file = "scripts/run_task.py"
+before = 'observed=started_on, run_id=run_id)'
+after = 'observed=started_on)'
+killers = ["tests/test_one_trace.py::test_every_child_inherits_the_trace"]

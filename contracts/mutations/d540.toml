@@ -9,13 +9,6 @@ after = "\tfalse"
 killers = ["tests/test_trailers.py::test_an_undeclared_trailer_key_is_refused"]
 
 [[mutants]]
-id = "any-co-author-admitted"
-file = "policies/runs/commit_message/commit_message.rego"
-before = "\tnot lower(trailer.address) in co_authors"
-after = "\tfalse"
-killers = ["tests/test_trailers.py::test_a_co_author_outside_the_collaborators_is_refused"]
-
-[[mutants]]
 id = "link-admitted"
 file = "policies/runs/commit_message/commit_message.rego"
 before = "\tcontains(trailer.value, \"://\")"

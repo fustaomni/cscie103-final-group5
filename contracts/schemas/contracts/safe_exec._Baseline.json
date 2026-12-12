@@ -1,0 +1,29 @@
+{
+  "ids": [
+    "exec-baseline/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "exec-baseline/v1: the direct calls each script held when safe_exec arrived.",
+    "properties": {
+      "calls": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "title": "Calls",
+        "type": "object"
+      },
+      "contract": {
+        "const": "exec-baseline/v1",
+        "title": "Contract",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "calls"
+    ],
+    "title": "_Baseline",
+    "type": "object"
+  }
+}

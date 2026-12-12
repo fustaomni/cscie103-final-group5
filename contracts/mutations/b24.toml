@@ -12,7 +12,7 @@ killers = ["tests/test_ing_007_pre.py::test_a_change_breaking_ing_007_is_refused
 [[mutants]]
 id = "malformed-passed"
 file = "scripts/storage_layout.py"
-before = '        return _unjudged(f"{LAYOUT} cannot be validated: {failure}")'
+before = '        return _unjudged(f"{LAYOUT} or {ARRIVAL} cannot be validated: {failure}")'
 after = '        return 0'
 killers = ["tests/test_ing_007_pre.py::test_a_malformed_storage_layout_fails_closed"]
 
@@ -33,7 +33,7 @@ killers = ["tests/test_ing_007_pre.py::test_a_change_breaking_ing_007_is_refused
 [[mutants]]
 id = "watched-unchecked"
 file = "policies/runs/storage_layout/storage_layout.rego"
-before = 'r.watched != "landing/incoming"'
+before = 'r.watched != "landing"'
 after = 'r.watched == "never"'
 killers = ["tests/test_ing_007_pre.py::test_each_ing_007_rule_refuses_its_own_breach"]
 

@@ -133,4 +133,6 @@ def main(*, root: Path = ROOT, api: Api = _api, store: Store = _store) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPO_RECREATE_UNNEEDED.toml
+code = "ERR_REPO_RECREATE_UNNEEDED"
+title = "Some commit only a hidden ref holds needs clearing"
+severity = "error"

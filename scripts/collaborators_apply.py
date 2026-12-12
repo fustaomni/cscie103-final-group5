@@ -107,10 +107,11 @@ class _Invitations(Reading):
 
 
 def _gh(*args: str) -> tuple[bool, str]:
-    """gh at the bounded runner: whether it exited 0 within its deadline, and its stdout."""
+    """gh at the bounded runner: whether it exited 0 in time, and its stdout, or its stderr."""
     done = run(["gh", *args], deadline=GH_DEADLINE, cwd=ROOT)
     ended = isinstance(done.termination, Exited) and done.termination.code == 0
-    return ended, done.stdout
+    # WHAT gh SAID WHEN IT FAILED (D.673): its stderr, so a refusal can name the reason.
+    return ended, done.stdout if ended else done.stderr
 
 
 def _listed(path: str) -> str:
@@ -229,4 +230,6 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from command_outcome import boundary
+
+    sys.exit(boundary(__file__, main))

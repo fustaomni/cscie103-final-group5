@@ -1,6 +1,6 @@
 {
   "$comment": "contracts/repository-settings.json: the merge policy repo:configure applies and repo:check verifies (D.345).",
-  "contract": "repository-settings/v2",
+  "contract": "repository-settings/v3",
   "settings": {
     "allow_auto_merge": true,
     "allow_merge_commit": true,
@@ -8,5 +8,9 @@
     "allow_rebase_merge": false,
     "delete_branch_on_merge": true,
     "default_branch": "main"
+  },
+  "workflow": {
+    "default_workflow_permissions": "read",
+    "can_approve_pull_request_reviews": true
   }
 }

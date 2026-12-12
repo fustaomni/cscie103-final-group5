@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CANDIDATE_LISTING_LANDING.toml
+code = "ERR_CANDIDATE_LISTING_LANDING"
+title = "admit_files lists landing/<source> once per run"
+severity = "error"

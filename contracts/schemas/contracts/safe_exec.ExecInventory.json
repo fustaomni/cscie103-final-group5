@@ -1,0 +1,42 @@
+{
+  "ids": [
+    "exec-inventory/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "exec-inventory/v1: direct subprocess calls per script under scripts/, beside the baseline.",
+    "properties": {
+      "baseline": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "title": "Baseline",
+        "type": "object"
+      },
+      "contract": {
+        "const": "exec-inventory/v1",
+        "default": "exec-inventory/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "counts": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "title": "Counts",
+        "type": "object"
+      },
+      "scanned": {
+        "title": "Scanned",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "scanned",
+      "counts",
+      "baseline"
+    ],
+    "title": "ExecInventory",
+    "type": "object"
+  }
+}

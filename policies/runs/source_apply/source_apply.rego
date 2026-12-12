@@ -137,6 +137,43 @@ deny contains denial if {
 }
 
 # METADATA
+# title: No path passes through a symlink
+# custom:
+#   code: ERR_SOURCE_APPLY_PATH_SYMLINK
+deny contains denial if {
+	some operation in input.source_apply.operations
+	operation.symlinked
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("%s: passes through a symlink, so the write could land elsewhere", [operation.path]),
+	}
+}
+
+# METADATA
+# title: A file is written only while it holds the bytes read before deciding
+# custom:
+#   code: ERR_SOURCE_APPLY_PRE_IMAGE_CHANGED
+deny contains denial if {
+	some path in input.source_apply.changed_since_read
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"{path}: changed since it was read, so writing would lose that change",
+	}
+}
+
+# METADATA
+# title: A write that fails part way leaves every file as it was
+# custom:
+#   code: ERR_SOURCE_APPLY_WRITE_FAILED
+deny contains denial if {
+	some failure in input.source_apply.unwritten
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"{failure}; every file was restored as it was read",
+	}
+}
+
+# METADATA
 # title: Only a file git tracks is deleted, so history can restore it
 # custom:
 #   code: ERR_SOURCE_APPLY_DELETE_UNTRACKED

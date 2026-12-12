@@ -1,0 +1,23 @@
+# contracts/mutations/d670.toml
+# D.670: a recreation invites no one while invitations are held.
+
+[[mutants]]
+id = "held-invitations-sent"
+file = "scripts/repo_recreate.py"
+before = '    return () if invitations == "held" else declared.collaborators'
+after = '    return declared.collaborators'
+killers = ["tests/test_repo_recreate.py::test_held_invitations_make_no_collaborator_call"]
+
+[[mutants]]
+id = "invite-loop-reads-declared"
+file = "scripts/repo_recreate.py"
+before = '    for person in observed.invites:'
+after = '    for person in observed.declared.collaborators:'
+killers = ["tests/test_repo_recreate.py::test_held_invitations_make_no_collaborator_call"]
+
+[[mutants]]
+id = "held-rule-blind"
+file = "policies/runs/repo_recreate/repo_recreate.rego"
+before = "\trecreation.invitations == \"held\""
+after = "\trecreation.invitations == \"never\""
+killers = ["tests/test_repo_recreate.py::test_a_recreation_inviting_while_held_is_refused"]

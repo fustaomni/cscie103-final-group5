@@ -13,14 +13,26 @@ real. Each proof states its own answers, so none depends on what the shared defa
 from __future__ import annotations
 
 import json
+import re
+from pathlib import Path
 
 import pytest
 from test_check_ruleset import Answers, _answers, _gh, _reason
 
-from check_ruleset import LISTING, main
+from check_ruleset import LISTING, MessagePattern, _declared_messages, main
+from commit_message import declaration
+from nonvacuous import nonempty
+
+ROOT = Path(__file__).resolve().parent.parent
+MESSAGE_RULES: tuple[MessagePattern, ...] = _declared_messages()
 
 PROTECTION = {"id": 7, "name": "develop-and-main-protection"}
 GUARD = {"id": 8, "name": "every-branch-no-force"}
+
+
+def _wire(rule: MessagePattern) -> dict[str, object]:
+    """GitHub's commit_message_pattern rule as the rulesets API returns it, built from the SSOT."""
+    return {"type": "commit_message_pattern", "parameters": rule.model_dump(mode="json")}
 
 
 def _guard(
@@ -28,12 +40,13 @@ def _guard(
     enforcement: str = "active",
     include: tuple[str, ...] = ("~ALL",),
     rules: tuple[str, ...] = ("non_fast_forward",),
+    messages: tuple[MessagePattern, ...] = MESSAGE_RULES,
 ) -> str:
     return json.dumps(
         {
             "enforcement": enforcement,
             "conditions": {"ref_name": {"include": list(include)}},
-            "rules": [{"type": kind} for kind in rules],
+            "rules": [*({"type": kind} for kind in rules), *(_wire(m) for m in messages)],
         }
     )
 
@@ -78,3 +91,29 @@ def test_a_guard_that_lets_a_force_push_through_is_refused(
 ) -> None:
     assert main(gh=_gh(_guarded(guard, bypass))) == 2
     assert _reason(capsys) == "ERR_RULESET_FORCE_ALLOWED"
+
+
+def test_a_guard_without_the_declared_message_rule_is_refused(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """D.563: a live guard whose message rule is absent or differs from the contract is refused."""
+    assert main(gh=_gh(_guarded(_guard()))) == 0
+    assert _reason(capsys) == "ALL_RULES_PASS"
+    assert main(gh=_gh(_guarded(_guard(messages=())))) == 2
+    assert _reason(capsys) == "ERR_RULESET_LINK_ALLOWED"
+    (declared,) = MESSAGE_RULES
+    loosened = declared.model_copy(update={"negate": False})
+    assert main(gh=_gh(_guarded(_guard(messages=(loosened,))))) == 2
+    assert _reason(capsys) == "ERR_RULESET_LINK_ALLOWED"
+
+
+def test_the_declared_message_rule_refuses_a_link_trailer_and_keeps_every_declared_trailer() -> (
+    None
+):
+    """D.563: the declared pattern matches a trailer valued as a link and no declared trailer."""
+    (declared,) = MESSAGE_RULES
+    pattern = re.compile(declared.pattern)
+    assert pattern.search("fix: a subject\n\nSession: https://example.invalid/1\n")
+    trailers = declaration()
+    for key in nonempty(tuple(trailers.keys)):
+        assert not pattern.search(f"fix: a subject\n\n{key}: D.563\n"), key

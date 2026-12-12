@@ -1098,7 +1098,10 @@ def _ssh_command(environ: Mapping[str, str]) -> str:
     """The ssh git would use -- GIT_SSH_COMMAND, else core.sshCommand, else ssh -- kept alive."""
     base = environ.get("GIT_SSH_COMMAND", "")
     if not base:
-        found = git("config", "--get", "core.sshCommand", cwd=ROOT)
+        # GLOBAL OR SYSTEM ONLY (D.160): the repository's own config never names the program run.
+        found = git("config", "--global", "--get", "core.sshCommand", cwd=ROOT)
+        if found.returncode != 0:
+            found = git("config", "--system", "--get", "core.sshCommand", cwd=ROOT)
         base = found.stdout.strip() if found.returncode == 0 else ""
     return " ".join([base or "ssh", *KEEPALIVE])
 
@@ -1192,4 +1195,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from command_outcome import boundary
+
+    raise SystemExit(boundary(__file__, main))

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_DEPLOY_PREFLIGHT_VARIABLE_UNSET.toml
+code = "ERR_DEPLOY_PREFLIGHT_VARIABLE_UNSET"
+title = "Every variable declared without a default is set"
+severity = "error"

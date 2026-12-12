@@ -1,0 +1,23 @@
+# contracts/mutations/d132.toml
+# D.132: every plan writer refuses a missing or invalid spec as data, before any plan file moves.
+
+[[mutants]]
+id = "missing-spec-escapes"
+file = "scripts/plan_edit.py"
+before = "    except OSError as unreadable:"
+after = "    except PermissionError as unreadable:"
+killers = ["tests/test_plan_spec_refusal.py::test_a_missing_spec_file_is_refused"]
+
+[[mutants]]
+id = "empty-argv-escapes"
+file = "scripts/plan_edit.py"
+before = "    if len(named) != 1:"
+after = "    if len(named) > 1:"
+killers = ["tests/test_plan_spec_refusal.py::test_a_wrong_argument_count_is_refused"]
+
+[[mutants]]
+id = "malformed-toml-escapes"
+file = "scripts/plan_edit.py"
+before = "    except tomllib.TOMLDecodeError as malformed:"
+after = "    except UnicodeDecodeError as malformed:"
+killers = ["tests/test_plan_spec_refusal.py::test_malformed_toml_is_refused"]

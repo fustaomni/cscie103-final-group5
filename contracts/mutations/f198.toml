@@ -1,0 +1,17 @@
+# contracts/mutations/f198.toml
+# A failed check's annotated lines are read and named (F.198): each mutant removes one decision,
+# and the named proof notices.
+
+[[mutants]]
+id = "annotations-unread"
+file = "scripts/check_run_read.py"
+before = '    if one.output.annotations_count == 0:'
+after = '    if True:'
+killers = ["tests/test_check_run_read.py::test_a_failed_checks_annotation_is_named"]
+
+[[mutants]]
+id = "annotation-unnamed"
+file = "policies/runs/check_run/check_run.rego"
+before = 'some note in one.annotations'
+after = "some note in one.annotations\n\tnote.level == \"never\""
+killers = ["tests/test_check_run_read.py::test_a_failed_checks_annotation_is_named"]

@@ -1,0 +1,41 @@
+{
+  "ids": [
+    "checkout-lineage/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "checkout-lineage/v1: whether a checkout's HEAD descends from the declared epoch.",
+    "properties": {
+      "contract": {
+        "const": "checkout-lineage/v1",
+        "default": "checkout-lineage/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "epoch": {
+        "title": "Epoch",
+        "type": "string"
+      },
+      "head": {
+        "enum": [
+          "held",
+          "not_held",
+          "unknown"
+        ],
+        "title": "Head",
+        "type": "string"
+      },
+      "repo": {
+        "title": "Repo",
+        "type": "string"
+      }
+    },
+    "required": [
+      "repo",
+      "epoch",
+      "head"
+    ],
+    "title": "CheckoutLineage",
+    "type": "object"
+  }
+}
