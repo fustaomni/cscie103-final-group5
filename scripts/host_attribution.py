@@ -20,9 +20,9 @@ import sys
 import tomllib
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import ClassVar, Literal
+from typing import Annotated, ClassVar, Literal
 
-from pydantic import JsonValue
+from pydantic import JsonValue, StringConstraints
 
 from bounded import Exited, run
 from command_outcome import announce
@@ -42,6 +42,8 @@ GITHUB = "https://github.com/"
 PER_PAGE = 100
 EACH = ".[] | tojson"
 TRAILER = re.compile(r"^([A-Za-z][A-Za-z0-9-]*):\s+\S")
+# F.213: a declared automation is a GitHub App bot login, so no person is declared through it.
+BOT = r"^[A-Za-z0-9][A-Za-z0-9-]*\[bot\]$"
 
 Payload = list[dict[str, object]]
 Fetch = Callable[[str], Payload]
@@ -82,6 +84,12 @@ class _Collaborators(Reading):
 
 class _Maintainers(Reading):
     maintainers: tuple[str, ...] = ()
+
+
+class _Automations(Reading):
+    """F.213: the automation logins the host may list as contributors, each a GitHub App bot."""
+
+    automations: tuple[Annotated[str, StringConstraints(pattern=BOT)], ...] = ()
 
 
 class _Item(Reading):
@@ -132,7 +140,7 @@ def _text(item: dict[str, object], key: str) -> str:
 
 
 def _declared(root: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """The declared trailer keys, and every declared person: maintainers and collaborators."""
+    """The declared trailer keys, and every declared login: maintainers, collaborators, bots."""
     contracts = root / "contracts"
 
     def text(name: str) -> str:
@@ -141,7 +149,12 @@ def _declared(root: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
     keys = from_document(_Keys, tomllib.loads(text("trailers.toml"))).keys
     invited = from_document(_Collaborators, tomllib.loads(text("collaborators.toml")))
     held = from_document(_Maintainers, tomllib.loads(text("maintainers.toml")))
-    people = (*held.maintainers, *(one.github for one in invited.collaborators))
+    bots = from_document(_Automations, tomllib.loads(text("automations.toml")))
+    people = (
+        *held.maintainers,
+        *(one.github for one in invited.collaborators),
+        *bots.automations,
+    )
     return keys, tuple(sorted({person.lower() for person in people}))
 
 
