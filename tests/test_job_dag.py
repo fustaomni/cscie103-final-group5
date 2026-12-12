@@ -47,7 +47,7 @@ def test_a_task_reading_a_table_no_upstream_writes_is_refused() -> None:
 def test_the_committed_job_runs_the_declared_dag() -> None:
     """F.26: resources/daily_job.yml on this ref depends exactly as contracts/job-dag.toml says."""
     observed = job_dag.observe()
-    assert len(observed.job) == 14, "the daily job does not declare its fourteen tasks"
+    assert len(observed.job) == 15, "the daily job does not declare its fifteen tasks"
     decision, said = job_dag.judge(observed)
     assert decision.action == "proceed", said
 
