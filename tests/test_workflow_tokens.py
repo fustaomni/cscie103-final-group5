@@ -13,6 +13,9 @@ import pytest
 
 import workflow_tokens
 
+REPO = Path(__file__).resolve().parent.parent
+PINNED = "actions/create-github-app-token@1b10c78c7865c340bc4f6099eb2f838309f1e8c3"
+
 OPENED_BY_ACTIONS_BOT = """on: push
 jobs:
   refresh:
@@ -66,3 +69,15 @@ def test_a_pull_request_opened_with_an_app_token_passes(
     out = capsys.readouterr().out
     assert code == 0, out
     assert "1 pull request step(s), none with GITHUB_TOKEN" in out, out
+
+
+def test_the_readme_refresh_mints_an_app_token(capsys: pytest.CaptureFixture[str]) -> None:
+    """The committed README refresh opens its pull request with the bot App's token, never ours."""
+    text = (REPO / ".github" / "workflows" / "readme-refresh.yml").read_text(encoding="utf-8")
+    assert PINNED in text, text
+    assert "GH_TOKEN: ${{ steps.app-token.outputs.token }}" in text, text
+    assert "permission-contents: write" in text, text
+    assert "permission-pull-requests: write" in text, text
+    code = workflow_tokens.main([], root=REPO)
+    out = capsys.readouterr().out
+    assert code == 0, out

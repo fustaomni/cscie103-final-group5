@@ -1,0 +1,17 @@
+# contracts/mutations/f200.toml
+# code-scanning:alerts never reports clear while the CodeQL check failed (F.200): each mutant
+# removes one decision, and the named proof notices.
+
+[[mutants]]
+id = "failed-check-cleared"
+file = "policies/runs/code_scanning/code_scanning.rego"
+before = 'conclusion in failed_conclusions'
+after = 'conclusion in {"never"}'
+killers = ["tests/test_code_scanning_alerts.py::test_a_failed_check_with_no_listed_alert_is_refused"]
+
+[[mutants]]
+id = "absent-check-read"
+file = "scripts/code_scanning_alerts.py"
+before = '        check_readable=runs.readable and bool(runs.runs),'
+after = '        check_readable=True,'
+killers = ["tests/test_code_scanning_alerts.py::test_a_check_with_no_run_is_refused"]

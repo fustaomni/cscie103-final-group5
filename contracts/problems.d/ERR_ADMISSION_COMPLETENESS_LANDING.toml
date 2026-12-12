@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_ADMISSION_COMPLETENESS_LANDING.toml
+code = "ERR_ADMISSION_COMPLETENESS_LANDING"
+title = "admit_files lists landing/<source> once, at its start"
+severity = "error"

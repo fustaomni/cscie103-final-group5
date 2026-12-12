@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_LOGS_UNREADABLE.toml
+code = "ERR_RUN_LOGS_UNREADABLE"
+title = "gh answered with the run's jobs and the answer parsed"
+severity = "error"

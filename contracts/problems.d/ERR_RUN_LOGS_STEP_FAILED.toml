@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_LOGS_STEP_FAILED.toml
+code = "ERR_RUN_LOGS_STEP_FAILED"
+title = "Each step or job that ended unsuccessfully is named"
+severity = "error"

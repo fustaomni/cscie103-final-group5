@@ -23,6 +23,7 @@ Payload = list[dict[str, object]]
 TRAILERS = 'contract = "trailers/v2"\nkeys = ["Plan-Step"]\n'
 COLLABORATORS = 'contract = "collaborators/v1"\ncollaborators = []\n'
 MAINTAINERS = 'contract = "maintainers/v1"\nmaintainers = ["owner-person"]\n'
+AUTOMATIONS = 'contract = "automations/v1"\nautomations = ["github-actions[bot]"]\n'
 PULLS = f"repos/{REPO}/pulls?state=all"
 KEPT = f"repos/{REPO}/pulls/1/commits"
 
@@ -54,6 +55,7 @@ def _root(tmp_path: Path) -> Path:
     (root / "contracts" / "trailers.toml").write_text(TRAILERS, encoding="utf-8")
     (root / "contracts" / "collaborators.toml").write_text(COLLABORATORS, encoding="utf-8")
     (root / "contracts" / "maintainers.toml").write_text(MAINTAINERS, encoding="utf-8")
+    (root / "contracts" / "automations.toml").write_text(AUTOMATIONS, encoding="utf-8")
     return root
 
 
@@ -92,11 +94,11 @@ def test_an_undeclared_trailer_kept_by_a_pull_request_ref_is_refused(
 ) -> None:
     """A commit a pull-request ref keeps is judged like any commit message."""
     host = _clean()
-    kept = "feat: one\n\nCo-Authored-By: Helper <helper@example.invalid>"
+    kept = "feat: one\n\nHelped-By: Helper <helper@example.invalid>"
     host[KEPT] = [{"commit": {"message": kept}}]
     code, said = _judged(tmp_path, host, capsys)
     assert code == 2, said
-    assert "pull request 1 keeps a commit carrying the undeclared trailer Co-Authored-By" in said
+    assert "pull request 1 keeps a commit carrying the undeclared trailer Helped-By" in said
 
 
 def test_a_session_link_in_a_pull_request_text_is_refused(
@@ -109,3 +111,32 @@ def test_a_session_link_in_a_pull_request_text_is_refused(
     code, said = _judged(tmp_path, host, capsys)
     assert code == 2, said
     assert "pull request 1 text carries the undeclared trailer Session" in said
+
+
+def test_a_declared_automation_listed_as_a_contributor_passes(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.213: a GitHub App bot that contracts/automations.toml declares may be listed."""
+    host = _clean()
+    host[f"repos/{REPO}/contributors"].append({"login": "github-actions[bot]"})
+    code, said = _judged(tmp_path, host, capsys)
+    assert code == 0, said
+
+
+def test_a_person_declared_as_an_automation_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.213: automations.toml holds bot logins only, so no person is declared through it."""
+    root = _root(tmp_path)
+    person = 'contract = "automations/v1"\nautomations = ["unknown-helper"]\n'
+    (root / "contracts" / "automations.toml").write_text(person, encoding="utf-8")
+    host = _clean()
+    host[f"repos/{REPO}/contributors"].append({"login": "unknown-helper"})
+
+    def fetch(endpoint: str) -> Payload:
+        return host[endpoint]
+
+    code = _gate().main(["--repo", REPO], root=root, fetch=fetch)
+    said = str(json.loads(capsys.readouterr().out or "{}").get("message", ""))
+    assert code != 0, said
+    assert "could not be read" in said, said

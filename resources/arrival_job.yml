@@ -9,6 +9,11 @@
 # minutes after the last file, and runs are at least ten minutes apart. The daily job queues, so
 # an arrival during a scheduled run waits instead of overlapping it.
 #
+# THE LANDING FOLDER ONLY (F.193). landing:fetch puts each source's files in landing/<source>/,
+# and a trigger checks every subdirectory of its url, so it watches landing/ and not the volume
+# root, where archive and rejected writes would start runs too. storage-layout:gate refuses a
+# url that does not end in the folder contracts/storage-layout.toml declares.
+#
 # PAUSED UNTIL THE SKELETON PASSES, as the daily schedule is.
 resources:
   jobs:
@@ -18,7 +23,8 @@ resources:
       trigger:
         pause_status: PAUSED
         file_arrival:
-          url: /Volumes/${var.catalog}/${var.schema_prefix}${var.schema}/${resources.volumes.prosumers_raw.name}/
+          url: "/Volumes/${var.catalog}/${var.schema_prefix}${var.schema}/\
+            ${resources.volumes.prosumers_raw.name}/landing/"
           wait_after_last_change_seconds: 300
           min_time_between_triggers_seconds: 600
       tasks:

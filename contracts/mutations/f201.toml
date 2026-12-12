@@ -1,0 +1,24 @@
+# contracts/mutations/f201.toml
+# A workflow run read by its id names why it ended (F.201): each mutant removes one decision, and
+# the named proof notices.
+
+[[mutants]]
+id = "step-unnamed"
+file = "policies/runs/run_logs/run_logs.rego"
+before = 'some entry in input.run_logs.not_successful'
+after = "some entry in input.run_logs.not_successful\n\tentry == \"never\""
+killers = ["tests/test_run_logs.py::test_a_failed_step_is_named"]
+
+[[mutants]]
+id = "log-unread"
+file = "scripts/run_logs.py"
+before = '    if view.conclusion in NOT_SUCCESSFUL:'
+after = '    if False:'
+killers = ["tests/test_run_logs.py::test_a_failed_step_is_named"]
+
+[[mutants]]
+id = "unread-read-as-passed"
+file = "scripts/run_logs.py"
+before = '            readable=False,'
+after = '            readable=True,'
+killers = ["tests/test_run_logs.py::test_an_unreadable_run_is_refused"]
