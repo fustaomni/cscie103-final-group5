@@ -5240,6 +5240,21 @@ done_when = [
   { kind = "proof", test = "tests/test_model_name.py::test_a_run_names_its_model_by_catalog_and_schema" },
   { kind = "proof", test = "tests/test_model_name.py::test_the_champion_is_loaded_by_the_runs_full_name" },
 ]
+[[steps]]
+id = "F.215"
+title = "The daily job's model task holds a champion before score runs: when the run's registered model has no champion alias, the seasonal-naive baseline contracts/model.toml names is logged as a pyfunc whose signature is target_lag_2d, registered under the run's Unity Catalog name, tagged BASELINE and made champion, an existing champion is kept, and any other registry error is raised (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.214"]
+because = { "F.214" = "prod run 43986712410063 on v11 failed its score task with RESOURCE_DOES_NOT_EXIST: no daily-job task registers a model, so the champion score loads never exists in the run's catalog and schema" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f215.toml" },
+  { kind = "proof", test = "tests/test_model_task.py::test_an_absent_champion_is_filled_by_the_baseline" },
+  { kind = "proof", test = "tests/test_model_task.py::test_a_held_champion_is_kept" },
+  { kind = "proof", test = "tests/test_model_task.py::test_another_registry_error_is_raised" },
+  { kind = "proof", test = "tests/test_model_task.py::test_the_baseline_forecasts_the_latest_eligible_day" },
+  { kind = "proof", test = "tests/test_daily_job.py::test_the_dag_runs_every_stage_in_order" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

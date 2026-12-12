@@ -195,6 +195,7 @@ STAGES = (
     "dispositions",
     "gold_merge",
     "features",
+    "model",
     "score",
     "report_staging",
     "verify",
