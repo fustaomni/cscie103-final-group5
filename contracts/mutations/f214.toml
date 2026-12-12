@@ -1,0 +1,17 @@
+# contracts/mutations/f214.toml
+# The champion is read under the run's Unity Catalog name (F.214): each mutant falls back to a
+# bare name, and a proof notices.
+
+[[mutants]]
+id = "champion-by-bare-name"
+file = "src/prosumers_pipeline/scoring/job.py"
+before = "    full = names.model(NAME)\n"
+after = "    full = NAME\n"
+killers = ["tests/test_model_name.py::test_the_champion_is_loaded_by_the_runs_full_name"]
+
+[[mutants]]
+id = "model-name-unqualified"
+file = "src/prosumers_pipeline/runtime.py"
+before = "        return \".\".join(parts)\n"
+after = "        return parts[-1]\n"
+killers = ["tests/test_model_name.py::test_a_run_names_its_model_by_catalog_and_schema"]

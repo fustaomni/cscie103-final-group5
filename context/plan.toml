@@ -5228,6 +5228,18 @@ done_when = [
   { kind = "proof", test = "tests/test_host_attribution.py::test_a_declared_automation_listed_as_a_contributor_passes" },
   { kind = "proof", test = "tests/test_host_attribution.py::test_a_person_declared_as_an_automation_is_refused" },
 ]
+[[steps]]
+id = "F.214"
+title = "The score task loads the champion by the run's Unity Catalog name: Names.model gives the unquoted catalog.schema.name of a registered model, and scoring resolves the champion alias and loads the model under that three-level name instead of the bare prosumers_baseline, which Unity Catalog reads as workspace.default.prosumers_baseline (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["E.6"]
+because = { "E.6" = "prod run 43986712410063 on v11 failed its score task with RESOURCE_DOES_NOT_EXIST: workspace.default.prosumers_baseline, because the champion is looked up under the bare model name" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f214.toml" },
+  { kind = "proof", test = "tests/test_model_name.py::test_a_run_names_its_model_by_catalog_and_schema" },
+  { kind = "proof", test = "tests/test_model_name.py::test_the_champion_is_loaded_by_the_runs_full_name" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
