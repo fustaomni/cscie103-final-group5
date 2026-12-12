@@ -1,0 +1,17 @@
+# contracts/mutations/f212.toml
+# The county map lands only once pinned to the bytes the archive was measured at (F.212): each
+# mutant drops one half of the pin, and the proof notices.
+
+[[mutants]]
+id = "digest-unpinned"
+file = "contracts/reference-manifest.toml"
+before = "sha256 = \"53ac8b0eb87b718f8156b28bfc73759fccba7b966a412b45a782f88f98162c95\"\n"
+after = ""
+killers = ["tests/test_reference_manifest.py::test_every_declared_reference_is_pinned"]
+
+[[mutants]]
+id = "size-unpinned"
+file = "contracts/reference-manifest.toml"
+before = "size_bytes = 301\n"
+after = ""
+killers = ["tests/test_reference_manifest.py::test_every_declared_reference_is_pinned"]

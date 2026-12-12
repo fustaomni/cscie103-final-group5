@@ -10,3 +10,6 @@ contract = "reference-manifest/v1"
 
 [[references]]
 name = "county_id_to_name_map.json"
+# Pinned from the competition archive: deploy.yml run 48900943281 (v10) measured these (F.212).
+size_bytes = 301
+sha256 = "53ac8b0eb87b718f8156b28bfc73759fccba7b966a412b45a782f88f98162c95"
