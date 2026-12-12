@@ -10,6 +10,7 @@ module reads.
 from __future__ import annotations
 
 import ast
+import re
 import tomllib
 from pathlib import Path
 
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PIPELINE = ROOT / "src" / "prosumers_pipeline"
 MANIFEST = ROOT / "contracts" / "reference-manifest.toml"
 MARK = "reference/"
+SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def _read_references() -> set[str]:
@@ -39,3 +41,15 @@ def test_every_reference_path_the_pipeline_reads_is_declared() -> None:
     read = _read_references()
     assert read, "the pipeline reads no reference/ file, so this proof proves nothing"
     assert read == declared, {"read": sorted(read), "declared": sorted(declared)}
+
+
+def test_every_declared_reference_is_pinned() -> None:
+    """F.212: each reference carries the size and SHA-256 its archive bytes were measured at."""
+    references = tomllib.loads(MANIFEST.read_text(encoding="utf-8"))["references"]
+    assert references, "no reference is declared, so this proof proves nothing"
+    unpinned = [
+        one["name"]
+        for one in references
+        if not SHA256.fullmatch(str(one.get("sha256", ""))) or int(one.get("size_bytes", 0)) <= 0
+    ]
+    assert unpinned == [], unpinned

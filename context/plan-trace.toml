@@ -135,6 +135,7 @@ candidates = [
   { source = "TEAM", ref = "2026-12-11 expected coverage unbuilt", text = "prod job run 958819045199152 (deploy.yml run 48828520029, v8) failed in dispositions twice: TABLE_OR_VIEW_NOT_FOUND cscie103_final_group5.prosumers_gh.ops_expected_coverage at quality/completeness.py _expected; build_profile (B.109) was called by no task, and contracts/job-dag.toml declared neither that write nor the reads of dispositions.", maps_to = ["F.210"] },
   { source = "TEAM", ref = "2026-12-11 county map unlanded", text = "deploy.yml run 48864902377 (v9): gold_merge failed with FileNotFoundError on /Volumes/cscie103_final_group5/prosumers_gh/raw/reference/county_id_to_name_map.json; runtime.py defaults county_map to raw/reference, and no plan step, task or manifest ever declared or landed that file.", maps_to = ["F.211"] },
   { source = "TEAM", ref = "2026-12-11 one landing copy", text = "pr refused 272172d: mutation:anchors named ERR_MUTATION_ANCHORS_AMBIGUOUS, f192 landed-file-copied-again found its anchor twice because land_references repeated land's copy; both now land through one _land_one, and the mutant is re-anchored there.", maps_to = ["F.211"] },
+  { source = "TEAM", ref = "2026-12-11 county map measured", text = "deploy.yml run 48900943281 (v10) refused landing:fetch with ERR_LANDING_FETCH_REFERENCE_UNPINNED: county_id_to_name_map.json is unpinned, the archive holds 301 bytes, sha256 53ac8b0eb87b718f8156b28bfc73759fccba7b966a412b45a782f88f98162c95.", maps_to = ["F.212"] },
 ]
 
 [[sources]]
