@@ -5114,6 +5114,147 @@ done_when = [
   { kind = "proof", test = "tests/test_merged_prs.py::test_a_failure_github_did_not_call_transient_is_refused_at_once" },
   { kind = "proof", test = "tests/test_merged_prs.py::test_a_gateway_error_that_persists_is_refused" },
 ]
+[[steps]]
+id = "F.205"
+title = "deploy:preflight proves the declared owner is admin from that user's own reading when the CI principal is shown no groups: a recorded attest task, signed in as that user, writes the host, the SHA-256 of the address and whether admins holds it, and runs.deploy_preflight accepts the record only for the same host and address, naming admins, within 168 hours (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.203"]
+because = { "F.203" = "deploy.yml run 48634405059 named ERR_DEPLOY_PREFLIGHT_OWNER_GROUPS_UNREAD: the CI principal found the owner (owner_listed 1) but was shown no groups, not even users, so admin membership is unseen by it" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f205.toml" },
+  { kind = "task", name = "owner:attest" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_a_fresh_owner_attestation_proves_admin_the_principal_cannot_see" },
+  { kind = "proof", test = "tests/test_deploy_preflight.py::test_a_stale_owner_attestation_proves_nothing" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_the_owner_records_their_own_admin_membership" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_an_unread_answer_means_no_record" },
+]
+[[steps]]
+id = "F.206"
+title = "The recorded attest task names the workspace host the Databricks CLI is signed in to, as auth describe reports it, never DATABRICKS_HOST, which a laptop signed in through a profile leaves unset and which, when set, takes precedence over that profile (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.205"]
+because = { "F.205" = "the attest task read the host from DATABRICKS_HOST; signed in through a profile the variable is unset, and exported it overrides the profile in Databricks unified auth" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f206.toml" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_the_host_is_the_one_the_cli_is_signed_in_to" },
+]
+[[steps]]
+id = "F.207"
+title = "The recorded attest task writes SHA-256 digests of the workspace host and of the address, and deploy:preflight compares digests, so the committed record holds no identity literal outside a declared slot (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.206"]
+because = { "F.206" = "the first record wrote the workspace host verbatim, and pr's gate refused it with ERR_IDENTITY_LITERAL: identity lives only in declared slots" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f207.toml" },
+  { kind = "proof", test = "tests/test_owner_attest.py::test_the_owner_records_their_own_admin_membership" },
+]
+[[steps]]
+id = "F.208"
+title = "landing:fetch names a failed Kaggle download in its own words: the CLI's exit and last lines travel in the request, and runs.landing_fetch refuses ERR_LANDING_FETCH_DOWNLOAD_FAILED instead of reading every declared file as missing (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.192"]
+because = { "F.192" = "job:dispatch run 48705833865 refused every declared file as not downloaded while KAGGLE_API_TOKEN was set: _fetch returned on a failed CLI exit and dropped Kaggle's own error" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f208.toml" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_a_failed_download_is_named_with_kaggles_own_words" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_the_cli_outcome_keeps_its_exit_and_last_words" },
+]
+[[steps]]
+id = "F.209"
+title = "landing:fetch runs the pinned Kaggle CLI with six beside it: the CLI imports six without declaring it and python-dateutil 4.0.0 stopped bringing it, so uv tool run adds the pinned six (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.208"]
+because = { "F.208" = "run:logs 48780320754 named ERR_LANDING_FETCH_DOWNLOAD_FAILED: kaggle/models/upload_file.py line 22 import six, ModuleNotFoundError: No module named 'six'" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f209.toml" },
+  { kind = "proof", test = "tests/test_landing_fetch.py::test_the_cli_runs_with_the_six_it_imports_but_does_not_declare" },
+]
+[[steps]]
+id = "F.210"
+title = "The daily job builds the frozen expected-coverage profile before any task reads it: ingest_silver builds ops_expected_coverage once from ML-003's training period, which ends 12 weeks before silver train's last day, contracts/job-dag.toml declares that write and dispositions' reads of it and its write of ops_daily_completeness, and runs.job_dag refuses the DAG if the write is dropped (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.209"]
+because = { "F.209" = "prod run 958819045199152 failed in dispositions: TABLE_OR_VIEW_NOT_FOUND cscie103_final_group5.prosumers_gh.ops_expected_coverage, because build_profile (B.109) was called by no task and job-dag.toml declared no task writing it" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f210.toml" },
+  { kind = "proof", test = "tests/test_expected_coverage_wiring.py::test_the_silver_task_builds_the_frozen_profile" },
+  { kind = "proof", test = "tests/test_expected_coverage_wiring.py::test_the_training_end_follows_the_temporal_split" },
+  { kind = "proof", test = "tests/test_job_dag.py::test_the_frozen_profile_is_written_upstream_of_its_reader" },
+  { kind = "proof", test = "tests/test_expected_coverage_profile.py::test_the_profile_is_built_once_from_the_training_period" },
+]
+[[steps]]
+id = "F.211"
+title = "landing:fetch lands the reference files gold reads: contracts/reference-manifest.toml declares county_id_to_name_map.json, landing:fetch lands each declared reference into raw/reference once its size and SHA-256 are pinned, runs.landing_fetch refuses a reference that is missing, unpinned (naming the archive's size and digest) or changed, and a proof holds every reference/ path the pipeline reads declared (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.210"]
+because = { "F.210" = "deploy.yml run 48864902377 (v9): gold_merge failed with FileNotFoundError on /Volumes/cscie103_final_group5/prosumers_gh/raw/reference/county_id_to_name_map.json; runtime.py defaults county_map to raw/reference, and no plan step, task or manifest ever declared or landed that file" }
+done_when = [
+  { kind = "path", path = "contracts/reference-manifest.toml" },
+  { kind = "path", path = "contracts/mutations/f211.toml" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_an_unpinned_reference_is_refused_naming_its_size_and_digest" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_a_pinned_reference_lands_in_the_reference_folder" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_a_changed_reference_is_refused" },
+  { kind = "proof", test = "tests/test_landing_references.py::test_a_missing_reference_is_refused" },
+  { kind = "proof", test = "tests/test_reference_manifest.py::test_every_reference_path_the_pipeline_reads_is_declared" },
+]
+[[steps]]
+id = "F.212"
+title = "county_id_to_name_map.json is pinned in contracts/reference-manifest.toml to the 301 bytes and SHA-256 the competition archive was measured at, so landing:fetch lands it into raw/reference and gold_merge reads the county names, and a proof refuses a declared reference without its pin (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.211"]
+because = { "F.211" = "deploy.yml run 48900943281 (v10) refused landing:fetch with ERR_LANDING_FETCH_REFERENCE_UNPINNED: county_id_to_name_map.json is unpinned, the archive holds 301 bytes, sha256 53ac8b0eb87b718f8156b28bfc73759fccba7b966a412b45a782f88f98162c95" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f212.toml" },
+  { kind = "proof", test = "tests/test_reference_manifest.py::test_every_declared_reference_is_pinned" },
+]
+[[steps]]
+id = "F.213"
+title = "The host shows only declared attribution, its own automation included: contracts/automations.toml declares github-actions[bot], the committer of the README refresh, host:attribution reads it beside maintainers.toml and collaborators.toml, its reading refuses any declared login that is not a GitHub App bot so no person is declared through it, and the host-attribution proofs carry no co-author trailer text (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["A.22"]
+because = { "A.22" = "host:attribution refused fustaomni/cscie103-final-group5 on 2026-12-11 with ERR_HOST_ATTRIBUTION_CONTRIBUTOR_UNDECLARED: contributor github-actions[bot] is not declared" }
+done_when = [
+  { kind = "path", path = "contracts/automations.toml" },
+  { kind = "path", path = "contracts/mutations/f213.toml" },
+  { kind = "proof", test = "tests/test_host_attribution.py::test_a_declared_automation_listed_as_a_contributor_passes" },
+  { kind = "proof", test = "tests/test_host_attribution.py::test_a_person_declared_as_an_automation_is_refused" },
+]
+[[steps]]
+id = "F.214"
+title = "The score task loads the champion by the run's Unity Catalog name: Names.model gives the unquoted catalog.schema.name of a registered model, and scoring resolves the champion alias and loads the model under that three-level name instead of the bare prosumers_baseline, which Unity Catalog reads as workspace.default.prosumers_baseline (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["E.6"]
+because = { "E.6" = "prod run 43986712410063 on v11 failed its score task with RESOURCE_DOES_NOT_EXIST: workspace.default.prosumers_baseline, because the champion is looked up under the bare model name" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f214.toml" },
+  { kind = "proof", test = "tests/test_model_name.py::test_a_run_names_its_model_by_catalog_and_schema" },
+  { kind = "proof", test = "tests/test_model_name.py::test_the_champion_is_loaded_by_the_runs_full_name" },
+]
+[[steps]]
+id = "F.215"
+title = "The daily job's model task holds a champion before score runs: when the run's registered model has no champion alias, the seasonal-naive baseline contracts/model.toml names is logged as a pyfunc whose signature is target_lag_2d, registered under the run's Unity Catalog name, tagged BASELINE and made champion, an existing champion is kept, and any other registry error is raised (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["F.214"]
+because = { "F.214" = "prod run 43986712410063 on v11 failed its score task with RESOURCE_DOES_NOT_EXIST: no daily-job task registers a model, so the champion score loads never exists in the run's catalog and schema" }
+done_when = [
+  { kind = "path", path = "contracts/mutations/f215.toml" },
+  { kind = "proof", test = "tests/test_model_task.py::test_an_absent_champion_is_filled_by_the_baseline" },
+  { kind = "proof", test = "tests/test_model_task.py::test_a_held_champion_is_kept" },
+  { kind = "proof", test = "tests/test_model_task.py::test_another_registry_error_is_raised" },
+  { kind = "proof", test = "tests/test_model_task.py::test_the_baseline_forecasts_the_latest_eligible_day" },
+  { kind = "proof", test = "tests/test_daily_job.py::test_the_dag_runs_every_stage_in_order" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

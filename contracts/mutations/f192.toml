@@ -26,8 +26,8 @@ killers = ["tests/test_landing_fetch.py::test_a_file_whose_bytes_differ_lands_no
 [[mutants]]
 id = "landed-file-copied-again"
 file = "scripts/landing_fetch.py"
-before = "        kept = volume.size(destination) == one.declared_size"
-after = "        kept = False"
+before = "    kept = volume.size(destination) == size"
+after = "    kept = False"
 killers = ["tests/test_landing_fetch.py::test_a_file_already_landed_is_not_copied_again"]
 
 [[mutants]]

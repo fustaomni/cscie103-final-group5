@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_LANDING_FETCH_REFERENCES_UNREAD.toml
+code = "ERR_LANDING_FETCH_REFERENCES_UNREAD"
+title = "The reference manifest was read"
+severity = "error"

@@ -15,6 +15,18 @@ _owner_listed := object.get(_request, "owner_listed", null)
 
 _owner_groups := object.get(_request, "owner_groups", null)
 
+# F.205: the owner's own record of their groups, for when this principal is shown none. It counts
+# only for this host and owner, naming admins, observed within _attestation_hours, never ahead.
+_attestation_hours := 168
+
+_attested if {
+	_request.attested_host == true
+	_request.attested_owner == true
+	_request.attested_admin == true
+	_request.attested_age_hours >= 0
+	_request.attested_age_hours <= _attestation_hours
+}
+
 # METADATA
 # title: The preflight request is supplied, never assumed
 # custom:
@@ -146,9 +158,10 @@ deny contains denial if {
 	_request.owner_admin == false
 	_owner_listed != 0
 	_owner_groups == []
+	not _attested
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": "the owner is listed with no groups shown to this principal, so admin is unproven",
+		"message": "no groups shown to this principal, and no fresh owner:attest record names admins",
 	}
 }
 

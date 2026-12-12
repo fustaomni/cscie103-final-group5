@@ -548,6 +548,12 @@ task = "run:logs"
 version = "1.0.0"
 implementation = "scripts/run_logs.py"
 emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "owner:attest"
+version = "1.0.0"
+implementation = "scripts/owner_attest.py"
+emits = "command-outcome/v1"
 [[capabilities]]
 task = "deploy:preflight"
 version = "1.0.0"

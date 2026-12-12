@@ -53,6 +53,15 @@ class Names:
         parts = (self.catalog, self.schema, name) if self.catalog else (self.schema, name)
         return ".".join(f"`{part}`" for part in parts)
 
+    def model(self, name: str) -> str:
+        """The unquoted three-level name of a registered model of this run (F.214).
+
+        Unity Catalog registers a model as catalog.schema.model; a bare name would resolve in the
+        workspace's default catalog and schema instead of this run's.
+        """
+        parts = (self.catalog, self.schema, name) if self.catalog else (self.schema, name)
+        return ".".join(parts)
+
     def volume(self, name: str) -> str:
         """The path of a volume of this run's schema."""
         return f"/Volumes/{self.catalog}/{self.schema}/{name}"

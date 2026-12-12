@@ -21,7 +21,7 @@ from pyspark.sql import functions as fn
 
 from prosumers_pipeline.baseline import NAME
 from prosumers_pipeline.promotion import CHAMPION
-from prosumers_pipeline.runtime import checkpoint, log, session, settings
+from prosumers_pipeline.runtime import Names, checkpoint, log, session, settings
 from prosumers_pipeline.scoring.features import FEATURES
 from prosumers_pipeline.scoring.score import Champion, SignatureError, forecasts, write_forecasts
 
@@ -36,13 +36,17 @@ class _Registered:
         return self.scorer(inputs)
 
 
-def champion(spark: SparkSession) -> Champion:
-    """The model the Champion alias names, its signature's inputs, version and training run."""
-    uri = f"models:/{NAME}@{CHAMPION}"
-    held = MlflowClient().get_model_version_by_alias(NAME, CHAMPION)
+def champion(spark: SparkSession, names: Names) -> Champion:
+    """The model the Champion alias names, its signature's inputs, version and training run.
+
+    F.214: the model is named by the run's catalog and schema, as Unity Catalog registers it.
+    """
+    full = names.model(NAME)
+    uri = f"models:/{full}@{CHAMPION}"
+    held = MlflowClient().get_model_version_by_alias(full, CHAMPION)
     signature = MlflowModel.load(uri).signature
     if signature is None:
-        raise SignatureError(f"{NAME}@{CHAMPION} carries no input signature to score against")
+        raise SignatureError(f"{full}@{CHAMPION} carries no input signature to score against")
     inputs = tuple(str(name) for name in signature.inputs.input_names())
     scorer: Callable[[Column], Column] = spark_udf(spark, uri, result_type="double")
     version, run_id = str(held.version), str(held.run_id)
@@ -52,7 +56,7 @@ def champion(spark: SparkSession) -> Champion:
 def main() -> None:
     """Run the scoring layer of the daily job."""
     spark, known = session(), settings()
-    chosen = champion(spark)
+    chosen = champion(spark, known.names)
     batch = fn.col("batch_id") == known.run_id
     features = spark.table(known.names.table(FEATURES)).where(batch)
     scored = forecasts(
