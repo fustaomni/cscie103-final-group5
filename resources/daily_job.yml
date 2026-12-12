@@ -135,9 +135,20 @@ resources:
           python_wheel_task:
             package_name: ${bundle.name}
             entry_point: features
-        - task_key: score
+        # F.215: the model task holds a champion before score loads it.
+        - task_key: model
           depends_on:
             - task_key: features
+          environment_key: pipeline
+          timeout_seconds: 3600
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: ${bundle.name}
+            entry_point: model
+        - task_key: score
+          depends_on:
+            - task_key: model
           environment_key: pipeline
           timeout_seconds: 3600
           max_retries: 1

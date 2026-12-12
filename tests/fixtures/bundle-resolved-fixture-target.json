@@ -246,6 +246,22 @@
           {
             "depends_on": [
               {
+                "task_key": "features"
+              }
+            ],
+            "environment_key": "pipeline",
+            "max_retries": 1,
+            "min_retry_interval_millis": 300000,
+            "python_wheel_task": {
+              "entry_point": "model",
+              "package_name": "cscie103-final-group5"
+            },
+            "task_key": "model",
+            "timeout_seconds": 3600
+          },
+          {
+            "depends_on": [
+              {
                 "task_key": "publish"
               }
             ],
@@ -324,7 +340,7 @@
           {
             "depends_on": [
               {
-                "task_key": "features"
+                "task_key": "model"
               }
             ],
             "environment_key": "pipeline",

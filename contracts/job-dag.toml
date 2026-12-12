@@ -42,10 +42,17 @@ upstream = ["gold_merge"]
 reads = ["gold"]
 writes = ["features"]
 
+# F.215: the model task holds the champion score loads.
+[[tasks]]
+task = "model"
+upstream = ["features"]
+reads = []
+writes = ["model"]
+
 [[tasks]]
 task = "score"
-upstream = ["features"]
-reads = ["features"]
+upstream = ["model"]
+reads = ["features", "model"]
 writes = ["predictions"]
 
 [[tasks]]
