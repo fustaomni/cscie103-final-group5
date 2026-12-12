@@ -1,0 +1,16 @@
+# contracts/mutations/f213.toml
+# The host may list the automation it runs, and only a bot through that declaration (F.213).
+
+[[mutants]]
+id = "automations-ignored"
+file = "scripts/host_attribution.py"
+before = "        *bots.automations,\n"
+after = ""
+killers = ["tests/test_host_attribution.py::test_a_declared_automation_listed_as_a_contributor_passes"]
+
+[[mutants]]
+id = "person-declared-as-automation"
+file = "scripts/host_attribution.py"
+before = 'BOT = r"^[A-Za-z0-9][A-Za-z0-9-]*\[bot\]$"'
+after = 'BOT = r"^.+$"'
+killers = ["tests/test_host_attribution.py::test_a_person_declared_as_an_automation_is_refused"]

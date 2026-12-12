@@ -5215,6 +5215,19 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f212.toml" },
   { kind = "proof", test = "tests/test_reference_manifest.py::test_every_declared_reference_is_pinned" },
 ]
+[[steps]]
+id = "F.213"
+title = "The host shows only declared attribution, its own automation included: contracts/automations.toml declares github-actions[bot], the committer of the README refresh, host:attribution reads it beside maintainers.toml and collaborators.toml, its reading refuses any declared login that is not a GitHub App bot so no person is declared through it, and the host-attribution proofs carry no co-author trailer text (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+branch = "feature/deploy-preflight"
+depends_on = ["A.22"]
+because = { "A.22" = "host:attribution refused fustaomni/cscie103-final-group5 on 2026-12-11 with ERR_HOST_ATTRIBUTION_CONTRIBUTOR_UNDECLARED: contributor github-actions[bot] is not declared" }
+done_when = [
+  { kind = "path", path = "contracts/automations.toml" },
+  { kind = "path", path = "contracts/mutations/f213.toml" },
+  { kind = "proof", test = "tests/test_host_attribution.py::test_a_declared_automation_listed_as_a_contributor_passes" },
+  { kind = "proof", test = "tests/test_host_attribution.py::test_a_person_declared_as_an_automation_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
