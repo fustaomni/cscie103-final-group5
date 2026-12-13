@@ -1,0 +1,16 @@
+# contracts/mutations/f217.toml
+# F.217: verify counts an ABAC row filter policy in effect, and only that kind of policy.
+
+[[mutants]]
+id = "abac-policy-ignored"
+file = "src/prosumers_pipeline/gold/report.py"
+before = "    return own_filters > 0 or ROW_FILTER_POLICY in {kind.upper() for kind in policy_types}"
+after = "    return own_filters > 0"
+killers = ["tests/test_filter_binding.py::test_an_abac_policy_in_effect_binds_report_published"]
+
+[[mutants]]
+id = "any-policy-binds"
+file = "src/prosumers_pipeline/gold/report.py"
+before = "    return own_filters > 0 or ROW_FILTER_POLICY in {kind.upper() for kind in policy_types}"
+after = "    return own_filters > 0 or bool(tuple(policy_types))"
+killers = ["tests/test_filter_binding.py::test_an_unprotected_report_published_is_refused"]
