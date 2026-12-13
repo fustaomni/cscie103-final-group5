@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BOOTSTRAP_CATALOG_SUFFIX_MISSING.toml
+code = "ERR_BOOTSTRAP_CATALOG_SUFFIX_MISSING"
+title = "A catalog a suffixed spec names carries the suffix"
+severity = "error"
