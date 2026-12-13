@@ -4,8 +4,8 @@
 [[mutants]]
 id = "prod-shares-the-catalog"
 file = "databricks.yml"
-before = "      catalog: cscie103_final_group5_gh"
-after = "      catalog: cscie103_final_group5"
+before = "_gh\n      reader_principal:"
+after = "\n      reader_principal:"
 killers = ["tests/test_gh_namespace.py::test_prod_deploys_to_its_own_catalog"]
 
 [[mutants]]
