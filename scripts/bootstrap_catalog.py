@@ -18,10 +18,15 @@ from __future__ import annotations
 
 import json
 import re
+import sys
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal, Protocol
 
+from pydantic import ValidationError
+
+from bootstrap_identity import Names
 from command_outcome import announce
 from contract_base import Contract
 from databricks_cli import Catalogs, StatementResponse, Warehouses, cli
@@ -55,6 +60,7 @@ class CatalogPlan(Contract):
     identifier_ok: bool
     exists: bool
     warehouse: str | None
+    required_suffix: str | None = None
 
 
 class CatalogResult(Contract):
@@ -69,13 +75,16 @@ def create_statement(name: str) -> str:
     return f"CREATE CATALOG IF NOT EXISTS {name} COMMENT '{COMMENT}'"
 
 
-def plan_catalog(name: str, workspace: CatalogWorkspace) -> CatalogPlan:
+def plan_catalog(
+    name: str, workspace: CatalogWorkspace, required_suffix: str | None = None
+) -> CatalogPlan:
     warehouses = workspace.warehouses()
     return CatalogPlan(
         catalog=name,
         identifier_ok=IDENTIFIER.fullmatch(name) is not None,
         exists=name in workspace.catalogs(),
         warehouse=warehouses[0] if warehouses else None,
+        required_suffix=required_suffix,
     )
 
 
@@ -84,9 +93,11 @@ def _failed(plan: CatalogPlan, message: str) -> CatalogResult:
     return CatalogResult(outcome="failed", message=message, plan=plan, decision=stopped)
 
 
-def reconcile_catalog(name: str, workspace: CatalogWorkspace) -> CatalogResult:
+def reconcile_catalog(
+    name: str, workspace: CatalogWorkspace, required_suffix: str | None = None
+) -> CatalogResult:
     """Create the catalog when it is absent; leave a present one alone."""
-    plan = plan_catalog(name, workspace)
+    plan = plan_catalog(name, workspace, required_suffix)
     found = evaluate(plan, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
     if decision.action != "proceed":
@@ -126,12 +137,32 @@ class DatabricksWorkspace:
         return answer.status.state or "UNKNOWN"
 
 
+def _wanted(argv: Sequence[str]) -> tuple[str, str | None]:
+    """The catalog to create and the suffix it must carry: a spec's, or the identity's (F.220)."""
+    if not argv:
+        return load().catalog, None
+    # THE SPEC bootstrap:identity READS, parsed straight into its model (no_raw_parse).
+    names = Names.model_validate(tomllib.loads(Path(argv[0]).read_text(encoding="utf-8")))
+    return names.catalog, names.required_suffix
+
+
+def _stopped(command: str, reason: str) -> int:
+    stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
+    return enforce(announce(command, stopped, "catalog_failed", reason, {}))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    """bootstrap:catalog: the project identity's catalog, created if absent."""
-    del argv
+    """bootstrap:catalog [spec]: the catalog a spec names, or the identity's, created if absent."""
+    args = list(sys.argv[1:] if argv is None else argv)
     command = "bootstrap:catalog"
+    if len(args) > 1:
+        return _stopped(command, "usage: mise run run bootstrap:catalog [spec]")
     try:
-        result = reconcile_catalog(load().catalog, DatabricksWorkspace())
+        name, suffix = _wanted(args)
+    except (OSError, tomllib.TOMLDecodeError, ValidationError) as unreadable:
+        return _stopped(command, f"the catalog could not be read: {unreadable}")
+    try:
+        result = reconcile_catalog(name, DatabricksWorkspace(), suffix)
     except (ToolFailedError, ToolOutputUnreadableError) as error:
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, str(error))
         return enforce(announce(command, stopped, "catalog_failed", str(error), {}))

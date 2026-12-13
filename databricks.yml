@@ -163,6 +163,13 @@ targets:
       # so prod never deploys into a schema or a job a teammate's bundle created.
       schema: prosumers_gh
       job_suffix: _gh
+      # F.219: prod lives in its own catalog, and every group it checks or grants to ends in _gh,
+      # so nothing it deploys or names meets the pipeline the team built by hand.
+      catalog: cscie103_final_group5_gh
+      reader_principal: cscie103_final_group5_readers_gh
+      harju_group: harju_readers_gh
+      other_group: other_counties_readers_gh
+      operators_group: pipeline_operators_gh
 
 # --- Variables -----------------------------------------------------------------
 # Declared once, overridden per target. This is what makes dev/prod promotion a
@@ -174,6 +181,21 @@ variables:
       jobs never share a name with a teammate's jobs in the shared workspace. Presets offer
       name_prefix only, and production mode refuses it, so the suffix is a variable.
     default: ''
+  harju_group:
+    description: >-
+      The account group that reads Harju's rows of the reader tables (F.219). Passed to every
+      task as a job parameter; prod sets its own _gh group.
+    default: harju_readers
+  other_group:
+    description: >-
+      The account group that reads every other county's rows (F.219). Passed to every task as a
+      job parameter; prod sets its own _gh group.
+    default: other_counties_readers
+  operators_group:
+    description: >-
+      The account group whose members see every row and run the pipeline (F.219). The run
+      identity must belong to it; prod sets its own _gh group.
+    default: pipeline_operators
   catalog:
     description: Unity Catalog catalog. NOT created by this bundle - prerequisite.
     default: cscie103_final_group5

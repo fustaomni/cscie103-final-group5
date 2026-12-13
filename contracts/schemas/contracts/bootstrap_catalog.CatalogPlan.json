@@ -24,6 +24,18 @@
         "title": "Identifier Ok",
         "type": "boolean"
       },
+      "required_suffix": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Required Suffix"
+      },
       "warehouse": {
         "anyOf": [
           {
