@@ -1,0 +1,41 @@
+{
+  "ids": [
+    "bootstrap-identity-names/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "bootstrap-identity-names/v1: the names a run provisions, judged before any call (F.220).",
+    "properties": {
+      "contract": {
+        "const": "bootstrap-identity-names/v1",
+        "default": "bootstrap-identity-names/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "provisioned": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Provisioned",
+        "type": "array"
+      },
+      "required_suffix": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Required Suffix"
+      }
+    },
+    "required": [
+      "required_suffix",
+      "provisioned"
+    ],
+    "title": "NamesPlan",
+    "type": "object"
+  }
+}
