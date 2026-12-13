@@ -1,0 +1,52 @@
+# contracts/mutations/f220.toml
+# F.220: the _gh namespace is provisioned from a spec, and an unsuffixed name creates nothing.
+
+[[mutants]]
+id = "identity-suffix-never-judged"
+file = "scripts/bootstrap_identity.py"
+before = "return NamesPlan(required_suffix=names.required_suffix, provisioned=names.provisioned())"
+after = "return NamesPlan(required_suffix=names.required_suffix, provisioned=())"
+killers = [
+  "tests/test_bootstrap_identity.py::test_a_name_without_the_gh_suffix_is_refused_before_any_call",
+]
+
+[[mutants]]
+id = "identity-suffix-rule-inverted"
+file = "policies/runs/bootstrap_identity/bootstrap_identity.rego"
+before = "\tnot endswith(name, plan.required_suffix)"
+after = "\tendswith(name, plan.required_suffix)"
+killers = [
+  "tests/test_bootstrap_identity.py::test_the_gh_groups_and_the_operator_membership_are_provisioned",
+]
+
+[[mutants]]
+id = "ci-principal-not-an-operator"
+file = "scripts/bootstrap_identity.py"
+before = "        return {identity.operators_group: (identity.ci_principal,)}"
+after = "        return {identity.operators_group: ()}"
+killers = [
+  "tests/test_bootstrap_identity.py::test_the_gh_groups_and_the_operator_membership_are_provisioned",
+]
+
+[[mutants]]
+id = "spec-groups-not-created"
+file = "scripts/bootstrap_identity.py"
+before = "        groups=(identity.reader_group, deployers, *job_groups),"
+after = "        groups=(identity.reader_group, deployers),"
+killers = [
+  "tests/test_bootstrap_identity.py::test_the_gh_groups_and_the_operator_membership_are_provisioned",
+]
+
+[[mutants]]
+id = "catalog-ignores-the-spec"
+file = "scripts/bootstrap_catalog.py"
+before = "    return names.catalog, names.required_suffix"
+after = "    return load().catalog, names.required_suffix"
+killers = ["tests/test_bootstrap.py::test_the_catalog_a_spec_names_is_created"]
+
+[[mutants]]
+id = "catalog-suffix-dropped"
+file = "scripts/bootstrap_catalog.py"
+before = "        required_suffix=required_suffix,"
+after = "        required_suffix=None,"
+killers = ["tests/test_bootstrap.py::test_a_catalog_without_the_required_suffix_is_refused"]

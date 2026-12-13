@@ -41,3 +41,20 @@ deny contains denial if {
 		"message": "no SQL warehouse exists to create the catalog on; Free Edition provisions one",
 	}
 }
+
+# METADATA
+# title: A catalog a suffixed spec names carries the suffix
+# custom:
+#   code: ERR_BOOTSTRAP_CATALOG_SUFFIX_MISSING
+deny contains denial if {
+	plan := input.bootstrap_catalog
+	plan.required_suffix != null
+	not endswith(plan.catalog, plan.required_suffix)
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("catalog %s does not end in %s, so it could be one a hand-built pipeline uses", [
+			plan.catalog,
+			plan.required_suffix,
+		]),
+	}
+}
