@@ -5267,6 +5267,18 @@ done_when = [
   { kind = "proof", test = "tests/test_filter_binding.py::test_an_unprotected_report_published_is_refused" },
 ]
 because = { "D.12" = "the catalog ABAC policy that filters report_published without a row filter of its own", "F.178" = "the new prod schema prosumers_gh, where report_published does not exist before the first publish" }
+[[steps]]
+id = "F.218"
+title = "The daily job secures the reader tables before verify: a secure task runs secure_gold right after gold_merge, binding the county filter to report_published and gold_energy_price_hourly and granting the two reader groups, and verify waits on it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.217"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f218.toml" },
+  { kind = "proof", test = "tests/test_secure_task.py::test_verify_waits_on_the_secure_task" },
+  { kind = "proof", test = "tests/test_secure_task.py::test_the_secure_task_runs_secure_gold" },
+]
+because = { "F.217" = "the binding verify now judges, which only a run that has secured the schema can satisfy" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
