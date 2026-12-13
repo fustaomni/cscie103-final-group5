@@ -76,3 +76,75 @@ def test_every_prod_job_lookup_uses_the_name_prod_deploys() -> None:
     """bundle:repair and evidence:record judge runs of the _gh job prod deploys, never the stem."""
     assert bundle_repair.JOB == "prosumers-daily_gh", bundle_repair.JOB
     assert evidence_record.JOB == "prosumers-daily_gh", evidence_record.JOB
+
+
+# F.219: THE PROD TARGET LIVES IN ITS OWN _gh CATALOG, AND EVERY NAME IT GIVES ENDS IN _gh.
+# The team's hand-built pipeline shares the workspace and the identity's catalog; the three
+# groups reach every task as job parameters, pushed down to each wheel task.
+GH_SUFFIX = "_gh"
+GH_GROUPS = ("harju_group", "other_group", "operators_group")
+GH_NAMES = ("catalog", "schema", "reader_principal", *GH_GROUPS)
+
+
+def _mapping(value: object, where: str) -> dict[str, object]:
+    assert isinstance(value, dict), where
+    return {str(key): item for key, item in value.items()}
+
+
+def _yaml(path: str) -> dict[str, object]:
+    import yaml
+
+    return _mapping(yaml.safe_load((ROOT / path).read_text(encoding="utf-8")), path)
+
+
+def _prod_variables() -> dict[str, object]:
+    targets = _mapping(_yaml("databricks.yml")["targets"], "targets")
+    return _mapping(_mapping(targets["prod"], "prod")["variables"], "prod variables")
+
+
+def _unsuffixed(variables: dict[str, object]) -> list[str]:
+    """The prod names that could meet the hand-built pipeline: each one without the suffix."""
+    return [key for key in GH_NAMES if not str(variables.get(key, "")).endswith(GH_SUFFIX)]
+
+
+def _job_parameters() -> dict[str, object]:
+    resources = _mapping(_yaml("resources/daily_job.yml")["resources"], "resources")
+    for job in _mapping(resources["jobs"], "jobs").values():
+        declared = _mapping(job, "job").get("parameters")
+        if isinstance(declared, list):
+            entries = [_mapping(one, "parameter") for one in declared]
+            return {str(entry["name"]): entry.get("default") for entry in entries}
+    raise AssertionError("the daily job declares no parameters")
+
+
+def test_prod_deploys_to_its_own_catalog() -> None:
+    """F.219: prod never deploys into the catalog the team's pipeline lives in."""
+    shared = load(ROOT).catalog
+    assert _prod_variables()["catalog"] == f"{shared}{GH_SUFFIX}", "prod would share the catalog"
+
+
+def test_every_prod_name_carries_the_gh_suffix() -> None:
+    """F.219: the catalog, schema, reader principal and the three groups all end in _gh."""
+    prod = _prod_variables()
+    assert _unsuffixed(prod) == []
+    assert prod["job_suffix"] == GH_SUFFIX
+
+
+def test_a_prod_group_without_the_suffix_is_refused() -> None:
+    """F.219: a prod group named like the team's own is named as the one that would collide."""
+    drifted = {**_prod_variables(), "operators_group": "pipeline_operators"}
+    assert _unsuffixed(drifted) == ["operators_group"]
+
+
+def test_every_task_receives_the_prod_groups() -> None:
+    """F.219: the daily job passes the three groups as job parameters, which every task reads."""
+    from prosumers_pipeline.runtime import settings
+
+    given = _job_parameters()
+    assert given.get("harju_group") == "${var.harju_group}"
+    assert given.get("other_group") == "${var.other_group}"
+    assert given.get("operators_group") == "${var.operators_group}"
+    known = settings(
+        ["--catalog", "c", "--schema", "s", "--operators_group", "pipeline_operators_gh"]
+    )
+    assert known.groups.operators == "pipeline_operators_gh"
