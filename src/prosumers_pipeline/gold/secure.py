@@ -1,11 +1,10 @@
 # src/prosumers_pipeline/gold/secure.py
 """Reader access: the row filter, its binding and the per-table grants, in one entry point.
 
-No task of the daily job runs secure_gold yet: contracts/job-dag.toml declares fourteen tasks
-and this is not one of them. It is written to run right after gold_merge has created the
-tables and filled dim_county, and before any row is written to the two reader tables. Until
-it has run in a schema, verify stops there, because no row filter is bound to
-report_published. Its statements, in this order:
+The daily job's secure_gold task runs it right after gold_merge has created the tables and
+filled dim_county, and before any row is written to the two reader tables (F.218). verify
+waits on it, because verify refuses a report_published that no row filter protects. Its
+statements, in this order:
 
 1. CREATE OR REPLACE the filter function.
 2. Bind it to report_published and to gold_energy_price_hourly on the column county.
@@ -180,7 +179,7 @@ def secure_gold(spark: SparkSession, names: Names, groups: Groups) -> GrantFindi
 
 
 def main() -> None:
-    """The secure_gold entry point. No task of the daily job runs it yet."""
+    """The secure_gold entry point, run by the daily job's secure_gold task (F.218)."""
     spark, known = session(), settings()
     secure_gold(spark, known.names, known.groups)
     log(f"reader access is as intended for {known.groups.readers}: the two reader tables only")

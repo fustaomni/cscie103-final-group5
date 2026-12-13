@@ -187,13 +187,15 @@ def test_every_task_names_an_entry_point_the_wheel_declares() -> None:
 
 
 # F.2: the stages the daily DAG runs, in the order the delivery timeline gives them, and
-# B.10: the one task of the extension, between reconcile and refresh.
+# B.10: the one task of the extension, between reconcile and refresh, and
+# F.218: secure_gold, between gold_merge and features, so verify finds the filter bound.
 STAGES = (
     "admit_files",
     "ingest_silver",
     "manifest",
     "dispositions",
     "gold_merge",
+    "secure_gold",
     "features",
     "model",
     "score",

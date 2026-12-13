@@ -1,0 +1,16 @@
+# contracts/mutations/f218.toml
+# F.218: the secure task's place in the job is load-bearing.
+
+[[mutants]]
+id = "verify-skips-secure"
+file = "contracts/job-dag.toml"
+before = 'upstream = ["secure_gold"]'
+after = 'upstream = ["gold_merge"]'
+killers = ["tests/test_secure_task.py::test_verify_waits_on_the_secure_task"]
+
+[[mutants]]
+id = "secure-runs-another-entry"
+file = "resources/daily_job.yml"
+before = "            entry_point: secure_gold"
+after = "            entry_point: gold"
+killers = ["tests/test_secure_task.py::test_the_secure_task_runs_secure_gold"]

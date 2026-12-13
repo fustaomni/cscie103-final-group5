@@ -192,3 +192,45 @@ def test_only_the_deployer_group_may_create_schemas(
     creators = {who for who, held in catalog.items() if "CREATE_SCHEMA" in held}
     assert creators == {DEPLOYERS}, catalog
     assert catalog.get("probe_readers") == {"USE_CATALOG", "BROWSE"}, catalog
+
+
+# F.220: THE GITHUB-DEPLOYED PROD NAMESPACE, provisioned from one spec, every name suffixed.
+GH_SPEC = (
+    'catalog = "probe_catalog_gh"\nreader_group = "probe_readers_gh"\n'
+    'ci_principal = "probe-ci"\nharju_group = "probe_harju_gh"\n'
+    'other_group = "probe_other_gh"\noperators_group = "probe_operators_gh"\n'
+    'required_suffix = "_gh"\n'
+)
+
+
+def test_the_gh_groups_and_the_operator_membership_are_provisioned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F.220: the spec's county and operator groups exist, and the CI principal operates."""
+    spec = tmp_path / "names.toml"
+    spec.write_text(GH_SPEC, encoding="utf-8")
+    platform = FakeDatabricks()
+    assert _bootstrap(monkeypatch, platform, str(spec)) == 0
+    wanted = {"probe_harju_gh", "probe_other_gh", "probe_operators_gh"}
+    assert wanted <= set(platform.groups), platform.groups
+    assert platform.members.get("probe_operators_gh") == {"probe-ci"}, platform.members
+    held = platform.grants.get("probe_catalog_gh", {}).get("probe_readers_gh")
+    assert held == {"USE_CATALOG", "BROWSE"}, platform.grants
+
+
+def test_a_name_without_the_gh_suffix_is_refused_before_any_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.220: one unsuffixed name, the team's own operators group, and nothing is created."""
+    spec = tmp_path / "names.toml"
+    spec.write_text(GH_SPEC.replace("probe_operators_gh", "probe_operators"), encoding="utf-8")
+    platform = FakeDatabricks()
+    assert _bootstrap(monkeypatch, platform, str(spec)) != 0
+    outcome = _outcome(capsys.readouterr().out)
+    assert outcome is not None, "no command-outcome/v1 was printed"
+    assert outcome.get("outcome") == "refused", outcome
+    assert "ERR_BOOTSTRAP_IDENTITY_SUFFIX_MISSING" in json.dumps(outcome), outcome
+    assert platform.groups == {}, platform.groups
+    assert platform.principals == {}, platform.principals
+    assert platform.members == {}, platform.members
+    assert platform.grants == {}, platform.grants
