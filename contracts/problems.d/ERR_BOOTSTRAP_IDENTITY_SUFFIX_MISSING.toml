@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BOOTSTRAP_IDENTITY_SUFFIX_MISSING.toml
+code = "ERR_BOOTSTRAP_IDENTITY_SUFFIX_MISSING"
+title = "Every name a suffixed spec provisions carries the suffix"
+severity = "error"

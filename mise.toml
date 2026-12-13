@@ -223,6 +223,8 @@ run = "uv run --no-sync python scripts/bootstrap_identity.py"
 description = "Create this project's Unity Catalog catalog if it is absent (idempotent)"
 # D.357: catalog-plan/v1 judged by runs.bootstrap_catalog; CREATE CATALOG IF NOT EXISTS
 # through a SQL warehouse, read back, never dropped. Not a bundle resource on this tier.
+# F.220: an optional spec, the one bootstrap:identity reads, names the catalog and its suffix.
+raw_args = true
 run = "uv run --no-sync python scripts/bootstrap_catalog.py"
 
 [tasks.bootstrap]

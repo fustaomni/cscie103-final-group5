@@ -206,13 +206,38 @@ def stage_report(spark: SparkSession, names: Names, as_of: date | None = None) -
     return publication
 
 
+# THE TYPE SHOW EFFECTIVE POLICIES GIVES A ROW FILTER POLICY (F.217).
+ROW_FILTER_POLICY = "ROW_FILTER"
+
+
+def binding_holds(own_filters: int, policy_types: Iterable[str]) -> bool:
+    """True when a table has a row filter of its own or a row filter policy in effect (F.217)."""
+    return own_filters > 0 or ROW_FILTER_POLICY in {kind.upper() for kind in policy_types}
+
+
+def effective_policy_types(rows: Iterable[dict[str, object]]) -> tuple[str, ...]:
+    """The type of each policy SHOW EFFECTIVE POLICIES lists, whatever its column is called."""
+    found: list[str] = []
+    for row in rows:
+        for key, value in row.items():
+            if key.replace(" ", "_").lower() == "policy_type" and isinstance(value, str):
+                found.append(value)
+    return tuple(found)
+
+
 def filter_is_bound(spark: SparkSession, names: Names, table: str) -> bool:
-    """True when the table carries a row filter (Unity Catalog's information schema)."""
+    """True when a row filter protects the table: its own, or an ABAC policy in effect (F.217).
+
+    information_schema.row_filters lists only a table's own filter, never one a catalog ABAC
+    policy derives (D.12), so the policies in effect on the table, inherited ones included,
+    are read as well.
+    """
     filters = spark.table(f"`{names.catalog}`.information_schema.row_filters")
     bound = filters.filter(
         (filters["table_schema"] == names.schema) & (filters["table_name"] == table)
     )
-    return bound.count() > 0
+    shown = spark.sql(f"SHOW EFFECTIVE POLICIES ON TABLE {names.table(table)}").collect()
+    return binding_holds(bound.count(), effective_policy_types(row.asDict() for row in shown))
 
 
 def verify_staging(

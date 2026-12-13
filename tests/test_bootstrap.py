@@ -11,6 +11,16 @@ The workspace and the task runner are injected: no proof reaches the network.
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
+# F.220: a spec naming the GitHub-deployed prod catalog, the shape bootstrap:identity reads.
+GH_SPEC = (
+    'catalog = "probe_catalog_gh"\nreader_group = "probe_readers_gh"\n'
+    'ci_principal = "probe-ci"\nrequired_suffix = "_gh"\n'
+)
+
 
 class _Workspace:
     """A workspace that records every statement and creates what it is asked to."""
@@ -105,3 +115,28 @@ def test_bootstrap_stops_at_the_first_failed_step() -> None:
     result = run_bootstrap(runner)
     assert result.outcome == "failed"
     assert ran == ["bootstrap:catalog", "bootstrap:identity"]
+
+
+def test_the_catalog_a_spec_names_is_created(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F.220: bootstrap:catalog [spec] creates the spec's catalog, never the identity's."""
+    import bootstrap_catalog
+
+    spec = tmp_path / "names.toml"
+    spec.write_text(GH_SPEC, encoding="utf-8")
+    workspace = _Workspace(set(), ("w1",))
+    monkeypatch.setattr(bootstrap_catalog, "DatabricksWorkspace", lambda: workspace)
+    assert bootstrap_catalog.main([str(spec)]) == 0
+    created = bootstrap_catalog.create_statement("probe_catalog_gh")
+    assert workspace.statements == [("w1", created)], workspace.statements
+
+
+def test_a_catalog_without_the_required_suffix_is_refused() -> None:
+    """F.220: a suffixed spec's catalog that lacks the suffix reaches no SQL statement."""
+    from bootstrap_catalog import reconcile_catalog
+
+    workspace = _Workspace(set(), ("w1",))
+    result = reconcile_catalog("probe_catalog", workspace, "_gh")
+    assert result.outcome == "refused", result.message
+    assert workspace.statements == []
