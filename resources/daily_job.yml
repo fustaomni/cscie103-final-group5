@@ -50,6 +50,13 @@ resources:
           default: ${var.catalog}
         - name: schema
           default: ${var.schema_prefix}${var.schema}
+        # F.219: the three groups the row filter and the grants name, pushed down to every task.
+        - name: harju_group
+          default: ${var.harju_group}
+        - name: other_group
+          default: ${var.other_group}
+        - name: operators_group
+          default: ${var.operators_group}
         # THE RUN ID IS DECLARED ONCE, FOR THE JOB: run_id is a job parameter whose default is the
         # dynamic value {{job.run_id}}, the identifier of the job run. Databricks pushes job
         # parameters down to wheel tasks configured with keyword arguments, so a wheel task need

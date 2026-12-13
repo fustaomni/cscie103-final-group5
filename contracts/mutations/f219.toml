@@ -1,0 +1,23 @@
+# contracts/mutations/f219.toml
+# F.219: the _gh namespace of the GitHub-deployed prod target is load-bearing.
+
+[[mutants]]
+id = "prod-shares-the-catalog"
+file = "databricks.yml"
+before = "      catalog: cscie103_final_group5_gh"
+after = "      catalog: cscie103_final_group5"
+killers = ["tests/test_gh_namespace.py::test_prod_deploys_to_its_own_catalog"]
+
+[[mutants]]
+id = "operators-group-unsuffixed"
+file = "databricks.yml"
+before = "      operators_group: pipeline_operators_gh"
+after = "      operators_group: pipeline_operators"
+killers = ["tests/test_gh_namespace.py::test_every_prod_name_carries_the_gh_suffix"]
+
+[[mutants]]
+id = "job-drops-the-operators-group"
+file = "resources/daily_job.yml"
+before = "          default: ${var.operators_group}"
+after = "          default: pipeline_operators"
+killers = ["tests/test_gh_namespace.py::test_every_task_receives_the_prod_groups"]
