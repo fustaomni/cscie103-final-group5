@@ -36,9 +36,16 @@ upstream = ["dispositions"]
 reads = ["silver", "ops_manifest"]
 writes = ["gold"]
 
+# F.218: secure_gold binds the county filter and grants the readers before verify judges them.
+[[tasks]]
+task = "secure_gold"
+upstream = ["gold_merge"]
+reads = ["gold"]
+writes = ["reader_access"]
+
 [[tasks]]
 task = "features"
-upstream = ["gold_merge"]
+upstream = ["secure_gold"]
 reads = ["gold"]
 writes = ["features"]
 
@@ -64,7 +71,7 @@ writes = ["report_staging"]
 [[tasks]]
 task = "verify"
 upstream = ["report_staging"]
-reads = ["report_staging"]
+reads = ["report_staging", "reader_access"]
 writes = ["verification"]
 
 [[tasks]]
