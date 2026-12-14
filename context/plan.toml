@@ -5376,7 +5376,7 @@ because = { "F.224" = "planned after F.224's row on the same branch, so the plan
 id = "F.226"
 title = "deploy:preflight counts a grants entry as part of the resource it grants on: the direct deployment engine plans a schema's or volume's grants under the child key <resource>.grants, and foreign() now reads that key as its parent, so the first deploy into a fresh target such as the _gh catalog is not refused for the grants of the schema and volumes this same bundle declares, while a grant on a resource the bundle does not declare, or any other child key, stays foreign (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
-depends_on = ["F.225"]
+depends_on = ["F.181"]
 branch = "feature/release-candidate"
 done_when = [
   { kind = "path", path = "contracts/mutations/f226.toml" },
@@ -5384,7 +5384,7 @@ done_when = [
   { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_a_grant_on_a_resource_the_bundle_does_not_declare_is_foreign" },
   { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_another_child_of_a_declared_resource_stays_foreign" },
 ]
-because = { "F.225" = "planned after F.225's row on the same branch, so the plan files take one append and not two that conflict" }
+because = { "F.181" = "deploy:preflight's foreign check, which this step lets a declared resource's own grants entries pass" }
 [[steps]]
 id = "F.227"
 title = "plan:status reads the steps on the ref it reports, never the checkout it runs in: gather() loads context/plan.toml with git show <ref>, the same way it reads the evidence, so the count it prints for origin/develop is the same in every worktree, and a step merged on the ref, such as F.221, is counted even in a checkout that predates it (owner data-engineer-platform, backup data-engineer-ingestion)"

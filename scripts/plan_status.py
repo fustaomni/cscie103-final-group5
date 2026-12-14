@@ -37,7 +37,7 @@ from gitenv import git
 from library_errors import ToolFailedError
 from opa import query
 from plan_files import load
-from plan_models import Facts, Kind, PlanFacts, PlanObservation, PlanStatus
+from plan_models import Facts, Kind, PlanFacts, PlanObservation, PlanStatus, ProjectPlan
 from plan_render import render
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -149,7 +149,10 @@ def gather(
         branches_with_work=tuple(sorted(set(with_work))),
         blind=blind,
     )
-    plan, _, _ = load(root)
+    # THE STEPS ON THE REF TOO (F.227): the plan is read where the evidence is, never from the
+    # checkout plan:status happens to run in; a ref holding no plan file has only the checkout's.
+    text = _show(root, ref, "context/plan.toml")
+    plan = from_document(ProjectPlan, tomllib.loads(text)) if text is not None else load(root)[0]
     return PlanFacts(facts=facts, steps=plan.steps)
 
 
