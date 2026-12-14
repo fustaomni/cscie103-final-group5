@@ -51,3 +51,21 @@ deny contains denial if {
 		]),
 	}
 }
+
+# METADATA
+# title: Every name a suffixed spec provisions carries the suffix
+# custom:
+#   code: ERR_BOOTSTRAP_IDENTITY_SUFFIX_MISSING
+deny contains denial if {
+	plan := input.bootstrap_identity
+	plan.required_suffix != null
+	some name in plan.provisioned
+	not endswith(name, plan.required_suffix)
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("%s does not end in %s, so it could be a name a hand-built pipeline uses", [
+			name,
+			plan.required_suffix,
+		]),
+	}
+}

@@ -112,6 +112,18 @@
             "name": "schema"
           },
           {
+            "default": "harju_readers",
+            "name": "harju_group"
+          },
+          {
+            "default": "other_counties_readers",
+            "name": "other_group"
+          },
+          {
+            "default": "pipeline_operators",
+            "name": "operators_group"
+          },
+          {
             "default": "{{job.run_id}}",
             "name": "run_id"
           },
@@ -504,10 +516,25 @@
       "description": "Databricks serverless environment version. AUTHORITATIVE: this value determines the Python interpreter the server runs, and contracts/environment-versions.json maps it to the local .python-version. check:env-parity fails the build when the two disagree.",
       "value": "5"
     },
+    "harju_group": {
+      "default": "harju_readers",
+      "description": "The account group that reads Harju's rows of the reader tables (F.219). Passed to every task as a job parameter; prod sets its own _gh group.",
+      "value": "harju_readers"
+    },
     "job_suffix": {
       "default": "",
       "description": "Appended to every job name (F.178). Empty by default; prod sets _gh so the group's jobs never share a name with a teammate's jobs in the shared workspace. Presets offer name_prefix only, and production mode refuses it, so the suffix is a variable.",
       "value": ""
+    },
+    "operators_group": {
+      "default": "pipeline_operators",
+      "description": "The account group whose members see every row and run the pipeline (F.219). The run identity must belong to it; prod sets its own _gh group.",
+      "value": "pipeline_operators"
+    },
+    "other_group": {
+      "default": "other_counties_readers",
+      "description": "The account group that reads every other county's rows (F.219). Passed to every task as a job parameter; prod sets its own _gh group.",
+      "value": "other_counties_readers"
     },
     "owner_email": {
       "default": "fixture-user@example.invalid",

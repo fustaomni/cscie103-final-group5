@@ -146,11 +146,44 @@ class Desired(Contract):
 
 
 class Names(Contract):
-    """The names a project declares before it has a client id, all bootstrap needs (D.502)."""
+    """The names a project declares before it has a client id, all bootstrap needs (D.502).
+
+    F.220: A SPEC MAY ALSO NAME THE COUNTY AND OPERATOR GROUPS the daily job checks, and the
+    suffix every name it provisions must carry, so the GitHub-deployed prod namespace is made
+    from one spec and never meets a name the team's hand-built pipeline already holds.
+    """
 
     catalog: str
     reader_group: str
     ci_principal: str
+    harju_group: str | None = None
+    other_group: str | None = None
+    operators_group: str | None = None
+    required_suffix: str | None = None
+
+    def job_groups(self) -> tuple[str, ...]:
+        """The county and operator groups this spec names, in the order the job reads them."""
+        named = (self.harju_group, self.other_group, self.operators_group)
+        return tuple(name for name in named if name is not None)
+
+    def provisioned(self) -> tuple[str, ...]:
+        """Every name this spec creates as its own; the CI principal keeps the name it has."""
+        return (self.catalog, self.reader_group, *self.job_groups())
+
+
+class NamesPlan(Contract):
+    """bootstrap-identity-names/v1: the names a run provisions, judged before any call (F.220)."""
+
+    contract: Literal["bootstrap-identity-names/v1"] = "bootstrap-identity-names/v1"
+    required_suffix: str | None
+    provisioned: tuple[str, ...]
+
+
+def names_plan(names: ProjectIdentity | Names) -> NamesPlan:
+    """The names a run would create; the identity's own carry no suffix rule."""
+    if isinstance(names, Names):
+        return NamesPlan(required_suffix=names.required_suffix, provisioned=names.provisioned())
+    return NamesPlan(required_suffix=None, provisioned=(names.catalog, names.reader_group))
 
 
 class BootstrapReport(Contract):
@@ -162,15 +195,28 @@ class BootstrapReport(Contract):
     platform_client_id: str | None
 
 
+def _operators(identity: ProjectIdentity | Names) -> dict[str, tuple[str, ...]]:
+    """The operators group a spec names, joined by the CI principal (F.220).
+
+    The daily job refuses a run whose identity is outside that group; the county groups are
+    created empty, for readers to join.
+    """
+    if isinstance(identity, Names) and identity.operators_group is not None:
+        return {identity.operators_group: (identity.ci_principal,)}
+    return {}
+
+
 def desired(identity: ProjectIdentity | Names) -> Desired:
     """The groups, principals, memberships and grants this project needs (D.52, D.522)."""
     deployers = f"{identity.ci_principal}-deployers"
+    job_groups = identity.job_groups() if isinstance(identity, Names) else ()
     return Desired(
-        groups=(identity.reader_group, deployers),
+        groups=(identity.reader_group, deployers, *job_groups),
         service_principals=(identity.ci_principal,),
         memberships={
             identity.reader_group: (identity.ci_principal,),
             deployers: (identity.ci_principal,),
+            **_operators(identity),
         },
         catalog_grants={
             identity.catalog: {
@@ -334,6 +380,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (OSError, tomllib.TOMLDecodeError, ValidationError) as unreadable:
         return _halt(f"the names could not be read: {unreadable}")
     wanted = desired(names)
+    # JUDGED BEFORE ANY CALL (F.220): a name without the spec's suffix creates nothing.
+    plan = names_plan(names)
+    judged = evaluate(plan, SUBJECT, POLICY, ENTRYPOINT)
+    verdict = decide(judged)
+    if verdict.action != "proceed":
+        refused = refusal_code(verdict, "bootstrap_refused")
+        planned = plan.model_dump(mode="json")
+        return enforce(announce(COMMAND, verdict, refused, reasons(judged), planned))
     _reconcile(
         GROUPS_ENDPOINT,
         "urn:ietf:params:scim:schemas:core:2.0:Group",
