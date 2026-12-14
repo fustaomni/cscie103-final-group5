@@ -57,8 +57,8 @@ def test_a_declared_schema_the_plan_would_recreate_is_unbound(
     code, said, calls = _ran(keys, actions, capsys)
     assert code == 0, said
     assert calls == [
-        ("databricks", "bundle", "deployment", "unbind", "prosumers", "-t", "prod"),
-        ("databricks", "bundle", "deployment", "unbind", "prosumers_raw", "-t", "prod"),
+        ("bundle", "deployment", "unbind", "prosumers", "-t", "prod"),
+        ("bundle", "deployment", "unbind", "prosumers_raw", "-t", "prod"),
     ], calls
 
 
@@ -72,7 +72,7 @@ def test_a_key_already_unbound_is_skipped(capsys: pytest.CaptureFixture[str]) ->
     code, said, calls = _ran(keys, actions, capsys)
     assert code == 0, said
     assert calls == [
-        ("databricks", "bundle", "deployment", "unbind", "prosumers_raw", "-t", "prod"),
+        ("bundle", "deployment", "unbind", "prosumers_raw", "-t", "prod"),
     ], calls
 
 

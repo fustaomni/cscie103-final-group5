@@ -22,11 +22,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from bounded import Exited, run
 from bundle import _planned, plan_command
 from command_outcome import announce
 from contract_base import Contract
+from databricks_cli import call, cli
+from deploy_preflight import _Json
 from deploy_preflight import declared as declared_keys
+from library_errors import ToolFailedError, ToolOutputUnreadableError
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,9 +36,9 @@ COMMAND = "bundle:unbind"
 SUBJECT = "bundle_unbind"
 POLICY = ROOT / "policies" / "runs" / "bundle_unbind"
 ENTRYPOINT = "data.runs.bundle_unbind.deny"
-DEADLINE = 600.0
+UNREADABLE = (ValueError, ToolFailedError, ToolOutputUnreadableError)
 RECREATE = "recreate"
-USAGE = "usage: mise run run bundle:unbind <target> <kind.name>...   e.g. prod schemas.prosumers"
+USAGE = "usage: mise run run bundle:unbind <target> <kind.name>...   e.g. prod schemas.<name>"
 
 Plan = Callable[[str], tuple[int, str]]
 Unbind = Callable[[tuple[str, ...]], int]
@@ -53,18 +55,21 @@ class UnbindRequest(Contract):
     actions: dict[str, str]
 
 
-def _exit(argv: Sequence[str]) -> tuple[int, str]:
-    result = run(list(argv), deadline=DEADLINE, cwd=ROOT)
-    ended = result.termination
-    return (ended.code if isinstance(ended, Exited) else -1), result.stdout
-
-
+# ONE SPAWN POINT (D.454): the plan is read and each key unbound through databricks_cli, so
+# bundle:unbind declares no CLI call of its own; a failed or unreadable answer is a non-zero exit.
 def _plan(target: str) -> tuple[int, str]:
-    return _exit(plan_command(target))
+    try:
+        return 0, cli(_Json, *plan_command(target)[1:]).model_dump_json()
+    except UNREADABLE:
+        return 1, ""
 
 
 def _unbind(argv: tuple[str, ...]) -> int:
-    return _exit(argv)[0]
+    try:
+        call(*argv)
+    except ToolFailedError:
+        return 1
+    return 0
 
 
 def _declared(target: str) -> Mapping[str, Sequence[str]]:
@@ -89,8 +94,8 @@ def observe(target: str, keys: Sequence[str], declared: Declared, plan: Plan) ->
 
 
 def unbind_command(target: str, key: str) -> tuple[str, ...]:
-    """The unbind of one key: the CLI takes the resource's name, the target names the state."""
-    return ("databricks", "bundle", "deployment", "unbind", key.split(".", 1)[1], "-t", target)
+    """The unbind of one key, as databricks_cli takes it: the resource's name, on the target."""
+    return ("bundle", "deployment", "unbind", key.split(".", 1)[1], "-t", target)
 
 
 def pending(request: UnbindRequest) -> tuple[str, ...]:
