@@ -4,8 +4,8 @@
 [[mutants]]
 id = "steps-read-from-the-checkout"
 file = "scripts/plan_status.py"
-before = "    plan = from_document(ProjectPlan, tomllib.loads(text)) if text is not None else load(root)[0]"
-after = "    plan = load(root)[0]"
+before = "    return from_document(ProjectPlan, tomllib.loads(text)) if text is not None else load(root)[0]"
+after = "    return load(root)[0]"
 killers = [
   "tests/test_plan_status_ref.py::test_the_steps_are_read_on_the_ref_not_the_checkout",
 ]

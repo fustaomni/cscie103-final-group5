@@ -149,11 +149,18 @@ def gather(
         branches_with_work=tuple(sorted(set(with_work))),
         blind=blind,
     )
-    # THE STEPS ON THE REF TOO (F.227): the plan is read where the evidence is, never from the
-    # checkout plan:status happens to run in; a ref holding no plan file has only the checkout's.
-    text = _show(root, ref, "context/plan.toml")
-    plan = from_document(ProjectPlan, tomllib.loads(text)) if text is not None else load(root)[0]
+    plan, _, _ = load(root)
     return PlanFacts(facts=facts, steps=plan.steps)
+
+
+def ref_plan(root: Path, ref: str) -> ProjectPlan:
+    """The plan as committed on ref (F.227): what plan:status counts, never the checkout's file.
+
+    gather() pairs the ref's evidence with the checkout's steps on purpose: the gates judge a
+    branch's own plan against develop's evidence. Only the reported count must be the ref's.
+    """
+    text = _show(root, ref, "context/plan.toml")
+    return from_document(ProjectPlan, tomllib.loads(text)) if text is not None else load(root)[0]
 
 
 def _query(entrypoint: str, payload: dict[str, JsonValue]) -> JsonValue:

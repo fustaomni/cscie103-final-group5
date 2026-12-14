@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from plan_status import gather
+from plan_status import ref_plan
 
 ROOT = Path(__file__).resolve().parent.parent
 EXTRA = """
@@ -29,8 +29,7 @@ def _git(cwd: Path, *args: str) -> None:
 
 
 def _ids(root: Path) -> set[str]:
-    facts = gather(root, "develop", merged_prs=lambda: frozenset[int]())
-    return {step.id for step in facts.steps}
+    return {step.id for step in ref_plan(root, "develop").steps}
 
 
 def test_the_steps_are_read_on_the_ref_not_the_checkout(tmp_path: Path) -> None:
