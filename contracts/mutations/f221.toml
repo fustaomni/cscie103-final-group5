@@ -1,0 +1,29 @@
+# contracts/mutations/f221.toml
+# F.221: pr:logs reads a merge-queue run by how it ended, every unsuccessful end, never a pass.
+
+[[mutants]]
+id = "every-conclusion-read"
+file = "scripts/pr_logs.py"
+before = "    return tuple(run for run in runs if run.conclusion in NOT_SUCCESSFUL)"
+after = "    return runs"
+killers = [
+  "tests/test_pr_logs_queue.py::test_a_queue_run_that_succeeded_is_never_read_as_the_eviction",
+]
+
+[[mutants]]
+id = "failure-only-read"
+file = "scripts/pr_logs.py"
+before = "if run.conclusion in NOT_SUCCESSFUL)"
+after = "if run.conclusion == \"failure\")"
+killers = [
+  "tests/test_pr_logs_queue.py::test_an_evicted_pull_request_names_its_failed_merge_group_run",
+]
+
+[[mutants]]
+id = "queue-runs-unjudged"
+file = "scripts/pr_logs.py"
+before = "    runs = _unsuccessful(_Runs.model_validate_json(listed).root)"
+after = "    runs = _Runs.model_validate_json(listed).root"
+killers = [
+  "tests/test_pr_logs_queue.py::test_a_queue_run_that_succeeded_is_never_read_as_the_eviction",
+]

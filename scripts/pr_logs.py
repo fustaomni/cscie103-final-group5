@@ -93,6 +93,8 @@ class _Run(Reading):
     url: str
     # ONLY A QUEUE LISTING ASKS FOR IT (D.385): gh-readonly-queue/<base>/pr-<number>-<sha>.
     head_branch: str = Field(default="", alias="headBranch")
+    # HOW THE RUN ENDED (F.221): a queue run that timed out or was cancelled evicts too.
+    conclusion: str = ""
 
 
 class _Runs(RootModel[tuple[_Run, ...]]):
@@ -203,6 +205,15 @@ def _holds(run: _Run, head: str) -> bool:
     return any(parent.sha == head for parent in commit.parents)
 
 
+def _unsuccessful(runs: tuple[_Run, ...]) -> tuple[_Run, ...]:
+    """The runs that ended unacceptably, by every conclusion NOT_SUCCESSFUL names (F.221).
+
+    gh run list --status failure keeps conclusion failure alone, so a merge-queue run that timed
+    out or was cancelled, and removed the pull request from the queue all the same, went unread.
+    """
+    return tuple(run for run in runs if run.conclusion in NOT_SUCCESSFUL)
+
+
 def _queue_runs(branch: str) -> tuple[_Run, ...]:
     """The branch's pull request's failed merge-queue runs, newest first (D.385).
 
@@ -219,15 +230,13 @@ def _queue_runs(branch: str) -> tuple[_Run, ...]:
         "list",
         "--event",
         "merge_group",
-        "--status",
-        "failure",
         "--limit",
         "50",
         "--json",
-        "databaseId,headSha,url,headBranch",
+        "databaseId,headSha,url,headBranch,conclusion",
     )
     marker = f"/pr-{pull.number}-"
-    runs = _Runs.model_validate_json(listed).root
+    runs = _unsuccessful(_Runs.model_validate_json(listed).root)
     return tuple(run for run in runs if marker in run.head_branch)
 
 
