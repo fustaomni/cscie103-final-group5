@@ -163,6 +163,15 @@ def ref_plan(root: Path, ref: str) -> ProjectPlan:
     return from_document(ProjectPlan, tomllib.loads(text)) if text is not None else load(root)[0]
 
 
+def status_on(
+    root: Path, ref: str, *, merged_prs: Callable[[], frozenset[int]] | None = None
+) -> tuple[ProjectPlan, PlanStatus]:
+    """The ref's own steps decided over the ref's evidence: what plan:status reports (F.227)."""
+    plan = ref_plan(root, ref)
+    gathered = gather(root, ref, merged_prs=merged_prs)
+    return plan, decide(PlanFacts(facts=gathered.facts, steps=plan.steps))
+
+
 def _query(entrypoint: str, payload: dict[str, JsonValue]) -> JsonValue:
     return query(entrypoint, dict(payload))
 
@@ -226,10 +235,10 @@ def main() -> int:
     """plan:status -- decide, record, and report as a command-outcome envelope."""
     # ONE MOMENT (D.350): the ref is resolved once, and the evidence is gathered on that commit.
     commit = _lines(ROOT, "rev-parse", "--verify", "origin/develop^{commit}")[0]
-    status = decide(gather(ROOT, commit, merged_prs=merged_prs_from_github))
+    # THE REPORT COUNTS THE REF'S OWN STEPS (F.227), whatever checkout plan:status runs in.
+    plan, status = status_on(ROOT, commit, merged_prs=merged_prs_from_github)
     written = record(RECORDS, "origin/develop", commit, status, datetime.now(UTC))
 
-    plan, _, _ = load(ROOT)
     # THE REPORT FOR A PERSON ON STDERR; STDOUT CARRIES ONLY THE ENVELOPE.
     print(render(plan, status), file=sys.stderr)
 
