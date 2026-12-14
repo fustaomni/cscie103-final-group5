@@ -1,0 +1,29 @@
+# contracts/mutations/f226.toml
+# F.226: deploy:preflight reads a plan's grants entry as the resource it grants on, and only that.
+
+[[mutants]]
+id = "grants-read-as-foreign"
+file = "scripts/deploy_preflight.py"
+before = "    ours |= {f\"{key}.{child}\" for key in tuple(ours) for child in CHILDREN}"
+after = "    ours |= set[str]()"
+killers = [
+  "tests/test_deploy_preflight_grants.py::test_a_grant_on_a_resource_the_bundle_declares_is_its_own",
+]
+
+[[mutants]]
+id = "any-child-read-as-parent"
+file = "scripts/deploy_preflight.py"
+before = "CHILDREN = frozenset((\"grants\", \"permissions\"))"
+after = "CHILDREN = frozenset((\"grants\", \"permissions\", \"owner\"))"
+killers = [
+  "tests/test_deploy_preflight_grants.py::test_another_child_of_a_declared_resource_stays_foreign",
+]
+
+[[mutants]]
+id = "nothing-acted"
+file = "scripts/deploy_preflight.py"
+before = "    acted = (key for key, action in changes if action not in UNTOUCHED)"
+after = "    acted = (key for key, action in changes if action not in UNTOUCHED and False)"
+killers = [
+  "tests/test_deploy_preflight_grants.py::test_a_grant_on_a_resource_the_bundle_does_not_declare_is_foreign",
+]

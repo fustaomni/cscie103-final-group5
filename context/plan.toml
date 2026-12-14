@@ -5318,6 +5318,85 @@ done_when = [
   { kind = "proof", test = "tests/test_pr_logs_queue.py::test_a_queue_run_that_succeeded_is_never_read_as_the_eviction" },
 ]
 because = { "F.201" = "run:logs' parser, which reads a failed workflow run by its id and names each failed step and error line" }
+[[steps]]
+id = "F.222"
+title = "A push that only archives or deletes retired branches is not gated as a code push: the pre-push hook reads git's ref lines (<local ref> <local oid> <remote ref> <remote oid>) once, since lefthook hands stdin to a single job, and runs.pre_push_scope lets the push through without the offline gate only when every line creates a refs/tags/archive/* tag or deletes a refs/heads/feature/* branch, so branches:retire finishes in seconds instead of stopping at retire_incomplete after the 280 s gate, while any line that moves a branch to a new commit, or a line the hook cannot read, still runs the full gate (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.221"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f222.toml" },
+  { kind = "proof", test = "tests/test_pre_push_scope.py::test_an_archive_tag_only_push_skips_the_offline_gate" },
+  { kind = "proof", test = "tests/test_pre_push_scope.py::test_a_feature_branch_delete_skips_the_offline_gate" },
+  { kind = "proof", test = "tests/test_pre_push_scope.py::test_a_branch_update_beside_an_archive_tag_runs_the_offline_gate" },
+  { kind = "proof", test = "tests/test_pre_push_scope.py::test_unreadable_ref_lines_run_the_offline_gate" },
+]
+because = { "F.221" = "planned after F.221's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.223"
+title = "pr:logs and run:logs name a cancelled run as cancelled, never as a failed step: when a workflow run's conclusion is cancelled, the ci-failure contract carries the run conclusion and the jobs that never ran, and runs.run_logs answers run_cancelled naming them, so an eviction where the gate aggregator saw RESULT: cancelled with no gate leg executed (#546's queue run 49178401677) is read as a cancellation to classify, not as a test failure to fix (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.222", "F.201"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f223.toml" },
+  { kind = "proof", test = "tests/test_run_logs_cancelled.py::test_a_cancelled_run_is_named_cancelled_not_failed" },
+  { kind = "proof", test = "tests/test_run_logs_cancelled.py::test_the_jobs_that_never_ran_are_named" },
+  { kind = "proof", test = "tests/test_run_logs_cancelled.py::test_a_failed_run_is_still_read_as_failed" },
+]
+because = { "F.222" = "planned after F.222's row on the same branch, so the plan files take one append and not two that conflict", "F.201" = "run:logs' parser, which reads a workflow run by its id and names each failed step and error line" }
+[[steps]]
+id = "F.224"
+title = "Merged worktrees are removed in one recorded task, never a chain of hundreds: worktree:sweep <spec.toml> reads a worktree-sweep/v1 list of slugs and runs worktree:remove's own guard on each at the moment it removes it, and runs.worktree_sweep removes only a worktree that is clean, not the main worktree, and whose branch develop already contains, keeping and naming every other one with its reason, so 147 finished worktrees leave with one short command (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.223"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "task", name = "worktree:sweep" },
+  { kind = "path", path = "contracts/mutations/f224.toml" },
+  { kind = "proof", test = "tests/test_worktree_sweep.py::test_a_merged_clean_worktree_is_removed" },
+  { kind = "proof", test = "tests/test_worktree_sweep.py::test_an_unmerged_worktree_is_kept_and_named" },
+  { kind = "proof", test = "tests/test_worktree_sweep.py::test_a_dirty_worktree_is_kept_and_named" },
+  { kind = "proof", test = "tests/test_worktree_sweep.py::test_the_main_worktree_is_never_swept" },
+]
+because = { "F.223" = "planned after F.223's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.225"
+title = "release:promote names a failed tag or tag push by its own error and finishes a tag origin lacks: git tag and git push run as separate judged steps, each failure is reported with that command's own stderr, never the reference-transaction hook's output of a tag that succeeded, and a release tag that already points at origin/main locally but is missing on origin is pushed instead of refused, so v14's tag reaches origin without a second promotion (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.224"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f225.toml" },
+  { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_failed_push_is_named_by_its_own_error" },
+  { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_local_tag_origin_lacks_is_pushed_not_refused" },
+]
+because = { "F.224" = "planned after F.224's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.226"
+title = "deploy:preflight counts a grants entry as part of the resource it grants on: the direct deployment engine plans a schema's or volume's grants under the child key <resource>.grants, and foreign() now reads that key as its parent, so the first deploy into a fresh target such as the _gh catalog is not refused for the grants of the schema and volumes this same bundle declares, while a grant on a resource the bundle does not declare, or any other child key, stays foreign (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.181"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f226.toml" },
+  { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_a_grant_on_a_resource_the_bundle_declares_is_its_own" },
+  { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_a_grant_on_a_resource_the_bundle_does_not_declare_is_foreign" },
+  { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_another_child_of_a_declared_resource_stays_foreign" },
+]
+because = { "F.181" = "deploy:preflight's foreign check, which this step lets a declared resource's own grants entries pass" }
+[[steps]]
+id = "F.227"
+title = "plan:status reports the steps on the ref it names, never the checkout it runs in: ref_plan() parses git show <ref>:context/plan.toml into project-plan/v1, and plan:status counts and lists those steps, while gather() keeps pairing the ref's evidence with the checkout's steps, which the gates rely on to judge a branch's own plan, so the count printed for origin/develop is the same in every worktree and a step merged on the ref, such as F.221, is counted even in a checkout that predates it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.226"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f227.toml" },
+  { kind = "proof", test = "tests/test_plan_status_ref.py::test_the_steps_are_read_on_the_ref_not_the_checkout" },
+  { kind = "proof", test = "tests/test_plan_status_ref.py::test_plan_status_counts_the_steps_on_its_ref" },
+]
+because = { "F.226" = "planned after F.226's row on the same branch, so the plan files take one append and not two that conflict" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
