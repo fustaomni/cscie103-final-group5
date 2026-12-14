@@ -37,7 +37,7 @@ from gitenv import git
 from library_errors import ToolFailedError
 from opa import query
 from plan_files import load
-from plan_models import Facts, Kind, PlanFacts, PlanObservation, PlanStatus
+from plan_models import Facts, Kind, PlanFacts, PlanObservation, PlanStatus, ProjectPlan
 from plan_render import render
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -151,6 +151,16 @@ def gather(
     )
     plan, _, _ = load(root)
     return PlanFacts(facts=facts, steps=plan.steps)
+
+
+def ref_plan(root: Path, ref: str) -> ProjectPlan:
+    """The plan as committed on ref (F.227): what plan:status counts, never the checkout's file.
+
+    gather() pairs the ref's evidence with the checkout's steps on purpose: the gates judge a
+    branch's own plan against develop's evidence. Only the reported count must be the ref's.
+    """
+    text = _show(root, ref, "context/plan.toml")
+    return from_document(ProjectPlan, tomllib.loads(text)) if text is not None else load(root)[0]
 
 
 def _query(entrypoint: str, payload: dict[str, JsonValue]) -> JsonValue:

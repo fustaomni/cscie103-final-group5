@@ -174,11 +174,17 @@ def _at(item: Mapping[str, JsonValue], path: Sequence[str]) -> str:
     return value if isinstance(value, str) else ""
 
 
+# A GRANT BELONGS TO WHAT IT GRANTS ON (F.226): the direct engine plans a schema's or volume's
+# grants under <resource>.grants, a key no declaration names, so each declared key owns these.
+CHILDREN = frozenset(("grants", "permissions"))
+
+
 def foreign(
     changes: Sequence[tuple[str, str]], keys: Mapping[str, Sequence[str]]
 ) -> tuple[str, ...]:
     """Plan keys acted on that the bundle does not declare: resources it did not create."""
     ours = {f"resources.{kind}.{key}" for kind, names in keys.items() for key in names}
+    ours |= {f"{key}.{child}" for key in tuple(ours) for child in CHILDREN}
     acted = (key for key, action in changes if action not in UNTOUCHED)
     return tuple(sorted(key for key in acted if key not in ours))
 
