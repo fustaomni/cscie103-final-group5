@@ -9,3 +9,12 @@ after = "    return load(root)[0]"
 killers = [
   "tests/test_plan_status_ref.py::test_the_steps_are_read_on_the_ref_not_the_checkout",
 ]
+
+[[mutants]]
+id = "report-reads-the-checkout"
+file = "scripts/plan_status.py"
+before = "    plan = ref_plan(root, ref)"
+after = "    plan = load(root)[0]"
+killers = [
+  "tests/test_plan_status_ref.py::test_plan_status_counts_the_steps_on_its_ref",
+]
