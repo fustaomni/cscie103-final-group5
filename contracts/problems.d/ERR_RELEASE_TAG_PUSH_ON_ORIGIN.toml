@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_TAG_PUSH_ON_ORIGIN.toml
+code = "ERR_RELEASE_TAG_PUSH_ON_ORIGIN"
+title = "A tag origin already holds is never pushed again"
+severity = "error"
