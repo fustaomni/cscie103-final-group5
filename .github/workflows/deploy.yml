@@ -28,6 +28,13 @@ on:
         required: false
         default: ""
         type: string
+      # A SCHEMA CANNOT CHANGE CATALOG (F.228). deploy:dispatch names the schemas and volumes whose
+      # state bundle:unbind forgets before the deploy, so the deploy creates them where declared.
+      unbind:
+        description: "Schemas or volumes to unbind first (bundle:unbind), as kind.name keys; empty unbinds none"
+        required: false
+        default: ""
+        type: string
 
 # NO DEFAULT GRANT (F.137): each job names exactly the token scopes it needs, and nothing else.
 permissions: {}
@@ -110,12 +117,14 @@ jobs:
       - name: deploy the prod target
         # F.189: validate, deploy, then run the job job:dispatch named, if any, as bundle CI does.
         run: |
+          if [ -n "$UNBIND" ]; then read -ra keys <<< "$UNBIND"; mise run run bundle:unbind prod "${keys[@]}"; fi
           mise run run deploy:preflight prod
           mise run run bundle:deploy prod
           if [ -n "$JOB" ]; then mise run run landing:fetch prod; fi
           if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi
         env:
           JOB: ${{ inputs.job }}
+          UNBIND: ${{ inputs.unbind }}
           DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}

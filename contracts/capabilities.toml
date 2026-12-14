@@ -550,6 +550,12 @@ implementation = "scripts/run_logs.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "bundle:unbind"
+version = "1.0.0"
+implementation = "scripts/bundle_unbind.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "owner:attest"
 version = "1.0.0"
 implementation = "scripts/owner_attest.py"

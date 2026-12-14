@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BUNDLE_UNBIND_KIND.toml
+code = "ERR_BUNDLE_UNBIND_KIND"
+title = "Only a schema or a volume is unbound, named kind.name"
+severity = "error"

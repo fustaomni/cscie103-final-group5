@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BUNDLE_UNBIND_AMBIGUOUS.toml
+code = "ERR_BUNDLE_UNBIND_AMBIGUOUS"
+title = "A name the CLI unbinds belongs to one kind alone"
+severity = "error"
