@@ -5397,6 +5397,21 @@ done_when = [
   { kind = "proof", test = "tests/test_plan_status_ref.py::test_plan_status_counts_the_steps_on_its_ref" },
 ]
 because = { "F.226" = "planned after F.226's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.228"
+title = "The prod bundle lets go of a resource it can no longer move, never deletes it: bundle:unbind prod <key>... runs databricks bundle deployment unbind for each named key inside deploy.yml as the CI principal, and runs.bundle_unbind allows only a declared schemas or volumes key whose current plan action is a recreate, so the schema and volumes F.219 moved to the _gh catalog stop being tracked in the old catalog, keep their data there, and are created fresh in cscie103_final_group5_gh by the next deploy, while a job, a dashboard or a key the plan would only update is refused (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.219"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "task", name = "bundle:unbind" },
+  { kind = "path", path = "contracts/mutations/f228.toml" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_a_declared_schema_the_plan_would_recreate_is_unbound" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_a_key_the_plan_only_updates_is_refused" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_a_job_key_is_refused" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_an_undeclared_key_is_refused" },
+]
+because = { "F.219" = "the _gh prod catalog, which moved the schema and volumes the prod state still tracks in the old catalog" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
