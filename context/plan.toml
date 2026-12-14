@@ -5424,6 +5424,18 @@ done_when = [
   { kind = "proof", test = "tests/test_release_promote.py::test_a_failed_back_merge_is_named_and_the_release_kept" },
 ]
 because = { "F.228" = "planned after F.228's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.230"
+title = "evidence:compose names why a statement failed and runs on the declared warehouse: a statement the SQL warehouse ends FAILED, CANCELED or CLOSED is refused with its state and the Statement Execution API's own status.error, never only 'did not succeed', and statements run on the warehouse the prod target declares rather than the first one the listing returns, so a record that cannot be composed says why (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.163"]
+branch = "feature/skeleton-run"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f230.toml" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_a_failed_statement_is_named_by_its_own_error" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_statements_run_on_the_declared_warehouse" },
+]
+because = { "F.163" = "the composer whose statement reader drops the error the warehouse returned" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
