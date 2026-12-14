@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BUNDLE_UNBIND_UNDECLARED.toml
+code = "ERR_BUNDLE_UNBIND_UNDECLARED"
+title = "Only a key the bundle declares for the target is unbound"
+severity = "error"

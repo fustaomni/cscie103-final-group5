@@ -5360,6 +5360,70 @@ done_when = [
   { kind = "proof", test = "tests/test_worktree_sweep.py::test_the_main_worktree_is_never_swept" },
 ]
 because = { "F.223" = "planned after F.223's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.225"
+title = "release:promote names a failed tag or tag push by its own error and finishes a tag origin lacks: git tag and git push run as separate judged steps, each failure is reported with that command's own stderr, never the reference-transaction hook's output of a tag that succeeded, and a release tag that already points at origin/main locally but is missing on origin is pushed instead of refused, so v14's tag reaches origin without a second promotion (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.221"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f225.toml" },
+  { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_failed_push_is_named_by_its_own_error" },
+  { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_local_tag_origin_lacks_is_pushed_not_refused" },
+]
+because = { "F.221" = "planned after F.221's row on the same branch; it no longer waits on F.224, because F.9's rollback redeploys v15, which exists only locally until release:promote pushes a tag origin lacks" }
+[[steps]]
+id = "F.226"
+title = "deploy:preflight counts a grants entry as part of the resource it grants on: the direct deployment engine plans a schema's or volume's grants under the child key <resource>.grants, and foreign() now reads that key as its parent, so the first deploy into a fresh target such as the _gh catalog is not refused for the grants of the schema and volumes this same bundle declares, while a grant on a resource the bundle does not declare, or any other child key, stays foreign (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.181"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f226.toml" },
+  { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_a_grant_on_a_resource_the_bundle_declares_is_its_own" },
+  { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_a_grant_on_a_resource_the_bundle_does_not_declare_is_foreign" },
+  { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_another_child_of_a_declared_resource_stays_foreign" },
+]
+because = { "F.181" = "deploy:preflight's foreign check, which this step lets a declared resource's own grants entries pass" }
+[[steps]]
+id = "F.227"
+title = "plan:status reports the steps on the ref it names, never the checkout it runs in: ref_plan() parses git show <ref>:context/plan.toml into project-plan/v1, and plan:status counts and lists those steps, while gather() keeps pairing the ref's evidence with the checkout's steps, which the gates rely on to judge a branch's own plan, so the count printed for origin/develop is the same in every worktree and a step merged on the ref, such as F.221, is counted even in a checkout that predates it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.226"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f227.toml" },
+  { kind = "proof", test = "tests/test_plan_status_ref.py::test_the_steps_are_read_on_the_ref_not_the_checkout" },
+  { kind = "proof", test = "tests/test_plan_status_ref.py::test_plan_status_counts_the_steps_on_its_ref" },
+]
+because = { "F.226" = "planned after F.226's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.228"
+title = "The prod bundle lets go of a resource it can no longer move, never deletes it: bundle:unbind prod <key>... runs databricks bundle deployment unbind for each named key inside deploy.yml as the CI principal, and runs.bundle_unbind allows only a declared schemas or volumes key whose current plan action is a recreate, so the schema and volumes F.219 moved to the _gh catalog stop being tracked in the old catalog, keep their data there, and are created fresh in cscie103_final_group5_gh by the next deploy, while a job, a dashboard or a key the plan would only update is refused (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.219"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "task", name = "bundle:unbind" },
+  { kind = "path", path = "contracts/mutations/f228.toml" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_a_declared_schema_the_plan_would_recreate_is_unbound" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_a_key_the_plan_only_updates_is_refused" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_a_job_key_is_refused" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_an_undeclared_key_is_refused" },
+]
+because = { "F.219" = "the _gh prod catalog, which moved the schema and volumes the prod state still tracks in the old catalog" }
+[[steps]]
+id = "F.229"
+title = "A release leaves develop holding main: once release:promote has merged develop into main and tagged vN, it merges origin/main back into develop through the recorded back-merge and the merge queue, so the next release:promote never refuses with ERR_RELEASE_PROMOTE_DEVELOP_BEHIND and no hand-run branches:back-merge pull request sits between two releases (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.228"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f229.toml" },
+  { kind = "proof", test = "tests/test_release_promote.py::test_a_release_merges_main_back_into_develop" },
+  { kind = "proof", test = "tests/test_release_promote.py::test_a_failed_back_merge_is_named_and_the_release_kept" },
+]
+because = { "F.228" = "planned after F.228's row on the same branch, so the plan files take one append and not two that conflict" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
