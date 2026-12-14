@@ -31,6 +31,7 @@ def _queued(branch: str, number: int) -> str:
             "headSha": f"q{number}",
             "url": f"https://example.invalid/runs/{number}",
             "headBranch": f"gh-readonly-queue/develop/pr-{branch}-q{number}",
+            "conclusion": "failure",
         }
     )
 
@@ -128,3 +129,34 @@ def test_a_queue_run_whose_merge_holds_the_head_is_read(
     data = outcome["data"]
     assert isinstance(data, dict), outcome
     assert data["run_id"] == 77000, data
+
+
+def _ended(branch: str, number: int, conclusion: str) -> str:
+    """A queue run as gh run list answers once conclusion is asked for (F.221)."""
+    run = json.loads(_queued(branch, number))
+    assert isinstance(run, dict), run
+    return json.dumps({**run, "conclusion": conclusion})
+
+
+def test_an_evicted_pull_request_names_its_failed_merge_group_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.221: the queue run timed out, which evicts as surely as a failure, so it is read."""
+    queued = [_ended("299", 78, "success"), _ended("299", 77, "timed_out")]
+    monkeypatch.setattr(subprocess, "run", _fake(queued, 299))
+    code, outcome = _read(tmp_path, capsys)
+    assert code == 0, outcome
+    assert outcome["code"] == "ci_failure_read", outcome
+    data = outcome["data"]
+    assert isinstance(data, dict), outcome
+    assert data["run_id"] == 77000, data
+
+
+def test_a_queue_run_that_succeeded_is_never_read_as_the_eviction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.221: a merge-queue run that passed explains no eviction, so it is never the one read."""
+    monkeypatch.setattr(subprocess, "run", _fake([_ended("299", 78, "success")], 299))
+    code, outcome = _read(tmp_path, capsys)
+    assert code == 0, outcome
+    assert outcome["code"] == "no_failed_run", outcome
