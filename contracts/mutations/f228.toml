@@ -1,0 +1,66 @@
+# contracts/mutations/f228.toml
+# bundle:unbind forgets only a declared schema or volume the plan would recreate (F.228): each
+# mutant removes one decision, and the named proof notices.
+
+[[mutants]]
+id = "job-unbindable"
+file = "policies/runs/bundle_unbind/bundle_unbind.rego"
+before = "unbindable := {\"schemas\", \"volumes\"}"
+after = "unbindable := {\"schemas\", \"volumes\", \"jobs\"}"
+killers = ["tests/test_bundle_unbind.py::test_a_job_key_is_refused"]
+
+[[mutants]]
+id = "update-unbindable"
+file = "policies/runs/bundle_unbind/bundle_unbind.rego"
+before = "allowed_actions := {\"recreate\", \"create\"}"
+after = "allowed_actions := {\"recreate\", \"create\", \"update\"}"
+killers = ["tests/test_bundle_unbind.py::test_a_key_the_plan_only_updates_is_refused"]
+
+[[mutants]]
+id = "undeclared-unbindable"
+file = "policies/runs/bundle_unbind/bundle_unbind.rego"
+before = "\tnot declared_as(key)\n"
+after = "\tfalse\n"
+killers = ["tests/test_bundle_unbind.py::test_an_undeclared_key_is_refused"]
+
+[[mutants]]
+id = "unbound-twice"
+file = "scripts/bundle_unbind.py"
+before = "        key for key in request.requested if request.actions.get(f\"resources.{key}\") == RECREATE"
+after = "        key for key in request.requested"
+killers = ["tests/test_bundle_unbind.py::test_a_key_already_unbound_is_skipped"]
+
+[[mutants]]
+id = "kind-passed-as-name"
+file = "scripts/bundle_unbind.py"
+before = "key.split(\".\", 1)[1], \"-t\", target)"
+after = "key, \"-t\", target)"
+killers = ["tests/test_bundle_unbind.py::test_a_declared_schema_the_plan_would_recreate_is_unbound"]
+
+[[mutants]]
+id = "unread-plan-read"
+file = "scripts/bundle_unbind.py"
+before = "        readable=actions is not None,"
+after = "        readable=True,"
+killers = ["tests/test_bundle_unbind.py::test_an_unreadable_plan_is_refused"]
+
+[[mutants]]
+id = "unbind-input-dropped"
+file = "scripts/deploy_dispatch.py"
+before = "    keys = [\"-f\", f\"inputs[unbind]={' '.join(unbind)}\"] if unbind else []"
+after = "    keys: list[str] = []"
+killers = ["tests/test_deploy_dispatch_unbind.py::test_keys_to_unbind_ride_the_dispatch"]
+
+[[mutants]]
+id = "keys-carried-on-every-call"
+file = "scripts/deploy_dispatch.py"
+before = "        return gh(_dispatch_with(unbind) if args == dispatch else args)"
+after = "        return gh(_dispatch_with(unbind))"
+killers = ["tests/test_deploy_dispatch_unbind.py::test_only_the_dispatch_carries_the_keys"]
+
+[[mutants]]
+id = "gh-uncarried"
+file = "scripts/deploy_dispatch.py"
+before = "    gh = _carrying(gh, unbind)"
+after = "    gh = _carrying(gh, ())"
+killers = ["tests/test_deploy_dispatch.py::test_main_dispatches_with_the_keys_to_unbind"]

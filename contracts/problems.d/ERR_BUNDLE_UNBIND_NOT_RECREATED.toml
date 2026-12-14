@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BUNDLE_UNBIND_NOT_RECREATED.toml
+code = "ERR_BUNDLE_UNBIND_NOT_RECREATED"
+title = "Only a key the plan would recreate is unbound"
+severity = "error"
