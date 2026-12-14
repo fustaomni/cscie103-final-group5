@@ -160,6 +160,29 @@ def _dispatch() -> list[str]:
     return ["api", "-X", "POST", path, "-f", f"ref={REF}", "-F", "return_run_details=true"]
 
 
+# THE KEYS TO UNBIND RIDE THE DISPATCH (F.228): deploy.yml's bundle:unbind reads them from one
+# input, space-separated, and runs.bundle_unbind judges each before anything is forgotten.
+UNBINDABLE = ("schemas.", "volumes.")
+
+
+def _dispatch_with(unbind: Sequence[str]) -> list[str]:
+    """The dispatch, carrying the keys to unbind as deploy.yml's unbind input when there are any."""
+    keys = ["-f", f"inputs[unbind]={' '.join(unbind)}"] if unbind else []
+    return [*_dispatch(), *keys]
+
+
+def _carrying(gh: Gh, unbind: Sequence[str]) -> Gh:
+    """gh, with the keys to unbind added to deploy.yml's dispatch and to no other call."""
+    if not unbind:
+        return gh
+    dispatch = _dispatch()
+
+    def sent(args: list[str]) -> tuple[int, str]:
+        return gh(_dispatch_with(unbind) if args == dispatch else args)
+
+    return sent
+
+
 def _run_id(code: int, out: str) -> int | None:
     """The run the dispatch made, or None when GitHub refused it or named none."""
     try:
@@ -189,6 +212,9 @@ def main(
 ) -> int:
     """deploy:dispatch -- deploy main's head to prod through deploy.yml, then follow the run."""
     args = list(sys.argv[1:] if argv is None else argv)
+    unbind = tuple(key for key in args if key.startswith(UNBINDABLE))
+    args = [key for key in args if key not in unbind]
+    gh = _carrying(gh, unbind)
     if args:
         usage = "usage: mise run run deploy:dispatch"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, usage)
