@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BUNDLE_UNBIND_PLAN_UNREADABLE.toml
+code = "ERR_BUNDLE_UNBIND_PLAN_UNREADABLE"
+title = "The deploy plan was read before anything is unbound"
+severity = "error"
