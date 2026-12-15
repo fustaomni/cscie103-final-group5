@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EVIDENCE_CI_GATE_NOT_PASSED.toml
+code = "ERR_EVIDENCE_CI_GATE_NOT_PASSED"
+title = "The quality gate passed on the head that composes"
+severity = "error"

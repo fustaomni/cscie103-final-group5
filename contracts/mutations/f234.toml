@@ -14,3 +14,45 @@ file = "scripts/evidence_record.py"
 before = "        return _hostless(RecordedRun.model_validate_json(out)) if code == 0 else None"
 after = "        return RecordedRun.model_validate_json(out) if code == 0 else None"
 killers = ["tests/test_evidence_record_host.py::test_a_recorded_run_holds_no_workspace_host"]
+
+[[mutants]]
+id = "undeclared-record-composed"
+file = "policies/runs/evidence_ci/evidence_ci.rego"
+before = "_request.declared == false"
+after = "false"
+killers = ["tests/test_evidence_ci.py::test_an_undeclared_record_is_refused"]
+
+[[mutants]]
+id = "runless-record-composed"
+file = "policies/runs/evidence_ci/evidence_ci.rego"
+before = "count(_request.runs) == 0"
+after = "false"
+killers = ["tests/test_evidence_ci.py::test_a_record_without_runs_is_refused"]
+
+[[mutants]]
+id = "absence-passes"
+file = "policies/runs/evidence_ci/evidence_ci.rego"
+before = "not input.evidence_ci"
+after = "false"
+killers = ["tests/test_evidence_ci.py::test_an_absent_request_is_refused_by_the_policy"]
+
+[[mutants]]
+id = "compose-not-sent"
+file = "scripts/evidence_ci.py"
+before = 'f"inputs[compose]={compose}",'
+after = '"inputs[compose]=",'
+killers = ["tests/test_evidence_ci.py::test_compose_runs_on_main_as_the_ci_principal"]
+
+[[mutants]]
+id = "failed-run-fetched"
+file = "scripts/evidence_ci.py"
+before = "if not _succeeded(seen):"
+after = "if False:"
+killers = ["tests/test_evidence_ci.py::test_a_failed_workflow_run_fetches_nothing"]
+
+[[mutants]]
+id = "fetched-not-kept"
+file = "scripts/evidence_ci.py"
+before = "        shutil.copyfile(found, target)"
+after = "        pass"
+killers = ["tests/test_evidence_ci.py::test_the_fetched_record_is_the_composed_one"]
