@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EVIDENCE_CI_RECORD_UNDECLARED.toml
+code = "ERR_EVIDENCE_CI_RECORD_UNDECLARED"
+title = "The record is one contracts/evidence-queries.toml declares"
+severity = "error"

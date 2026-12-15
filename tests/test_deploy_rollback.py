@@ -159,7 +159,7 @@ def test_the_deploy_job_checks_a_release_before_it_deploys_it() -> None:
     workflow = yaml.safe_load((ROOT / WORKFLOW).read_text(encoding="utf-8"))
     inputs = workflow[True]["workflow_dispatch"]["inputs"]
     # F.228: unbind names the schemas and volumes bundle:unbind forgets before the deploy.
-    assert set(inputs) == {"release", "commit", "job", "unbind"}, inputs
+    assert set(inputs) == {"release", "commit", "job", "unbind", "compose", "runs"}, inputs
     steps = [step.get("name", "") for step in workflow["jobs"]["deploy"]["steps"]]
     check = steps.index("confirm a rollback release is a gated release tag on main")
     assert check < steps.index("deploy the prod target"), steps
