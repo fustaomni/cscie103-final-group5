@@ -15,8 +15,9 @@ from pathlib import Path
 import pytest
 
 import spine
-from evidence_ci import ENTRYPOINT, POLICY, ROOT, EvidenceRequest, main
+from evidence_ci import ENTRYPOINT, POLICY, EvidenceRequest, main
 
+ROOT = Path(__file__).resolve().parent.parent
 HEAD = "e" * 40
 RUN_ID = 34
 RECORD = "skeleton-run"
