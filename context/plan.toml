@@ -5438,15 +5438,15 @@ done_when = [
 because = { "F.163" = "the composer whose statement reader drops the error the warehouse returned" }
 [[steps]]
 id = "F.234"
-title = "evidence:compose runs as the CI principal, never as a person: .github/workflows/evidence.yml, dispatched on main in the production environment with the deploy principal's credentials, records the named prod runs with evidence:record and composes the record with evidence:compose, then uploads evidence/ as the run's artifact; evidence:fetch <run> downloads that artifact into evidence/ for its commit, so every record is read by the identity that owns the prod schema and no member's account is granted USE SCHEMA or SELECT on it (owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "evidence:compose runs as the CI principal, never as a person: evidence:ci <record> <commit> [options] <run_id>... dispatches deploy.yml on main in the production environment, whose deploy step records the named prod runs with evidence:record and composes the record with evidence:compose as the CI principal, then uploads evidence/ as the run's artifact; evidence:ci follows the run and fetches that artifact into evidence/, and evidence:record keeps each run page without the workspace host, so every record is read by the identity that owns the prod schema, no member's account is granted USE SCHEMA or SELECT on it, and the fetched records commit under policies/identity (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 depends_on = ["F.233"]
 branch = "feature/release-candidate"
 done_when = [
-  { kind = "path", path = ".github/workflows/evidence.yml" },
   { kind = "path", path = "contracts/mutations/f234.toml" },
-  { kind = "proof", test = "tests/test_evidence_workflow.py::test_compose_runs_only_on_main_as_the_ci_principal" },
-  { kind = "proof", test = "tests/test_evidence_workflow.py::test_the_fetched_record_is_the_composed_one" },
+  { kind = "proof", test = "tests/test_evidence_ci.py::test_compose_runs_on_main_as_the_ci_principal" },
+  { kind = "proof", test = "tests/test_evidence_ci.py::test_the_fetched_record_is_the_composed_one" },
+  { kind = "proof", test = "tests/test_evidence_record_host.py::test_a_recorded_run_holds_no_workspace_host" },
 ]
 because = { "F.233" = "the composer that now names the warehouse's own error, which showed the local identity lacks USE SCHEMA" }
 [[steps]]
