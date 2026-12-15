@@ -43,6 +43,7 @@ points = [
   { package = "runs.ci_dispatch", kind = "task", name = "ci:dispatch" },
   { package = "runs.deploy_dispatch", kind = "task", name = "deploy:dispatch" },
   { package = "runs.job_dispatch", kind = "task", name = "job:dispatch" },
+  { package = "runs.evidence_ci", kind = "task", name = "evidence:ci" },
   { package = "runs.run_output", kind = "task", name = "run:output" },
   { package = "runs.landing_fetch", kind = "task", name = "landing:fetch" },
   { package = "runs.code_scanning", kind = "task", name = "code-scanning:alerts" },

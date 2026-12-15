@@ -35,6 +35,19 @@ on:
         required: false
         default: ""
         type: string
+      # EVIDENCE IS READ BY THE IDENTITY THAT OWNS THE DATA (F.234). evidence:ci names a record, its
+      # commit and compose's options, and the runs it is composed from; the deploy step records and
+      # composes them as the CI principal, and the evidence is kept as this run's artifact.
+      compose:
+        description: "evidence:compose's arguments before its run ids (evidence:ci); empty composes none"
+        required: false
+        default: ""
+        type: string
+      runs:
+        description: "Databricks run ids evidence:record records first (evidence:ci); empty records none"
+        required: false
+        default: ""
+        type: string
 
 # NO DEFAULT GRANT (F.137): each job names exactly the token scopes it needs, and nothing else.
 permissions: {}
@@ -122,9 +135,13 @@ jobs:
           mise run run bundle:deploy prod
           if [ -n "$JOB" ]; then mise run run landing:fetch prod; fi
           if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi
+          if [ -n "$RUNS" ]; then read -ra runs <<< "$RUNS"; for run in "${runs[@]}"; do mise run run evidence:record "$run"; done; fi
+          if [ -n "$COMPOSE" ]; then read -ra composed <<< "$COMPOSE"; mise run run evidence:compose "${composed[@]}" "${runs[@]}"; fi
         env:
           JOB: ${{ inputs.job }}
           UNBIND: ${{ inputs.unbind }}
+          COMPOSE: ${{ inputs.compose }}
+          RUNS: ${{ inputs.runs }}
           DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
@@ -137,3 +154,12 @@ jobs:
           BUNDLE_VAR_warehouse_id: ${{ vars.WAREHOUSE_ID }}
           # F.192: landing:fetch downloads the declared source with this token (secrets:set).
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      # F.234: the records evidence:record and evidence:compose wrote as the CI principal, kept as
+      # this run's artifact for evidence:ci to fetch into the repository.
+      - name: keep the composed evidence
+        if: inputs.compose != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence
+          path: evidence/
+          if-no-files-found: error

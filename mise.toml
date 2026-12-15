@@ -959,6 +959,11 @@ description = "Run a deployed prod job through deploy.yml once main's head deplo
 # F.189: dispatches deploy.yml with the job, follows it, then names the Databricks run it made.
 run = "uv run --no-sync python scripts/job_dispatch.py"
 
+[tasks."evidence:ci"]
+description = "Record and compose prod evidence as the CI principal, then fetch it: <record> <commit> [options] <run_id>..."
+# F.234: dispatches deploy.yml with the record and its runs, follows it, then downloads evidence/.
+run = "uv run --no-sync python scripts/evidence_ci.py"
+
 [tasks."run:output"]
 description = "Read why a Databricks job run failed, from each failed task's own run: <run_id>"
 # F.191: jobs get-run, then jobs get-run-output per failed task run; reads only, writes nothing.

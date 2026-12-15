@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EVIDENCE_CI_UNOBSERVED.toml
+code = "ERR_EVIDENCE_CI_UNOBSERVED"
+title = "Every state the dispatch depends on was read"
+severity = "error"

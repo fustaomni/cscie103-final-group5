@@ -1,0 +1,16 @@
+# contracts/mutations/f232.toml
+# A rollback runs the daily job on the redeployed release (F.232).
+
+[[mutants]]
+id = "rollback-runs-nothing"
+file = "scripts/deploy_rollback.py"
+before = '    ran = ["-f", f"inputs[job]={job}"] if job else []'
+after = "    ran: list[str] = []"
+killers = ["tests/test_deploy_rollback.py::test_a_rollback_runs_the_daily_job_on_the_release"]
+
+[[mutants]]
+id = "rollback-job-dropped"
+file = "scripts/deploy_rollback.py"
+before = "    made = _run_id(*gh(_dispatch(release, commit, job)))"
+after = "    made = _run_id(*gh(_dispatch(release, commit)))"
+killers = ["tests/test_deploy_rollback.py::test_a_rollback_runs_the_daily_job_on_the_release"]

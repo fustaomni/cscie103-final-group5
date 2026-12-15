@@ -5424,6 +5424,44 @@ done_when = [
   { kind = "proof", test = "tests/test_release_promote.py::test_a_failed_back_merge_is_named_and_the_release_kept" },
 ]
 because = { "F.228" = "planned after F.228's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.233"
+title = "evidence:compose names why a statement failed and runs on the declared warehouse: a statement the SQL warehouse ends FAILED, CANCELED or CLOSED is refused with its state and the Statement Execution API's own status.error, never only 'did not succeed', and statements run on the warehouse the prod target declares rather than the first one the listing returns, so a record that cannot be composed says why (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.163"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f233.toml" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_a_failed_statement_is_named_by_its_own_error" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_statements_run_on_the_declared_warehouse" },
+]
+because = { "F.163" = "the composer whose statement reader drops the error the warehouse returned" }
+[[steps]]
+id = "F.234"
+title = "evidence:compose runs as the CI principal, never as a person: evidence:ci <record> <commit> [options] <run_id>... dispatches deploy.yml on main in the production environment, whose deploy step records the named prod runs with evidence:record and composes the record with evidence:compose as the CI principal, then uploads evidence/ as the run's artifact; evidence:ci follows the run and fetches that artifact into evidence/, and evidence:record keeps each run page without the workspace host, so every record is read by the identity that owns the prod schema, no member's account is granted USE SCHEMA or SELECT on it, and the fetched records commit under policies/identity (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.233"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f234.toml" },
+  { kind = "proof", test = "tests/test_evidence_ci.py::test_compose_runs_on_main_as_the_ci_principal" },
+  { kind = "proof", test = "tests/test_evidence_ci.py::test_the_fetched_record_is_the_composed_one" },
+  { kind = "proof", test = "tests/test_evidence_record_host.py::test_a_recorded_run_holds_no_workspace_host" },
+]
+because = { "F.233" = "the composer that now names the warehouse's own error, which showed the local identity lacks USE SCHEMA" }
+[[steps]]
+id = "F.232"
+title = "A rollback runs the daily job and a dispatched run can carry an injected failure: deploy:rollback <tag> dispatches deploy.yml with job = prosumers_daily, so the redeployed release is run and Databricks names the run F.9's rollback role records, and job:dispatch <job> [inject] passes an inject_failure point contracts/retry-recovery.toml declares through a deploy.yml input to bundle:run as the job parameter, refusing any undeclared point before dispatch, so F.8's failed run is made in prod by a governed task and bundle:repair repairs it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.160", "F.162", "F.189"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f232.toml" },
+  { kind = "proof", test = "tests/test_deploy_rollback.py::test_a_rollback_runs_the_daily_job_on_the_release" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_a_declared_failure_point_is_passed_to_the_run" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_an_undeclared_failure_point_is_refused" },
+]
+because = { "F.160" = "deploy:rollback, which dispatches only release and commit, so no job runs on the rolled-back release", "F.162" = "the inject_failure job parameter, which no dispatch path can set in prod", "F.189" = "job:dispatch and deploy.yml's job input, which run a job with its defaults only" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

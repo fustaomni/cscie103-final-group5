@@ -139,8 +139,14 @@ class Workspace(Protocol):
     def model_versions(self, full_name: str) -> tuple[str, ...] | None: ...
 
 
+class _StatementError(Reading):
+    error_code: str = ""
+    message: str = ""
+
+
 class _StatementStatus(Reading):
     state: str
+    error: _StatementError | None = None
 
 
 class _StatementResult(Reading):
@@ -160,30 +166,77 @@ class _ModelVersions(Reading):
     model_versions: tuple[_ModelVersion, ...] = ()
 
 
+# THE DECLARED WAREHOUSE, NEVER THE FIRST LISTED (F.233): the prod bundle reads warehouse_id from
+# BUNDLE_VAR_warehouse_id, which deploy.yml sets from the WAREHOUSE_ID repository variable.
+WAREHOUSE_ENV = "BUNDLE_VAR_warehouse_id"
+WAREHOUSE_VARIABLE = "WAREHOUSE_ID"
+NO_ERROR = "the warehouse gave no error text"
+SHOWN = 120
+GH_DEADLINE = 60.0
+
+
 class DatabricksWorkspace:
-    """The workspace as the Databricks CLI boundary reads it, every answer validated."""
+    """The workspace as the Databricks CLI boundary reads it, every answer validated.
+
+    Statements run on the declared warehouse, and one that does not succeed halts composing with
+    its own state and the Statement Execution API's status.error, never a bare None (F.233).
+    """
+
+    def declared(self) -> str | None:
+        """BUNDLE_VAR_warehouse_id as the bundle reads it, else the repository variable CI sets."""
+        import os
+
+        import bounded
+
+        named = os.environ.get(WAREHOUSE_ENV, "").strip()
+        if named:
+            return named
+        # BOUNDED (safe_exec ratchet): gh runs through bounded.run, with a deadline, never raw.
+        asked = ["gh", "variable", "get", WAREHOUSE_VARIABLE]
+        done = bounded.run(asked, deadline=GH_DEADLINE, cwd=ROOT)
+        ended = done.termination
+        if not isinstance(ended, bounded.Exited) or ended.code != 0:
+            return None
+        return done.stdout.strip() or None
+
+    def listed(self) -> tuple[str, ...]:
+        """The warehouses this identity can list."""
+        listing = cli(Warehouses, "warehouses", "list", "--output", "json")
+        return tuple(str(item.id) for item in listing.root if item.id)
+
+    def posted(self, body: dict[str, object]) -> _Statement:
+        """One statement posted to the Statement Execution API, its answer validated."""
+        return cli(_Statement, "api", "post", "/api/2.0/sql/statements", "--json", json.dumps(body))
 
     def rows(self, statement: str) -> Rows | None:
+        warehouse = self.declared()
+        if warehouse is None:
+            unset = f"no warehouse is declared: {WAREHOUSE_ENV} and {WAREHOUSE_VARIABLE} are unset"
+            raise _failed(unset)
+        shown = " ".join(statement.split())[:SHOWN]
         try:
-            listing = cli(Warehouses, "warehouses", "list", "--output", "json")
-            warehouse = next((item.id for item in listing.root if item.id), None)
-            if warehouse is None:
-                return None
-            body = {
-                "warehouse_id": warehouse,
-                "statement": statement,
-                "wait_timeout": "50s",
-                "on_wait_timeout": "CANCEL",
-                "disposition": "INLINE",
-                "format": "JSON_ARRAY",
-                "row_limit": ROW_LIMIT,
-            }
-            answer = cli(
-                _Statement, "api", "post", "/api/2.0/sql/statements", "--json", json.dumps(body)
+            if warehouse not in self.listed():
+                raise _failed(f"declared warehouse {warehouse} is not one this identity can list")
+            answer = self.posted(
+                {
+                    "warehouse_id": warehouse,
+                    "statement": statement,
+                    "wait_timeout": "50s",
+                    "on_wait_timeout": "CANCEL",
+                    "disposition": "INLINE",
+                    "format": "JSON_ARRAY",
+                    "row_limit": ROW_LIMIT,
+                }
             )
-        except (ToolFailedError, ToolOutputUnreadableError):
-            return None
-        return answer.result.data_array if answer.status.state == "SUCCEEDED" else None
+        except (ToolFailedError, ToolOutputUnreadableError) as unread:
+            said = f"{shown!r} could not run on warehouse {warehouse}: {unread}"
+            raise _failed(said) from unread
+        if answer.status.state == "SUCCEEDED":
+            return answer.result.data_array
+        error = answer.status.error or _StatementError()
+        said = error.message or NO_ERROR
+        ended = f"{shown!r} ended {answer.status.state} on warehouse {warehouse}"
+        raise _failed(f"{ended}: {error.error_code or 'no error code'}: {said}")
 
     def model_versions(self, full_name: str) -> tuple[str, ...] | None:
         path = f"/api/2.1/unity-catalog/models/{full_name}/versions"
