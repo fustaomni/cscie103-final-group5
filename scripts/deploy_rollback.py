@@ -87,9 +87,14 @@ def _contained(gh: Gh, commit: str) -> bool | None:
         return None
 
 
-def _dispatch(release: str, commit: str) -> list[str]:
-    """deploy.yml dispatched on main with the release and its commit, naming the run it makes."""
+def _dispatch(release: str, commit: str, job: str | None = None) -> list[str]:
+    """deploy.yml dispatched on main with the release and its commit, naming the run it makes.
+
+    A ROLLBACK THAT RUNS NOTHING PROVES NOTHING (F.232): given a job, deploy.yml runs it on the
+    redeployed release after deploying, so the rolled-back release has a run of its own.
+    """
     path = f"repos/{{owner}}/{{repo}}/actions/workflows/{Path(WORKFLOW).name}/dispatches"
+    ran = ["-f", f"inputs[job]={job}"] if job else []
     return [
         "api",
         "-X",
@@ -101,6 +106,7 @@ def _dispatch(release: str, commit: str) -> list[str]:
         f"inputs[release]={release}",
         "-f",
         f"inputs[commit]={commit}",
+        *ran,
         "-F",
         "return_run_details=true",
     ]
@@ -115,11 +121,11 @@ def main(
 ) -> int:
     """deploy:rollback <tag> -- redeploy a gated release tag on main to prod, then follow it."""
     args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) != 1:
-        usage = "usage: mise run run deploy:rollback <release tag>"
+    if len(args) not in (1, 2):
+        usage = "usage: mise run run deploy:rollback <release tag> [job]"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, usage)
         return enforce(announce(COMMAND, stopped, "usage", usage, {}))
-    release = args[0]
+    release, job = args[0], (args[1] if len(args) == 2 else None)
     commit = _commit(gh, release)
     request = RollbackRequest(
         release=release,
@@ -135,7 +141,7 @@ def main(
     if decision.action != "proceed" or commit is None:
         code = refusal_code(decision, "rollback_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), observed))
-    made = _run_id(*gh(_dispatch(release, commit)))
+    made = _run_id(*gh(_dispatch(release, commit, job)))
     sent = {**observed, "run": made}
     if made is None:
         reason = f"GitHub named no run for the {WORKFLOW} rollback dispatch of {release}"

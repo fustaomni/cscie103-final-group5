@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EVIDENCE_CI_NO_RUNS.toml
+code = "ERR_EVIDENCE_CI_NO_RUNS"
+title = "The record names the runs it is composed from"
+severity = "error"

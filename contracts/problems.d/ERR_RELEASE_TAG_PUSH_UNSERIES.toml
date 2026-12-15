@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_TAG_PUSH_UNSERIES.toml
+code = "ERR_RELEASE_TAG_PUSH_UNSERIES"
+title = "Only a project version is pushed"
+severity = "error"
