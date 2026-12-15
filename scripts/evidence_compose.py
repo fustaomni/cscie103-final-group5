@@ -166,36 +166,38 @@ class _ModelVersions(Reading):
     model_versions: tuple[_ModelVersion, ...] = ()
 
 
-# THE DECLARED WAREHOUSE, NEVER THE FIRST LISTED (F.230): the prod bundle reads warehouse_id from
+# THE DECLARED WAREHOUSE, NEVER THE FIRST LISTED (F.233): the prod bundle reads warehouse_id from
 # BUNDLE_VAR_warehouse_id, which deploy.yml sets from the WAREHOUSE_ID repository variable.
 WAREHOUSE_ENV = "BUNDLE_VAR_warehouse_id"
 WAREHOUSE_VARIABLE = "WAREHOUSE_ID"
 NO_ERROR = "the warehouse gave no error text"
 SHOWN = 120
+GH_DEADLINE = 60.0
 
 
 class DatabricksWorkspace:
     """The workspace as the Databricks CLI boundary reads it, every answer validated.
 
     Statements run on the declared warehouse, and one that does not succeed halts composing with
-    its own state and the Statement Execution API's status.error, never a bare None (F.230).
+    its own state and the Statement Execution API's status.error, never a bare None (F.233).
     """
 
     def declared(self) -> str | None:
         """BUNDLE_VAR_warehouse_id as the bundle reads it, else the repository variable CI sets."""
         import os
-        import subprocess
+
+        import bounded
 
         named = os.environ.get(WAREHOUSE_ENV, "").strip()
         if named:
             return named
-        asked = subprocess.run(
-            ["gh", "variable", "get", WAREHOUSE_VARIABLE],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        return (asked.stdout.strip() or None) if asked.returncode == 0 else None
+        # BOUNDED (safe_exec ratchet): gh runs through bounded.run, with a deadline, never raw.
+        asked = ["gh", "variable", "get", WAREHOUSE_VARIABLE]
+        done = bounded.run(asked, deadline=GH_DEADLINE, cwd=ROOT)
+        ended = done.termination
+        if not isinstance(ended, bounded.Exited) or ended.code != 0:
+            return None
+        return done.stdout.strip() or None
 
     def listed(self) -> tuple[str, ...]:
         """The warehouses this identity can list."""

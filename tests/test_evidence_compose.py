@@ -307,7 +307,7 @@ def test_a_record_missing_its_arguments_is_refused(
 
 
 def test_a_failed_statement_is_named_by_its_own_error() -> None:
-    """F.230: a statement the warehouse ends FAILED halts with its state and status.error."""
+    """F.233: a statement the warehouse ends FAILED halts with its state and status.error."""
     import evidence_compose as composing
 
     failed = {
@@ -339,7 +339,7 @@ def test_a_failed_statement_is_named_by_its_own_error() -> None:
 
 
 def test_statements_run_on_the_declared_warehouse() -> None:
-    """F.230: statements go to the declared warehouse even when another is listed first."""
+    """F.233: statements go to the declared warehouse even when another is listed first."""
     import evidence_compose as composing
 
     posted: list[dict[str, object]] = []
