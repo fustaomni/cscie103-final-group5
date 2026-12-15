@@ -5424,31 +5424,6 @@ done_when = [
   { kind = "proof", test = "tests/test_release_promote.py::test_a_failed_back_merge_is_named_and_the_release_kept" },
 ]
 because = { "F.228" = "planned after F.228's row on the same branch, so the plan files take one append and not two that conflict" }
-[[steps]]
-id = "F.230"
-title = "evidence:compose names why a statement failed and runs on the declared warehouse: a statement the SQL warehouse ends FAILED, CANCELED or CLOSED is refused with its state and the Statement Execution API's own status.error, never only 'did not succeed', and statements run on the warehouse the prod target declares rather than the first one the listing returns, so a record that cannot be composed says why (owner data-engineer-platform, backup data-engineer-ingestion)"
-thread = "F"
-depends_on = ["F.163"]
-branch = "feature/skeleton-run"
-done_when = [
-  { kind = "path", path = "contracts/mutations/f230.toml" },
-  { kind = "proof", test = "tests/test_evidence_compose.py::test_a_failed_statement_is_named_by_its_own_error" },
-  { kind = "proof", test = "tests/test_evidence_compose.py::test_statements_run_on_the_declared_warehouse" },
-]
-because = { "F.163" = "the composer whose statement reader drops the error the warehouse returned" }
-[[steps]]
-id = "F.231"
-title = "evidence:compose runs as the CI principal, never as a person: .github/workflows/evidence.yml, dispatched on main in the production environment with the deploy principal's credentials, records the named prod runs with evidence:record and composes the record with evidence:compose, then uploads evidence/ as the run's artifact; evidence:fetch <run> downloads that artifact into evidence/ for its commit, so every record is read by the identity that owns the prod schema and no member's account is granted USE SCHEMA or SELECT on it (owner data-engineer-platform, backup data-engineer-ingestion)"
-thread = "F"
-depends_on = ["F.230"]
-branch = "feature/skeleton-run"
-done_when = [
-  { kind = "path", path = ".github/workflows/evidence.yml" },
-  { kind = "path", path = "contracts/mutations/f231.toml" },
-  { kind = "proof", test = "tests/test_evidence_workflow.py::test_compose_runs_only_on_main_as_the_ci_principal" },
-  { kind = "proof", test = "tests/test_evidence_workflow.py::test_the_fetched_record_is_the_composed_one" },
-]
-because = { "F.230" = "the composer that now names the warehouse's own error, which showed the local identity lacks USE SCHEMA" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
@@ -5690,3 +5665,13 @@ id = "F.134"
 title = "The gate accepts a dispatched head before any caller requires it: .github/workflows/ci.yml declares an optional head input on workflow_dispatch, checks out inputs.head or the run's own commit, and posts the mirrored verdict to the same commit, so today's pr, which dispatches on the head ref with no input, keeps working, and F.131's dispatch from the base with -f head= is accepted instead of refused with HTTP 422 (owner data-engineer-platform, backup data-engineer-ingestion)"
 state = "superseded"
 reason = "Superseded by F.131: F.134's optional head existed only until a caller required it, and F.131 is that caller; it dispatches every gate from the base with -f head= and makes the head mandatory. F.134's two proofs and three mutants are retired in contracts/test-exceptions.toml, and test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates holds the property under F.131"
+[[decisions]]
+id = "F.231"
+title = "evidence:compose runs as the CI principal, never as a person: .github/workflows/evidence.yml, dispatched on main in the production environment with the deploy principal's credentials, records the named prod runs with evidence:record and composes the record with evidence:compose, then uploads evidence/ as the run's artifact; evidence:fetch <run> downloads that artifact into evidence/ for its commit, so every record is read by the identity that owns the prod schema and no member's account is granted USE SCHEMA or SELECT on it (owner data-engineer-platform, backup data-engineer-ingestion)"
+state = "superseded"
+reason = "superseded by F.234, planned in #566 on feature/release-candidate"
+[[decisions]]
+id = "F.230"
+title = "evidence:compose names why a statement failed and runs on the declared warehouse: a statement the SQL warehouse ends FAILED, CANCELED or CLOSED is refused with its state and the Statement Execution API's own status.error, never only 'did not succeed', and statements run on the warehouse the prod target declares rather than the first one the listing returns, so a record that cannot be composed says why (owner data-engineer-platform, backup data-engineer-ingestion)"
+state = "superseded"
+reason = "superseded by F.233, built and merged in #566 from feature/release-candidate"
