@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EVIDENCE_CI_NOT_DISPATCHABLE.toml
+code = "ERR_EVIDENCE_CI_NOT_DISPATCHABLE"
+title = "The deploy workflow declares a workflow_dispatch trigger"
+severity = "error"

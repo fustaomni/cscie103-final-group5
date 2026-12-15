@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_TAG_PUSH_OFF_MAIN.toml
+code = "ERR_RELEASE_TAG_PUSH_OFF_MAIN"
+title = "Only a tag main already holds is pushed"
+severity = "error"

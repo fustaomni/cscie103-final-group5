@@ -89,6 +89,21 @@ def _printed(capsys: pytest.CaptureFixture[str]) -> dict[str, object]:
     return printed
 
 
+def test_a_rollback_runs_the_daily_job_on_the_release(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.232: a rollback named with a job dispatches deploy.yml to run it on the release."""
+    gh = FakeGh()
+    ran = main(
+        [RELEASE, "prosumers_daily"], gh=gh, triggers=lambda: DISPATCHABLE, sleep=lambda _: None
+    )
+    assert ran == 0
+    printed = _printed(capsys)
+    assert printed["code"] == "rolled_back", printed
+    named = [*DISPATCH[:-2], "-f", "inputs[job]=prosumers_daily", *DISPATCH[-2:]]
+    assert gh.dispatches() == [named], gh.calls
+
+
 def test_the_previous_release_tag_is_dispatched_and_followed(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -144,7 +159,7 @@ def test_the_deploy_job_checks_a_release_before_it_deploys_it() -> None:
     workflow = yaml.safe_load((ROOT / WORKFLOW).read_text(encoding="utf-8"))
     inputs = workflow[True]["workflow_dispatch"]["inputs"]
     # F.228: unbind names the schemas and volumes bundle:unbind forgets before the deploy.
-    assert set(inputs) == {"release", "commit", "job", "unbind"}, inputs
+    assert set(inputs) == {"release", "commit", "job", "unbind", "compose", "runs"}, inputs
     steps = [step.get("name", "") for step in workflow["jobs"]["deploy"]["steps"]]
     check = steps.index("confirm a rollback release is a gated release tag on main")
     assert check < steps.index("deploy the prod target"), steps

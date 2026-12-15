@@ -1,0 +1,23 @@
+# contracts/mutations/f233.toml
+# evidence:compose names why a statement failed and runs on the declared warehouse (F.233).
+
+[[mutants]]
+id = "first-listed-used"
+file = "scripts/evidence_compose.py"
+before = "        warehouse = self.declared()"
+after = "        warehouse = self.listed()[0]"
+killers = ["tests/test_evidence_compose.py::test_statements_run_on_the_declared_warehouse"]
+
+[[mutants]]
+id = "failure-answered-empty"
+file = "scripts/evidence_compose.py"
+before = "        if answer.status.state == \"SUCCEEDED\":"
+after = "        if answer.status.state != \"CANCELED\":"
+killers = ["tests/test_evidence_compose.py::test_a_failed_statement_is_named_by_its_own_error"]
+
+[[mutants]]
+id = "error-text-dropped"
+file = "scripts/evidence_compose.py"
+before = "        said = error.message or NO_ERROR"
+after = "        said = NO_ERROR"
+killers = ["tests/test_evidence_compose.py::test_a_failed_statement_is_named_by_its_own_error"]
