@@ -1,0 +1,16 @@
+# contracts/mutations/f234.toml
+# Committed evidence names a run's page without the workspace host (F.234, D.52).
+
+[[mutants]]
+id = "host-kept"
+file = "scripts/evidence_record.py"
+before = '    kept = urlunsplit(("", "", parts.path, parts.query, parts.fragment))'
+after = "    kept = run.run_page_url"
+killers = ["tests/test_evidence_record_host.py::test_a_recorded_run_holds_no_workspace_host"]
+
+[[mutants]]
+id = "hostless-unused"
+file = "scripts/evidence_record.py"
+before = "        return _hostless(RecordedRun.model_validate_json(out)) if code == 0 else None"
+after = "        return RecordedRun.model_validate_json(out) if code == 0 else None"
+killers = ["tests/test_evidence_record_host.py::test_a_recorded_run_holds_no_workspace_host"]
