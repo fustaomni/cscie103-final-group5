@@ -29,6 +29,8 @@ CREATED_CLIENT_ID = str(uuid.uuid5(uuid.NAMESPACE_URL, "bootstrap-identity/creat
 DECLARED_CLIENT_ID = str(uuid.uuid5(uuid.NAMESPACE_URL, "bootstrap-identity/declared"))
 SPEC = 'catalog = "probe_catalog"\nreader_group = "probe_readers"\nci_principal = "probe-ci"\n'
 PERMISSIONS = "/api/2.1/unity-catalog/permissions/catalog/"
+# F.235: the warehouse the prod target declares, standing in for BUNDLE_VAR_warehouse_id.
+WAREHOUSE = "probe-warehouse"
 
 
 class FakeDatabricks:
@@ -41,6 +43,8 @@ class FakeDatabricks:
         self.members: dict[str, set[str]] = {}
         self.grants: dict[str, dict[str, set[str]]] = {}
         self.created: list[str] = []
+        self.entitlements: dict[str, set[str]] = {}
+        self.warehouse_users: dict[str, set[str]] = {}
 
     def _read(self, endpoint: str) -> object:
         if endpoint == bootstrap_identity.GROUPS_ENDPOINT:
@@ -60,6 +64,14 @@ class FakeDatabricks:
                 {"principal": p, "privileges": sorted(v)} for p, v in held.items()
             ]
             return {"privilege_assignments": assignments}
+        if endpoint.startswith(bootstrap_identity.WORKSPACE_SPS_ENDPOINT + "/"):
+            held = sorted(self.entitlements.get(endpoint.rsplit("/ws-", 1)[1], set()))
+            return {"entitlements": [{"value": e} for e in held]}
+        if endpoint.startswith(bootstrap_identity.WAREHOUSE_PERMISSIONS_ENDPOINT + "/"):
+            users = sorted(self.warehouse_users.get(endpoint.rsplit("/", 1)[1], set()))
+            using = [{"permission_level": "CAN_USE"}]
+            acl = [{"service_principal_name": a, "all_permissions": using} for a in users]
+            return {"access_control_list": acl}
         raise AssertionError(f"the fake platform has no answer for {endpoint}")
 
     def cli[M: BaseModel](self, model: type[M], *args: str, cwd: Path | None = None) -> M:
@@ -75,6 +87,8 @@ class FakeDatabricks:
             self.created.append(body["displayName"])
         elif verb == "post" and endpoint == bootstrap_identity.WORKSPACE_SPS_ENDPOINT:
             self.assigned.add(body["displayName"])
+            given = {e["value"] for e in body["entitlements"]}
+            self.entitlements[body["displayName"]] = given
         elif verb == "patch" and endpoint.startswith(bootstrap_identity.GROUPS_ENDPOINT + "/"):
             group = next(n for n, i in self.groups.items() if endpoint.endswith("/" + i))
             member = body["Operations"][0]["value"][0]["value"].removeprefix("sp-")
@@ -83,6 +97,17 @@ class FakeDatabricks:
             catalog = self.grants.setdefault(endpoint.removeprefix(PERMISSIONS), {})
             for change in body["changes"]:
                 catalog.setdefault(change["principal"], set()).update(change["add"])
+        elif verb == "patch" and endpoint.startswith(
+            bootstrap_identity.WORKSPACE_SPS_ENDPOINT + "/"
+        ):
+            held = self.entitlements.setdefault(endpoint.rsplit("/ws-", 1)[1], set())
+            for operation in body["Operations"]:
+                held.update(value["value"] for value in operation["value"])
+        elif verb == "patch" and endpoint.startswith(
+            bootstrap_identity.WAREHOUSE_PERMISSIONS_ENDPOINT + "/"
+        ):
+            users = self.warehouse_users.setdefault(endpoint.rsplit("/", 1)[1], set())
+            users.update(entry["service_principal_name"] for entry in body["access_control_list"])
         else:
             raise AssertionError(f"the fake platform cannot {verb} {endpoint}")
 
@@ -90,6 +115,7 @@ class FakeDatabricks:
 def _bootstrap(monkeypatch: pytest.MonkeyPatch, platform: FakeDatabricks, *argv: str) -> int:
     monkeypatch.setattr(bootstrap_identity, "cli", platform.cli)
     monkeypatch.setattr(bootstrap_identity, "call", platform.call)
+    monkeypatch.setattr(bootstrap_identity, "_warehouse", lambda: WAREHOUSE)
     monkeypatch.setattr("sys.argv", ["bootstrap_identity.py", *argv])
     return bootstrap_identity.main()
 
@@ -234,3 +260,46 @@ def test_a_name_without_the_gh_suffix_is_refused_before_any_call(
     assert platform.principals == {}, platform.principals
     assert platform.members == {}, platform.members
     assert platform.grants == {}, platform.grants
+
+
+# F.235: THE CI PRINCIPAL READS PROD EVIDENCE THROUGH THE SQL WAREHOUSE, AND NOTHING MORE.
+def test_an_existing_ci_principal_is_given_sql_access(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F.235: a principal assigned with workspace-access alone is patched to SQL access too."""
+    spec = tmp_path / "names.toml"
+    spec.write_text(SPEC, encoding="utf-8")
+    platform = FakeDatabricks(principals={"probe-ci": CREATED_CLIENT_ID})
+    platform.assigned.add("probe-ci")
+    platform.entitlements["probe-ci"] = {"workspace-access"}
+    assert _bootstrap(monkeypatch, platform, str(spec)) == 0
+    wanted = {"workspace-access", "databricks-sql-access"}
+    assert platform.entitlements["probe-ci"] == wanted, platform.entitlements
+
+
+def test_the_ci_principal_can_use_the_declared_warehouse(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F.235: CAN_USE on the declared warehouse, held by the principal's application id."""
+    spec = tmp_path / "names.toml"
+    spec.write_text(SPEC, encoding="utf-8")
+    platform = FakeDatabricks()
+    assert _bootstrap(monkeypatch, platform, str(spec)) == 0
+    assert platform.warehouse_users == {WAREHOUSE: {CREATED_CLIENT_ID}}, platform.warehouse_users
+
+
+def test_an_undeclared_entitlement_is_refused_before_any_access(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.235: widening the CI principal's entitlements is refused, and nothing is given."""
+    spec = tmp_path / "names.toml"
+    spec.write_text(SPEC, encoding="utf-8")
+    widened = (*bootstrap_identity.CI_ENTITLEMENTS, "allow-cluster-create")
+    monkeypatch.setattr(bootstrap_identity, "CI_ENTITLEMENTS", widened)
+    platform = FakeDatabricks()
+    assert _bootstrap(monkeypatch, platform, str(spec)) != 0
+    outcome = _outcome(capsys.readouterr().out)
+    assert outcome is not None, "no command-outcome/v1 was printed"
+    assert "ERR_BOOTSTRAP_IDENTITY_ENTITLEMENT_UNDECLARED" in json.dumps(outcome), outcome
+    assert platform.assigned == set(), "a refused principal was assigned to the workspace"
+    assert platform.warehouse_users == {}, platform.warehouse_users

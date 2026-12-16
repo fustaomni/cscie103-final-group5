@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BOOTSTRAP_IDENTITY_ENTITLEMENT_UNDECLARED.toml
+code = "ERR_BOOTSTRAP_IDENTITY_ENTITLEMENT_UNDECLARED"
+title = "The CI principal is given only the declared entitlements"
+severity = "error"

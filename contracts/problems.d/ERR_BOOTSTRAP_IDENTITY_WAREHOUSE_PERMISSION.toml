@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BOOTSTRAP_IDENTITY_WAREHOUSE_PERMISSION.toml
+code = "ERR_BOOTSTRAP_IDENTITY_WAREHOUSE_PERMISSION"
+title = "The CI principal may only use the declared warehouse"
+severity = "error"

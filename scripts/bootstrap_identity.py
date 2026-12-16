@@ -46,7 +46,7 @@ from typing import Literal
 from pydantic import ValidationError
 
 from command_outcome import announce
-from contract_base import Contract
+from contract_base import Contract, Reading
 from databricks_cli import CatalogPermissions, GroupDetail, ScimList, call, cli
 from project_identity import ProjectIdentity, load
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
@@ -104,12 +104,24 @@ SPS_ENDPOINT = "/api/2.0/account/scim/v2/ServicePrincipals"
 # from this script would produce a principal that authenticates nowhere and can
 # read nothing -- coverage claimed but not delivered.
 #
-# MINIMUM ENTITLEMENT, DELIBERATELY: workspace-access only. Not
-# allow-cluster-create, not databricks-sql-access. CI validates and deploys
-# bundles; it does not need compute. An entitlement granted just in case is one
-# nobody removes later.
+# MINIMUM ENTITLEMENTS, EACH FOR A NAMED USE. workspace-access lets CI log in, validate and
+# deploy bundles. F.235: databricks-sql-access, because evidence:ci composes prod evidence as
+# this principal through the Statement Execution API, which Databricks disables for an
+# identity without it. Never allow-cluster-create: CI needs no compute of its own. Each one
+# is judged by runs.bootstrap_identity before it is given, so an entitlement granted just in
+# case is refused rather than left for nobody to remove.
 WORKSPACE_SPS_ENDPOINT = "/api/2.0/preview/scim/v2/ServicePrincipals"
 WORKSPACE_ENTITLEMENTS = ["workspace-access"]
+SQL_ENTITLEMENTS = ["databricks-sql-access"]
+CI_ENTITLEMENTS = (*WORKSPACE_ENTITLEMENTS, *SQL_ENTITLEMENTS)
+
+# F.235: THE ONE WAREHOUSE evidence:compose POSTS TO, and only CAN_USE on it. The permissions
+# API's PATCH adds to a warehouse's access list; PUT would replace every direct grant on it,
+# so this file never PUTs. A principal is named there by its application id.
+WAREHOUSE_PERMISSIONS_ENDPOINT = "/api/2.0/permissions/warehouses"
+WAREHOUSE_PERMISSION = "CAN_USE"
+# A level that already includes using the warehouse is held, never patched down to CAN_USE.
+USABLE = frozenset({"CAN_USE", "CAN_MONITOR", "CAN_MANAGE", "IS_OWNER"})
 
 # Group membership rather than direct grants: UC guidance is to use groups and
 # avoid granting individual principals, so a second CI identity joins the group
@@ -193,6 +205,58 @@ class BootstrapReport(Contract):
     ci_principal: str
     declared_client_id: str | None
     platform_client_id: str | None
+
+
+class AccessPlan(Contract):
+    """bootstrap-identity-access/v1: what the CI principal is given besides groups (F.235)."""
+
+    contract: Literal["bootstrap-identity-access/v1"] = "bootstrap-identity-access/v1"
+    ci_principal: str
+    entitlements: tuple[str, ...]
+    warehouse: str | None
+    warehouse_permission: str
+
+
+class _Entitlement(Reading):
+    value: str
+
+
+class _WorkspacePrincipal(Reading):
+    """A workspace service principal as SCIM returns it: only its entitlements are read."""
+
+    entitlements: tuple[_Entitlement, ...] = ()
+
+
+class _Permission(Reading):
+    permission_level: str
+
+
+class _AccessEntry(Reading):
+    service_principal_name: str | None = None
+    all_permissions: tuple[_Permission, ...] = ()
+
+
+class _WarehousePermissions(Reading):
+    """GET /api/2.0/permissions/warehouses/<id>: one entry per principal holding a level."""
+
+    access_control_list: tuple[_AccessEntry, ...] = ()
+
+
+def _warehouse() -> str | None:
+    """The warehouse the prod target declares, read exactly as evidence:compose reads it."""
+    from evidence_compose import DatabricksWorkspace
+
+    return DatabricksWorkspace().declared()
+
+
+def access_plan(principal: str) -> AccessPlan:
+    """The entitlements and warehouse permission the CI principal is to hold (F.235)."""
+    return AccessPlan(
+        ci_principal=principal,
+        entitlements=CI_ENTITLEMENTS,
+        warehouse=_warehouse(),
+        warehouse_permission=WAREHOUSE_PERMISSION,
+    )
 
 
 def _operators(identity: ProjectIdentity | Names) -> dict[str, tuple[str, ...]]:
@@ -347,6 +411,63 @@ def _reconcile_catalog_grants(grants: dict[str, dict[str, tuple[str, ...]]]) -> 
             _say(f"granted {catalog} -> {principal}: {', '.join(missing)}")
 
 
+PATCH_OP = "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+
+
+def _entitlements_held(endpoint: str) -> set[str]:
+    return {held.value for held in cli(_WorkspacePrincipal, "api", "get", endpoint).entitlements}
+
+
+def _reconcile_entitlements(access: AccessPlan) -> list[str]:
+    """Give the assigned principal each declared entitlement it lacks; name any still lacking.
+
+    Creation sets entitlements once, so a principal assigned before an entitlement was declared
+    would never receive it: each run compares, patches with a SCIM PatchOp, and reads back.
+    """
+    present = _existing(WORKSPACE_SPS_ENDPOINT)
+    if access.ci_principal not in present:
+        return [f"workspace assignment of {access.ci_principal}"]
+    endpoint = f"{WORKSPACE_SPS_ENDPOINT}/{present[access.ci_principal]}"
+    held = _entitlements_held(endpoint)
+    missing = [e for e in access.entitlements if e not in held]
+    if not missing:
+        _say(f"ok      entitlements {access.ci_principal}")
+        return []
+    operation = {"op": "add", "path": "entitlements", "value": [{"value": e} for e in missing]}
+    patch = {"schemas": [PATCH_OP], "Operations": [operation]}
+    call("api", "patch", endpoint, "--json", json.dumps(patch))
+    _say(f"added   entitlements {access.ci_principal}: {', '.join(missing)}")
+    after = _entitlements_held(endpoint)
+    return [e for e in access.entitlements if e not in after]
+
+
+def _uses(endpoint: str, client_id: str) -> bool:
+    listed = cli(_WarehousePermissions, "api", "get", endpoint)
+    return any(
+        entry.service_principal_name == client_id
+        and any(p.permission_level in USABLE for p in entry.all_permissions)
+        for entry in listed.access_control_list
+    )
+
+
+def _reconcile_warehouse(access: AccessPlan, client_id: str | None) -> list[str]:
+    """CAN_USE on the declared warehouse by PATCH, read back; name it if still not held."""
+    if access.warehouse is None:
+        _say("SKIP    warehouse: none declared in BUNDLE_VAR_warehouse_id or WAREHOUSE_ID")
+        return []
+    wanted = f"{access.warehouse_permission} on warehouse {access.warehouse}"
+    if client_id is None:
+        return [wanted]
+    endpoint = f"{WAREHOUSE_PERMISSIONS_ENDPOINT}/{access.warehouse}"
+    if _uses(endpoint, client_id):
+        _say(f"ok      {wanted}")
+        return []
+    entry = {"service_principal_name": client_id, "permission_level": access.warehouse_permission}
+    call("api", "patch", endpoint, "--json", json.dumps({"access_control_list": [entry]}))
+    _say(f"granted {wanted}")
+    return [] if _uses(endpoint, client_id) else [wanted]
+
+
 def _halt(reason: str) -> int:
     stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
     return enforce(announce(COMMAND, stopped, "bootstrap_halted", reason, {}))
@@ -411,10 +532,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     if decision.action != "proceed":
         refused = refusal_code(decision, "bootstrap_refused")
         return enforce(announce(COMMAND, decision, refused, reasons(found), data))
+    # F.235: WHAT THE PRINCIPAL IS GIVEN IS JUDGED BEFORE ANY OF IT IS GIVEN.
+    access = access_plan(names.ci_principal)
+    weighed = evaluate(access, SUBJECT, POLICY, ENTRYPOINT)
+    granting = decide(weighed)
+    if granting.action != "proceed":
+        refused = refusal_code(granting, "bootstrap_refused")
+        judged_access = access.model_dump(mode="json")
+        return enforce(announce(COMMAND, granting, refused, reasons(weighed), judged_access))
     # GRANTED ONLY AFTER THE JUDGEMENT: a principal whose client id disagrees gets no access.
     _reconcile_workspace_assignment(wanted.service_principals)
     _reconcile_group_memberships(wanted.memberships)
     _reconcile_catalog_grants(wanted.catalog_grants)
+    # READ BACK, NEVER ASSUMED: a grant the platform does not hold halts the run by name.
+    lacking = _reconcile_entitlements(access)
+    lacking += _reconcile_warehouse(access, report.platform_client_id)
+    if lacking:
+        return _halt(f"{names.ci_principal} still lacks {', '.join(lacking)}")
     message = f"{names.ci_principal} holds client id {report.platform_client_id}"
     return enforce(announce(COMMAND, decision, "identity_bootstrapped", message, data))
 
