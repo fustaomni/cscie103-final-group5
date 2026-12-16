@@ -5485,6 +5485,18 @@ done_when = [
   { kind = "proof", test = "tests/test_evidence_ci.py::test_a_compose_dispatch_does_not_deploy" },
 ]
 because = { "F.234" = "evidence:ci, which composes inside deploy.yml's deploy step after bundle:deploy prod" }
+[[steps]]
+id = "F.237"
+title = "Every evidence query names only columns its table declares: a gate parses each query in contracts/evidence-queries.toml and refuses, before merge, any column the table's declared contract does not hold, so a query never first fails in a prod compose, and the published check reads report_published by a column it has (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.163", "F.164", "F.233"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f237.toml" },
+  { kind = "proof", test = "tests/test_evidence_queries.py::test_every_evidence_query_names_only_declared_columns" },
+  { kind = "proof", test = "tests/test_evidence_queries.py::test_a_query_naming_an_undeclared_column_is_refused" },
+]
+because = { "F.163" = "evidence:compose, whose skeleton-run queries are declared in contracts/evidence-queries.toml", "F.164" = "the second-run, release-candidate and release records, composed from the same declared queries", "F.233" = "the composer that named the warehouse's own error, UNRESOLVED_COLUMN, instead of 'did not succeed'" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
