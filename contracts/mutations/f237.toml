@@ -1,0 +1,23 @@
+# contracts/mutations/f237.toml
+# F.237: an evidence query names only the columns its table's contract or constants declare.
+
+[[mutants]]
+id = "dashboard-reads-checked-at"
+file = "contracts/evidence-queries.toml"
+before = "  SELECT 1 FROM ${report} WHERE published_at IS NOT NULL AND as_of_date IS NOT NULL"
+after = "  SELECT 1 FROM ${report} WHERE published_at IS NOT NULL AND checked_at IS NOT NULL"
+killers = ["tests/test_evidence_queries.py::test_every_evidence_query_names_only_declared_columns"]
+
+[[mutants]]
+id = "silver-contract-drops-target"
+file = "contracts/schemas/silver.toml"
+before = '  { name = "target", type = "DOUBLE", nullable = true },'
+after = '  { name = "energy", type = "DOUBLE", nullable = true },'
+killers = ["tests/test_evidence_queries.py::test_every_evidence_query_names_only_declared_columns"]
+
+[[mutants]]
+id = "manifest-key-renamed"
+file = "src/prosumers_pipeline/bronze/manifest.py"
+before = 'KEY = ("manifest_id", "source")'
+after = 'KEY = ("manifest_id", "origin")'
+killers = ["tests/test_evidence_queries.py::test_every_evidence_query_names_only_declared_columns"]
