@@ -65,8 +65,8 @@ class FakeDatabricks:
             ]
             return {"privilege_assignments": assignments}
         if endpoint.startswith(bootstrap_identity.WORKSPACE_SPS_ENDPOINT + "/"):
-            held = sorted(self.entitlements.get(endpoint.rsplit("/ws-", 1)[1], set()))
-            return {"entitlements": [{"value": e} for e in held]}
+            entitled = sorted(self.entitlements.get(endpoint.rsplit("/ws-", 1)[1], set()))
+            return {"entitlements": [{"value": e} for e in entitled]}
         if endpoint.startswith(bootstrap_identity.WAREHOUSE_PERMISSIONS_ENDPOINT + "/"):
             users = sorted(self.warehouse_users.get(endpoint.rsplit("/", 1)[1], set()))
             using = [{"permission_level": "CAN_USE"}]

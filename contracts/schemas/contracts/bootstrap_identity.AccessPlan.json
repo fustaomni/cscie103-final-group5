@@ -1,0 +1,51 @@
+{
+  "ids": [
+    "bootstrap-identity-access/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "bootstrap-identity-access/v1: what the CI principal is given besides groups (F.235).",
+    "properties": {
+      "ci_principal": {
+        "title": "Ci Principal",
+        "type": "string"
+      },
+      "contract": {
+        "const": "bootstrap-identity-access/v1",
+        "default": "bootstrap-identity-access/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "entitlements": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Entitlements",
+        "type": "array"
+      },
+      "warehouse": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Warehouse"
+      },
+      "warehouse_permission": {
+        "title": "Warehouse Permission",
+        "type": "string"
+      }
+    },
+    "required": [
+      "ci_principal",
+      "entitlements",
+      "warehouse",
+      "warehouse_permission"
+    ],
+    "title": "AccessPlan",
+    "type": "object"
+  }
+}
