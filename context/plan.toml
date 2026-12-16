@@ -5462,6 +5462,29 @@ done_when = [
   { kind = "proof", test = "tests/test_job_dispatch.py::test_an_undeclared_failure_point_is_refused" },
 ]
 because = { "F.160" = "deploy:rollback, which dispatches only release and commit, so no job runs on the rolled-back release", "F.162" = "the inject_failure job parameter, which no dispatch path can set in prod", "F.189" = "job:dispatch and deploy.yml's job input, which run a job with its defaults only" }
+[[steps]]
+id = "F.235"
+title = "The CI principal can read prod evidence through the SQL warehouse: bootstrap:identity declares databricks-sql-access beside workspace-access for the CI principal and CAN_USE on the warehouse the prod target declares, reconciles both on a principal that already exists by a SCIM PatchOp and the permissions API and reads them back, and runs.bootstrap_identity refuses any other entitlement or warehouse permission, so evidence:ci composes as that principal and no member's account is granted anything (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.220", "F.234"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f235.toml" },
+  { kind = "proof", test = "tests/test_bootstrap_identity.py::test_an_existing_ci_principal_is_given_sql_access" },
+  { kind = "proof", test = "tests/test_bootstrap_identity.py::test_the_ci_principal_can_use_the_declared_warehouse" },
+]
+because = { "F.220" = "bootstrap:identity, which assigns workspace-access only and only when it creates the principal", "F.234" = "evidence:ci, which composes as the CI principal through the Statement Execution API" }
+[[steps]]
+id = "F.236"
+title = "Composing evidence never redeploys prod: a deploy.yml dispatch that names compose or runs and no release, job or unbind records and composes on the deployed state without running deploy:preflight or bundle:deploy, and runs.evidence_ci refuses a compose request that would deploy, so retrying a record cannot move prod (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.234"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f236.toml" },
+  { kind = "proof", test = "tests/test_evidence_ci.py::test_a_compose_dispatch_does_not_deploy" },
+]
+because = { "F.234" = "evidence:ci, which composes inside deploy.yml's deploy step after bundle:deploy prod" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
