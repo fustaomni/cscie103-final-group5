@@ -91,3 +91,22 @@ deny contains denial if {
 		"message": $"the quality gate on {ref} is {gate}, not success: nothing is composed",
 	}
 }
+
+# METADATA
+# title: Composing evidence never redeploys prod
+# custom:
+#   code: ERR_EVIDENCE_CI_WOULD_DEPLOY
+deny contains denial if {
+	not _composes_without_deploying
+	workflow := _request.workflow
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"composing in {workflow} would run {_request.deploying}: it never redeploys prod",
+	}
+}
+
+# F.236: read from the workflow, an empty list of prod-changing commands is the only pass.
+_composes_without_deploying if {
+	is_array(_request.deploying)
+	count(_request.deploying) == 0
+}

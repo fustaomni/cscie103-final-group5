@@ -20,8 +20,10 @@ import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+import yaml
+
 from command_outcome import announce
-from contract_base import Contract
+from contract_base import Contract, Reading
 from deploy_dispatch import REF, ROOT, WORKFLOW, Gh, _gate, _gh, _head, _run_id, _triggers
 from evidence_compose import load_queries
 from job_dispatch import _follow, _succeeded
@@ -34,8 +36,11 @@ ENTRYPOINT = "data.runs.evidence_ci.deny"
 USAGE = "usage: mise run run evidence:ci <record> <commit> [compose options...] <run_id>..."
 ARTIFACT = "evidence"
 EVIDENCE = Path("evidence")
+# F.236: the commands that change prod; the job that composes runs none of them.
+DEPLOYING = ("deploy:preflight", "bundle:deploy", "bundle:unbind", "bundle:run", "landing:fetch")
 
 Declared = Callable[[str], bool]
+Deploying = Callable[[], tuple[str, ...] | None]
 
 
 class EvidenceRequest(Contract):
@@ -51,6 +56,41 @@ class EvidenceRequest(Contract):
     workflow: str
     triggers: tuple[str, ...] | None
     gate: str | None
+    deploying: tuple[str, ...] | None
+
+
+class _Step(Reading):
+    run: str | None = None
+
+
+class _Job(Reading):
+    steps: tuple[_Step, ...] = ()
+
+
+class _Workflow(Reading):
+    jobs: dict[str, _Job]
+
+
+def _deploying(root: Path = ROOT) -> tuple[str, ...] | None:
+    """The prod-changing commands the job that composes would run (F.236); None when unread.
+
+    Read from the workflow itself, so a deploy step moved back beside evidence:compose is seen
+    before anything is dispatched, never after prod has been redeployed.
+    """
+    try:
+        text = (root / WORKFLOW).read_text(encoding="utf-8")
+        workflow = _Workflow.model_validate(yaml.safe_load(text))
+    except (OSError, ValueError, yaml.YAMLError):
+        return None
+    composing = [
+        job
+        for job in workflow.jobs.values()
+        if any("evidence:compose" in (step.run or "") for step in job.steps)
+    ]
+    if len(composing) != 1:
+        return None
+    runs = "\n".join(step.run or "" for step in composing[0].steps)
+    return tuple(command for command in DEPLOYING if command in runs)
 
 
 def _declared(record: str) -> bool:
@@ -112,6 +152,7 @@ def main(
     root: Path = ROOT,
     declared: Declared = _declared,
     sleep: Callable[[float], None] = time.sleep,
+    deploying: Deploying = _deploying,
 ) -> int:
     """evidence:ci <record> <commit> [options] <run_id>... -- compose as CI, then fetch it."""
     parsed = _parse(list(sys.argv[1:] if argv is None else argv))
@@ -131,6 +172,7 @@ def main(
         workflow=WORKFLOW,
         triggers=_triggers(),
         gate=None if head is None else _gate(gh, head),
+        deploying=deploying(),
     )
     observed = request.model_dump(mode="json")
     found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
