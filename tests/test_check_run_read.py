@@ -93,3 +93,20 @@ def test_an_unreadable_answer_is_refused(capsys: pytest.CaptureFixture[str]) -> 
     code, said = _ran(_gh([], code=1), capsys)
     assert code != 0, said
     assert "CodeQL check runs on pull request 480" in said, said
+
+
+def test_a_run_still_in_progress_is_refused_not_passed(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.240: a run that has not completed is refused as pending, never reported as passed."""
+    running = {**_run("success"), "status": "in_progress", "conclusion": None}
+    code, said = _ran(_gh([running]), capsys)
+    assert code != 0, said
+    assert "CodeQL is still in_progress: a run that has not completed has not passed" in said, said
+
+
+def test_a_completed_run_is_not_held_as_pending(capsys: pytest.CaptureFixture[str]) -> None:
+    """F.240: a completed, successful run passes; only an unfinished run is held."""
+    code, said = _ran(_gh([_run("success")]), capsys)
+    assert code == 0, said
+    assert "still" not in said, said
