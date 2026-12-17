@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_EVIDENCE_CI_WOULD_DEPLOY.toml
+code = "ERR_EVIDENCE_CI_WOULD_DEPLOY"
+title = "Composing evidence never redeploys prod"
+severity = "error"

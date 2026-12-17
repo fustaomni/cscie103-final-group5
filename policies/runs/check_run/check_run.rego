@@ -65,6 +65,21 @@ deny contains denial if {
 }
 
 # METADATA
+# title: Every run of the named check on the head commit has completed
+# custom:
+#   code: ERR_CHECK_RUN_PENDING
+deny contains denial if {
+	said := "%s is still %s: a run that has not completed has not passed (%s)"
+	some one in input.check_run.runs
+	one.status != "completed"
+	facts := [one.name, one.status, one.url]
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf(said, facts),
+	}
+}
+
+# METADATA
 # title: A failed check's annotated lines are named, never left behind its summary
 # custom:
 #   code: ERR_CHECK_RUN_ANNOTATED
