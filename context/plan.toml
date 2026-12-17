@@ -5509,6 +5509,19 @@ done_when = [
   { kind = "proof", test = "tests/test_nix_lock_update.py::test_an_update_still_older_than_30_days_is_refused_and_restored" },
 ]
 because = { "F.4" = "CI on every pull request, whose gate legs run the flake checker before anything else" }
+[[steps]]
+id = "F.239"
+title = "The devShell's mise verifies provenance on Darwin: flake.nix builds the pinned nixpkgs-mise package there without native-tls and with rustls-native-roots, as mise's release binaries are built, so tools:lock reaches Sigstore's TLS 1.3 trust root and never needs attestations turned off (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.238"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f239.toml" },
+  { kind = "proof", test = "tests/test_mise_tls.py::test_the_shell_takes_mise_from_mise_for" },
+  { kind = "proof", test = "tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls" },
+  { kind = "proof", test = "tests/test_mise_tls.py::test_linux_mise_is_the_pinned_package_unchanged" },
+]
+because = { "F.238" = "the refreshed lock whose new FAS pins tools:lock must verify before #578 can merge" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
