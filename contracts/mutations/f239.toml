@@ -1,18 +1,25 @@
 # contracts/mutations/f239.toml
-# F.239: the devShell's mise is built with rustls on Darwin and unchanged on Linux.
+# F.239: Darwin's mise is the pinned rustls release binary; Linux keeps the pinned package.
 
 [[mutants]]
-id = "darwin-keeps-native-tls"
+id = "release-version-unpinned"
 file = "flake.nix"
-before = "            cargoBuildNoDefaultFeatures = true;"
-after = "            cargoBuildNoDefaultFeatures = false;"
+before = "            inherit (mise) version;"
+after = "            version = \"2026.10.17\";"
 killers = ["tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls"]
 
 [[mutants]]
-id = "darwin-drops-rustls"
+id = "release-digest-changed"
 file = "flake.nix"
-before = 'cargoBuildFeatures = [ "rustls-native-roots" "vfox/vendored-lua" "self_update" ];'
-after = 'cargoBuildFeatures = [ "vfox/vendored-lua" "self_update" ];'
+before = 'sha256 = "9e27709db5eb1e900d83149418d3067309f2a5004d4994d94246ab658ba4a3ce";'
+after = 'sha256 = "0000000000000000000000000000000000000000000000000000000000000000";'
+killers = ["tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls"]
+
+[[mutants]]
+id = "release-asset-other-platform"
+file = "flake.nix"
+before = '-macos-arm64";'
+after = '-macos-x64";'
 killers = ["tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls"]
 
 [[mutants]]

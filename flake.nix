@@ -148,9 +148,10 @@
       # TLS 1.2 while Sigstore's TUF trust root is served over TLS 1.3 only (jdx/mise#16409).
       # Every GitHub attestation then went unverified and tools:lock refused each new pin.
       # Turning attestations off would be the provenance downgrade mise itself refuses, so
-      # Darwin builds the pinned package the way mise's release binaries are built:
-      # rustls-native-roots in place of native-tls, the other default features kept. Its
-      # suite is nixpkgs' concern, as with OPA above; tools:lock is this project's proof.
+      # Darwin takes mise's own release binary, built with rustls-native-roots, at the
+      # pinned package's version and pinned by the SHA-256 its SHASUMS256.txt publishes, as
+      # databricksFor does (D.130). Compiling the package with rustls was tried first: Hydra
+      # caches no such variant, and the build held CI's macOS bootstrap past its 30 minutes.
       # Linux keeps the cached package: native-tls there is OpenSSL, which speaks TLS 1.3.
       miseFor = pkgs:
         let
@@ -158,11 +159,16 @@
             nixpkgs-mise.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mise;
         in
         if pkgs.stdenv.hostPlatform.isDarwin then
-          mise.overrideAttrs (_: {
-            cargoBuildNoDefaultFeatures = true;
-            cargoBuildFeatures = [ "rustls-native-roots" "vfox/vendored-lua" "self_update" ];
-            doCheck = false;
-          })
+          pkgs.stdenvNoCC.mkDerivation {
+            pname = "mise";
+            inherit (mise) version;
+            src = pkgs.fetchurl {
+              url = "https://github.com/jdx/mise/releases/download/v${mise.version}/mise-v${mise.version}-macos-arm64";
+              sha256 = "9e27709db5eb1e900d83149418d3067309f2a5004d4994d94246ab658ba4a3ce";
+            };
+            dontUnpack = true;
+            installPhase = "install -Dm755 $src $out/bin/mise";
+          }
         else
           mise;
 
