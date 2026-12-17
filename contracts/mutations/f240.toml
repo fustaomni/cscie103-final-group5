@@ -1,0 +1,16 @@
+# contracts/mutations/f240.toml
+# check-run:read never reports a run that has not completed as passed (F.240).
+
+[[mutants]]
+id = "pending-read-as-passed"
+file = "policies/runs/check_run/check_run.rego"
+before = 'one.status != "completed"'
+after = 'one.status == "never"'
+killers = ["tests/test_check_run_read.py::test_a_run_still_in_progress_is_refused_not_passed"]
+
+[[mutants]]
+id = "completed-held-as-pending"
+file = "policies/runs/check_run/check_run.rego"
+before = 'one.status != "completed"'
+after = 'one.status != "queued"'
+killers = ["tests/test_check_run_read.py::test_a_completed_run_is_not_held_as_pending"]

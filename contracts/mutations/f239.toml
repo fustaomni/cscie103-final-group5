@@ -1,0 +1,37 @@
+# contracts/mutations/f239.toml
+# F.239: Darwin's mise is the pinned rustls release binary; Linux keeps the pinned package.
+
+[[mutants]]
+id = "release-version-unpinned"
+file = "flake.nix"
+before = "            inherit (mise) version;"
+after = "            version = \"2026.10.17\";"
+killers = ["tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls"]
+
+[[mutants]]
+id = "release-digest-changed"
+file = "flake.nix"
+before = 'sha256 = "9e27709db5eb1e900d83149418d3067309f2a5004d4994d94246ab658ba4a3ce";'
+after = 'sha256 = "0000000000000000000000000000000000000000000000000000000000000000";'
+killers = ["tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls"]
+
+[[mutants]]
+id = "release-asset-other-platform"
+file = "flake.nix"
+before = '-macos-arm64";'
+after = '-macos-x64";'
+killers = ["tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls"]
+
+[[mutants]]
+id = "shell-bypasses-mise-for"
+file = "flake.nix"
+before = "            (miseFor pkgs)"
+after = "            nixpkgs-mise.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mise"
+killers = ["tests/test_mise_tls.py::test_the_shell_takes_mise_from_mise_for"]
+
+[[mutants]]
+id = "linux-rebuilt-too"
+file = "flake.nix"
+before = "          mise;"
+after = "          mise.overrideAttrs (_: { doCheck = false; });"
+killers = ["tests/test_mise_tls.py::test_linux_mise_is_the_pinned_package_unchanged"]

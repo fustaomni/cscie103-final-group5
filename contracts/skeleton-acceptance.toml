@@ -43,7 +43,7 @@ evidence = "rows carry the model version and the run ID"
 
 [[checks]]
 component = "Dashboard"
-behavior = "One live tile on the skeleton report_published (published_at, checked_at)"
+behavior = "One live tile on the skeleton report_published (published_at, as_of_date)"
 owner = "bi-analyst"
 evidence = "the tile shows the run's rows and STATUS AS OF"
 
