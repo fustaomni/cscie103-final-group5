@@ -13,9 +13,17 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import pytest
+import yaml
 
 import spine
-from evidence_ci import ENTRYPOINT, POLICY, EvidenceRequest, main
+from evidence_ci import (
+    ENTRYPOINT,
+    POLICY,
+    SKIPPED_ON_COMPOSE,
+    EvidenceRequest,
+    _deploying,
+    main,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 HEAD = "e" * 40
@@ -85,9 +93,23 @@ class FakeGh:
         return 0, ""
 
 
-def _run(gh: FakeGh, root: Path, *, declared: bool = True, runs: Sequence[str] = RUNS) -> int:
+def _run(
+    gh: FakeGh,
+    root: Path,
+    *,
+    declared: bool = True,
+    runs: Sequence[str] = RUNS,
+    deploying: tuple[str, ...] | None = (),
+) -> int:
     argv = [RECORD, COMMIT, *OPTIONS, *runs]
-    return main(argv, gh=gh, root=root, declared=lambda _: declared, sleep=lambda _: None)
+    return main(
+        argv,
+        gh=gh,
+        root=root,
+        declared=lambda _: declared,
+        sleep=lambda _: None,
+        deploying=lambda: deploying,
+    )
 
 
 def _printed(capsys: pytest.CaptureFixture[str]) -> dict[str, object]:
@@ -174,6 +196,7 @@ def test_an_absent_request_is_refused_by_the_policy() -> None:
         workflow=WORKFLOW,
         triggers=("workflow_dispatch",),
         gate="success",
+        deploying=(),
     )
     found = spine.evaluate(request, "not_evidence_ci", POLICY, ENTRYPOINT)
     codes = [rule.code for rule in found.rules if rule.outcome == "fail"]
@@ -187,3 +210,43 @@ def test_the_deploy_workflow_composes_and_keeps_the_evidence() -> None:
     assert 'mise run run evidence:compose "${composed[@]}" "${runs[@]}"' in text, text
     assert "COMPOSE: ${{ inputs.compose }}" in text, text
     assert "uses: actions/upload-artifact@" in text, text
+
+
+# F.236: COMPOSING NEVER REDEPLOYS PROD.
+def test_a_compose_dispatch_does_not_deploy() -> None:
+    """A compose dispatch reaches no prod-changing command: the deploy step is skipped on it."""
+    assert _deploying(ROOT) == (), _deploying(ROOT)
+    workflow = yaml.safe_load((ROOT / WORKFLOW).read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["deploy"]["steps"]
+    guards = [one.get("if") for one in steps if "bundle:deploy" in str(one.get("run", ""))]
+    assert guards == [SKIPPED_ON_COMPOSE], guards
+
+
+def test_a_deploy_step_skipped_on_compose_is_not_read_as_deploying(tmp_path: Path) -> None:
+    """A prod-changing step guarded to skip a compose dispatch does not count as deploying."""
+    workflow = tmp_path / WORKFLOW
+    workflow.parent.mkdir(parents=True)
+    deploy = {"if": SKIPPED_ON_COMPOSE, "run": "mise run run bundle:deploy prod"}
+    steps = [deploy, {"run": "mise run run evidence:compose"}]
+    workflow.write_text(yaml.safe_dump({"jobs": {"one": {"steps": steps}}}), encoding="utf-8")
+    assert _deploying(tmp_path) == ()
+
+
+def test_a_composing_job_with_a_deploy_step_is_read_as_deploying(tmp_path: Path) -> None:
+    """A deploy step beside evidence:compose is read from the workflow before any dispatch."""
+    workflow = tmp_path / WORKFLOW
+    workflow.parent.mkdir(parents=True)
+    steps = [{"run": "mise run run bundle:deploy prod"}, {"run": "mise run run evidence:compose"}]
+    workflow.write_text(yaml.safe_dump({"jobs": {"one": {"steps": steps}}}), encoding="utf-8")
+    assert _deploying(tmp_path) == ("bundle:deploy",)
+
+
+def test_a_workflow_whose_composing_job_deploys_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """runs.evidence_ci refuses before dispatch when composing would redeploy prod."""
+    gh = FakeGh([GATE_PASSED], [SUCCEEDED])
+    assert _run(gh, tmp_path, deploying=("bundle:deploy",)) == 2
+    message = str(_printed(capsys)["message"])
+    assert "ERR_EVIDENCE_CI_WOULD_DEPLOY" in message, message
+    assert gh.dispatches() == [], gh.calls

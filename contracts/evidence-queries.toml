@@ -88,7 +88,7 @@ describe = "no published report row carrying its publish and check times"
 sql = """
 SELECT 'nothing published' AS defect
 WHERE NOT EXISTS (
-  SELECT 1 FROM ${report} WHERE published_at IS NOT NULL AND checked_at IS NOT NULL
+  SELECT 1 FROM ${report} WHERE published_at IS NOT NULL AND as_of_date IS NOT NULL
 )
 """
 

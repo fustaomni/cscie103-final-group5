@@ -1,0 +1,16 @@
+# contracts/mutations/f238.toml
+# F.238: the lock refresher and CI's flake checker hold one age limit.
+
+[[mutants]]
+id = "refresher-limit-drifts"
+file = "scripts/nix_lock_update.py"
+before = "MAX_AGE_DAYS = 30  # ci.yml's flake checker: condition \"numDaysOld < 30\""
+after = "MAX_AGE_DAYS = 60  # ci.yml's flake checker: condition \"numDaysOld < 30\""
+killers = ["tests/test_flake_policy.py::test_the_lock_refresher_keeps_the_ci_flake_checker_age_limit"]
+
+[[mutants]]
+id = "ci-limit-drifts"
+file = ".github/workflows/ci.yml"
+before = "          condition: \"numDaysOld < 30\""
+after = "          condition: \"numDaysOld < 90\""
+killers = ["tests/test_flake_policy.py::test_the_lock_refresher_keeps_the_ci_flake_checker_age_limit"]

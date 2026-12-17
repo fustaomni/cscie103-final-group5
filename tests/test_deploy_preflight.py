@@ -56,6 +56,7 @@ WORKFLOW = "\n".join(
         "      - env:",
         "          BUNDLE_VAR_owner_email: owner",
         "          BUNDLE_VAR_warehouse_id: warehouse",
+        "        run: mise run run bundle:deploy prod",
         "",
     )
 )
@@ -123,6 +124,28 @@ def test_every_required_variable_is_supplied_to_the_prod_deploy() -> None:
     assert request.required, request
     missing = set(request.required) - set(request.supplied)
     assert not missing, missing
+
+
+def test_a_variable_only_another_step_carries_is_not_supplied(tmp_path: Path) -> None:
+    """F.236: a BUNDLE_VAR on a step that does not deploy never stands in for the deploy's own."""
+    from deploy_preflight import supplied
+
+    workflow = tmp_path / ".github" / "workflows" / "deploy.yml"
+    workflow.parent.mkdir(parents=True)
+    lines = (
+        "jobs:",
+        "  deploy:",
+        "    steps:",
+        "      - run: mise run run bundle:deploy prod",
+        "        env:",
+        "          BUNDLE_VAR_owner_email: owner",
+        "      - run: mise run run evidence:compose",
+        "        env:",
+        "          BUNDLE_VAR_warehouse_id: warehouse",
+        "",
+    )
+    workflow.write_text("\n".join(lines), encoding="utf-8")
+    assert supplied(tmp_path) == ("owner_email",)
 
 
 def test_an_unset_required_variable_is_refused_by_name(
