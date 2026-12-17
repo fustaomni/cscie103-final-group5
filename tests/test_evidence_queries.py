@@ -14,9 +14,6 @@ import tomllib
 from pathlib import Path
 from string import Template
 
-import sqlparse
-from sqlparse import tokens
-
 from evidence_compose import load_queries, tables
 from nonvacuous import nonempty
 from prosumers_pipeline.bronze.manifest import COLUMNS as MANIFEST_COLUMNS
@@ -33,6 +30,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # The values evidence:compose fills in beside the tables; none of them names a column.
 VALUES = {"run": "2", "first_run": "1", "model_versions": "'1'"}
 WORD = re.compile(r"[a-z_][a-z0-9_]*")
+# A quoted string is one token, so a word inside it is never read as a column.
+TOKEN = re.compile(r"'(?:[^']|'')*'|\w+|[^\s\w]")
 TABLE = "table__"
 
 
@@ -78,19 +77,18 @@ def undeclared(sql: str, columns: dict[str, frozenset[str]]) -> set[str]:
     """The names a query reads as columns that none of the tables it names declares.
 
     Keywords are written in capitals; a word before ( is a function, before . a qualifier, and
-    after AS, ) or a table an alias. String literals are dropped by sqlparse's lexer.
+    after AS, ) or a table an alias. A quoted string is one token and never a name.
     """
     named = set(re.findall(r"\$\{(\w+)\}", sql)) & set(columns)
     text = Template(sql).safe_substitute({**VALUES, **{one: TABLE + one for one in named}})
-    leaves = [leaf for leaf in sqlparse.parse(text)[0].flatten() if not leaf.is_whitespace]
+    leaves = TOKEN.findall(text)
     aliases: set[str] = set()
     read: set[str] = set()
-    for at, leaf in enumerate(leaves):
-        word = leaf.value
-        if leaf.ttype in tokens.Literal or not WORD.fullmatch(word) or word.startswith(TABLE):
+    for at, word in enumerate(leaves):
+        if not WORD.fullmatch(word) or word.startswith(TABLE):
             continue
-        before = leaves[at - 1].value if at else ""
-        after = leaves[at + 1].value if at + 1 < len(leaves) else ""
+        before = leaves[at - 1] if at else ""
+        after = leaves[at + 1] if at + 1 < len(leaves) else ""
         if after in ("(", "."):
             continue
         if before.upper() == "AS" or before == ")" or before.startswith(TABLE):
