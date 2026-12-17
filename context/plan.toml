@@ -5511,7 +5511,7 @@ done_when = [
 because = { "F.4" = "CI on every pull request, whose gate legs run the flake checker before anything else" }
 [[steps]]
 id = "F.239"
-title = "The devShell's mise verifies provenance on Darwin: flake.nix builds the pinned nixpkgs-mise package there without native-tls and with rustls-native-roots, as mise's release binaries are built, so tools:lock reaches Sigstore's TLS 1.3 trust root and never needs attestations turned off (owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "The devShell's mise verifies provenance on Darwin: flake.nix's miseFor gives Darwin mise's own release binary, built with rustls-native-roots, at the pinned nixpkgs-mise package's version and by the SHA-256 the release's SHASUMS256.txt publishes, so tools:lock reaches Sigstore's TLS 1.3 trust root without compiling mise or turning attestations off; Linux keeps the pinned package, whose native-tls is OpenSSL (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 depends_on = ["F.238"]
 branch = "feature/release-candidate"
