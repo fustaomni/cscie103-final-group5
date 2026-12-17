@@ -16,7 +16,6 @@ The owner's address comes from BUNDLE_VAR_owner_email, a secret, and is never pr
 from __future__ import annotations
 
 import os
-import re
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
@@ -40,7 +39,9 @@ POLICY = ROOT / "policies" / "runs" / "deploy_preflight"
 ENTRYPOINT = "data.runs.deploy_preflight.deny"
 USAGE = "usage: mise run run deploy:preflight <target>   e.g. prod"
 WORKFLOW = Path(".github") / "workflows" / "deploy.yml"
-SUPPLIED = re.compile(r"^\s+BUNDLE_VAR_(\w+):", re.MULTILINE)
+# F.181, F.236: a variable counts as supplied only on the step that deploys, or on its job.
+PREFIX = "BUNDLE_VAR_"
+DEPLOYS = "bundle:deploy"
 OWNER = "BUNDLE_VAR_owner_email"
 ADMINS = "admins"
 # Each kind a create could collide on: its bundle type, the field naming it in the resolved
@@ -137,10 +138,37 @@ def declared(root: Path, target: str) -> dict[str, tuple[str, ...]]:
     return {kind: tuple(sorted(set(keys))) for kind, keys in found.items()}
 
 
+class _DeployStep(Reading):
+    run: str | None = None
+    env: dict[str, JsonValue] = Field(default_factory=dict)
+
+
+class _DeployJob(Reading):
+    env: dict[str, JsonValue] = Field(default_factory=dict)
+    steps: tuple[_DeployStep, ...] = ()
+
+
+class _DeployWorkflow(Reading):
+    jobs: dict[str, _DeployJob] = Field(default_factory=dict)
+
+
 def supplied(root: Path) -> tuple[str, ...]:
-    """Each variable deploy.yml supplies as BUNDLE_VAR_<name>."""
+    """Each variable deploy.yml supplies as BUNDLE_VAR_<name> to the step that deploys.
+
+    Read from the step that runs bundle:deploy and its job's env, never from the file as a whole,
+    so a variable another step carries, such as the compose step's (F.236), never stands in for
+    one the deploy lost (F.181).
+    """
     text = (root / WORKFLOW).read_text(encoding="utf-8")
-    return tuple(sorted(set(SUPPLIED.findall(text))))
+    workflow = _DeployWorkflow.model_validate(yaml.safe_load(text))
+    names = {
+        key
+        for job in workflow.jobs.values()
+        for step in job.steps
+        if DEPLOYS in (step.run or "")
+        for key in (*job.env, *step.env)
+    }
+    return tuple(sorted(name.removeprefix(PREFIX) for name in names if name.startswith(PREFIX)))
 
 
 def static(root: Path, target: str, environ: Mapping[str, str]) -> PreflightRequest:

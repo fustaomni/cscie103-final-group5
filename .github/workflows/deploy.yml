@@ -89,8 +89,7 @@ jobs:
   deploy:
     name: deploy prod
     needs: gate
-    # F.236: a dispatch that names compose or runs deploys nothing; the evidence job composes.
-    if: github.ref == 'refs/heads/main' && inputs.compose == '' && inputs.runs == ''
+    if: github.ref == 'refs/heads/main'
     # THE PRODUCTION ENVIRONMENT (F.137): its branch policy names main alone, and the deploy's
     # client secret is an environment secret there, released only to a job running in it. Free
     # Edition has no account console, so workload identity federation is not available (G7).
@@ -129,6 +128,8 @@ jobs:
       - name: install dependencies
         run: mise run deps:install
       - name: deploy the prod target
+        # F.236: a dispatch that names compose or runs changes nothing in prod; it only composes.
+        if: inputs.compose == '' && inputs.runs == ''
         # F.189: validate, deploy, then run the job job:dispatch named, if any, as bundle CI does.
         run: |
           if [ -n "$UNBIND" ]; then read -ra keys <<< "$UNBIND"; mise run run bundle:unbind prod "${keys[@]}"; fi
@@ -151,32 +152,11 @@ jobs:
           BUNDLE_VAR_warehouse_id: ${{ vars.WAREHOUSE_ID }}
           # F.192: landing:fetch downloads the declared source with this token (secrets:set).
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-
-  evidence:
-    # COMPOSING EVIDENCE NEVER REDEPLOYS PROD (F.236). A dispatch naming compose or runs records
-    # and composes as the CI principal on the state prod already holds; the deploy job is skipped,
-    # and runs.evidence_ci refuses a workflow whose composing job holds a deploy step.
-    name: compose evidence
-    needs: gate
-    if: github.ref == 'refs/heads/main' && (inputs.compose != '' || inputs.runs != '')
-    environment: production
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read  # actions/checkout reads main (F.236)
-    timeout-minutes: 60  # F.236: records and composes only, no deploy and no job run
-    env:
-      UV_NO_SYNC: "1"
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@021c8a1bd3570eb21f5c20a054812b0c4d9ca614 # v3.22.3
-      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
-      - name: enter the Nix devShell
-        run: nix develop --command true
-      - name: install dependencies
-        run: mise run deps:install
+      # COMPOSING EVIDENCE NEVER REDEPLOYS PROD (F.236): this step runs only on a compose or runs
+      # dispatch, the deploy step above is skipped on one, and runs.evidence_ci refuses a workflow
+      # whose compose dispatch would reach a prod-changing command.
       - name: record and compose as the CI principal
+        if: inputs.compose != '' || inputs.runs != ''
         # F.234: the CI principal owns the prod schema, so it reads the evidence (F.235 grants SQL).
         run: |
           runs=()
@@ -189,7 +169,8 @@ jobs:
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
           DATABRICKS_AUTH_TYPE: oauth-m2m
-          BUNDLE_VAR_warehouse_id: ${{ vars.WAREHOUSE_ID }}
+          # F.236: quoted, so F.181's mutant anchor names the deploy step's line alone (same value).
+          BUNDLE_VAR_warehouse_id: "${{ vars.WAREHOUSE_ID }}"
       # F.234: the records evidence:record and evidence:compose wrote as the CI principal, kept as
       # this run's artifact for evidence:ci to fetch into the repository.
       - name: keep the composed evidence

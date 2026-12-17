@@ -16,8 +16,25 @@ after = "        deploying=(),"
 killers = ["tests/test_evidence_ci.py::test_a_workflow_whose_composing_job_deploys_is_refused"]
 
 [[mutants]]
-id = "deploy-job-runs-on-compose"
+id = "deploy-step-runs-on-compose"
 file = ".github/workflows/deploy.yml"
-before = "    if: github.ref == 'refs/heads/main' && inputs.compose == '' && inputs.runs == ''"
-after = "    if: github.ref == 'refs/heads/main'"
+before = "        if: inputs.compose == '' && inputs.runs == ''"
+after = "        if: inputs.release == ''"
 killers = ["tests/test_evidence_ci.py::test_a_compose_dispatch_does_not_deploy"]
+
+[[mutants]]
+id = "step-guard-ignored"
+file = "scripts/evidence_ci.py"
+before = "        step.run or \"\" for step in composing[0].steps if step.if_ != SKIPPED_ON_COMPOSE"
+after = "        step.run or \"\" for step in composing[0].steps"
+killers = [
+  "tests/test_evidence_ci.py::test_a_deploy_step_skipped_on_compose_is_not_read_as_deploying",
+  "tests/test_evidence_ci.py::test_a_compose_dispatch_does_not_deploy",
+]
+
+[[mutants]]
+id = "any-step-supplies"
+file = "scripts/deploy_preflight.py"
+before = "        if DEPLOYS in (step.run or \"\")"
+after = "        if True"
+killers = ["tests/test_deploy_preflight.py::test_a_variable_only_another_step_carries_is_not_supplied"]

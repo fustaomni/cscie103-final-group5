@@ -21,6 +21,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import yaml
+from pydantic import Field
 
 from command_outcome import announce
 from contract_base import Contract, Reading
@@ -38,6 +39,8 @@ ARTIFACT = "evidence"
 EVIDENCE = Path("evidence")
 # F.236: the commands that change prod; the job that composes runs none of them.
 DEPLOYING = ("deploy:preflight", "bundle:deploy", "bundle:unbind", "bundle:run", "landing:fetch")
+# F.236: the step guard that skips a prod-changing step on a dispatch that composes.
+SKIPPED_ON_COMPOSE = "inputs.compose == '' && inputs.runs == ''"
 
 Declared = Callable[[str], bool]
 Deploying = Callable[[], tuple[str, ...] | None]
@@ -61,6 +64,7 @@ class EvidenceRequest(Contract):
 
 class _Step(Reading):
     run: str | None = None
+    if_: str | None = Field(default=None, alias="if")
 
 
 class _Job(Reading):
@@ -89,7 +93,10 @@ def _deploying(root: Path = ROOT) -> tuple[str, ...] | None:
     ]
     if len(composing) != 1:
         return None
-    runs = "\n".join(step.run or "" for step in composing[0].steps)
+    # A step guarded by SKIPPED_ON_COMPOSE never runs when composing; any other step does.
+    runs = "\n".join(
+        step.run or "" for step in composing[0].steps if step.if_ != SKIPPED_ON_COMPOSE
+    )
     return tuple(command for command in DEPLOYING if command in runs)
 
 

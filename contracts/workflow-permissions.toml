@@ -54,14 +54,6 @@ reason = "actions/checkout reads the release on main for the prod deploy; it wri
 
 [[allowed]]
 workflow = ".github/workflows/deploy.yml"
-job = "evidence"
-scope = "contents"
-access = "read"
-environment = "production"
-reason = "actions/checkout reads main so the CI principal records and composes prod evidence; it deploys nothing and writes nothing to GitHub (F.236)"
-
-[[allowed]]
-workflow = ".github/workflows/deploy.yml"
 job = "gate"
 scope = "checks"
 access = "read"

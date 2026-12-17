@@ -16,7 +16,14 @@ import pytest
 import yaml
 
 import spine
-from evidence_ci import ENTRYPOINT, POLICY, EvidenceRequest, _deploying, main
+from evidence_ci import (
+    ENTRYPOINT,
+    POLICY,
+    SKIPPED_ON_COMPOSE,
+    EvidenceRequest,
+    _deploying,
+    main,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 HEAD = "e" * 40
@@ -207,11 +214,22 @@ def test_the_deploy_workflow_composes_and_keeps_the_evidence() -> None:
 
 # F.236: COMPOSING NEVER REDEPLOYS PROD.
 def test_a_compose_dispatch_does_not_deploy() -> None:
-    """The job that composes runs no prod-changing command, and the deploy job skips a compose."""
+    """A compose dispatch reaches no prod-changing command: the deploy step is skipped on it."""
     assert _deploying(ROOT) == (), _deploying(ROOT)
     workflow = yaml.safe_load((ROOT / WORKFLOW).read_text(encoding="utf-8"))
-    condition = str(workflow["jobs"]["deploy"]["if"])
-    assert "inputs.compose == ''" in condition and "inputs.runs == ''" in condition, condition
+    steps = workflow["jobs"]["deploy"]["steps"]
+    guards = [one.get("if") for one in steps if "bundle:deploy" in str(one.get("run", ""))]
+    assert guards == [SKIPPED_ON_COMPOSE], guards
+
+
+def test_a_deploy_step_skipped_on_compose_is_not_read_as_deploying(tmp_path: Path) -> None:
+    """A prod-changing step guarded to skip a compose dispatch does not count as deploying."""
+    workflow = tmp_path / WORKFLOW
+    workflow.parent.mkdir(parents=True)
+    deploy = {"if": SKIPPED_ON_COMPOSE, "run": "mise run run bundle:deploy prod"}
+    steps = [deploy, {"run": "mise run run evidence:compose"}]
+    workflow.write_text(yaml.safe_dump({"jobs": {"one": {"steps": steps}}}), encoding="utf-8")
+    assert _deploying(tmp_path) == ()
 
 
 def test_a_composing_job_with_a_deploy_step_is_read_as_deploying(tmp_path: Path) -> None:
