@@ -1,0 +1,30 @@
+# contracts/mutations/f239.toml
+# F.239: the devShell's mise is built with rustls on Darwin and unchanged on Linux.
+
+[[mutants]]
+id = "darwin-keeps-native-tls"
+file = "flake.nix"
+before = "            cargoBuildNoDefaultFeatures = true;"
+after = "            cargoBuildNoDefaultFeatures = false;"
+killers = ["tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls"]
+
+[[mutants]]
+id = "darwin-drops-rustls"
+file = "flake.nix"
+before = 'cargoBuildFeatures = [ "rustls-native-roots" "vfox/vendored-lua" "self_update" ];'
+after = 'cargoBuildFeatures = [ "vfox/vendored-lua" "self_update" ];'
+killers = ["tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls"]
+
+[[mutants]]
+id = "shell-bypasses-mise-for"
+file = "flake.nix"
+before = "            (miseFor pkgs)"
+after = "            nixpkgs-mise.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mise"
+killers = ["tests/test_mise_tls.py::test_the_shell_takes_mise_from_mise_for"]
+
+[[mutants]]
+id = "linux-rebuilt-too"
+file = "flake.nix"
+before = "          mise;"
+after = "          mise.overrideAttrs (_: { doCheck = false; });"
+killers = ["tests/test_mise_tls.py::test_linux_mise_is_the_pinned_package_unchanged"]

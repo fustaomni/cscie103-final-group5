@@ -143,6 +143,29 @@
           installPhase = "install -Dm755 databricks $out/bin/databricks";
         };
 
+      # MISE VERIFIES PROVENANCE ON DARWIN (F.239). nixpkgs builds mise with its default
+      # native-tls feature, which on Darwin is Security.framework, and that stack stops at
+      # TLS 1.2 while Sigstore's TUF trust root is served over TLS 1.3 only (jdx/mise#16409).
+      # Every GitHub attestation then went unverified and tools:lock refused each new pin.
+      # Turning attestations off would be the provenance downgrade mise itself refuses, so
+      # Darwin builds the pinned package the way mise's release binaries are built:
+      # rustls-native-roots in place of native-tls, the other default features kept. Its
+      # suite is nixpkgs' concern, as with OPA above; tools:lock is this project's proof.
+      # Linux keeps the cached package: native-tls there is OpenSSL, which speaks TLS 1.3.
+      miseFor = pkgs:
+        let
+          mise =
+            nixpkgs-mise.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mise;
+        in
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          mise.overrideAttrs (_: {
+            cargoBuildNoDefaultFeatures = true;
+            cargoBuildFeatures = [ "rustls-native-roots" "vfox/vendored-lua" "self_update" ];
+            doCheck = false;
+          })
+        else
+          mise;
+
       # genAttrs rather than flake-utils: one fewer input to lock and update,
       # for a function that is three lines.
       forAllSystems = f: lib.genAttrs systems (system: f pkgsFor.${system});
@@ -161,7 +184,7 @@
             gh
             git
             lefthook
-            nixpkgs-mise.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mise
+            (miseFor pkgs)
             open-policy-agent
             osv-scanner
             regal
