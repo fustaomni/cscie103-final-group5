@@ -5522,6 +5522,18 @@ done_when = [
   { kind = "proof", test = "tests/test_mise_tls.py::test_linux_mise_is_the_pinned_package_unchanged" },
 ]
 because = { "F.238" = "the refreshed lock whose new FAS pins tools:lock must verify before #578 can merge" }
+[[steps]]
+id = "F.240"
+title = "check-run:read never reports a run that has not completed as passed: runs.check_run refuses every run of the named check whose status is not completed with ERR_CHECK_RUN_PENDING, naming the run, its status and its URL (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.197"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f240.toml" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_run_still_in_progress_is_refused_not_passed" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_completed_run_is_not_held_as_pending" },
+]
+because = { "F.197" = "check-run:read and runs.check_run, whose deny rules name only completed conclusions" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
