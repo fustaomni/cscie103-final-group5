@@ -5569,6 +5569,19 @@ done_when = [
   { kind = "proof", test = "tests/test_bundle_repair.py::test_a_run_still_terminating_is_refused" },
 ]
 because = { "F.162" = "runs.bundle_repair, which holds only a TERMINATED run repairable", "F.232" = "job:dispatch with an injected failure, whose run Databricks ends INTERNAL_ERROR/FAILED" }
+[[steps]]
+id = "F.244"
+title = "A failed prod run is repaired as the CI principal: repair:ci <run_id> dispatches deploy.yml on main with inputs repair and runs naming the run, so the deploy step F.236 skips on any dispatch naming runs never redeploys, a step guarded by inputs.repair runs bundle:repair as cscie103-final-group5-ci, and evidence:record then keeps the repaired run; runs.repair_ci refuses before dispatch when the quality gate did not pass on main's head or deploy.yml declares no such repair step (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.243", "F.234", "F.236"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f244.toml" },
+  { kind = "proof", test = "tests/test_repair_ci.py::test_a_failed_run_is_repaired_as_the_ci_principal" },
+  { kind = "proof", test = "tests/test_repair_ci.py::test_the_deploy_workflow_repairs_without_deploying" },
+  { kind = "proof", test = "tests/test_repair_ci.py::test_a_workflow_without_the_repair_step_is_refused" },
+]
+because = { "F.243" = "bundle:repair, whose policy now holds the INTERNAL_ERROR/FAILED run repairable but which runs on a member's sign-in", "F.234" = "evidence:ci, which moved prod reads into deploy.yml as the CI principal", "F.236" = "the deploy step's guard, which skips every dispatch naming runs" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
