@@ -28,6 +28,13 @@ on:
         required: false
         default: ""
         type: string
+      # FAULT INJECTION IN PROD (F.232). job:dispatch names a point contracts/retry-recovery.toml
+      # declares; the run takes it as its inject_failure job parameter, and bundle:repair repairs it.
+      inject:
+        description: "A failure point <write>:<before|after> to inject in the job's run (job:dispatch); empty: none"
+        required: false
+        default: ""
+        type: string
       # A SCHEMA CANNOT CHANGE CATALOG (F.228). deploy:dispatch names the schemas and volumes whose
       # state bundle:unbind forgets before the deploy, so the deploy creates them where declared.
       unbind:
@@ -136,9 +143,10 @@ jobs:
           mise run run deploy:preflight prod
           mise run run bundle:deploy prod
           if [ -n "$JOB" ]; then mise run run landing:fetch prod; fi
-          if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi
+          if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod ${INJECT:+"$INJECT"}; fi
         env:
           JOB: ${{ inputs.job }}
+          INJECT: ${{ inputs.inject }}
           UNBIND: ${{ inputs.unbind }}
           DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
