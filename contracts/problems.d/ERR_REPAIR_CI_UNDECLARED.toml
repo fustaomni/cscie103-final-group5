@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPAIR_CI_UNDECLARED.toml
+code = "ERR_REPAIR_CI_UNDECLARED"
+title = "The deploy workflow runs bundle:repair on a repair dispatch"
+severity = "error"

@@ -10,7 +10,6 @@ threads = [
   { id = "D", title = "BI, dashboard and security (bi-analyst, backup data-architect)" },
   { id = "E", title = "Modeling and MLflow (data-scientist-model and data-scientist-scoring, each the other's backup)" },
   { id = "F", title = "Orchestration, robustness and release (data-engineer-platform, backup data-engineer-ingestion)" },
-  { id = "G", title = "Group delivery and presentation (everyone)" },
 ]
 
 [[steps]]
@@ -5546,6 +5545,43 @@ done_when = [
   { kind = "proof", test = "tests/test_evidence_queries.py::test_a_rerun_record_judging_predictions_by_its_last_run_is_refused" },
 ]
 because = { "F.163" = "contracts/evidence-queries.toml and evidence_compose, which bind ${run} to the last role", "E.6" = "score's insert-only MERGE (ML-007), under which a rerun writes no prediction of its own" }
+[[steps]]
+id = "F.242"
+title = "The plan declares only threads that hold work: context/plan.toml no longer declares thread G, whose every step F.126 superseded as team logistics, and a proof refuses any declared thread that holds no step, while the superseded G.1 to G.14 decisions stay as the record with their ids reserved (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.126"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f242.toml" },
+  { kind = "proof", test = "tests/test_plan_threads.py::test_the_committed_plan_declares_no_empty_thread" },
+  { kind = "proof", test = "tests/test_plan_threads.py::test_a_thread_holding_no_step_is_found" },
+]
+because = { "F.126" = "the plan holds only coding work, which superseded every step thread G held" }
+[[steps]]
+id = "F.243"
+title = "bundle:repair repairs every failed run Databricks reports, not only TERMINATED ones: runs.bundle_repair holds a run repairable when it has ended, TERMINATED or INTERNAL_ERROR, with result_state FAILED or TIMEDOUT, so the INTERNAL_ERROR/FAILED run an injected task failure leaves is repaired, while a run still terminating or one that succeeded is refused ERR_BUNDLE_REPAIR_NOT_FAILED (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.162", "F.232"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f243.toml" },
+  { kind = "proof", test = "tests/test_bundle_repair.py::test_a_run_databricks_ended_internal_error_failed_is_repaired" },
+  { kind = "proof", test = "tests/test_bundle_repair.py::test_a_run_still_terminating_is_refused" },
+]
+because = { "F.162" = "runs.bundle_repair, which holds only a TERMINATED run repairable", "F.232" = "job:dispatch with an injected failure, whose run Databricks ends INTERNAL_ERROR/FAILED" }
+[[steps]]
+id = "F.244"
+title = "A failed prod run is repaired as the CI principal: repair:ci <run_id> dispatches deploy.yml on main with inputs repair and runs naming the run, so the deploy step F.236 skips on any dispatch naming runs never redeploys, a step guarded by inputs.repair runs bundle:repair as cscie103-final-group5-ci, and evidence:record then keeps the repaired run; runs.repair_ci refuses before dispatch when the quality gate did not pass on main's head or deploy.yml declares no such repair step (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.243", "F.234", "F.236"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f244.toml" },
+  { kind = "proof", test = "tests/test_repair_ci.py::test_a_failed_run_is_repaired_as_the_ci_principal" },
+  { kind = "proof", test = "tests/test_repair_ci.py::test_the_deploy_workflow_repairs_without_deploying" },
+  { kind = "proof", test = "tests/test_repair_ci.py::test_a_workflow_without_the_repair_step_is_refused" },
+]
+because = { "F.243" = "bundle:repair, whose policy now holds the INTERNAL_ERROR/FAILED run repairable but which runs on a member's sign-in", "F.234" = "evidence:ci, which moved prod reads into deploy.yml as the CI principal", "F.236" = "the deploy step's guard, which skips every dispatch naming runs" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

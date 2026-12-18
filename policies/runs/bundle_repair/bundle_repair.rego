@@ -11,8 +11,12 @@ _request := input.bundle_repair
 
 _failed := {"FAILED", "TIMEDOUT"}
 
+# F.243: Databricks ends a job run whose task failed INTERNAL_ERROR, not TERMINATED, and names
+# a run ending INTERNAL_ERROR as completed unsuccessfully. A run still in progress is not ended.
+_ended := {"TERMINATED", "INTERNAL_ERROR"}
+
 _repairable if {
-	_request.run.state.life_cycle_state == "TERMINATED"
+	_request.run.state.life_cycle_state in _ended
 	_request.run.state.result_state in _failed
 }
 
