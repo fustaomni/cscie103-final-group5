@@ -29,7 +29,7 @@ from pathlib import Path
 from string import Template
 from typing import Literal, Protocol
 
-from pydantic import TypeAdapter, ValidationError
+from pydantic import TypeAdapter, ValidationError, model_validator
 
 from command_outcome import announce
 from contract_base import Contract, Reading
@@ -109,6 +109,22 @@ class RecordQueries(Reading):
     diffed: tuple[Measured, ...] = ()
     staged: tuple[Measured, ...] = ()
     deduplicated: tuple[Measured, ...] = ()
+
+    @model_validator(mode="after")
+    def _predictions_by_the_accepting_run(self) -> RecordQueries:
+        """F.241: a record whose last run changes nothing judges predictions by its first run.
+
+        ML-007 accepts each forecast once, from the first batch to score its key, and logs a
+        later batch's forecast for it to ops_rejected_forecasts; a rerun writes no prediction
+        under its own batch_id, so a check of predictions by its run can never pass.
+        """
+        if not self.unchanged:
+            return self
+        for check in self.checks:
+            if "${predictions}" in check.sql and "'${run}'" in check.sql:
+                said = f"{self.name}'s {check.component} check reads predictions by ${{run}}"
+                raise ValueError(f"{said}: the rerun writes none (ML-007); name ${{first_run}}")
+        return self
 
 
 class EvidenceQueries(Reading):

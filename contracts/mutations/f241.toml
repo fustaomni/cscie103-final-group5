@@ -1,0 +1,30 @@
+# contracts/mutations/f241.toml
+# F.241: the skeleton record judges predictions by run 1, the batch ML-007 accepted.
+
+[[mutants]]
+id = "mlflow-reads-the-rerun"
+file = "contracts/evidence-queries.toml"
+before = "WHERE batch_id = '${first_run}' AND model_version NOT IN (${model_versions})"
+after = "WHERE batch_id = '${run}' AND model_version NOT IN (${model_versions})"
+killers = ["tests/test_evidence_queries.py::test_the_rerun_record_judges_predictions_by_its_first_run"]
+
+[[mutants]]
+id = "predictions-lineage-reads-the-rerun"
+file = "contracts/evidence-queries.toml"
+before = "WHERE batch_id = '${first_run}' AND (model_version IS NULL OR run_id IS NULL)"
+after = "WHERE batch_id = '${run}' AND (model_version IS NULL OR run_id IS NULL)"
+killers = ["tests/test_evidence_queries.py::test_the_rerun_record_judges_predictions_by_its_first_run"]
+
+[[mutants]]
+id = "validator-guards-the-wrong-records"
+file = "scripts/evidence_compose.py"
+before = "        if not self.unchanged:"
+after = "        if self.unchanged:"
+killers = ["tests/test_evidence_queries.py::test_a_rerun_record_judging_predictions_by_its_last_run_is_refused"]
+
+[[mutants]]
+id = "validator-matches-nothing"
+file = "scripts/evidence_compose.py"
+before = "\"'${run}'\" in check.sql"
+after = "\"'${runs}'\" in check.sql"
+killers = ["tests/test_evidence_queries.py::test_a_rerun_record_judging_predictions_by_its_last_run_is_refused"]

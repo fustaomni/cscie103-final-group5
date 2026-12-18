@@ -67,18 +67,19 @@ kind = "model"
 describe = "predictions of the run naming no registered version of the baseline"
 sql = """
 SELECT model_version FROM ${predictions}
-WHERE batch_id = '${run}' AND model_version NOT IN (${model_versions})
+WHERE batch_id = '${first_run}' AND model_version NOT IN (${model_versions})
 """
 
 [[records.checks]]
 component = "Predictions"
 kind = "sql"
-describe = "predictions of the run missing their model version or run id, or none at all"
+# F.241: run 1 wrote the forecasts; ML-007 logs run 2's to ops_rejected_forecasts, never here.
+describe = "predictions of run 1 missing their model version or run id, or none at all"
 sql = """
-SELECT 'no prediction for the run' WHERE NOT EXISTS (SELECT 1 FROM ${predictions} WHERE batch_id = '${run}')
+SELECT 'no prediction for run 1' WHERE NOT EXISTS (SELECT 1 FROM ${predictions} WHERE batch_id = '${first_run}')
 UNION ALL
 SELECT batch_id FROM ${predictions}
-WHERE batch_id = '${run}' AND (model_version IS NULL OR run_id IS NULL)
+WHERE batch_id = '${first_run}' AND (model_version IS NULL OR run_id IS NULL)
 """
 
 [[records.checks]]
