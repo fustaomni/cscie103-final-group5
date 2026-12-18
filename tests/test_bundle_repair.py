@@ -89,3 +89,28 @@ def test_an_absent_request_is_refused_by_the_policy() -> None:
     found = spine.evaluate(request, "not_bundle_repair", POLICY, ENTRYPOINT)
     codes = [rule.code for rule in found.rules if rule.outcome == "fail"]
     assert "ERR_BUNDLE_REPAIR_INPUT_MISSING" in codes, found
+
+
+def _ended(life: str, result: str | None) -> JobRun:
+    state = RunState(life_cycle_state=life, result_state=result)
+    return JobRun(run_id=RUN_ID, run_name=JOB, state=state)
+
+
+def test_a_run_databricks_ended_internal_error_failed_is_repaired(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.243: a task's failure ends the job run INTERNAL_ERROR/FAILED, and that run is repaired."""
+    repaired: list[int] = []
+    get = _answers(_ended("INTERNAL_ERROR", "FAILED"), _run("SUCCESS"))
+    assert main([str(RUN_ID)], get=get, repair=repaired.append) == 0
+    assert _printed(capsys)["code"] == "repaired"
+    assert repaired == [RUN_ID]
+
+
+def test_a_run_still_terminating_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
+    """F.243: a run not yet ended is never repaired, whatever result it is heading for."""
+    repaired: list[int] = []
+    get = _answers(_ended("TERMINATING", "FAILED"))
+    assert main([str(RUN_ID)], get=get, repair=repaired.append) == 2
+    assert "ERR_BUNDLE_REPAIR_NOT_FAILED" in str(_printed(capsys)["message"])
+    assert repaired == []
