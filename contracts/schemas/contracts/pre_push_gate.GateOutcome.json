@@ -24,6 +24,11 @@
         "title": "Reused",
         "type": "boolean"
       },
+      "skipped": {
+        "default": false,
+        "title": "Skipped",
+        "type": "boolean"
+      },
       "tree": {
         "title": "Tree",
         "type": "string"

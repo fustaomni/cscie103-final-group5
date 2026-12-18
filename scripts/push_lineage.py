@@ -27,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "push_lineage"
 POLICY = ROOT / "policies" / "runs" / "push_lineage"
 ENTRYPOINT = "data.runs.push_lineage.deny"
+# F.222: lefthook hands git's ref lines to this job alone, so it leaves them for hook:gate.
+SCOPE = ROOT / ".artifacts" / "pre-push" / "updates.json"
 
 Ancestry = Literal["new", "delete", "contained", "not_contained", "unknown"]
 ANSWERS: dict[int, Ancestry] = {0: "contained", 1: "not_contained"}
@@ -87,6 +89,9 @@ def judge(root: Path, lines: Sequence[str]) -> Decision:
 def main(stream: TextIO | None = None) -> int:
     """Read git's ref lines from stdin, and refuse any update that is not a fast-forward."""
     updates = observe(ROOT, (stream or sys.stdin).read().splitlines())
+    if stream is None:
+        SCOPE.parent.mkdir(parents=True, exist_ok=True)
+        SCOPE.write_text(updates.model_dump_json(), encoding="utf-8")
     found = evaluate(updates, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
     allowed = decision.action == "proceed"

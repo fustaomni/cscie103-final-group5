@@ -1,0 +1,78 @@
+{
+  "ids": [
+    "pre-push-scope/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "RefUpdate": {
+        "additionalProperties": false,
+        "description": "One ref a push would update, and how its remote commit relates to the local one.",
+        "properties": {
+          "ancestry": {
+            "enum": [
+              "new",
+              "delete",
+              "contained",
+              "not_contained",
+              "unknown"
+            ],
+            "title": "Ancestry",
+            "type": "string"
+          },
+          "local_ref": {
+            "title": "Local Ref",
+            "type": "string"
+          },
+          "local_sha": {
+            "title": "Local Sha",
+            "type": "string"
+          },
+          "remote_ref": {
+            "title": "Remote Ref",
+            "type": "string"
+          },
+          "remote_sha": {
+            "title": "Remote Sha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "local_ref",
+          "local_sha",
+          "remote_ref",
+          "remote_sha",
+          "ancestry"
+        ],
+        "title": "RefUpdate",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "pre-push-scope/v1: whether the push's ref lines were read, and the updates they named.",
+    "properties": {
+      "contract": {
+        "const": "pre-push-scope/v1",
+        "default": "pre-push-scope/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "read": {
+        "title": "Read",
+        "type": "boolean"
+      },
+      "updates": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RefUpdate"
+        },
+        "title": "Updates",
+        "type": "array"
+      }
+    },
+    "required": [
+      "read"
+    ],
+    "title": "PushScope",
+    "type": "object"
+  }
+}

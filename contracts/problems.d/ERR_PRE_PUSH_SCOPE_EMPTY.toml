@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRE_PUSH_SCOPE_EMPTY.toml
+code = "ERR_PRE_PUSH_SCOPE_EMPTY"
+title = "The push names at least one ref update"
+severity = "error"

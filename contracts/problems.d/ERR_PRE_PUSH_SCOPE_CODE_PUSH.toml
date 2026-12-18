@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRE_PUSH_SCOPE_CODE_PUSH.toml
+code = "ERR_PRE_PUSH_SCOPE_CODE_PUSH"
+title = "Every ref update archives or deletes a retired branch"
+severity = "error"

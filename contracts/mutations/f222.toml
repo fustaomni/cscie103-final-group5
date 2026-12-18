@@ -1,0 +1,33 @@
+# contracts/mutations/f222.toml
+# F.222: only a push that retires branches skips the offline gate.
+
+[[mutants]]
+id = "scope-never-consulted"
+file = "scripts/pre_push_gate.py"
+before = "    if pre_push_scope.retiring((scope or pre_push_scope.observe)()):"
+after = "    if False:"
+killers = ["tests/test_pre_push_scope.py::test_an_archive_tag_only_push_skips_the_offline_gate"]
+
+[[mutants]]
+id = "any-ancestry-retires-a-feature-branch"
+file = "policies/runs/pre_push_scope/pre_push_scope.rego"
+before = '	update.ancestry == "delete"'
+after = '	update.ancestry != "new"'
+killers = ["tests/test_pre_push_scope.py::test_a_branch_update_beside_an_archive_tag_runs_the_offline_gate"]
+
+[[mutants]]
+id = "code-push-allowed"
+file = "policies/runs/pre_push_scope/pre_push_scope.rego"
+before = "	not _retiring(update)"
+after = "	false"
+killers = [
+  "tests/test_pre_push_scope.py::test_a_branch_update_beside_an_archive_tag_runs_the_offline_gate",
+  "tests/test_pre_push_scope.py::test_unreadable_ref_lines_run_the_offline_gate",
+]
+
+[[mutants]]
+id = "record-not-consumed"
+file = "scripts/pre_push_scope.py"
+before = "    path.unlink(missing_ok=True)"
+after = "    pass"
+killers = ["tests/test_pre_push_scope.py::test_the_hook_record_is_read_once_then_consumed"]
