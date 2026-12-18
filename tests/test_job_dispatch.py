@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+import bundle
 import job_dispatch
 import spine
 from ci_dispatch import _GateWorkflow
@@ -212,3 +213,60 @@ def test_the_deploy_workflow_runs_the_named_job_after_deploying() -> None:
     deployed = [run for run in runs if "mise run run bundle:deploy prod" in run]
     assert any('mise run run bundle:run "$JOB" prod' in run for run in deployed), runs
     assert "JOB: ${{ inputs.job }}" in text, text
+
+
+POINTS = ("silver:before", "silver:after")
+
+
+def _inject(gh: FakeGh, point: str) -> int:
+    return main(
+        [JOB, point],
+        gh=gh,
+        resolve=lambda _job: DEPLOYED,
+        read=lambda _name, _since: DATABRICKS_RUN,
+        output=lambda _ran: (),
+        sleep=lambda _: None,
+        points=lambda: POINTS,
+    )
+
+
+def test_a_declared_failure_point_is_passed_to_the_run(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """F.232: a point retry-recovery declares is dispatched as deploy.yml's inject input."""
+    gh = FakeGh([GATE_PASSED], [RUNNING, SUCCEEDED])
+    assert _inject(gh, "silver:before") == 0, _printed(capsys)
+    injected = [*DISPATCH[:-2], "-f", "inputs[inject]=silver:before", *DISPATCH[-2:]]
+    assert gh.dispatches() == [injected], gh.calls
+
+
+def test_an_undeclared_failure_point_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
+    """F.232: a point retry-recovery does not declare is refused before anything is dispatched."""
+    gh = FakeGh([GATE_PASSED], [SUCCEEDED])
+    assert _inject(gh, "silver:during") == 2
+    message = str(_printed(capsys)["message"])
+    assert "ERR_JOB_DISPATCH_INJECT_UNDECLARED" in message, message
+    assert gh.dispatches() == [], gh.calls
+
+
+def test_every_declared_point_is_read_from_the_recovery_contract() -> None:
+    """F.232: the points are each write before and after, as contracts/retry-recovery.toml lists."""
+    points = job_dispatch._points()
+    assert points is not None
+    assert "bronze:before" in points, points
+    assert "run_record:after" in points, points
+
+
+def test_the_run_takes_the_injected_point_as_its_job_parameter() -> None:
+    """F.232: bundle:run passes the point to databricks bundle run as inject_failure."""
+    (injected,) = bundle.commands("run", "prod", JOB, inject="silver:before")
+    assert injected[-2:] == ("--", "--inject_failure=silver:before"), injected
+    (plain,) = bundle.commands("run", "prod", JOB)
+    assert "--" not in plain, plain
+
+
+def test_the_deploy_workflow_passes_the_injected_point_to_the_run() -> None:
+    """F.232: deploy.yml takes the point and hands it to bundle:run after the job."""
+    text = (ROOT / WORKFLOW).read_text(encoding="utf-8")
+    assert "INJECT: ${{ inputs.inject }}" in text, text
+    assert 'bundle:run "$JOB" prod ${INJECT:+"$INJECT"}' in text, text
