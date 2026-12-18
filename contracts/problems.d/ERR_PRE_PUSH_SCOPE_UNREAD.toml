@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_PRE_PUSH_SCOPE_UNREAD.toml
+code = "ERR_PRE_PUSH_SCOPE_UNREAD"
+title = "The push's ref lines were read"
+severity = "error"
