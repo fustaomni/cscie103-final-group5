@@ -14,7 +14,10 @@ import tomllib
 from pathlib import Path
 from string import Template
 
-from evidence_compose import load_queries, tables
+import pytest
+from pydantic import ValidationError
+
+from evidence_compose import RecordQueries, load_queries, tables
 from nonvacuous import nonempty
 from prosumers_pipeline.bronze.manifest import COLUMNS as MANIFEST_COLUMNS
 from prosumers_pipeline.gold.report import REPORT_COLUMNS
@@ -122,3 +125,32 @@ def test_a_query_naming_an_undeclared_column_is_refused() -> None:
     """F.237: the column report_published never had is named, as the warehouse named it."""
     sql = "SELECT 1 FROM ${report} WHERE published_at IS NOT NULL AND checked_at IS NOT NULL"
     assert undeclared(sql, declared()) == {"checked_at"}
+
+
+def test_the_rerun_record_judges_predictions_by_its_first_run() -> None:
+    """F.241: run 2 re-scores the keys run 1 accepted, so run 1's batch is the one judged."""
+    record = next(one for one in load_queries().records if one.name == "skeleton-run")
+    read = [check for check in record.checks if "${predictions}" in check.sql]
+    assert {check.component for check in read} == {"MLflow", "Predictions"}, read
+    for check in nonempty(read):
+        sql = Template(check.sql).substitute({**VALUES, "predictions": "p"})
+        assert "batch_id = '1'" in sql, (check.component, sql)
+        assert "batch_id = '2'" not in sql, (check.component, sql)
+
+
+def test_a_rerun_record_judging_predictions_by_its_last_run_is_refused() -> None:
+    """F.241: the contract refuses a predictions check by ${run} where the last run writes none."""
+    check = {
+        "component": "Predictions",
+        "kind": "sql",
+        "describe": "predictions of the run",
+        "sql": "SELECT 1 FROM ${predictions} WHERE batch_id = '${run}'",
+    }
+    record = {
+        "name": "rerun",
+        "roles": ["first", "second"],
+        "unchanged": "Integration",
+        "checks": [check],
+    }
+    with pytest.raises(ValidationError, match=r"reads predictions by \$\{run\}"):
+        RecordQueries.model_validate(record)
