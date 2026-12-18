@@ -964,6 +964,11 @@ description = "Record and compose prod evidence as the CI principal, then fetch 
 # F.234: dispatches deploy.yml with the record and its runs, follows it, then downloads evidence/.
 run = "uv run --no-sync python scripts/evidence_ci.py"
 
+[tasks."repair:ci"]
+description = "Repair a failed prod run of the daily job as the CI principal: <run_id>"
+# F.244: dispatches deploy.yml naming the run to repair; bundle:repair runs there, never a deploy.
+run = "uv run --no-sync python scripts/repair_ci.py"
+
 [tasks."run:output"]
 description = "Read why a Databricks job run failed, from each failed task's own run: <run_id>"
 # F.191: jobs get-run, then jobs get-run-output per failed task run; reads only, writes nothing.

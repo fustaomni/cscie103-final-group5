@@ -55,6 +55,13 @@ on:
         required: false
         default: ""
         type: string
+      # A PROD RUN IS REPAIRED BY THE IDENTITY THAT OWNS IT (F.244). repair:ci names a failed run
+      # of the daily job, and names it as runs too, so the deploy step is skipped (F.236).
+      repair:
+        description: "A failed prod job run bundle:repair repairs as the CI principal (repair:ci); empty: none"
+        required: false
+        default: ""
+        type: string
 
 # NO DEFAULT GRANT (F.137): each job names exactly the token scopes it needs, and nothing else.
 permissions: {}
@@ -160,6 +167,18 @@ jobs:
           BUNDLE_VAR_warehouse_id: ${{ vars.WAREHOUSE_ID }}
           # F.192: landing:fetch downloads the declared source with this token (secrets:set).
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      # A REPAIR RUNS AS THE CI PRINCIPAL AND NEVER REDEPLOYS (F.244): repair:ci names the run as
+      # repair and as runs, so the deploy step above is skipped, the run is repaired in place by
+      # bundle:repair under its own policy, and the next step records it as repaired.
+      - name: repair the failed run as the CI principal
+        if: inputs.repair != ''
+        run: mise run run bundle:repair "$REPAIR"
+        env:
+          REPAIR: ${{ inputs.repair }}
+          DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
+          DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          DATABRICKS_AUTH_TYPE: oauth-m2m
       # COMPOSING EVIDENCE NEVER REDEPLOYS PROD (F.236): this step runs only on a compose or runs
       # dispatch, the deploy step above is skipped on one, and runs.evidence_ci refuses a workflow
       # whose compose dispatch would reach a prod-changing command.
