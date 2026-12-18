@@ -14,6 +14,12 @@ _unobserved contains field if {
 	_request[field] == null
 }
 
+# F.232: the declared points are read only when a failure is to be injected.
+_unobserved contains "points" if {
+	_request.inject != ""
+	_request.points == null
+}
+
 # METADATA
 # title: The job request is supplied, never assumed
 # custom:
@@ -77,11 +83,6 @@ deny contains denial if {
 		"code": rego.metadata.rule().custom.code,
 		"message": $"the quality gate on {ref} is {gate}, not success: nothing is run",
 	}
-}
-
-_unobserved contains "points" if {
-	_request.inject != ""
-	_request.points == null
 }
 
 # METADATA
