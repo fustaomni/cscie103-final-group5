@@ -1,0 +1,19 @@
+# contracts/mutations/f242.toml
+# F.242: an empty thread is refused; each mutant brings one back or blinds the check, and a proof notices.
+
+[[mutants]]
+id = "empty-thread-declared"
+file = "context/plan.toml"
+before = """  { id = "F", title = "Orchestration, robustness and release (data-engineer-platform, backup data-engineer-ingestion)" },
+"""
+after = """  { id = "F", title = "Orchestration, robustness and release (data-engineer-platform, backup data-engineer-ingestion)" },
+  { id = "G", title = "Group delivery and presentation (everyone)" },
+"""
+killers = ["tests/test_plan_threads.py::test_the_committed_plan_declares_no_empty_thread"]
+
+[[mutants]]
+id = "empty-threads-never-named"
+file = "tests/test_plan_threads.py"
+before = '    return [one for one in _ids(plan.get("threads", []), "id") if one not in used]'
+after = "    return []"
+killers = ["tests/test_plan_threads.py::test_a_thread_holding_no_step_is_found"]
