@@ -5539,7 +5539,7 @@ id = "F.241"
 title = "The skeleton record judges predictions by the run that wrote them: its Predictions and MLflow checks read batch_id = ${first_run}, because ML-007 logs the rerun's forecasts to ops_rejected_forecasts and writes none under its batch, and RecordQueries refuses a predictions check by ${run} in a record whose last run changes nothing (owner data-scientist-scoring, backup data-engineer-platform)"
 thread = "F"
 depends_on = ["F.163", "E.6"]
-branch = "feature/skeleton-run"
+branch = "feature/release-candidate"
 done_when = [
   { kind = "path", path = "contracts/mutations/f241.toml" },
   { kind = "proof", test = "tests/test_evidence_queries.py::test_the_rerun_record_judges_predictions_by_its_first_run" },
