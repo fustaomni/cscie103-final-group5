@@ -93,7 +93,7 @@ class BundleRequest(Contract):
 
 
 def commands(
-    action: str, target: str, job: str | None, plan: str | None = None
+    action: str, target: str, job: str | None, plan: str | None = None, inject: str = ""
 ) -> tuple[tuple[str, ...], ...]:
     """The exact commands a task runs: a deploy validates strictly first, on its target.
 
@@ -105,7 +105,9 @@ def commands(
             ("databricks", "bundle", "validate", "--strict", "-t", target),
             (*deploy, "--plan", plan) if plan else deploy,
         )
-    return (("databricks", "bundle", "run", "-t", target, job or ""),)
+    run = ("databricks", "bundle", "run", "-t", target, job or "")
+    # F.232: a declared failure point reaches the run as its inject_failure job parameter.
+    return ((*run, "--", f"--inject_failure={inject}") if inject else run,)
 
 
 def _unset(bundle: _Bundle, target: str, environ: Mapping[str, str]) -> tuple[str, ...]:
@@ -123,7 +125,12 @@ def _unset(bundle: _Bundle, target: str, environ: Mapping[str, str]) -> tuple[st
 
 
 def observe(
-    root: Path, action: str, target: str, job: str | None, environ: Mapping[str, str]
+    root: Path,
+    action: str,
+    target: str,
+    job: str | None,
+    environ: Mapping[str, str],
+    inject: str = "",
 ) -> BundleRequest:
     """Everything the decision needs, read before anything runs."""
     text = (root / "databricks.yml").read_text(encoding="utf-8")
@@ -133,7 +140,7 @@ def observe(
         target=target,
         target_declared=target in bundle.targets,
         unset=_unset(bundle, target, environ),
-        commands=commands(action, target, job),
+        commands=commands(action, target, job, inject=inject),
     )
 
 
@@ -227,9 +234,14 @@ def _deploy(
 def _parse(args: list[str]) -> tuple[str, str, str | None] | None:
     if args[:1] == ["deploy"] and len(args) in (1, 2):
         return "deploy", args[1] if len(args) == 2 else "dev", None
-    if args[:1] == ["run"] and len(args) in (2, 3):
-        return "run", args[2] if len(args) == 3 else "dev", args[1]
+    if args[:1] == ["run"] and len(args) in (2, 3, 4):
+        return "run", args[2] if len(args) >= 3 else "dev", args[1]
     return None
+
+
+def _inject(args: list[str]) -> str:
+    """F.232: bundle:run's third argument, the declared failure point to inject; empty for none."""
+    return args[3] if args[:1] == ["run"] and len(args) == 4 else ""
 
 
 def main(
@@ -241,14 +253,16 @@ def main(
     read: Callable[[tuple[str, ...]], str] = _read,
 ) -> int:
     """bundle.py deploy [target] | run <job> [target] -- observe, judge, then run or refuse."""
-    parsed = _parse(list(sys.argv[1:] if argv is None else argv))
+    args = list(sys.argv[1:] if argv is None else argv)
+    parsed = _parse(args)
     if parsed is None:
         rejected = schema_verdict(SUBJECT, BundleRequest, USAGE)
         return enforce(announce("bundle", decide(rejected), "usage_invalid", reasons(rejected), {}))
     action, target, job = parsed
     command = f"bundle:{action}"
     try:
-        request = observe(root, action, target, job, os.environ if environ is None else environ)
+        environment = os.environ if environ is None else environ
+        request = observe(root, action, target, job, environment, _inject(args))
     except (OSError, ValueError, yaml.YAMLError) as unreadable:
         reason = f"the bundle could not be read: {unreadable}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)

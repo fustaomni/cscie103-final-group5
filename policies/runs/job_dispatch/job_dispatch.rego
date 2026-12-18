@@ -78,3 +78,23 @@ deny contains denial if {
 		"message": $"the quality gate on {ref} is {gate}, not success: nothing is run",
 	}
 }
+
+_unobserved contains "points" if {
+	_request.inject != ""
+	_request.points == null
+}
+
+# METADATA
+# title: An injected failure names a point contracts/retry-recovery.toml declares
+# custom:
+#   code: ERR_JOB_DISPATCH_INJECT_UNDECLARED
+deny contains denial if {
+	_request.inject != ""
+	_request.points != null
+	not _request.inject in _request.points
+	point := _request.inject
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"{point} is no failure point contracts/retry-recovery.toml declares: nothing is run",
+	}
+}
