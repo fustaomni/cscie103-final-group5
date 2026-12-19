@@ -1,0 +1,37 @@
+# contracts/mutations/f245.toml
+# F.245: the skeleton record judges run 1's forecasts whether ML-007 accepted or rejected them.
+
+[[mutants]]
+id = "rejected-never-named"
+file = "scripts/evidence_compose.py"
+before = '"rejected": names.table(REJECTED_FORECASTS),'
+after = '"rejected_log": names.table(REJECTED_FORECASTS),'
+killers = ["tests/test_skeleton_predictions.py::test_tables_name_the_rejected_forecasts"]
+
+[[mutants]]
+id = "rejected-not-counted-as-a-forecast"
+file = "contracts/evidence-queries.toml"
+before = "  AND NOT EXISTS (SELECT 1 FROM ${rejected} WHERE batch_id = '${first_run}')"
+after = "  AND 1 = 1"
+killers = ["tests/test_skeleton_predictions.py::test_run_1_whose_forecasts_were_all_rejected_passes"]
+
+[[mutants]]
+id = "rejected-key-never-joined"
+file = "contracts/evidence-queries.toml"
+before = "WHERE r.batch_id = '${first_run}' AND (p.model_version IS NULL OR p.run_id IS NULL)"
+after = "WHERE r.batch_id = '${first_run}' AND 1 = 0"
+killers = ["tests/test_skeleton_predictions.py::test_a_rejected_key_no_run_accepted_is_a_defect"]
+
+[[mutants]]
+id = "mlflow-blind-to-rejected"
+file = "contracts/evidence-queries.toml"
+before = "WHERE r.batch_id = '${first_run}' AND r.model_version NOT IN (${model_versions})"
+after = "WHERE r.batch_id = '${first_run}' AND 1 = 0"
+killers = ["tests/test_skeleton_predictions.py::test_a_rejected_forecast_of_an_unregistered_version_fails_mlflow"]
+
+[[mutants]]
+id = "validator-accepts-a-check-blind-to-rejected"
+file = "scripts/evidence_compose.py"
+before = 'if "${predictions}" in check.sql and "${rejected}" not in check.sql:'
+after = 'if "${predictions}" in check.sql and "${rejected}" in check.sql and False:'
+killers = ["tests/test_skeleton_predictions.py::test_a_rerun_predictions_check_reading_no_rejected_is_refused"]
