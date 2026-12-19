@@ -133,7 +133,7 @@ def test_the_rerun_record_judges_predictions_by_its_first_run() -> None:
     read = [check for check in record.checks if "${predictions}" in check.sql]
     assert {check.component for check in read} == {"MLflow", "Predictions"}, read
     for check in nonempty(read):
-        sql = Template(check.sql).substitute({**VALUES, "predictions": "p"})
+        sql = Template(check.sql).substitute({**VALUES, "predictions": "p", "rejected": "r"})
         assert "batch_id = '1'" in sql, (check.component, sql)
         assert "batch_id = '2'" not in sql, (check.component, sql)
 

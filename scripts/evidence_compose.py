@@ -40,6 +40,7 @@ from nix_remediation import ActionableError
 from prosumers_pipeline.bronze.manifest import MANIFEST
 from prosumers_pipeline.gold.tables import FACT, PREDICTIONS, REPORT_PUBLISHED
 from prosumers_pipeline.runtime import Names
+from prosumers_pipeline.scoring.score import REJECTED_FORECASTS
 from prosumers_pipeline.sources import TRAIN
 from skeleton_gate import observe
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
@@ -117,6 +118,8 @@ class RecordQueries(Reading):
         ML-007 accepts each forecast once, from the first batch to score its key, and logs a
         later batch's forecast for it to ops_rejected_forecasts; a rerun writes no prediction
         under its own batch_id, so a check of predictions by its run can never pass.
+        F.245: run 1 may itself re-score keys an earlier run accepted, so every check of
+        predictions also reads ${rejected}, the forecasts ML-007 logged instead.
         """
         if not self.unchanged:
             return self
@@ -124,6 +127,9 @@ class RecordQueries(Reading):
             if "${predictions}" in check.sql and "'${run}'" in check.sql:
                 said = f"{self.name}'s {check.component} check reads predictions by ${{run}}"
                 raise ValueError(f"{said}: the rerun writes none (ML-007); name ${{first_run}}")
+            if "${predictions}" in check.sql and "${rejected}" not in check.sql:
+                said = f"{self.name}'s {check.component} check reads no ${{rejected}}"
+                raise ValueError(f"{said}: run 1 may have every forecast rejected (ML-007)")
         return self
 
 
@@ -292,6 +298,7 @@ def tables(names: Names) -> dict[str, str]:
         "predictions": names.table(PREDICTIONS),
         "report": names.table(REPORT_PUBLISHED),
         "manifest": names.table(MANIFEST),
+        "rejected": names.table(REJECTED_FORECASTS),
     }
 
 
