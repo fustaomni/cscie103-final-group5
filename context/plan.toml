@@ -5620,6 +5620,19 @@ done_when = [
   { kind = "proof", test = "tests/test_evidence_record_history.py::test_a_repaired_run_keeps_its_original_attempt" },
 ]
 because = { "F.159" = "evidence:record, which read the run without its repair history", "F.244" = "repair:ci, whose repaired run is the one the record must keep whole" }
+[[steps]]
+id = "F.248"
+title = "evidence:compose reads DESCRIBE HISTORY by column name, never by position: the Statement Execution API's manifest names each result column, _named lays the history's rows out in the documented order from those names before _versions indexes them, a history lacking version, operation, job or operationMetrics halts composing naming the column, and every other statement keeps the columns it was served (owner data-engineer-platform, backup data-architect)"
+thread = "F"
+depends_on = ["F.233", "F.247"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f248.toml" },
+  { kind = "proof", test = "tests/test_evidence_history_columns.py::test_history_is_read_by_column_name" },
+  { kind = "proof", test = "tests/test_evidence_history_columns.py::test_a_history_lacking_a_read_column_is_refused" },
+  { kind = "proof", test = "tests/test_evidence_history_columns.py::test_any_other_statement_is_returned_as_served" },
+]
+because = { "F.233" = "the declared-warehouse statement reader whose answers this lays out", "F.247" = "the record fix that let release-candidate reach the history read" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
