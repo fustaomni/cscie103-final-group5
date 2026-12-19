@@ -25,6 +25,7 @@ import json
 import sys
 import tomllib
 from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from string import Template
 from typing import Literal, Protocol
@@ -76,7 +77,7 @@ DUPLICATES = Template(
     "SELECT count(*) FROM (SELECT ${key} FROM ${table} GROUP BY ${key} HAVING count(*) > 1)"
 )
 # DESCRIBE HISTORY's columns, in the order Databricks documents; new ones are only appended.
-VERSION, OPERATION, JOB_COLUMN, METRICS = 0, 4, 6, 12
+VERSION, STAMP, OPERATION, JOB_COLUMN, METRICS = 0, 1, 4, 6, 12
 DIFF_COLUMNS, STAGE_COLUMNS = 5, 2
 
 Rows = tuple[tuple[str | None, ...], ...]
@@ -404,26 +405,43 @@ def _number(rows: Rows, what: str) -> int:
     return int(float(rows[0][0]))
 
 
-def _versions(reader: Workspace, table: str, runs: Sequence[int]) -> list[Snapshot]:
+def _at_ms(stamp: str | None) -> int | None:
+    """A history timestamp as epoch milliseconds, or None when it is absent or unreadable."""
+    if not stamp:
+        return None
+    try:
+        when = datetime.fromisoformat(stamp.strip().replace(" ", "T"))
+    except ValueError:
+        return None
+    return int((when if when.tzinfo else when.replace(tzinfo=UTC)).timestamp() * 1000)
+
+
+def _versions(
+    reader: Workspace, table: str, runs: Sequence[int], ended: Sequence[int] = ()
+) -> list[Snapshot]:
     """Each run's snapshot of the table: the latest version its job wrote, and what it wrote.
 
-    A run that wrote nothing keeps the snapshot before it; the first run must have written.
+    A run that wrote nothing keeps the snapshot before it. F.249: a first run that wrote nothing
+    sees the table as the latest version committed before it ended (its end time, from ended),
+    since a rerun over data already landed writes no version; with no end time it must have
+    written.
     """
     rows = _ask(reader, HISTORY.substitute(table=table), f"{table} history")
-    commits: list[tuple[int, str, dict[str, str | int], str]] = []
+    commits: list[tuple[int, str, dict[str, str | int], str, int | None]] = []
     for row in rows:
         version = int(str(row[VERSION]))
         metrics = METRICS_READ.validate_json(row[METRICS] or "{}") if len(row) > METRICS else {}
         job = JOB_READ.validate_json(row[JOB_COLUMN] or "null") if len(row) > JOB_COLUMN else None
         runs_of = " ".join(str(one) for one in job.values()) if isinstance(job, dict) else ""
-        commits.append((version, str(row[OPERATION] or ""), metrics, runs_of))
-    commits.sort()
+        at = _at_ms(row[STAMP]) if len(row) > STAMP else None
+        commits.append((version, str(row[OPERATION] or ""), metrics, runs_of, at))
+    commits.sort(key=lambda one: one[0])
     snapshots: list[Snapshot] = []
     previous: int | None = None
-    for run_id in runs:
+    for index, run_id in enumerate(runs):
         mine = [one for one in commits if str(run_id) in one[3].split()]
         written = {"inserted": 0, "updated": 0, "deleted": 0}
-        for _, operation, metrics, _ in mine:
+        for _, operation, metrics, _, _ in mine:
             written["inserted"] += int(metrics.get("numTargetRowsInserted", 0))
             if operation in {"WRITE", "STREAMING UPDATE", "CREATE TABLE AS SELECT"}:
                 written["inserted"] += int(metrics.get("numOutputRows", 0))
@@ -431,6 +449,10 @@ def _versions(reader: Workspace, table: str, runs: Sequence[int]) -> list[Snapsh
             written["deleted"] += int(metrics.get("numTargetRowsDeleted", 0))
             written["deleted"] += int(metrics.get("numDeletedRows", 0))
         latest = max((one[0] for one in mine), default=previous)
+        run_ended = ended[index] if index < len(ended) else 0
+        if latest is None and run_ended:
+            seen = [one[0] for one in commits if one[4] is not None and one[4] <= run_ended]
+            latest = max(seen, default=None)
         if latest is None:
             raise _failed(f"run {run_id} wrote no version of {table} to start from")
         snapshots.append((latest, written))
@@ -537,7 +559,9 @@ def _second_run(
     later: list[dict[str, object]] = []
     for measured in spec.diffed:
         table = values[measured.table]
-        snaps = _versions(reader, table, [run.run_id for run in ordered])
+        snaps = _versions(
+            reader, table, [run.run_id for run in ordered], [run.end_time for run in ordered]
+        )
         rerun.append(_diff(reader, measured, table, snaps[0], snaps[1]))
         later.append(_diff(reader, measured, table, snaps[1], snaps[2]))
     return {
@@ -578,7 +602,9 @@ def _release_candidate(
     differing = []
     for measured in spec.diffed:
         table = values[measured.table]
-        snaps = _versions(reader, table, [clean.run_id, repaired.run_id])
+        snaps = _versions(
+            reader, table, [clean.run_id, repaired.run_id], [clean.end_time, repaired.end_time]
+        )
         moved = _diff(reader, measured, table, snaps[0], snaps[1])
         if moved["keys_added"] or moved["keys_removed"] or moved["values_changed"]:
             differing.append(measured.table)
