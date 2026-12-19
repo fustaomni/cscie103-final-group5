@@ -14,6 +14,7 @@ Databricks names the job run it started: the id evidence:record takes.
 
 from __future__ import annotations
 
+import re
 import sys
 import time
 import tomllib
@@ -54,11 +55,14 @@ USAGE = "usage: mise run run job:dispatch <job> [inject]   e.g. prosumers_daily 
 FOLLOW_POLLS = 540
 FOLLOW_SECONDS = 20
 SKEW_MS = 60_000
+# F.246: the Databricks CLI logs the page of the run bundle:run starts, in either URL form.
+RUN_PAGE = re.compile(r"(?:/jobs/\d+/runs/|#job/\d+/run/)(\d+)")
 
 Resolve = Callable[[str], str | None]
 Read = Callable[[str, int], int | None]
 Output = Callable[[int], tuple[FailedTask, ...] | None]
 Points = Callable[[], tuple[str, ...] | None]
+Logged = Callable[[Gh, int], int | None]
 
 
 class JobRequest(Contract):
@@ -113,6 +117,19 @@ def _read(name: str, since: int) -> int | None:
         return None
     started = [one for one in runs if one.start_time >= since]
     return max(started, key=lambda one: one.start_time).run_id if started else None
+
+
+def _logged(gh: Gh, made: int) -> int | None:
+    """F.246: the job run deploy.yml's run started, named by that run's own log, read through gh.
+
+    The CI principal starts the job, so the workflow's log names its run and no member's
+    Databricks sign-in is read to learn it. The last page logged is the run bundle:run started.
+    """
+    code, text = gh(["run", "view", str(made), "--log"])
+    if code != 0:
+        return None
+    found = RUN_PAGE.findall(text)
+    return int(found[-1]) if found else None
 
 
 def _output(run_id: int) -> tuple[FailedTask, ...] | None:
@@ -203,6 +220,7 @@ def main(
     output: Output = _output,
     sleep: Callable[[float], None] = time.sleep,
     points: Points = _points,
+    logged: Logged = _logged,
 ) -> int:
     """job:dispatch <job> [inject] -- deploy main's head, run the job on prod, name its run."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -224,7 +242,10 @@ def main(
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, "dispatch_unnamed", reason, sent))
     seen = _follow(gh, made, sleep)
-    ran = read(request.deployed or "", since) if _succeeded(seen) else None
+    # F.246: the workflow's own log names the run first; a Databricks read is only a fallback.
+    ran = logged(gh, made) if _completed(seen) else None
+    if ran is None and _succeeded(seen):
+        ran = read(request.deployed or "", since)
     if ran is None and _completed(seen):
         # A FAILED WORKFLOW STILL NAMES ITS RUN (F.191): the job may have started, then failed.
         ran = read(request.deployed or "", since)

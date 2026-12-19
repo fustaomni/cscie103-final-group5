@@ -1,0 +1,37 @@
+# contracts/mutations/f246.toml
+# F.246: job:dispatch names the prod run from deploy.yml's own log, never a member's sign-in.
+
+[[mutants]]
+id = "log-never-read"
+file = "scripts/job_dispatch.py"
+before = "ran = logged(gh, made) if _completed(seen) else None"
+after = "ran = None if _completed(seen) else None"
+killers = ["tests/test_job_dispatch_logged.py::test_the_run_is_named_from_the_workflow_log"]
+
+[[mutants]]
+id = "legacy-run-page-missed"
+file = "scripts/job_dispatch.py"
+before = '#job/\d+/run/'
+after = '#job/\d+/runs/'
+killers = ["tests/test_job_dispatch_logged.py::test_the_run_is_named_from_the_workflow_log"]
+
+[[mutants]]
+id = "current-run-page-missed"
+file = "scripts/job_dispatch.py"
+before = '/jobs/\d+/runs/'
+after = '/jobs/\d+/run/'
+killers = ["tests/test_job_dispatch_logged.py::test_the_current_run_page_form_is_read"]
+
+[[mutants]]
+id = "first-run-page-named"
+file = "scripts/job_dispatch.py"
+before = "int(found[-1])"
+after = "int(found[0])"
+killers = ["tests/test_job_dispatch_logged.py::test_the_last_run_page_logged_is_named"]
+
+[[mutants]]
+id = "failed-log-trusted"
+file = "scripts/job_dispatch.py"
+before = "if code != 0:"
+after = "if code == 99:"
+killers = ["tests/test_job_dispatch_logged.py::test_an_unreadable_log_names_no_run"]

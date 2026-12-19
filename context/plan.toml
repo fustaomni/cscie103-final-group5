@@ -5595,6 +5595,19 @@ done_when = [
   { kind = "proof", test = "tests/test_skeleton_predictions.py::test_a_rerun_predictions_check_reading_no_rejected_is_refused" },
 ]
 because = { "F.241" = "the skeleton checks judging predictions by run 1, which read only the predictions table", "F.237" = "the column gate every evidence query passes, which reads ${rejected} from predictions.toml" }
+[[steps]]
+id = "F.246"
+title = "job:dispatch names the prod run from deploy.yml's own log, never a member's sign-in: once the dispatched workflow run completes, _logged reads it through gh run view --log and takes the last Databricks run page bundle:run logged, in the #job/<job>/run/<run> or /jobs/<job>/runs/<run> form, so a laptop without a valid Databricks sign-in still names the run the CI principal started; a log gh cannot read names nothing, and the Databricks read is only a fallback (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.189", "F.244"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f246.toml" },
+  { kind = "proof", test = "tests/test_job_dispatch_logged.py::test_the_run_is_named_from_the_workflow_log" },
+  { kind = "proof", test = "tests/test_job_dispatch_logged.py::test_the_last_run_page_logged_is_named" },
+  { kind = "proof", test = "tests/test_job_dispatch_logged.py::test_an_unreadable_log_names_no_run" },
+]
+because = { "F.189" = "job:dispatch, which names the run by reading Databricks with the local sign-in", "F.244" = "repair:ci, which established that prod is reached only as the CI principal" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
