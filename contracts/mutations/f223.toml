@@ -1,0 +1,37 @@
+# contracts/mutations/f223.toml
+# F.223: run:logs names a cancelled run as cancelled, never as a failed step.
+
+[[mutants]]
+id = "cancelled-step-read-as-failed"
+file = "scripts/run_logs.py"
+before = "besides=STOPPED if cancelled else frozenset()"
+after = "besides=frozenset()"
+killers = ["tests/test_run_logs_cancelled.py::test_a_cancelled_run_is_named_cancelled_not_failed"]
+
+[[mutants]]
+id = "cancellation-never-seen"
+file = "scripts/run_logs.py"
+before = "cancelled = view.conclusion == CANCELLED"
+after = "cancelled = False"
+killers = ["tests/test_run_logs_cancelled.py::test_a_cancelled_run_is_named_cancelled_not_failed"]
+
+[[mutants]]
+id = "every-failure-read-as-cancelled"
+file = "scripts/run_logs.py"
+before = "cancelled = view.conclusion == CANCELLED"
+after = "cancelled = view.conclusion in NOT_SUCCESSFUL"
+killers = ["tests/test_run_logs_cancelled.py::test_a_failed_run_is_still_read_as_failed"]
+
+[[mutants]]
+id = "stopped-jobs-unnamed"
+file = "scripts/run_logs.py"
+before = "if job.conclusion in STOPPED and not any"
+after = "if False and job.conclusion in STOPPED and not any"
+killers = ["tests/test_run_logs_cancelled.py::test_the_jobs_that_never_ran_are_named"]
+
+[[mutants]]
+id = "policy-never-names-cancellation"
+file = "policies/runs/run_logs/run_logs.rego"
+before = "input.run_logs.cancelled == true"
+after = "input.run_logs.cancelled == \"never\""
+killers = ["tests/test_run_logs_cancelled.py::test_a_cancelled_run_is_named_cancelled_not_failed"]
