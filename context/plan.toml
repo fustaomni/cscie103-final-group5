@@ -5608,6 +5608,18 @@ done_when = [
   { kind = "proof", test = "tests/test_job_dispatch_logged.py::test_an_unreadable_log_names_no_run" },
 ]
 because = { "F.189" = "job:dispatch, which names the run by reading Databricks with the local sign-in", "F.244" = "repair:ci, which established that prod is reached only as the CI principal" }
+[[steps]]
+id = "F.247"
+title = "evidence:record keeps a repaired run's attempts: it reads the run with jobs get-run --include-history, since the API leaves repair_history out by default, so the record of a repaired prod run carries its ORIGINAL attempt and its REPAIR, and evidence:compose can judge release-candidate from it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.159", "F.244"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f247.toml" },
+  { kind = "proof", test = "tests/test_evidence_record_history.py::test_the_run_is_read_with_its_repair_history" },
+  { kind = "proof", test = "tests/test_evidence_record_history.py::test_a_repaired_run_keeps_its_original_attempt" },
+]
+because = { "F.159" = "evidence:record, which read the run without its repair history", "F.244" = "repair:ci, whose repaired run is the one the record must keep whole" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
