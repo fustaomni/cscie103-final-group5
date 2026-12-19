@@ -1,0 +1,16 @@
+# contracts/mutations/f249.toml
+# F.249: a first run that wrote nothing sees the table as it stood when the run ended.
+
+[[mutants]]
+id = "end-time-never-read"
+file = "scripts/evidence_compose.py"
+before = "if latest is None and run_ended:"
+after = "if False:"
+killers = ["tests/test_evidence_versions_unwritten.py::test_a_rerun_that_wrote_nothing_sees_the_table_as_it_ended"]
+
+[[mutants]]
+id = "later-version-seen"
+file = "scripts/evidence_compose.py"
+before = "one[4] is not None and one[4] <= run_ended"
+after = "one[4] is not None"
+killers = ["tests/test_evidence_versions_unwritten.py::test_a_version_committed_after_the_run_ended_is_not_its_snapshot"]
