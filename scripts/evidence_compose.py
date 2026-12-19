@@ -29,7 +29,7 @@ from pathlib import Path
 from string import Template
 from typing import Literal, Protocol
 
-from pydantic import TypeAdapter, ValidationError, model_validator
+from pydantic import Field, TypeAdapter, ValidationError, model_validator
 
 from command_outcome import announce
 from contract_base import Contract, Reading
@@ -175,9 +175,24 @@ class _StatementResult(Reading):
     data_array: Rows = ()
 
 
+class _Column(Reading):
+    name: str
+
+
+class _Columns(Reading):
+    columns: tuple[_Column, ...] = ()
+
+
+class _Manifest(Reading):
+    """F.248: the result's column names, which DESCRIBE HISTORY is read by."""
+
+    shape: _Columns = Field(default_factory=_Columns, alias="schema")
+
+
 class _Statement(Reading):
     status: _StatementStatus
     result: _StatementResult = _StatementResult()
+    manifest: _Manifest = Field(default_factory=_Manifest)
 
 
 class _ModelVersion(Reading):
@@ -254,7 +269,7 @@ class DatabricksWorkspace:
             said = f"{shown!r} could not run on warehouse {warehouse}: {unread}"
             raise _failed(said) from unread
         if answer.status.state == "SUCCEEDED":
-            return answer.result.data_array
+            return _named(statement, answer)
         error = answer.status.error or _StatementError()
         said = error.message or NO_ERROR
         ended = f"{shown!r} ended {answer.status.state} on warehouse {warehouse}"
@@ -282,6 +297,43 @@ JOB_READ = TypeAdapter[dict[str, object] | None](dict[str, object] | None)
 
 def _failed(said: str) -> QueryFailedError:
     return QueryFailedError(said, remediation=QUERY_FIX)
+
+
+# F.248: the history columns in the order the constants above index, and the ones composing reads.
+HISTORY_COLUMNS = (
+    "version",
+    "timestamp",
+    "userId",
+    "userName",
+    "operation",
+    "operationParameters",
+    "job",
+    "notebook",
+    "clusterId",
+    "readVersion",
+    "isolationLevel",
+    "isBlindAppend",
+    "operationMetrics",
+)
+HISTORY_READ = ("version", "operation", "job", "operationMetrics")
+
+
+def _named(statement: str, answer: _Statement) -> Rows:
+    """A statement's rows; DESCRIBE HISTORY's laid out by column name in the documented order.
+
+    F.248: prod's history answered a boolean where operationMetrics was expected, so a column
+    sits elsewhere than the documented order says. Each history column is found by the name the
+    result's manifest gives it; one composing reads that the answer lacks halts composing.
+    """
+    rows = answer.result.data_array
+    if not statement.lstrip().upper().startswith("DESCRIBE HISTORY"):
+        return rows
+    names = [one.name for one in answer.manifest.shape.columns]
+    missing = [name for name in HISTORY_READ if name not in names]
+    if missing:
+        raise _failed(f"DESCRIBE HISTORY answered no {', '.join(missing)} column")
+    at = [names.index(name) if name in names else None for name in HISTORY_COLUMNS]
+    return tuple(tuple(None if i is None else row[i] for i in at) for row in rows)
 
 
 def load_queries(path: Path = QUERIES) -> EvidenceQueries:
