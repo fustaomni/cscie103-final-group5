@@ -14,8 +14,10 @@ Databricks names the job run it started: the id evidence:record takes.
 
 from __future__ import annotations
 
+import re
 import sys
 import time
+import tomllib
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
@@ -23,7 +25,7 @@ import yaml
 from pydantic import RootModel
 
 from command_outcome import announce
-from contract_base import Contract, Reading
+from contract_base import Contract, Reading, from_document
 from databricks_cli import cli
 from deploy_dispatch import (
     PASSED,
@@ -41,6 +43,7 @@ from deploy_dispatch import (
 )
 from environment_portability import deployed_job
 from library_errors import ToolFailedError, ToolOutputUnreadableError
+from retry_recovery import RECOVERY, RetryRecovery
 from run_output import FailedTask, failed_tasks, read_output, read_run
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
@@ -48,14 +51,18 @@ COMMAND = "job:dispatch"
 SUBJECT = "job_dispatch"
 POLICY = ROOT / "policies" / "runs" / "job_dispatch"
 ENTRYPOINT = "data.runs.job_dispatch.deny"
-USAGE = "usage: mise run run job:dispatch <job>   e.g. prosumers_daily"
+USAGE = "usage: mise run run job:dispatch <job> [inject]   e.g. prosumers_daily silver:before"
 FOLLOW_POLLS = 540
 FOLLOW_SECONDS = 20
 SKEW_MS = 60_000
+# F.246: the Databricks CLI logs the page of the run bundle:run starts, in either URL form.
+RUN_PAGE = re.compile(r"(?:/jobs/\d+/runs/|#job/\d+/run/)(\d+)")
 
 Resolve = Callable[[str], str | None]
 Read = Callable[[str, int], int | None]
 Output = Callable[[int], tuple[FailedTask, ...] | None]
+Points = Callable[[], tuple[str, ...] | None]
+Logged = Callable[[Gh, int], int | None]
 
 
 class JobRequest(Contract):
@@ -68,6 +75,9 @@ class JobRequest(Contract):
     workflow: str
     triggers: tuple[str, ...] | None
     gate: str | None
+    # F.232: the failure point to inject, empty for none, and every point the contract declares.
+    inject: str = ""
+    points: tuple[str, ...] | None = ()
 
 
 class _Job(Reading):
@@ -109,21 +119,49 @@ def _read(name: str, since: int) -> int | None:
     return max(started, key=lambda one: one.start_time).run_id if started else None
 
 
+def _logged(gh: Gh, made: int) -> int | None:
+    """F.246: the job run deploy.yml's run started, named by that run's own log, read through gh.
+
+    The CI principal starts the job, so the workflow's log names its run and no member's
+    Databricks sign-in is read to learn it. The last page logged is the run bundle:run started.
+    """
+    code, text = gh(["run", "view", str(made), "--log"])
+    if code != 0:
+        return None
+    found = RUN_PAGE.findall(text)
+    return int(found[-1]) if found else None
+
+
 def _output(run_id: int) -> tuple[FailedTask, ...] | None:
     """Each failed task of the Databricks run with its own error; None when the run is unread."""
     run = read_run(run_id)
     return None if run is None else failed_tasks(run, read_output)
 
 
+def _points(root: Path = ROOT) -> tuple[str, ...] | None:
+    """F.232: every point contracts/retry-recovery.toml declares, as <write>:<before|after>."""
+    try:
+        text = (root / RECOVERY).read_text(encoding="utf-8")
+        declared = from_document(RetryRecovery, tomllib.loads(text))
+    except (OSError, ValueError):
+        return None
+    before = tuple(f"{write}:before" for write in declared.injected_before)
+    return before + tuple(f"{write}:after" for write in declared.injected_after)
+
+
 def _completed(seen: DeployRun | None) -> bool:
     return seen is not None and seen.status == "completed"
 
 
-def _observe(job: str, gh: Gh, resolve: Resolve) -> JobRequest:
+def _observe(
+    job: str, gh: Gh, resolve: Resolve, inject: str = "", points: Points = _points
+) -> JobRequest:
     """Everything the decision needs, read before anything is dispatched."""
     head = _head(gh)
     return JobRequest(
         job=job,
+        inject=inject,
+        points=points() if inject else (),
         deployed=resolve(job),
         ref=REF,
         head=head,
@@ -133,21 +171,16 @@ def _observe(job: str, gh: Gh, resolve: Resolve) -> JobRequest:
     )
 
 
-def _dispatch(job: str) -> list[str]:
-    """deploy.yml dispatched on main with the job to run, asked to name the run it makes."""
+def _dispatch(job: str, inject: str = "") -> list[str]:
+    """deploy.yml dispatched on main with the job to run, asked to name the run it makes.
+
+    F.232: a declared failure point goes as deploy.yml's inject input, for the run to inject.
+    """
     path = f"repos/{{owner}}/{{repo}}/actions/workflows/{Path(WORKFLOW).name}/dispatches"
-    return [
-        "api",
-        "-X",
-        "POST",
-        path,
-        "-f",
-        f"ref={REF}",
-        "-f",
-        f"inputs[job]={job}",
-        "-F",
-        "return_run_details=true",
-    ]
+    dispatched = ["api", "-X", "POST", path, "-f", f"ref={REF}", "-f", f"inputs[job]={job}"]
+    if inject:
+        dispatched += ["-f", f"inputs[inject]={inject}"]
+    return [*dispatched, "-F", "return_run_details=true"]
 
 
 def _follow(gh: Gh, made: int, sleep: Callable[[float], None]) -> DeployRun | None:
@@ -186,13 +219,15 @@ def main(
     read: Read = _read,
     output: Output = _output,
     sleep: Callable[[float], None] = time.sleep,
+    points: Points = _points,
+    logged: Logged = _logged,
 ) -> int:
-    """job:dispatch <job> -- deploy main's head, run the job on prod, then name its run."""
+    """job:dispatch <job> [inject] -- deploy main's head, run the job on prod, name its run."""
     args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) != 1:
+    if len(args) not in (1, 2):
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
         return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
-    request = _observe(args[0], gh, resolve)
+    request = _observe(args[0], gh, resolve, args[1] if len(args) == 2 else "", points)
     observed = request.model_dump(mode="json")
     found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
@@ -200,14 +235,17 @@ def main(
         code = refusal_code(decision, "job_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), observed))
     since = int(time.time() * 1000) - SKEW_MS
-    made = _run_id(*gh(_dispatch(request.job)))
+    made = _run_id(*gh(_dispatch(request.job, request.inject)))
     sent = {**observed, "run": made}
     if made is None:
         reason = f"GitHub named no run for the {WORKFLOW} dispatch of {request.job}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, "dispatch_unnamed", reason, sent))
     seen = _follow(gh, made, sleep)
-    ran = read(request.deployed or "", since) if _succeeded(seen) else None
+    # F.246: the workflow's own log names the run first; a Databricks read is only a fallback.
+    ran = logged(gh, made) if _completed(seen) else None
+    if ran is None and _succeeded(seen):
+        ran = read(request.deployed or "", since)
     if ran is None and _completed(seen):
         # A FAILED WORKFLOW STILL NAMES ITS RUN (F.191): the job may have started, then failed.
         ran = read(request.deployed or "", since)

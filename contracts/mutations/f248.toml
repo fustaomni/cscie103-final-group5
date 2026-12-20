@@ -1,0 +1,23 @@
+# contracts/mutations/f248.toml
+# F.248: evidence:compose reads DESCRIBE HISTORY by column name, never by position.
+
+[[mutants]]
+id = "history-read-by-position"
+file = "scripts/evidence_compose.py"
+before = "return _named(statement, answer)"
+after = "return answer.result.data_array"
+killers = ["tests/test_evidence_history_columns.py::test_history_is_read_by_column_name"]
+
+[[mutants]]
+id = "missing-column-accepted"
+file = "scripts/evidence_compose.py"
+before = "if missing:\n        raise _failed(f\"DESCRIBE HISTORY"
+after = "if False and missing:\n        raise _failed(f\"DESCRIBE HISTORY"
+killers = ["tests/test_evidence_history_columns.py::test_a_history_lacking_a_read_column_is_refused"]
+
+[[mutants]]
+id = "every-statement-reshaped"
+file = "scripts/evidence_compose.py"
+before = "if not statement.lstrip().upper().startswith(\"DESCRIBE HISTORY\"):"
+after = "if False:"
+killers = ["tests/test_evidence_history_columns.py::test_any_other_statement_is_returned_as_served"]

@@ -39,8 +39,8 @@ killers = ["tests/test_gate_reuse.py::test_publish_gates_through_the_ledger"]
 [[mutants]]
 id = "hook-never-reuses"
 file = "scripts/pre_push_gate.py"
-before = '    if clean and passed_for_tree(tree, ledger or default_ledger()):'
-after = '    if False:'
+before = '    elif clean and passed_for_tree(tree, ledger or default_ledger()):'
+after = '    elif False:'
 killers = ["tests/test_gate_reuse.py::test_the_pre_push_gate_reuses_a_clean_pass_for_its_tree"]
 
 [[mutants]]

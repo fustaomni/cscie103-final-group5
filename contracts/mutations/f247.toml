@@ -1,0 +1,12 @@
+# contracts/mutations/f247.toml
+# F.247: evidence:record keeps a repaired run's attempts, asking Databricks for them.
+
+[[mutants]]
+id = "history-not-asked"
+file = "scripts/evidence_record.py"
+before = 'str(run_id), "--include-history", "-o"'
+after = 'str(run_id), "-o"'
+killers = [
+  "tests/test_evidence_record_history.py::test_the_run_is_read_with_its_repair_history",
+  "tests/test_evidence_record_history.py::test_a_repaired_run_keeps_its_original_attempt",
+]
