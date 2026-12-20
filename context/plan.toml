@@ -5648,7 +5648,7 @@ done_when = [
 because = { "F.248" = "the history read by column name, which makes its timestamp column readable" }
 [[steps]]
 id = "F.250"
-title = "No recorded task ever waits on a pager: run_task sets GIT_PAGER and PAGER to cat in the environment every task inherits before it launches, so git and gh never open less on the pseudo-terminal gateway_runner gives a task and no command carries a pager prefix (ported from the platform hub's D.790 at f00e48c; owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "No recorded task ever waits on a pager: run_task sets GIT_PAGER and PAGER to cat in the environment every task inherits before it launches, so git and gh never open less on the pseudo-terminal gateway_runner gives a task and no command carries a pager prefix; ported from the platform hub's D.790 at f00e48c (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 depends_on = ["F.104"]
 because = { "F.104" = "the platform's gate and task wiring the gateway this changes came from" }
