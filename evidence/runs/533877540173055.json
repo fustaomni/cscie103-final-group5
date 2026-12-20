@@ -140,5 +140,14 @@
       }
     }
   ],
-  "repair_history": []
+  "repair_history": [
+    {
+      "type": "ORIGINAL",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    }
+  ]
 }
