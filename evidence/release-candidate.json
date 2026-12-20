@@ -1,0 +1,39 @@
+{
+  "commit": "05eace120cc5a361d51003d4af710379bf308523",
+  "day": "2023-05-31",
+  "run": {
+    "run_id": 662211706668937,
+    "life_cycle_state": "TERMINATED",
+    "result_state": "SUCCESS"
+  },
+  "stages": [
+    {
+      "table": "bronze",
+      "rows": 3120,
+      "keys": 3120
+    },
+    {
+      "table": "silver",
+      "rows": 3120,
+      "keys": 3120
+    },
+    {
+      "table": "fact",
+      "rows": 3120,
+      "keys": 3120
+    }
+  ],
+  "retry": {
+    "failed": {
+      "run_id": 600542058243633,
+      "life_cycle_state": "INTERNAL_ERROR",
+      "result_state": "FAILED"
+    },
+    "repaired": {
+      "run_id": 600542058243633,
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS"
+    },
+    "tables_differing": []
+  }
+}
