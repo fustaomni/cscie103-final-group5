@@ -5658,6 +5658,18 @@ done_when = [
   { kind = "proof", test = "tests/test_run_task_no_pager.py::test_every_task_is_launched_with_no_pager" },
   { kind = "proof", test = "tests/test_run_task_no_pager.py::test_the_no_pager_environment_names_both_pagers" },
 ]
+[[steps]]
+id = "F.251"
+title = "branches:prune names why git refused a deletion: delete_branch returns git's own error for a refused local or remote delete, and the prune_incomplete outcome carries each refused branch with that reason, so a refused delete is diagnosed from its record and never re-run blind (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.146"]
+because = { "F.146" = "the branches:prune task whose deletions this names" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f251.toml" },
+  { kind = "proof", test = "tests/test_branches_prune_reason.py::test_a_refused_remote_delete_names_gits_reason" },
+  { kind = "proof", test = "tests/test_branches_prune_reason.py::test_a_refused_local_delete_names_gits_reason" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
