@@ -16,11 +16,12 @@ contract reserves it for pending, so no task means anything else by it (D.372).
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import sys
 import tomllib
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, MutableMapping, Sequence
 from pathlib import Path
 from typing import Literal
 
@@ -38,6 +39,17 @@ from run_ledger import RunRecord, default_ledger, observed_tree, sealed
 from signing import load_signer
 from spine import Decision
 from toolchain import check as check_toolchain
+
+# NO TASK EVER WAITS ON A PAGER (F.250, ported from the hub's D.790 at f00e48c). gateway_runner
+# starts each task on a pseudo-terminal, so git saw a terminal and opened less, which stalled an
+# unattended run until someone pressed q. Every task inherits this environment, whoever runs it.
+NO_PAGER = {"GIT_PAGER": "cat", "PAGER": "cat"}
+
+
+def unpaged(environ: MutableMapping[str, str]) -> None:
+    """F.250: git reads GIT_PAGER first and other tools read PAGER, so both become cat."""
+    environ.update(NO_PAGER)
+
 
 # THE FOUR ROLES BEHIND TYPED SEAMS (D.143): the enforcer holds, the evaluator judges, the
 # runner launches and the recorder seals; this module only composes them, in that order.
@@ -369,6 +381,7 @@ def _launch(
     # pass is recorded for the tree it judged.
     started_on = observed_tree()
     run_id = uuid.uuid4().hex
+    unpaged(os.environ)
     run = launch(task, arguments, launcher, run_id)
     outcome = outcome_of(run)
     entry = record(outcome, ledger=ledger, signer=active, observed=started_on, run_id=run_id)

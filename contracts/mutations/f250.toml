@@ -1,0 +1,16 @@
+# contracts/mutations/f250.toml
+# F.250 (ported from the hub's D.790 at f00e48c): each mutant is killed by its named proof.
+
+[[mutants]]
+id = "pager-left-on"
+file = "scripts/run_task.py"
+before = "    unpaged(os.environ)"
+after = "    unpaged({})"
+killers = ["tests/test_run_task_no_pager.py::test_every_task_is_launched_with_no_pager"]
+
+[[mutants]]
+id = "git-pager-unset"
+file = "scripts/run_task.py"
+before = "NO_PAGER = {\"GIT_PAGER\": \"cat\", \"PAGER\": \"cat\"}"
+after = "NO_PAGER = {\"PAGER\": \"cat\"}"
+killers = ["tests/test_run_task_no_pager.py::test_the_no_pager_environment_names_both_pagers"]

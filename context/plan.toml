@@ -5646,6 +5646,18 @@ done_when = [
   { kind = "proof", test = "tests/test_evidence_versions_unwritten.py::test_a_run_with_no_end_time_must_have_written" },
 ]
 because = { "F.248" = "the history read by column name, which makes its timestamp column readable" }
+[[steps]]
+id = "F.250"
+title = "No recorded task ever waits on a pager: run_task sets GIT_PAGER and PAGER to cat in the environment every task inherits before it launches, so git and gh never open less on the pseudo-terminal gateway_runner gives a task and no command carries a pager prefix (ported from the platform hub's D.790 at f00e48c; owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.104"]
+because = { "F.104" = "the platform's gate and task wiring the gateway this changes came from" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f250.toml" },
+  { kind = "proof", test = "tests/test_run_task_no_pager.py::test_every_task_is_launched_with_no_pager" },
+  { kind = "proof", test = "tests/test_run_task_no_pager.py::test_the_no_pager_environment_names_both_pagers" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
