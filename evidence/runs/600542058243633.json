@@ -1,0 +1,297 @@
+{
+  "run_id": 600542058243633,
+  "job_id": 679394723454657,
+  "run_name": "prosumers-daily_gh",
+  "state": {
+    "life_cycle_state": "TERMINATED",
+    "result_state": "SUCCESS",
+    "state_message": ""
+  },
+  "start_time": 1797619621170,
+  "end_time": 1797637610840,
+  "run_page_url": "/?o=7474656358771425#job/679394723454657/run/600542058243633",
+  "tasks": [
+    {
+      "task_key": "model",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "model",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "gold_energy_price",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "gold_energy_price",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "reconcile",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "reconcile",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "dispositions",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "dispositions",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "publish",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "publish",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "report_staging",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "report_staging",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "features",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "features",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "verify",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "verify",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "score",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "score",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "probe",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "probe",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "secure_gold",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "secure_gold",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "manifest",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "manifest",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "admit_files",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "FAILED",
+        "state_message": "Workload failed, see run output for details"
+      }
+    },
+    {
+      "task_key": "admit_files",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "FAILED",
+        "state_message": "Workload failed, see run output for details"
+      }
+    },
+    {
+      "task_key": "admit_files",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "gold_merge",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "gold_merge",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "ingest_silver",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "ingest_silver",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "refresh",
+      "state": {
+        "life_cycle_state": "SKIPPED",
+        "result_state": "UPSTREAM_FAILED",
+        "state_message": "An upstream task failed."
+      }
+    },
+    {
+      "task_key": "refresh",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    }
+  ],
+  "repair_history": [
+    {
+      "type": "ORIGINAL",
+      "state": {
+        "life_cycle_state": "INTERNAL_ERROR",
+        "result_state": "FAILED",
+        "state_message": "Task admit_files failed with message: Workload failed, see run output for details. This caused all downstream tasks to get skipped."
+      }
+    },
+    {
+      "type": "REPAIR",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    }
+  ]
+}

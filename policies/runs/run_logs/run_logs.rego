@@ -65,11 +65,25 @@ deny contains denial if {
 #   code: ERR_RUN_LOGS_UNEXPLAINED
 deny contains denial if {
 	input.run_logs.conclusion in failed_conclusions
+	not input.run_logs.cancelled
 	count(input.run_logs.not_successful) == 0
 	count(input.run_logs.signals) == 0
 	said := "run %d concluded %s and no step, job or log line says why"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": sprintf(said, [input.run_logs.run, input.run_logs.conclusion]),
+	}
+}
+
+# METADATA
+# title: A cancelled run is named as cancelled, with the jobs that never ran (F.223)
+# custom:
+#   code: ERR_RUN_LOGS_CANCELLED
+deny contains denial if {
+	input.run_logs.cancelled == true
+	said := "run %d was cancelled before it finished; jobs that never ran: %s"
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf(said, [input.run_logs.run, concat(", ", input.run_logs.never_ran)]),
 	}
 }
