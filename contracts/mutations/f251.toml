@@ -1,0 +1,16 @@
+# contracts/mutations/f251.toml
+# F.251: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "reason-dropped"
+file = "scripts/branches_prune.py"
+before = '    return result.stderr.strip() or f"git exited {result.returncode} with no message"'
+after = '    return ""'
+killers = ["tests/test_branches_prune_reason.py::test_a_refused_local_delete_names_gits_reason"]
+
+[[mutants]]
+id = "refusal-read-as-deleted"
+file = "scripts/branches_prune.py"
+before = "    if result.returncode == 0:"
+after = "    if result.returncode != 0:"
+killers = ["tests/test_branches_prune_reason.py::test_a_refused_remote_delete_names_gits_reason"]
