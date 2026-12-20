@@ -5646,6 +5646,18 @@ done_when = [
   { kind = "proof", test = "tests/test_evidence_versions_unwritten.py::test_a_run_with_no_end_time_must_have_written" },
 ]
 because = { "F.248" = "the history read by column name, which makes its timestamp column readable" }
+[[steps]]
+id = "F.250"
+title = "No recorded task ever waits on a pager: run_task sets GIT_PAGER and PAGER to cat in the environment every task inherits before it launches, so git and gh never open less on the pseudo-terminal gateway_runner gives a task and no command carries a pager prefix; ported from the platform hub's D.790 at f00e48c (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.104"]
+because = { "F.104" = "the platform's gate and task wiring the gateway this changes came from" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f250.toml" },
+  { kind = "proof", test = "tests/test_run_task_no_pager.py::test_every_task_is_launched_with_no_pager" },
+  { kind = "proof", test = "tests/test_run_task_no_pager.py::test_the_no_pager_environment_names_both_pagers" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
@@ -5887,3 +5899,13 @@ id = "F.134"
 title = "The gate accepts a dispatched head before any caller requires it: .github/workflows/ci.yml declares an optional head input on workflow_dispatch, checks out inputs.head or the run's own commit, and posts the mirrored verdict to the same commit, so today's pr, which dispatches on the head ref with no input, keeps working, and F.131's dispatch from the base with -f head= is accepted instead of refused with HTTP 422 (owner data-engineer-platform, backup data-engineer-ingestion)"
 state = "superseded"
 reason = "Superseded by F.131: F.134's optional head existed only until a caller required it, and F.131 is that caller; it dispatches every gate from the base with -f head= and makes the head mandatory. F.134's two proofs and three mutants are retired in contracts/test-exceptions.toml, and test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates holds the property under F.131"
+[[decisions]]
+id = "F.231"
+title = "evidence:compose runs as the CI principal, never as a person: .github/workflows/evidence.yml, dispatched on main in the production environment with the deploy principal's credentials, records the named prod runs with evidence:record and composes the record with evidence:compose, then uploads evidence/ as the run's artifact; evidence:fetch <run> downloads that artifact into evidence/ for its commit, so every record is read by the identity that owns the prod schema and no member's account is granted USE SCHEMA or SELECT on it (owner data-engineer-platform, backup data-engineer-ingestion)"
+state = "superseded"
+reason = "superseded by F.234, planned in #566 on feature/release-candidate"
+[[decisions]]
+id = "F.230"
+title = "evidence:compose names why a statement failed and runs on the declared warehouse: a statement the SQL warehouse ends FAILED, CANCELED or CLOSED is refused with its state and the Statement Execution API's own status.error, never only 'did not succeed', and statements run on the warehouse the prod target declares rather than the first one the listing returns, so a record that cannot be composed says why (owner data-engineer-platform, backup data-engineer-ingestion)"
+state = "superseded"
+reason = "superseded by F.233, built and merged in #566 from feature/release-candidate"
