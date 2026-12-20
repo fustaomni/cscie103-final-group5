@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REPAIR_CI_GATE_NOT_PASSED.toml
+code = "ERR_REPAIR_CI_GATE_NOT_PASSED"
+title = "The quality gate passed on the head that repairs"
+severity = "error"

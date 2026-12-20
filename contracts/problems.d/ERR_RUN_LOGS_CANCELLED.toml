@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RUN_LOGS_CANCELLED.toml
+code = "ERR_RUN_LOGS_CANCELLED"
+title = "A cancelled run is named as cancelled, with the jobs that never ran"
+severity = "error"

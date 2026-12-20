@@ -64,21 +64,34 @@ WHERE silver_side.total IS NULL OR fact_side.total IS NULL
 [[records.checks]]
 component = "MLflow"
 kind = "model"
-describe = "predictions of the run naming no registered version of the baseline"
+describe = "forecasts of run 1, accepted or rejected, naming no registered version of the baseline"
 sql = """
 SELECT model_version FROM ${predictions}
-WHERE batch_id = '${run}' AND model_version NOT IN (${model_versions})
+WHERE batch_id = '${first_run}' AND model_version NOT IN (${model_versions})
+UNION ALL
+SELECT r.model_version FROM ${rejected} r
+WHERE r.batch_id = '${first_run}' AND r.model_version NOT IN (${model_versions})
 """
 
 [[records.checks]]
 component = "Predictions"
 kind = "sql"
-describe = "predictions of the run missing their model version or run id, or none at all"
+# F.241: run 1 is judged, never run 2, whose forecasts ML-007 logs to ops_rejected_forecasts.
+# F.245: run 1 may re-score keys an earlier run accepted, so its forecasts are counted in either
+# table, and each key it was rejected for must hold an accepted prediction with its lineage.
+describe = "run 1 with no forecast, an accepted one lacking lineage, or a rejected key none accepted"
 sql = """
-SELECT 'no prediction for the run' WHERE NOT EXISTS (SELECT 1 FROM ${predictions} WHERE batch_id = '${run}')
+SELECT 'no forecast for run 1' WHERE NOT EXISTS (SELECT 1 FROM ${predictions} WHERE batch_id = '${first_run}')
+  AND NOT EXISTS (SELECT 1 FROM ${rejected} WHERE batch_id = '${first_run}')
 UNION ALL
 SELECT batch_id FROM ${predictions}
-WHERE batch_id = '${run}' AND (model_version IS NULL OR run_id IS NULL)
+WHERE batch_id = '${first_run}' AND (model_version IS NULL OR run_id IS NULL)
+UNION ALL
+SELECT r.batch_id FROM ${rejected} r
+LEFT JOIN ${predictions} p ON p.county = r.county AND p.is_business = r.is_business
+  AND p.product_type = r.product_type AND p.is_consumption = r.is_consumption
+  AND p.datetime = r.datetime
+WHERE r.batch_id = '${first_run}' AND (p.model_version IS NULL OR p.run_id IS NULL)
 """
 
 [[records.checks]]

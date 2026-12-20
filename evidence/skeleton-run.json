@@ -1,0 +1,63 @@
+{
+  "run_id": 100157738156197,
+  "commit": "dfe602a28ee8646a30b30e231dbcc26318fe20b6",
+  "state": {
+    "life_cycle_state": "TERMINATED",
+    "result_state": "SUCCESS"
+  },
+  "checks": [
+    {
+      "component": "Data",
+      "passed": true,
+      "evidence": "bronze rows missing a lineage column, or no bronze row: 0 defect row(s)"
+    },
+    {
+      "component": "Bronze",
+      "passed": true,
+      "evidence": "bronze files carrying more than one content hash: 0 defect row(s)"
+    },
+    {
+      "component": "Silver",
+      "passed": true,
+      "evidence": "sources whose silver version run 2 moved, or no manifest for run 2: 0 defect row(s)"
+    },
+    {
+      "component": "Gold",
+      "passed": true,
+      "evidence": "the fact's energy total differing from silver's target total: 0 defect row(s)"
+    },
+    {
+      "component": "MLflow",
+      "passed": true,
+      "evidence": "forecasts of run 1, accepted or rejected, naming no registered version of the baseline: 0 defect row(s); versions ['1']"
+    },
+    {
+      "component": "Predictions",
+      "passed": true,
+      "evidence": "run 1 with no forecast, an accepted one lacking lineage, or a rejected key none accepted: 0 defect row(s)"
+    },
+    {
+      "component": "Dashboard",
+      "passed": true,
+      "evidence": "no published report row carrying its publish and check times: 0 defect row(s)"
+    },
+    {
+      "component": "Deployment",
+      "passed": true,
+      "evidence": "the bundle-deployed run of the prod daily job, by its id and page: run 100157738156197 TERMINATED/SUCCESS /?o=7474656358771425#job/679394723454657/run/100157738156197"
+    },
+    {
+      "component": "Integration",
+      "passed": true,
+      "evidence": "sources whose bronze, silver or quarantine version run 2 moved: 0 defect row(s)"
+    }
+  ],
+  "table_counts": {
+    "bronze": 2018352,
+    "silver": 2018352,
+    "fact": 2018352,
+    "predictions": 3120,
+    "report": 2021472
+  },
+  "second_run_unchanged": true
+}

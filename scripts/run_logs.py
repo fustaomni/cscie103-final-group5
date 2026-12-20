@@ -47,6 +47,8 @@ class RunLogsRequest(Contract):
     not_successful: tuple[str, ...]
     steps: tuple[FailedStep, ...]
     signals: tuple[str, ...]
+    cancelled: bool = False
+    never_ran: tuple[str, ...] = ()
 
 
 class _Step(Reading):
@@ -74,18 +76,32 @@ def _gh(args: list[str]) -> tuple[int, str]:
     return (ended.code if isinstance(ended, Exited) else -1), result.stdout
 
 
-def _ended(view: _View) -> tuple[str, ...]:
-    """Every job and step that ended other than in success, by name."""
+# F.223: a cancelled run stops its jobs; a job or step it stopped never failed.
+CANCELLED = "cancelled"
+STOPPED = frozenset({"cancelled", "skipped"})
+
+
+def _ended(view: _View, *, besides: frozenset[str] = frozenset()) -> tuple[str, ...]:
+    """Every job and step that ended other than in success, by name, besides those named."""
     named: list[str] = []
     for job in view.jobs:
-        if not job.steps and job.conclusion in NOT_SUCCESSFUL:
+        if not job.steps and job.conclusion in NOT_SUCCESSFUL and job.conclusion not in besides:
             named.append(f"{job.name}: {job.conclusion}, no step ran")
         named += [
             f"{job.name} / {step.name}: {step.conclusion}"
             for step in job.steps
-            if step.conclusion in NOT_SUCCESSFUL
+            if step.conclusion in NOT_SUCCESSFUL and step.conclusion not in besides
         ]
     return tuple(named)
+
+
+def _never_ran(view: _View) -> tuple[str, ...]:
+    """F.223: the jobs a cancelled run stopped before any of their steps failed."""
+    return tuple(
+        job.name
+        for job in view.jobs
+        if job.conclusion in STOPPED and not any(s.conclusion == "failure" for s in job.steps)
+    )
 
 
 def observe(number: int, gh: Gh) -> RunLogsRequest:
@@ -107,6 +123,7 @@ def observe(number: int, gh: Gh) -> RunLogsRequest:
             steps=(),
             signals=(),
         )
+    cancelled = view.conclusion == CANCELLED
     steps: tuple[FailedStep, ...] = ()
     if view.conclusion in NOT_SUCCESSFUL:
         code, out = gh(["run", "view", str(number), "--log-failed"])
@@ -117,9 +134,11 @@ def observe(number: int, gh: Gh) -> RunLogsRequest:
         conclusion=view.conclusion,
         head=view.head_sha,
         url=view.url,
-        not_successful=_ended(view),
+        not_successful=_ended(view, besides=STOPPED if cancelled else frozenset()),
         steps=steps,
         signals=signals(steps),
+        cancelled=cancelled,
+        never_ran=_never_ran(view) if cancelled else (),
     )
 
 
@@ -134,7 +153,7 @@ def main(argv: Sequence[str] | None = None, *, gh: Gh = _gh) -> int:
     decision = decide(found)
     data = request.model_dump(mode="json")
     if decision.action != "proceed":
-        code = refusal_code(decision, "run_failed")
+        code = refusal_code(decision, "run_cancelled" if request.cancelled else "run_failed")
         return enforce(announce(COMMAND, decision, code, reasons(found), data))
     message = f"run {request.run} concluded {request.conclusion}"
     return enforce(announce(COMMAND, decision, "run_passed", message, data))

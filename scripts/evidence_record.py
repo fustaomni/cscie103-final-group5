@@ -81,7 +81,8 @@ class RecordRequest(Contract):
 def _get(run_id: int) -> tuple[int, str]:
     """jobs get-run through the CLI boundary: the run as validated, or a failed read."""
     try:
-        found = cli(RecordedRun, "jobs", "get-run", str(run_id), "-o", "json")
+        # F.247: get-run leaves repair_history out unless asked, and compose reads ORIGINAL there.
+        found = cli(RecordedRun, "jobs", "get-run", str(run_id), "--include-history", "-o", "json")
     except (ToolFailedError, ToolOutputUnreadableError):
         return 1, ""
     return 0, found.model_dump_json()
