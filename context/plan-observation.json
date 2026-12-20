@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "dbf239f896381cafa3aaf4f4aa384490c3f1179a",
-  "observed_at": "2026-12-13T20:12:18.316428Z",
+  "commit": "42bacfaf7f741f28a165e21f729c8b277c5fd3b8",
+  "observed_at": "2026-12-20T12:22:21.555602Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "dbf239f896381cafa3aaf4f4aa384490c3f1179a",
+    "ref": "42bacfaf7f741f28a165e21f729c8b277c5fd3b8",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1288,10 +1288,8 @@
         "blocked_by": []
       },
       "F.1": {
-        "state": "ready",
-        "unmet": [
-          "test tests/test_skeleton_run.py::test_every_acceptance_check_passes_on_one_run is not defined on dbf239f896381cafa3aaf4f4aa384490c3f1179a"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.100": {
@@ -1899,12 +1897,158 @@
         "unmet": [],
         "blocked_by": []
       },
+      "F.221": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.222": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.223": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.224": {
+        "state": "ready",
+        "unmet": [
+          "task worktree:sweep is not in mise.toml on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8",
+          "path contracts/mutations/f224.toml is not on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8",
+          "test tests/test_worktree_sweep.py::test_a_merged_clean_worktree_is_removed is not defined on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8",
+          "test tests/test_worktree_sweep.py::test_an_unmerged_worktree_is_kept_and_named is not defined on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8",
+          "test tests/test_worktree_sweep.py::test_a_dirty_worktree_is_kept_and_named is not defined on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8",
+          "test tests/test_worktree_sweep.py::test_the_main_worktree_is_never_swept is not defined on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8"
+        ],
+        "blocked_by": []
+      },
+      "F.225": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.226": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.227": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.228": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.229": {
+        "state": "ready",
+        "unmet": [
+          "path contracts/mutations/f229.toml is not on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8",
+          "test tests/test_release_promote.py::test_a_release_merges_main_back_into_develop is not defined on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8",
+          "test tests/test_release_promote.py::test_a_failed_back_merge_is_named_and_the_release_kept is not defined on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8"
+        ],
+        "blocked_by": []
+      },
       "F.23": {
         "state": "done",
         "unmet": [],
         "blocked_by": []
       },
+      "F.232": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.233": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.234": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.235": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.236": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.237": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.238": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.239": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
       "F.24": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.240": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.241": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.242": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.243": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.244": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.245": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.246": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.247": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.248": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.249": {
         "state": "done",
         "unmet": [],
         "blocked_by": []
@@ -2102,7 +2246,7 @@
       "F.6": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on dbf239f896381cafa3aaf4f4aa384490c3f1179a"
+          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8"
         ],
         "blocked_by": []
       },
@@ -2209,7 +2353,7 @@
       "F.8": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_release_candidate_checks_are_evidenced is not defined on dbf239f896381cafa3aaf4f4aa384490c3f1179a"
+          "test tests/test_evidence.py::test_the_release_candidate_checks_are_evidenced is not defined on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8"
         ],
         "blocked_by": []
       },
@@ -2266,7 +2410,7 @@
       "F.9": {
         "state": "blocked",
         "unmet": [
-          "test tests/test_evidence.py::test_the_release_and_its_rollback_are_evidenced is not defined on dbf239f896381cafa3aaf4f4aa384490c3f1179a"
+          "test tests/test_evidence.py::test_the_release_and_its_rollback_are_evidenced is not defined on 42bacfaf7f741f28a165e21f729c8b277c5fd3b8"
         ],
         "blocked_by": [
           "F.8"

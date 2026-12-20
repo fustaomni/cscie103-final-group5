@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CHECK_RUN_PENDING.toml
+code = "ERR_CHECK_RUN_PENDING"
+title = "Every run of the named check on the head commit has completed"
+severity = "error"

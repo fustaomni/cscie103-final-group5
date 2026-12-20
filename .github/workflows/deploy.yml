@@ -28,6 +28,40 @@ on:
         required: false
         default: ""
         type: string
+      # FAULT INJECTION IN PROD (F.232). job:dispatch names a point contracts/retry-recovery.toml
+      # declares; the run takes it as its inject_failure job parameter, and bundle:repair repairs it.
+      inject:
+        description: "A failure point <write>:<before|after> to inject in the job's run (job:dispatch); empty: none"
+        required: false
+        default: ""
+        type: string
+      # A SCHEMA CANNOT CHANGE CATALOG (F.228). deploy:dispatch names the schemas and volumes whose
+      # state bundle:unbind forgets before the deploy, so the deploy creates them where declared.
+      unbind:
+        description: "Schemas or volumes to unbind first (bundle:unbind), as kind.name keys; empty unbinds none"
+        required: false
+        default: ""
+        type: string
+      # EVIDENCE IS READ BY THE IDENTITY THAT OWNS THE DATA (F.234). evidence:ci names a record, its
+      # commit and compose's options, and the runs it is composed from; the deploy step records and
+      # composes them as the CI principal, and the evidence is kept as this run's artifact.
+      compose:
+        description: "evidence:compose's arguments before its run ids (evidence:ci); empty composes none"
+        required: false
+        default: ""
+        type: string
+      runs:
+        description: "Databricks run ids evidence:record records first (evidence:ci); empty records none"
+        required: false
+        default: ""
+        type: string
+      # A PROD RUN IS REPAIRED BY THE IDENTITY THAT OWNS IT (F.244). repair:ci names a failed run
+      # of the daily job, and names it as runs too, so the deploy step is skipped (F.236).
+      repair:
+        description: "A failed prod job run bundle:repair repairs as the CI principal (repair:ci); empty: none"
+        required: false
+        default: ""
+        type: string
 
 # NO DEFAULT GRANT (F.137): each job names exactly the token scopes it needs, and nothing else.
 permissions: {}
@@ -108,14 +142,19 @@ jobs:
       - name: install dependencies
         run: mise run deps:install
       - name: deploy the prod target
+        # F.236: a dispatch that names compose or runs changes nothing in prod; it only composes.
+        if: inputs.compose == '' && inputs.runs == ''
         # F.189: validate, deploy, then run the job job:dispatch named, if any, as bundle CI does.
         run: |
+          if [ -n "$UNBIND" ]; then read -ra keys <<< "$UNBIND"; mise run run bundle:unbind prod "${keys[@]}"; fi
           mise run run deploy:preflight prod
           mise run run bundle:deploy prod
           if [ -n "$JOB" ]; then mise run run landing:fetch prod; fi
-          if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi
+          if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod ${INJECT:+"$INJECT"}; fi
         env:
           JOB: ${{ inputs.job }}
+          INJECT: ${{ inputs.inject }}
+          UNBIND: ${{ inputs.unbind }}
           DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
@@ -128,3 +167,43 @@ jobs:
           BUNDLE_VAR_warehouse_id: ${{ vars.WAREHOUSE_ID }}
           # F.192: landing:fetch downloads the declared source with this token (secrets:set).
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      # A REPAIR RUNS AS THE CI PRINCIPAL AND NEVER REDEPLOYS (F.244): repair:ci names the run as
+      # repair and as runs, so the deploy step above is skipped, the run is repaired in place by
+      # bundle:repair under its own policy, and the next step records it as repaired.
+      - name: repair the failed run as the CI principal
+        if: inputs.repair != ''
+        run: mise run run bundle:repair "$REPAIR"
+        env:
+          REPAIR: ${{ inputs.repair }}
+          DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
+          DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          DATABRICKS_AUTH_TYPE: oauth-m2m
+      # COMPOSING EVIDENCE NEVER REDEPLOYS PROD (F.236): this step runs only on a compose or runs
+      # dispatch, the deploy step above is skipped on one, and runs.evidence_ci refuses a workflow
+      # whose compose dispatch would reach a prod-changing command.
+      - name: record and compose as the CI principal
+        if: inputs.compose != '' || inputs.runs != ''
+        # F.234: the CI principal owns the prod schema, so it reads the evidence (F.235 grants SQL).
+        run: |
+          runs=()
+          if [ -n "$RUNS" ]; then read -ra runs <<< "$RUNS"; for run in "${runs[@]}"; do mise run run evidence:record "$run"; done; fi
+          if [ -n "$COMPOSE" ]; then read -ra composed <<< "$COMPOSE"; mise run run evidence:compose "${composed[@]}" "${runs[@]}"; fi
+        env:
+          COMPOSE: ${{ inputs.compose }}
+          RUNS: ${{ inputs.runs }}
+          DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
+          DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          DATABRICKS_AUTH_TYPE: oauth-m2m
+          # F.236: quoted, so F.181's mutant anchor names the deploy step's line alone (same value).
+          BUNDLE_VAR_warehouse_id: "${{ vars.WAREHOUSE_ID }}"
+      # F.234: the records evidence:record and evidence:compose wrote as the CI principal, kept as
+      # this run's artifact for evidence:ci to fetch into the repository.
+      - name: keep the composed evidence
+        if: inputs.compose != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence
+          path: evidence/
+          if-no-files-found: error

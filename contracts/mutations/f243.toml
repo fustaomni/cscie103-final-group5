@@ -1,0 +1,16 @@
+# contracts/mutations/f243.toml
+# F.243: a run Databricks ended INTERNAL_ERROR/FAILED is repaired; a run still ending is not.
+
+[[mutants]]
+id = "internal-error-not-ended"
+file = "policies/runs/bundle_repair/bundle_repair.rego"
+before = '_ended := {"TERMINATED", "INTERNAL_ERROR"}'
+after = '_ended := {"TERMINATED"}'
+killers = ["tests/test_bundle_repair.py::test_a_run_databricks_ended_internal_error_failed_is_repaired"]
+
+[[mutants]]
+id = "ending-never-checked"
+file = "policies/runs/bundle_repair/bundle_repair.rego"
+before = "	_request.run.state.life_cycle_state in _ended"
+after = "	true"
+killers = ["tests/test_bundle_repair.py::test_a_run_still_terminating_is_refused"]

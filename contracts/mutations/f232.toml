@@ -1,0 +1,44 @@
+# contracts/mutations/f232.toml
+# A rollback runs the daily job on the redeployed release (F.232).
+
+[[mutants]]
+id = "rollback-runs-nothing"
+file = "scripts/deploy_rollback.py"
+before = '    ran = ["-f", f"inputs[job]={job}"] if job else []'
+after = "    ran: list[str] = []"
+killers = ["tests/test_deploy_rollback.py::test_a_rollback_runs_the_daily_job_on_the_release"]
+
+[[mutants]]
+id = "rollback-job-dropped"
+file = "scripts/deploy_rollback.py"
+before = "    made = _run_id(*gh(_dispatch(release, commit, job)))"
+after = "    made = _run_id(*gh(_dispatch(release, commit)))"
+killers = ["tests/test_deploy_rollback.py::test_a_rollback_runs_the_daily_job_on_the_release"]
+
+[[mutants]]
+id = "inject-not-dispatched"
+file = "scripts/job_dispatch.py"
+before = '        dispatched += ["-f", f"inputs[inject]={inject}"]'
+after = "        dispatched += []"
+killers = ["tests/test_job_dispatch.py::test_a_declared_failure_point_is_passed_to_the_run"]
+
+[[mutants]]
+id = "undeclared-point-allowed"
+file = "policies/runs/job_dispatch/job_dispatch.rego"
+before = "	not _request.inject in _request.points"
+after = "	false"
+killers = ["tests/test_job_dispatch.py::test_an_undeclared_failure_point_is_refused"]
+
+[[mutants]]
+id = "run-drops-the-point"
+file = "scripts/bundle.py"
+before = '    return ((*run, "--", f"--inject_failure={inject}") if inject else run,)'
+after = "    return (run,)"
+killers = ["tests/test_job_dispatch.py::test_the_run_takes_the_injected_point_as_its_job_parameter"]
+
+[[mutants]]
+id = "deploy-drops-the-point"
+file = ".github/workflows/deploy.yml"
+before = '          if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod ${INJECT:+"$INJECT"}; fi'
+after = '          if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi'
+killers = ["tests/test_job_dispatch.py::test_the_deploy_workflow_passes_the_injected_point_to_the_run"]

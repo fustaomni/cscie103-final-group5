@@ -106,6 +106,17 @@ def test_main_is_dispatched_and_followed_to_its_conclusion(
     assert gh.dispatches() == [DISPATCH], gh.calls
 
 
+def test_main_dispatches_with_the_keys_to_unbind(capsys: pytest.CaptureFixture[str]) -> None:
+    """F.228: deploy:dispatch <kind.name>... sends them as deploy.yml's unbind input, once."""
+    gh = FakeGh([GATE_PASSED], [RUNNING, SUCCEEDED])
+    keys = ["schemas.prosumers", "volumes.prosumers_raw"]
+    code = main(keys, gh=gh, triggers=lambda: DISPATCHABLE, sleep=lambda _: None)
+    printed = _printed(capsys)
+    assert code == 0, printed
+    unbind = ["-f", "inputs[unbind]=schemas.prosumers volumes.prosumers_raw"]
+    assert gh.dispatches() == [[*DISPATCH, *unbind]], gh.calls
+
+
 def test_a_head_the_gate_did_not_pass_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
     """A failed quality gate on main's head is never deployed."""
     gh = FakeGh([GATE_PASSED, GATE_FAILED], [SUCCEEDED])

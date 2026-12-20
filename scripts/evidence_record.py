@@ -16,6 +16,7 @@ from __future__ import annotations
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from pydantic import ValidationError
 
@@ -80,7 +81,8 @@ class RecordRequest(Contract):
 def _get(run_id: int) -> tuple[int, str]:
     """jobs get-run through the CLI boundary: the run as validated, or a failed read."""
     try:
-        found = cli(RecordedRun, "jobs", "get-run", str(run_id), "-o", "json")
+        # F.247: get-run leaves repair_history out unless asked, and compose reads ORIGINAL there.
+        found = cli(RecordedRun, "jobs", "get-run", str(run_id), "--include-history", "-o", "json")
     except (ToolFailedError, ToolOutputUnreadableError):
         return 1, ""
     return 0, found.model_dump_json()
@@ -90,9 +92,21 @@ def _read(get: Get, run_id: int) -> RecordedRun | None:
     """The run Databricks names by this id, or None when it could not be read."""
     code, out = get(run_id)
     try:
-        return RecordedRun.model_validate_json(out) if code == 0 else None
+        return _hostless(RecordedRun.model_validate_json(out)) if code == 0 else None
     except ValidationError:
         return None
+
+
+def _hostless(run: RecordedRun) -> RecordedRun:
+    """The run with its page kept as a workspace-relative address, never the workspace host.
+
+    THE HOST IS IDENTITY (D.52, F.234): contracts/project-identity.toml declares workspace_host
+    once, and a committed record holding it is a copy policies/identity refuses. The path, query
+    and fragment still name the run's page; the host comes from the declaration when opened.
+    """
+    parts = urlsplit(run.run_page_url)
+    kept = urlunsplit(("", "", parts.path, parts.query, parts.fragment))
+    return run.model_copy(update={"run_page_url": kept})
 
 
 def main(

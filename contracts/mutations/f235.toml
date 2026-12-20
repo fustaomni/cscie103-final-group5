@@ -1,0 +1,31 @@
+# contracts/mutations/f235.toml
+# F.235: the CI principal is given SQL access and CAN_USE on the declared warehouse, and nothing
+# beyond what runs.bootstrap_identity declares.
+
+[[mutants]]
+id = "sql-entitlement-dropped"
+file = "scripts/bootstrap_identity.py"
+before = 'SQL_ENTITLEMENTS = ["databricks-sql-access"]'
+after = 'SQL_ENTITLEMENTS: list[str] = []'
+killers = ["tests/test_bootstrap_identity.py::test_an_existing_ci_principal_is_given_sql_access"]
+
+[[mutants]]
+id = "existing-principal-never-patched"
+file = "scripts/bootstrap_identity.py"
+before = "    missing = [e for e in access.entitlements if e not in held]"
+after = "    missing: list[str] = []"
+killers = ["tests/test_bootstrap_identity.py::test_an_existing_ci_principal_is_given_sql_access"]
+
+[[mutants]]
+id = "warehouse-permission-widened"
+file = "scripts/bootstrap_identity.py"
+before = 'WAREHOUSE_PERMISSION = "CAN_USE"'
+after = 'WAREHOUSE_PERMISSION = "CAN_MANAGE"'
+killers = ["tests/test_bootstrap_identity.py::test_the_ci_principal_can_use_the_declared_warehouse"]
+
+[[mutants]]
+id = "access-never-judged"
+file = "scripts/bootstrap_identity.py"
+before = '    if granting.action != "proceed":'
+after = "    if False:"
+killers = ["tests/test_bootstrap_identity.py::test_an_undeclared_entitlement_is_refused_before_any_access"]

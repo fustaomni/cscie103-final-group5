@@ -25,11 +25,12 @@ import json
 import sys
 import tomllib
 from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from string import Template
 from typing import Literal, Protocol
 
-from pydantic import TypeAdapter, ValidationError
+from pydantic import Field, TypeAdapter, ValidationError, model_validator
 
 from command_outcome import announce
 from contract_base import Contract, Reading
@@ -40,6 +41,7 @@ from nix_remediation import ActionableError
 from prosumers_pipeline.bronze.manifest import MANIFEST
 from prosumers_pipeline.gold.tables import FACT, PREDICTIONS, REPORT_PUBLISHED
 from prosumers_pipeline.runtime import Names
+from prosumers_pipeline.scoring.score import REJECTED_FORECASTS
 from prosumers_pipeline.sources import TRAIN
 from skeleton_gate import observe
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
@@ -75,7 +77,7 @@ DUPLICATES = Template(
     "SELECT count(*) FROM (SELECT ${key} FROM ${table} GROUP BY ${key} HAVING count(*) > 1)"
 )
 # DESCRIBE HISTORY's columns, in the order Databricks documents; new ones are only appended.
-VERSION, OPERATION, JOB_COLUMN, METRICS = 0, 4, 6, 12
+VERSION, STAMP, OPERATION, JOB_COLUMN, METRICS = 0, 1, 4, 6, 12
 DIFF_COLUMNS, STAGE_COLUMNS = 5, 2
 
 Rows = tuple[tuple[str | None, ...], ...]
@@ -110,6 +112,27 @@ class RecordQueries(Reading):
     staged: tuple[Measured, ...] = ()
     deduplicated: tuple[Measured, ...] = ()
 
+    @model_validator(mode="after")
+    def _predictions_by_the_accepting_run(self) -> RecordQueries:
+        """F.241: a record whose last run changes nothing judges predictions by its first run.
+
+        ML-007 accepts each forecast once, from the first batch to score its key, and logs a
+        later batch's forecast for it to ops_rejected_forecasts; a rerun writes no prediction
+        under its own batch_id, so a check of predictions by its run can never pass.
+        F.245: run 1 may itself re-score keys an earlier run accepted, so every check of
+        predictions also reads ${rejected}, the forecasts ML-007 logged instead.
+        """
+        if not self.unchanged:
+            return self
+        for check in self.checks:
+            if "${predictions}" in check.sql and "'${run}'" in check.sql:
+                said = f"{self.name}'s {check.component} check reads predictions by ${{run}}"
+                raise ValueError(f"{said}: the rerun writes none (ML-007); name ${{first_run}}")
+            if "${predictions}" in check.sql and "${rejected}" not in check.sql:
+                said = f"{self.name}'s {check.component} check reads no ${{rejected}}"
+                raise ValueError(f"{said}: run 1 may have every forecast rejected (ML-007)")
+        return self
+
 
 class EvidenceQueries(Reading):
     contract: Literal["evidence-queries/v1"]
@@ -139,17 +162,38 @@ class Workspace(Protocol):
     def model_versions(self, full_name: str) -> tuple[str, ...] | None: ...
 
 
+class _StatementError(Reading):
+    error_code: str = ""
+    message: str = ""
+
+
 class _StatementStatus(Reading):
     state: str
+    error: _StatementError | None = None
 
 
 class _StatementResult(Reading):
     data_array: Rows = ()
 
 
+class _Column(Reading):
+    name: str
+
+
+class _Columns(Reading):
+    columns: tuple[_Column, ...] = ()
+
+
+class _Manifest(Reading):
+    """F.248: the result's column names, which DESCRIBE HISTORY is read by."""
+
+    shape: _Columns = Field(default_factory=_Columns, alias="schema")
+
+
 class _Statement(Reading):
     status: _StatementStatus
     result: _StatementResult = _StatementResult()
+    manifest: _Manifest = Field(default_factory=_Manifest)
 
 
 class _ModelVersion(Reading):
@@ -160,30 +204,77 @@ class _ModelVersions(Reading):
     model_versions: tuple[_ModelVersion, ...] = ()
 
 
+# THE DECLARED WAREHOUSE, NEVER THE FIRST LISTED (F.233): the prod bundle reads warehouse_id from
+# BUNDLE_VAR_warehouse_id, which deploy.yml sets from the WAREHOUSE_ID repository variable.
+WAREHOUSE_ENV = "BUNDLE_VAR_warehouse_id"
+WAREHOUSE_VARIABLE = "WAREHOUSE_ID"
+NO_ERROR = "the warehouse gave no error text"
+SHOWN = 120
+GH_DEADLINE = 60.0
+
+
 class DatabricksWorkspace:
-    """The workspace as the Databricks CLI boundary reads it, every answer validated."""
+    """The workspace as the Databricks CLI boundary reads it, every answer validated.
+
+    Statements run on the declared warehouse, and one that does not succeed halts composing with
+    its own state and the Statement Execution API's status.error, never a bare None (F.233).
+    """
+
+    def declared(self) -> str | None:
+        """BUNDLE_VAR_warehouse_id as the bundle reads it, else the repository variable CI sets."""
+        import os
+
+        import bounded
+
+        named = os.environ.get(WAREHOUSE_ENV, "").strip()
+        if named:
+            return named
+        # BOUNDED (safe_exec ratchet): gh runs through bounded.run, with a deadline, never raw.
+        asked = ["gh", "variable", "get", WAREHOUSE_VARIABLE]
+        done = bounded.run(asked, deadline=GH_DEADLINE, cwd=ROOT)
+        ended = done.termination
+        if not isinstance(ended, bounded.Exited) or ended.code != 0:
+            return None
+        return done.stdout.strip() or None
+
+    def listed(self) -> tuple[str, ...]:
+        """The warehouses this identity can list."""
+        listing = cli(Warehouses, "warehouses", "list", "--output", "json")
+        return tuple(str(item.id) for item in listing.root if item.id)
+
+    def posted(self, body: dict[str, object]) -> _Statement:
+        """One statement posted to the Statement Execution API, its answer validated."""
+        return cli(_Statement, "api", "post", "/api/2.0/sql/statements", "--json", json.dumps(body))
 
     def rows(self, statement: str) -> Rows | None:
+        warehouse = self.declared()
+        if warehouse is None:
+            unset = f"no warehouse is declared: {WAREHOUSE_ENV} and {WAREHOUSE_VARIABLE} are unset"
+            raise _failed(unset)
+        shown = " ".join(statement.split())[:SHOWN]
         try:
-            listing = cli(Warehouses, "warehouses", "list", "--output", "json")
-            warehouse = next((item.id for item in listing.root if item.id), None)
-            if warehouse is None:
-                return None
-            body = {
-                "warehouse_id": warehouse,
-                "statement": statement,
-                "wait_timeout": "50s",
-                "on_wait_timeout": "CANCEL",
-                "disposition": "INLINE",
-                "format": "JSON_ARRAY",
-                "row_limit": ROW_LIMIT,
-            }
-            answer = cli(
-                _Statement, "api", "post", "/api/2.0/sql/statements", "--json", json.dumps(body)
+            if warehouse not in self.listed():
+                raise _failed(f"declared warehouse {warehouse} is not one this identity can list")
+            answer = self.posted(
+                {
+                    "warehouse_id": warehouse,
+                    "statement": statement,
+                    "wait_timeout": "50s",
+                    "on_wait_timeout": "CANCEL",
+                    "disposition": "INLINE",
+                    "format": "JSON_ARRAY",
+                    "row_limit": ROW_LIMIT,
+                }
             )
-        except (ToolFailedError, ToolOutputUnreadableError):
-            return None
-        return answer.result.data_array if answer.status.state == "SUCCEEDED" else None
+        except (ToolFailedError, ToolOutputUnreadableError) as unread:
+            said = f"{shown!r} could not run on warehouse {warehouse}: {unread}"
+            raise _failed(said) from unread
+        if answer.status.state == "SUCCEEDED":
+            return _named(statement, answer)
+        error = answer.status.error or _StatementError()
+        said = error.message or NO_ERROR
+        ended = f"{shown!r} ended {answer.status.state} on warehouse {warehouse}"
+        raise _failed(f"{ended}: {error.error_code or 'no error code'}: {said}")
 
     def model_versions(self, full_name: str) -> tuple[str, ...] | None:
         path = f"/api/2.1/unity-catalog/models/{full_name}/versions"
@@ -209,6 +300,43 @@ def _failed(said: str) -> QueryFailedError:
     return QueryFailedError(said, remediation=QUERY_FIX)
 
 
+# F.248: the history columns in the order the constants above index, and the ones composing reads.
+HISTORY_COLUMNS = (
+    "version",
+    "timestamp",
+    "userId",
+    "userName",
+    "operation",
+    "operationParameters",
+    "job",
+    "notebook",
+    "clusterId",
+    "readVersion",
+    "isolationLevel",
+    "isBlindAppend",
+    "operationMetrics",
+)
+HISTORY_READ = ("version", "operation", "job", "operationMetrics")
+
+
+def _named(statement: str, answer: _Statement) -> Rows:
+    """A statement's rows; DESCRIBE HISTORY's laid out by column name in the documented order.
+
+    F.248: prod's history answered a boolean where operationMetrics was expected, so a column
+    sits elsewhere than the documented order says. Each history column is found by the name the
+    result's manifest gives it; one composing reads that the answer lacks halts composing.
+    """
+    rows = answer.result.data_array
+    if not statement.lstrip().upper().startswith("DESCRIBE HISTORY"):
+        return rows
+    names = [one.name for one in answer.manifest.shape.columns]
+    missing = [name for name in HISTORY_READ if name not in names]
+    if missing:
+        raise _failed(f"DESCRIBE HISTORY answered no {', '.join(missing)} column")
+    at = [names.index(name) if name in names else None for name in HISTORY_COLUMNS]
+    return tuple(tuple(None if i is None else row[i] for i in at) for row in rows)
+
+
 def load_queries(path: Path = QUERIES) -> EvidenceQueries:
     """contracts/evidence-queries.toml, validated at the boundary."""
     return EvidenceQueries.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
@@ -223,6 +351,7 @@ def tables(names: Names) -> dict[str, str]:
         "predictions": names.table(PREDICTIONS),
         "report": names.table(REPORT_PUBLISHED),
         "manifest": names.table(MANIFEST),
+        "rejected": names.table(REJECTED_FORECASTS),
     }
 
 
@@ -276,26 +405,43 @@ def _number(rows: Rows, what: str) -> int:
     return int(float(rows[0][0]))
 
 
-def _versions(reader: Workspace, table: str, runs: Sequence[int]) -> list[Snapshot]:
+def _at_ms(stamp: str | None) -> int | None:
+    """A history timestamp as epoch milliseconds, or None when it is absent or unreadable."""
+    if not stamp:
+        return None
+    try:
+        when = datetime.fromisoformat(stamp.strip().replace(" ", "T"))
+    except ValueError:
+        return None
+    return int((when if when.tzinfo else when.replace(tzinfo=UTC)).timestamp() * 1000)
+
+
+def _versions(
+    reader: Workspace, table: str, runs: Sequence[int], ended: Sequence[int] = ()
+) -> list[Snapshot]:
     """Each run's snapshot of the table: the latest version its job wrote, and what it wrote.
 
-    A run that wrote nothing keeps the snapshot before it; the first run must have written.
+    A run that wrote nothing keeps the snapshot before it. F.249: a first run that wrote nothing
+    sees the table as the latest version committed before it ended (its end time, from ended),
+    since a rerun over data already landed writes no version; with no end time it must have
+    written.
     """
     rows = _ask(reader, HISTORY.substitute(table=table), f"{table} history")
-    commits: list[tuple[int, str, dict[str, str | int], str]] = []
+    commits: list[tuple[int, str, dict[str, str | int], str, int | None]] = []
     for row in rows:
         version = int(str(row[VERSION]))
         metrics = METRICS_READ.validate_json(row[METRICS] or "{}") if len(row) > METRICS else {}
         job = JOB_READ.validate_json(row[JOB_COLUMN] or "null") if len(row) > JOB_COLUMN else None
         runs_of = " ".join(str(one) for one in job.values()) if isinstance(job, dict) else ""
-        commits.append((version, str(row[OPERATION] or ""), metrics, runs_of))
-    commits.sort()
+        at = _at_ms(row[STAMP]) if len(row) > STAMP else None
+        commits.append((version, str(row[OPERATION] or ""), metrics, runs_of, at))
+    commits.sort(key=lambda one: one[0])
     snapshots: list[Snapshot] = []
     previous: int | None = None
-    for run_id in runs:
+    for index, run_id in enumerate(runs):
         mine = [one for one in commits if str(run_id) in one[3].split()]
         written = {"inserted": 0, "updated": 0, "deleted": 0}
-        for _, operation, metrics, _ in mine:
+        for _, operation, metrics, _, _ in mine:
             written["inserted"] += int(metrics.get("numTargetRowsInserted", 0))
             if operation in {"WRITE", "STREAMING UPDATE", "CREATE TABLE AS SELECT"}:
                 written["inserted"] += int(metrics.get("numOutputRows", 0))
@@ -303,6 +449,10 @@ def _versions(reader: Workspace, table: str, runs: Sequence[int]) -> list[Snapsh
             written["deleted"] += int(metrics.get("numTargetRowsDeleted", 0))
             written["deleted"] += int(metrics.get("numDeletedRows", 0))
         latest = max((one[0] for one in mine), default=previous)
+        run_ended = ended[index] if index < len(ended) else 0
+        if latest is None and run_ended:
+            seen = [one[0] for one in commits if one[4] is not None and one[4] <= run_ended]
+            latest = max(seen, default=None)
         if latest is None:
             raise _failed(f"run {run_id} wrote no version of {table} to start from")
         snapshots.append((latest, written))
@@ -409,7 +559,9 @@ def _second_run(
     later: list[dict[str, object]] = []
     for measured in spec.diffed:
         table = values[measured.table]
-        snaps = _versions(reader, table, [run.run_id for run in ordered])
+        snaps = _versions(
+            reader, table, [run.run_id for run in ordered], [run.end_time for run in ordered]
+        )
         rerun.append(_diff(reader, measured, table, snaps[0], snaps[1]))
         later.append(_diff(reader, measured, table, snaps[1], snaps[2]))
     return {
@@ -450,7 +602,9 @@ def _release_candidate(
     differing = []
     for measured in spec.diffed:
         table = values[measured.table]
-        snaps = _versions(reader, table, [clean.run_id, repaired.run_id])
+        snaps = _versions(
+            reader, table, [clean.run_id, repaired.run_id], [clean.end_time, repaired.end_time]
+        )
         moved = _diff(reader, measured, table, snaps[0], snaps[1])
         if moved["keys_added"] or moved["keys_removed"] or moved["values_changed"]:
             differing.append(measured.table)

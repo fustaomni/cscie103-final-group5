@@ -959,6 +959,16 @@ description = "Run a deployed prod job through deploy.yml once main's head deplo
 # F.189: dispatches deploy.yml with the job, follows it, then names the Databricks run it made.
 run = "uv run --no-sync python scripts/job_dispatch.py"
 
+[tasks."evidence:ci"]
+description = "Record and compose prod evidence as the CI principal, then fetch it: <record> <commit> [options] <run_id>..."
+# F.234: dispatches deploy.yml with the record and its runs, follows it, then downloads evidence/.
+run = "uv run --no-sync python scripts/evidence_ci.py"
+
+[tasks."repair:ci"]
+description = "Repair a failed prod run of the daily job as the CI principal: <run_id>"
+# F.244: dispatches deploy.yml naming the run to repair; bundle:repair runs there, never a deploy.
+run = "uv run --no-sync python scripts/repair_ci.py"
+
 [tasks."run:output"]
 description = "Read why a Databricks job run failed, from each failed task's own run: <run_id>"
 # F.191: jobs get-run, then jobs get-run-output per failed task run; reads only, writes nothing.
@@ -1030,6 +1040,13 @@ description = "Read why a workflow run ended, by its id: <workflow run id>"
 # run by its id, and runs.run_logs names each failed step and each error line it logged.
 run = "uv run --no-sync python scripts/run_logs.py"
 
+[tasks."bundle:unbind"]
+description = "Unbind a declared schema or volume the plan would recreate: <target> <kind.name>..."
+# F.228: a schema cannot change catalog, so the state F.219's move left behind is forgotten by
+# databricks bundle deployment unbind, which deletes nothing; runs.bundle_unbind allows only what
+# the plan, read first, would recreate.
+run = "uv run --no-sync python scripts/bundle_unbind.py"
+
 [tasks."owner:attest"]
 description = "Record, signed in as the workspace owner, the owner's own workspace groups"
 # F.205: the CI principal is shown no user's groups, so deploy:preflight cannot see the owner's
@@ -1063,6 +1080,7 @@ description = "Run a deployed job and wait for it, failing when the job fails"
 usage = '''
 arg "<job>" help="Job key in the bundle, e.g. assignment_02_etl"
 arg "[target]" default="dev" help="Bundle target"
+arg "[inject]" default="" help="F.232: a declared failure point the run injects, e.g. silver:before"
 '''
 # D.91: judged by runs.bundle_task before the job starts, as bundle:deploy is.
 # C.20: first, the staged sources are judged by runs.source_approval, so a run over an
@@ -1071,7 +1089,7 @@ arg "[target]" default="dev" help="Bundle target"
 # each step stops the task on failure, so a run whose grants drifted fails here.
 run = [
   'uv run --no-sync python scripts/source_approval_run.py "${usage_target}"',
-  'uv run --no-sync python scripts/bundle.py run "${usage_job?}" "${usage_target}"',
+  'uv run --no-sync python scripts/bundle.py run "${usage_job?}" "${usage_target}" ${usage_inject:+"$usage_inject"}',
   'uv run --no-sync python scripts/security_matrix_run.py "${usage_target}"',
 ]
 

@@ -306,6 +306,62 @@ def test_a_record_missing_its_arguments_is_refused(
     assert workspace.statements == []
 
 
+def test_a_failed_statement_is_named_by_its_own_error() -> None:
+    """F.233: a statement the warehouse ends FAILED halts with its state and status.error."""
+    import evidence_compose as composing
+
+    failed = {
+        "status": {
+            "state": "FAILED",
+            "error": {"error_code": "BAD_REQUEST", "message": "[INSUFFICIENT_PERMISSIONS] no"},
+        }
+    }
+
+    class Refusing(composing.DatabricksWorkspace):
+        def declared(self) -> str | None:
+            return "declared-warehouse"
+
+        def listed(self) -> tuple[str, ...]:
+            return ("declared-warehouse",)
+
+        def posted(self, body: dict[str, object]) -> composing._Statement:
+            return composing._Statement.model_validate(failed)
+
+    try:
+        Refusing().rows("SELECT 1")
+    except composing.QueryFailedError as stopped:
+        said = str(stopped)
+    else:
+        raise AssertionError("a FAILED statement was answered as rows")
+    assert "FAILED" in said, said
+    assert "BAD_REQUEST" in said, said
+    assert "[INSUFFICIENT_PERMISSIONS] no" in said, said
+
+
+def test_statements_run_on_the_declared_warehouse() -> None:
+    """F.233: statements go to the declared warehouse even when another is listed first."""
+    import evidence_compose as composing
+
+    posted: list[dict[str, object]] = []
+    answered = {"status": {"state": "SUCCEEDED"}, "result": {"data_array": [["1"]]}}
+
+    class Declared(composing.DatabricksWorkspace):
+        def declared(self) -> str | None:
+            return "declared-warehouse"
+
+        def listed(self) -> tuple[str, ...]:
+            return ("first-listed", "declared-warehouse")
+
+        def posted(self, body: dict[str, object]) -> composing._Statement:
+            posted.append(body)
+            return composing._Statement.model_validate(answered)
+
+    rows = Declared().rows("SELECT 1")
+    assert rows is not None, rows
+    assert len(rows) == 1, rows
+    assert [one["warehouse_id"] for one in posted] == ["declared-warehouse"], posted
+
+
 def test_every_measured_table_is_a_known_table() -> None:
     """Diffed, staged and deduplicated tables name only tables evidence:compose supplies."""
     known = set(tables(Names("c", "s")))

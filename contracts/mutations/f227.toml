@@ -1,0 +1,20 @@
+# contracts/mutations/f227.toml
+# F.227: plan:status reads the steps on the ref it reports, never the checkout.
+
+[[mutants]]
+id = "steps-read-from-the-checkout"
+file = "scripts/plan_status.py"
+before = "    return from_document(ProjectPlan, tomllib.loads(text)) if text is not None else load(root)[0]"
+after = "    return load(root)[0]"
+killers = [
+  "tests/test_plan_status_ref.py::test_the_steps_are_read_on_the_ref_not_the_checkout",
+]
+
+[[mutants]]
+id = "report-reads-the-checkout"
+file = "scripts/plan_status.py"
+before = "    plan = ref_plan(root, ref)"
+after = "    plan = load(root)[0]"
+killers = [
+  "tests/test_plan_status_ref.py::test_plan_status_counts_the_steps_on_its_ref",
+]

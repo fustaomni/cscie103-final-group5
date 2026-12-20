@@ -520,6 +520,18 @@ implementation = "scripts/job_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "evidence:ci"
+version = "1.0.0"
+implementation = "scripts/evidence_ci.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "repair:ci"
+version = "1.0.0"
+implementation = "scripts/repair_ci.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "run:output"
 version = "1.0.0"
 implementation = "scripts/run_output.py"
@@ -547,6 +559,12 @@ emits = "command-outcome/v1"
 task = "run:logs"
 version = "1.0.0"
 implementation = "scripts/run_logs.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "bundle:unbind"
+version = "1.0.0"
+implementation = "scripts/bundle_unbind.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]

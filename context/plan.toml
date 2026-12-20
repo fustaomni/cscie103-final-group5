@@ -10,7 +10,6 @@ threads = [
   { id = "D", title = "BI, dashboard and security (bi-analyst, backup data-architect)" },
   { id = "E", title = "Modeling and MLflow (data-scientist-model and data-scientist-scoring, each the other's backup)" },
   { id = "F", title = "Orchestration, robustness and release (data-engineer-platform, backup data-engineer-ingestion)" },
-  { id = "G", title = "Group delivery and presentation (everyone)" },
 ]
 
 [[steps]]
@@ -5306,6 +5305,347 @@ done_when = [
   { kind = "proof", test = "tests/test_bootstrap_identity.py::test_a_name_without_the_gh_suffix_is_refused_before_any_call" },
 ]
 because = { "F.219" = "the prod variables naming the _gh catalog and groups, which do not exist until something creates them" }
+[[steps]]
+id = "F.221"
+title = "pr:logs reads a merge-queue run by how it ended: _queue_runs lists the pull request's merge_group runs with their conclusion and keeps every conclusion NOT_SUCCESSFUL names, so a queue run that timed out or was cancelled, which evicts a pull request as surely as a failure but which --status failure never listed, is read, and one that passed is never read as the eviction, so #546's removal is diagnosed from a terminal (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.201"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f221.toml" },
+  { kind = "proof", test = "tests/test_pr_logs_queue.py::test_an_evicted_pull_request_names_its_failed_merge_group_run" },
+  { kind = "proof", test = "tests/test_pr_logs_queue.py::test_a_queue_run_that_succeeded_is_never_read_as_the_eviction" },
+]
+because = { "F.201" = "run:logs' parser, which reads a failed workflow run by its id and names each failed step and error line" }
+[[steps]]
+id = "F.222"
+title = "A push that only archives or deletes retired branches is not gated as a code push: the pre-push hook reads git's ref lines (<local ref> <local oid> <remote ref> <remote oid>) once, since lefthook hands stdin to a single job, and runs.pre_push_scope lets the push through without the offline gate only when every line creates a refs/tags/archive/* tag or deletes a refs/heads/feature/* branch, so branches:retire finishes in seconds instead of stopping at retire_incomplete after the 280 s gate, while any line that moves a branch to a new commit, or a line the hook cannot read, still runs the full gate (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.221"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f222.toml" },
+  { kind = "proof", test = "tests/test_pre_push_scope.py::test_an_archive_tag_only_push_skips_the_offline_gate" },
+  { kind = "proof", test = "tests/test_pre_push_scope.py::test_a_feature_branch_delete_skips_the_offline_gate" },
+  { kind = "proof", test = "tests/test_pre_push_scope.py::test_a_branch_update_beside_an_archive_tag_runs_the_offline_gate" },
+  { kind = "proof", test = "tests/test_pre_push_scope.py::test_unreadable_ref_lines_run_the_offline_gate" },
+]
+because = { "F.221" = "planned after F.221's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.223"
+title = "pr:logs and run:logs name a cancelled run as cancelled, never as a failed step: when a workflow run's conclusion is cancelled, the ci-failure contract carries the run conclusion and the jobs that never ran, and runs.run_logs answers run_cancelled naming them, so an eviction where the gate aggregator saw RESULT: cancelled with no gate leg executed (#546's queue run 49178401677) is read as a cancellation to classify, not as a test failure to fix (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.222", "F.201"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f223.toml" },
+  { kind = "proof", test = "tests/test_run_logs_cancelled.py::test_a_cancelled_run_is_named_cancelled_not_failed" },
+  { kind = "proof", test = "tests/test_run_logs_cancelled.py::test_the_jobs_that_never_ran_are_named" },
+  { kind = "proof", test = "tests/test_run_logs_cancelled.py::test_a_failed_run_is_still_read_as_failed" },
+]
+because = { "F.222" = "planned after F.222's row on the same branch, so the plan files take one append and not two that conflict", "F.201" = "run:logs' parser, which reads a workflow run by its id and names each failed step and error line" }
+[[steps]]
+id = "F.224"
+title = "Merged worktrees are removed in one recorded task, never a chain of hundreds: worktree:sweep <spec.toml> reads a worktree-sweep/v1 list of slugs and runs worktree:remove's own guard on each at the moment it removes it, and runs.worktree_sweep removes only a worktree that is clean, not the main worktree, and whose branch develop already contains, keeping and naming every other one with its reason, so 147 finished worktrees leave with one short command (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.223"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "task", name = "worktree:sweep" },
+  { kind = "path", path = "contracts/mutations/f224.toml" },
+  { kind = "proof", test = "tests/test_worktree_sweep.py::test_a_merged_clean_worktree_is_removed" },
+  { kind = "proof", test = "tests/test_worktree_sweep.py::test_an_unmerged_worktree_is_kept_and_named" },
+  { kind = "proof", test = "tests/test_worktree_sweep.py::test_a_dirty_worktree_is_kept_and_named" },
+  { kind = "proof", test = "tests/test_worktree_sweep.py::test_the_main_worktree_is_never_swept" },
+]
+because = { "F.223" = "planned after F.223's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.225"
+title = "release:promote names a failed tag or tag push by its own error and finishes a tag origin lacks: git tag and git push run as separate judged steps, each failure is reported with that command's own stderr, never the reference-transaction hook's output of a tag that succeeded, and a release tag that already points at origin/main locally but is missing on origin is pushed instead of refused, so v14's tag reaches origin without a second promotion (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.221"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f225.toml" },
+  { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_failed_push_is_named_by_its_own_error" },
+  { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_local_tag_origin_lacks_is_pushed_not_refused" },
+]
+because = { "F.221" = "planned after F.221's row on the same branch; it no longer waits on F.224, because F.9's rollback redeploys v15, which exists only locally until release:promote pushes a tag origin lacks" }
+[[steps]]
+id = "F.226"
+title = "deploy:preflight counts a grants entry as part of the resource it grants on: the direct deployment engine plans a schema's or volume's grants under the child key <resource>.grants, and foreign() now reads that key as its parent, so the first deploy into a fresh target such as the _gh catalog is not refused for the grants of the schema and volumes this same bundle declares, while a grant on a resource the bundle does not declare, or any other child key, stays foreign (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.181"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f226.toml" },
+  { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_a_grant_on_a_resource_the_bundle_declares_is_its_own" },
+  { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_a_grant_on_a_resource_the_bundle_does_not_declare_is_foreign" },
+  { kind = "proof", test = "tests/test_deploy_preflight_grants.py::test_another_child_of_a_declared_resource_stays_foreign" },
+]
+because = { "F.181" = "deploy:preflight's foreign check, which this step lets a declared resource's own grants entries pass" }
+[[steps]]
+id = "F.227"
+title = "plan:status reports the steps on the ref it names, never the checkout it runs in: ref_plan() parses git show <ref>:context/plan.toml into project-plan/v1, and plan:status counts and lists those steps, while gather() keeps pairing the ref's evidence with the checkout's steps, which the gates rely on to judge a branch's own plan, so the count printed for origin/develop is the same in every worktree and a step merged on the ref, such as F.221, is counted even in a checkout that predates it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.226"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f227.toml" },
+  { kind = "proof", test = "tests/test_plan_status_ref.py::test_the_steps_are_read_on_the_ref_not_the_checkout" },
+  { kind = "proof", test = "tests/test_plan_status_ref.py::test_plan_status_counts_the_steps_on_its_ref" },
+]
+because = { "F.226" = "planned after F.226's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.228"
+title = "The prod bundle lets go of a resource it can no longer move, never deletes it: bundle:unbind prod <key>... runs databricks bundle deployment unbind for each named key inside deploy.yml as the CI principal, and runs.bundle_unbind allows only a declared schemas or volumes key whose current plan action is a recreate, so the schema and volumes F.219 moved to the _gh catalog stop being tracked in the old catalog, keep their data there, and are created fresh in cscie103_final_group5_gh by the next deploy, while a job, a dashboard or a key the plan would only update is refused (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.219"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "task", name = "bundle:unbind" },
+  { kind = "path", path = "contracts/mutations/f228.toml" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_a_declared_schema_the_plan_would_recreate_is_unbound" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_a_key_the_plan_only_updates_is_refused" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_a_job_key_is_refused" },
+  { kind = "proof", test = "tests/test_bundle_unbind.py::test_an_undeclared_key_is_refused" },
+]
+because = { "F.219" = "the _gh prod catalog, which moved the schema and volumes the prod state still tracks in the old catalog" }
+[[steps]]
+id = "F.229"
+title = "A release leaves develop holding main: once release:promote has merged develop into main and tagged vN, it merges origin/main back into develop through the recorded back-merge and the merge queue, so the next release:promote never refuses with ERR_RELEASE_PROMOTE_DEVELOP_BEHIND and no hand-run branches:back-merge pull request sits between two releases (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.228"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f229.toml" },
+  { kind = "proof", test = "tests/test_release_promote.py::test_a_release_merges_main_back_into_develop" },
+  { kind = "proof", test = "tests/test_release_promote.py::test_a_failed_back_merge_is_named_and_the_release_kept" },
+]
+because = { "F.228" = "planned after F.228's row on the same branch, so the plan files take one append and not two that conflict" }
+[[steps]]
+id = "F.233"
+title = "evidence:compose names why a statement failed and runs on the declared warehouse: a statement the SQL warehouse ends FAILED, CANCELED or CLOSED is refused with its state and the Statement Execution API's own status.error, never only 'did not succeed', and statements run on the warehouse the prod target declares rather than the first one the listing returns, so a record that cannot be composed says why (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.163"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f233.toml" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_a_failed_statement_is_named_by_its_own_error" },
+  { kind = "proof", test = "tests/test_evidence_compose.py::test_statements_run_on_the_declared_warehouse" },
+]
+because = { "F.163" = "the composer whose statement reader drops the error the warehouse returned" }
+[[steps]]
+id = "F.234"
+title = "evidence:compose runs as the CI principal, never as a person: evidence:ci <record> <commit> [options] <run_id>... dispatches deploy.yml on main in the production environment, whose deploy step records the named prod runs with evidence:record and composes the record with evidence:compose as the CI principal, then uploads evidence/ as the run's artifact; evidence:ci follows the run and fetches that artifact into evidence/, and evidence:record keeps each run page without the workspace host, so every record is read by the identity that owns the prod schema, no member's account is granted USE SCHEMA or SELECT on it, and the fetched records commit under policies/identity (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.233"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f234.toml" },
+  { kind = "proof", test = "tests/test_evidence_ci.py::test_compose_runs_on_main_as_the_ci_principal" },
+  { kind = "proof", test = "tests/test_evidence_ci.py::test_the_fetched_record_is_the_composed_one" },
+  { kind = "proof", test = "tests/test_evidence_record_host.py::test_a_recorded_run_holds_no_workspace_host" },
+]
+because = { "F.233" = "the composer that now names the warehouse's own error, which showed the local identity lacks USE SCHEMA" }
+[[steps]]
+id = "F.232"
+title = "A rollback runs the daily job and a dispatched run can carry an injected failure: deploy:rollback <tag> dispatches deploy.yml with job = prosumers_daily, so the redeployed release is run and Databricks names the run F.9's rollback role records, and job:dispatch <job> [inject] passes an inject_failure point contracts/retry-recovery.toml declares through a deploy.yml input to bundle:run as the job parameter, refusing any undeclared point before dispatch, so F.8's failed run is made in prod by a governed task and bundle:repair repairs it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.160", "F.162", "F.189"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f232.toml" },
+  { kind = "proof", test = "tests/test_deploy_rollback.py::test_a_rollback_runs_the_daily_job_on_the_release" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_a_declared_failure_point_is_passed_to_the_run" },
+  { kind = "proof", test = "tests/test_job_dispatch.py::test_an_undeclared_failure_point_is_refused" },
+]
+because = { "F.160" = "deploy:rollback, which dispatches only release and commit, so no job runs on the rolled-back release", "F.162" = "the inject_failure job parameter, which no dispatch path can set in prod", "F.189" = "job:dispatch and deploy.yml's job input, which run a job with its defaults only" }
+[[steps]]
+id = "F.235"
+title = "The CI principal can read prod evidence through the SQL warehouse: bootstrap:identity declares databricks-sql-access beside workspace-access for the CI principal and CAN_USE on the warehouse the prod target declares, reconciles both on a principal that already exists by a SCIM PatchOp and the permissions API and reads them back, and runs.bootstrap_identity refuses any other entitlement or warehouse permission, so evidence:ci composes as that principal and no member's account is granted anything (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.220", "F.234"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f235.toml" },
+  { kind = "proof", test = "tests/test_bootstrap_identity.py::test_an_existing_ci_principal_is_given_sql_access" },
+  { kind = "proof", test = "tests/test_bootstrap_identity.py::test_the_ci_principal_can_use_the_declared_warehouse" },
+]
+because = { "F.220" = "bootstrap:identity, which assigns workspace-access only and only when it creates the principal", "F.234" = "evidence:ci, which composes as the CI principal through the Statement Execution API" }
+[[steps]]
+id = "F.236"
+title = "Composing evidence never redeploys prod: a deploy.yml dispatch that names compose or runs and no release, job or unbind records and composes on the deployed state without running deploy:preflight or bundle:deploy, and runs.evidence_ci refuses a compose request that would deploy, so retrying a record cannot move prod (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.234"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f236.toml" },
+  { kind = "proof", test = "tests/test_evidence_ci.py::test_a_compose_dispatch_does_not_deploy" },
+]
+because = { "F.234" = "evidence:ci, which composes inside deploy.yml's deploy step after bundle:deploy prod" }
+[[steps]]
+id = "F.237"
+title = "Every evidence query names only columns its table declares: a gate parses each query in contracts/evidence-queries.toml and refuses, before merge, any column the table's declared contract does not hold, so a query never first fails in a prod compose, and the published check reads report_published by a column it has (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.163", "F.164", "F.233"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f237.toml" },
+  { kind = "proof", test = "tests/test_evidence_queries.py::test_every_evidence_query_names_only_declared_columns" },
+  { kind = "proof", test = "tests/test_evidence_queries.py::test_a_query_naming_an_undeclared_column_is_refused" },
+]
+because = { "F.163" = "evidence:compose, whose skeleton-run queries are declared in contracts/evidence-queries.toml", "F.164" = "the second-run, release-candidate and release records, composed from the same declared queries", "F.233" = "the composer that named the warehouse's own error, UNRESOLVED_COLUMN, instead of 'did not succeed'" }
+[[steps]]
+id = "F.238"
+title = "flake.lock holds a nixpkgs CI's flake checker accepts: nix:lock-update refreshes nixpkgs and keeps the new lock only if numDaysOld < 30 holds, so no pull request is refused by the queue for a lock that aged while it waited (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.4"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f238.toml" },
+  { kind = "proof", test = "tests/test_flake_policy.py::test_the_lock_refresher_keeps_the_ci_flake_checker_age_limit" },
+  { kind = "proof", test = "tests/test_nix_lock_update.py::test_an_update_still_older_than_30_days_is_refused_and_restored" },
+]
+because = { "F.4" = "CI on every pull request, whose gate legs run the flake checker before anything else" }
+[[steps]]
+id = "F.239"
+title = "The devShell's mise verifies provenance on Darwin: flake.nix's miseFor gives Darwin mise's own release binary, built with rustls-native-roots, at the pinned nixpkgs-mise package's version and by the SHA-256 the release's SHASUMS256.txt publishes, so tools:lock reaches Sigstore's TLS 1.3 trust root without compiling mise or turning attestations off; Linux keeps the pinned package, whose native-tls is OpenSSL (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.238"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f239.toml" },
+  { kind = "proof", test = "tests/test_mise_tls.py::test_the_shell_takes_mise_from_mise_for" },
+  { kind = "proof", test = "tests/test_mise_tls.py::test_darwin_mise_is_built_with_rustls_not_native_tls" },
+  { kind = "proof", test = "tests/test_mise_tls.py::test_linux_mise_is_the_pinned_package_unchanged" },
+]
+because = { "F.238" = "the refreshed lock whose new FAS pins tools:lock must verify before #578 can merge" }
+[[steps]]
+id = "F.240"
+title = "check-run:read never reports a run that has not completed as passed: runs.check_run refuses every run of the named check whose status is not completed with ERR_CHECK_RUN_PENDING, naming the run, its status and its URL (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.197"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f240.toml" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_run_still_in_progress_is_refused_not_passed" },
+  { kind = "proof", test = "tests/test_check_run_read.py::test_a_completed_run_is_not_held_as_pending" },
+]
+because = { "F.197" = "check-run:read and runs.check_run, whose deny rules name only completed conclusions" }
+[[steps]]
+id = "F.241"
+title = "The skeleton record judges predictions by the run that wrote them: its Predictions and MLflow checks read batch_id = ${first_run}, because ML-007 logs the rerun's forecasts to ops_rejected_forecasts and writes none under its batch, and RecordQueries refuses a predictions check by ${run} in a record whose last run changes nothing (owner data-scientist-scoring, backup data-engineer-platform)"
+thread = "F"
+depends_on = ["F.163", "E.6"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f241.toml" },
+  { kind = "proof", test = "tests/test_evidence_queries.py::test_the_rerun_record_judges_predictions_by_its_first_run" },
+  { kind = "proof", test = "tests/test_evidence_queries.py::test_a_rerun_record_judging_predictions_by_its_last_run_is_refused" },
+]
+because = { "F.163" = "contracts/evidence-queries.toml and evidence_compose, which bind ${run} to the last role", "E.6" = "score's insert-only MERGE (ML-007), under which a rerun writes no prediction of its own" }
+[[steps]]
+id = "F.242"
+title = "The plan declares only threads that hold work: context/plan.toml no longer declares thread G, whose every step F.126 superseded as team logistics, and a proof refuses any declared thread that holds no step, while the superseded G.1 to G.14 decisions stay as the record with their ids reserved (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.126"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f242.toml" },
+  { kind = "proof", test = "tests/test_plan_threads.py::test_the_committed_plan_declares_no_empty_thread" },
+  { kind = "proof", test = "tests/test_plan_threads.py::test_a_thread_holding_no_step_is_found" },
+]
+because = { "F.126" = "the plan holds only coding work, which superseded every step thread G held" }
+[[steps]]
+id = "F.243"
+title = "bundle:repair repairs every failed run Databricks reports, not only TERMINATED ones: runs.bundle_repair holds a run repairable when it has ended, TERMINATED or INTERNAL_ERROR, with result_state FAILED or TIMEDOUT, so the INTERNAL_ERROR/FAILED run an injected task failure leaves is repaired, while a run still terminating or one that succeeded is refused ERR_BUNDLE_REPAIR_NOT_FAILED (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.162", "F.232"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f243.toml" },
+  { kind = "proof", test = "tests/test_bundle_repair.py::test_a_run_databricks_ended_internal_error_failed_is_repaired" },
+  { kind = "proof", test = "tests/test_bundle_repair.py::test_a_run_still_terminating_is_refused" },
+]
+because = { "F.162" = "runs.bundle_repair, which holds only a TERMINATED run repairable", "F.232" = "job:dispatch with an injected failure, whose run Databricks ends INTERNAL_ERROR/FAILED" }
+[[steps]]
+id = "F.244"
+title = "A failed prod run is repaired as the CI principal: repair:ci <run_id> dispatches deploy.yml on main with inputs repair and runs naming the run, so the deploy step F.236 skips on any dispatch naming runs never redeploys, a step guarded by inputs.repair runs bundle:repair as cscie103-final-group5-ci, and evidence:record then keeps the repaired run; runs.repair_ci refuses before dispatch when the quality gate did not pass on main's head or deploy.yml declares no such repair step (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.243", "F.234", "F.236"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f244.toml" },
+  { kind = "proof", test = "tests/test_repair_ci.py::test_a_failed_run_is_repaired_as_the_ci_principal" },
+  { kind = "proof", test = "tests/test_repair_ci.py::test_the_deploy_workflow_repairs_without_deploying" },
+  { kind = "proof", test = "tests/test_repair_ci.py::test_a_workflow_without_the_repair_step_is_refused" },
+]
+because = { "F.243" = "bundle:repair, whose policy now holds the INTERNAL_ERROR/FAILED run repairable but which runs on a member's sign-in", "F.234" = "evidence:ci, which moved prod reads into deploy.yml as the CI principal", "F.236" = "the deploy step's guard, which skips every dispatch naming runs" }
+[[steps]]
+id = "F.245"
+title = "The skeleton record judges run 1's forecasts whether ML-007 accepted or rejected them: tables() names ops_rejected_forecasts as ${rejected} from score.py's REJECTED_FORECASTS, the Predictions check fails only when run 1 wrote no forecast to either table, an accepted one lacks its model version or run id, or a key it was rejected for holds no accepted prediction carrying both, the MLflow check reads run 1's rejected forecasts' versions too, and RecordQueries refuses a rerun record whose predictions check reads no ${rejected} (owner data-engineer-platform, backup data-scientist-scoring)"
+thread = "F"
+depends_on = ["F.241", "F.237"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f245.toml" },
+  { kind = "proof", test = "tests/test_skeleton_predictions.py::test_run_1_whose_forecasts_were_all_rejected_passes" },
+  { kind = "proof", test = "tests/test_skeleton_predictions.py::test_a_rejected_key_no_run_accepted_is_a_defect" },
+  { kind = "proof", test = "tests/test_skeleton_predictions.py::test_a_rerun_predictions_check_reading_no_rejected_is_refused" },
+]
+because = { "F.241" = "the skeleton checks judging predictions by run 1, which read only the predictions table", "F.237" = "the column gate every evidence query passes, which reads ${rejected} from predictions.toml" }
+[[steps]]
+id = "F.246"
+title = "job:dispatch names the prod run from deploy.yml's own log, never a member's sign-in: once the dispatched workflow run completes, _logged reads it through gh run view --log and takes the last Databricks run page bundle:run logged, in the #job/<job>/run/<run> or /jobs/<job>/runs/<run> form, so a laptop without a valid Databricks sign-in still names the run the CI principal started; a log gh cannot read names nothing, and the Databricks read is only a fallback (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.189", "F.244"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f246.toml" },
+  { kind = "proof", test = "tests/test_job_dispatch_logged.py::test_the_run_is_named_from_the_workflow_log" },
+  { kind = "proof", test = "tests/test_job_dispatch_logged.py::test_the_last_run_page_logged_is_named" },
+  { kind = "proof", test = "tests/test_job_dispatch_logged.py::test_an_unreadable_log_names_no_run" },
+]
+because = { "F.189" = "job:dispatch, which names the run by reading Databricks with the local sign-in", "F.244" = "repair:ci, which established that prod is reached only as the CI principal" }
+[[steps]]
+id = "F.247"
+title = "evidence:record keeps a repaired run's attempts: it reads the run with jobs get-run --include-history, since the API leaves repair_history out by default, so the record of a repaired prod run carries its ORIGINAL attempt and its REPAIR, and evidence:compose can judge release-candidate from it (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.159", "F.244"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f247.toml" },
+  { kind = "proof", test = "tests/test_evidence_record_history.py::test_the_run_is_read_with_its_repair_history" },
+  { kind = "proof", test = "tests/test_evidence_record_history.py::test_a_repaired_run_keeps_its_original_attempt" },
+]
+because = { "F.159" = "evidence:record, which read the run without its repair history", "F.244" = "repair:ci, whose repaired run is the one the record must keep whole" }
+[[steps]]
+id = "F.248"
+title = "evidence:compose reads DESCRIBE HISTORY by column name, never by position: the Statement Execution API's manifest names each result column, _named lays the history's rows out in the documented order from those names before _versions indexes them, a history lacking version, operation, job or operationMetrics halts composing naming the column, and every other statement keeps the columns it was served (owner data-engineer-platform, backup data-architect)"
+thread = "F"
+depends_on = ["F.233", "F.247"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f248.toml" },
+  { kind = "proof", test = "tests/test_evidence_history_columns.py::test_history_is_read_by_column_name" },
+  { kind = "proof", test = "tests/test_evidence_history_columns.py::test_a_history_lacking_a_read_column_is_refused" },
+  { kind = "proof", test = "tests/test_evidence_history_columns.py::test_any_other_statement_is_returned_as_served" },
+]
+because = { "F.233" = "the declared-warehouse statement reader whose answers this lays out", "F.247" = "the record fix that let release-candidate reach the history read" }
+[[steps]]
+id = "F.249"
+title = "A first run that wrote nothing sees the table as it stood when the run ended: _versions takes each run's end time from its record, reads each history version's timestamp by name, and gives a run that wrote no version the latest version committed before it ended; a run that ended before every version, or that has no end time, is still refused, so release-candidate composes from a clean rerun over a batch already landed (owner data-engineer-platform, backup data-architect)"
+thread = "F"
+depends_on = ["F.248"]
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f249.toml" },
+  { kind = "proof", test = "tests/test_evidence_versions_unwritten.py::test_a_rerun_that_wrote_nothing_sees_the_table_as_it_ended" },
+  { kind = "proof", test = "tests/test_evidence_versions_unwritten.py::test_a_version_committed_after_the_run_ended_is_not_its_snapshot" },
+  { kind = "proof", test = "tests/test_evidence_versions_unwritten.py::test_a_run_with_no_end_time_must_have_written" },
+]
+because = { "F.248" = "the history read by column name, which makes its timestamp column readable" }
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
@@ -5547,3 +5887,13 @@ id = "F.134"
 title = "The gate accepts a dispatched head before any caller requires it: .github/workflows/ci.yml declares an optional head input on workflow_dispatch, checks out inputs.head or the run's own commit, and posts the mirrored verdict to the same commit, so today's pr, which dispatches on the head ref with no input, keeps working, and F.131's dispatch from the base with -f head= is accepted instead of refused with HTTP 422 (owner data-engineer-platform, backup data-engineer-ingestion)"
 state = "superseded"
 reason = "Superseded by F.131: F.134's optional head existed only until a caller required it, and F.131 is that caller; it dispatches every gate from the base with -f head= and makes the head mandatory. F.134's two proofs and three mutants are retired in contracts/test-exceptions.toml, and test_ci_mirror_dispatch.py::test_the_dispatch_names_the_head_it_gates holds the property under F.131"
+[[decisions]]
+id = "F.231"
+title = "evidence:compose runs as the CI principal, never as a person: .github/workflows/evidence.yml, dispatched on main in the production environment with the deploy principal's credentials, records the named prod runs with evidence:record and composes the record with evidence:compose, then uploads evidence/ as the run's artifact; evidence:fetch <run> downloads that artifact into evidence/ for its commit, so every record is read by the identity that owns the prod schema and no member's account is granted USE SCHEMA or SELECT on it (owner data-engineer-platform, backup data-engineer-ingestion)"
+state = "superseded"
+reason = "superseded by F.234, planned in #566 on feature/release-candidate"
+[[decisions]]
+id = "F.230"
+title = "evidence:compose names why a statement failed and runs on the declared warehouse: a statement the SQL warehouse ends FAILED, CANCELED or CLOSED is refused with its state and the Statement Execution API's own status.error, never only 'did not succeed', and statements run on the warehouse the prod target declares rather than the first one the listing returns, so a record that cannot be composed says why (owner data-engineer-platform, backup data-engineer-ingestion)"
+state = "superseded"
+reason = "superseded by F.233, built and merged in #566 from feature/release-candidate"

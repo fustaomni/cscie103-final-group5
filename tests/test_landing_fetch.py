@@ -229,6 +229,7 @@ def test_the_deploy_workflow_lands_the_sources_before_running_a_job() -> None:
     """deploy.yml lands the declared sources right before it runs a named job on prod."""
     text = (REPO / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
     fetch = 'if [ -n "$JOB" ]; then mise run run landing:fetch prod; fi'
-    job = 'if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod; fi'
+    # F.232: the run may carry an injected point after prod; the order is what this proves.
+    job = 'if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" prod'
     assert fetch in text and text.index(fetch) < text.index(job), text
     assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in text, text
