@@ -9,7 +9,7 @@ fix tests that never ran. Each proof drives main() with gh faked as GitHub answe
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 
 import pytest
 
@@ -19,7 +19,7 @@ Gh = Callable[[list[str]], tuple[int, str]]
 FAILED_LOG = "deploy prod\tdeploy the prod target\t2026-12-10T12:50:00.0000000Z Error: boom\n"
 
 
-def _view(conclusion: str, jobs: list[dict[str, object]]) -> str:
+def _view(conclusion: str, jobs: Sequence[Mapping[str, object]]) -> str:
     run = {"status": "completed", "conclusion": conclusion, "headSha": "b16c902", "url": "u"}
     return json.dumps({**run, "jobs": jobs})
 
