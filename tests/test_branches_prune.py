@@ -37,9 +37,9 @@ class _Deleter:
     def __init__(self) -> None:
         self.deleted: list[tuple[str, str]] = []
 
-    def __call__(self, candidate: Candidate) -> bool:
+    def __call__(self, candidate: Candidate) -> str | None:
         self.deleted.append((candidate.where, candidate.name))
-        return True
+        return None
 
 
 def _local(

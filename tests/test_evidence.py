@@ -234,6 +234,100 @@ def test_a_team_missing_a_role_is_refused(
     assert "every member's role is recorded" in said, said
 
 
+RC_RECORD = Path(__file__).resolve().parent.parent / "evidence" / "release-candidate.json"
+RC_STAGES = ("bronze", "silver", "fact")
+HEX = frozenset("0123456789abcdef")
+
+
+class _RunState(Reading):
+    run_id: int
+    life_cycle_state: str
+    result_state: str
+
+
+class _Stage(Reading):
+    table: str
+    rows: int
+    keys: int
+
+
+class _Retry(Reading):
+    failed: _RunState
+    repaired: _RunState
+    tables_differing: tuple[str, ...]
+
+
+class _Candidate(Reading):
+    commit: str
+    day: str
+    run: _RunState
+    stages: tuple[_Stage, ...]
+    retry: _Retry
+
+
+def _succeeded(run: _RunState) -> bool:
+    return (run.life_cycle_state, run.result_state) == ("TERMINATED", "SUCCESS")
+
+
+def _candidate_problems(record: _Candidate) -> list[str]:
+    """Everything that keeps the release-candidate record from proving F.8, each named."""
+    problems: list[str] = []
+    if not _succeeded(record.run):
+        ended = f"{record.run.life_cycle_state}/{record.run.result_state}"
+        problems.append(f"run {record.run.run_id} ended {ended}")
+    if len(record.commit) != 40 or not set(record.commit) <= HEX:
+        problems.append(f"the deployed commit {record.commit!r} is not a full sha")
+    tables = [stage.table for stage in record.stages]
+    if tables != list(RC_STAGES):
+        problems.append(f"the stages {tables} are not {list(RC_STAGES)}")
+    for stage in record.stages:
+        if stage.rows <= 0:
+            problems.append(f"{stage.table} holds no rows")
+        if stage.rows != stage.keys:
+            problems.append(f"{stage.table} holds {stage.rows} rows for {stage.keys} keys")
+    if len({stage.rows for stage in record.stages}) > 1:
+        problems.append("the batch does not agree end to end")
+    failed, repaired = record.retry.failed, record.retry.repaired
+    if failed.result_state != "FAILED":
+        problems.append(f"run {failed.run_id} never failed, so nothing was retried")
+    if not _succeeded(repaired):
+        problems.append(f"run {repaired.run_id} was not repaired to success")
+    if repaired.run_id != failed.run_id:
+        problems.append("the repair is a different run, not a retry of the failed one")
+    if record.retry.tables_differing:
+        problems.append(f"the retry changed {list(record.retry.tables_differing)}")
+    return problems
+
+
+def _candidate() -> _Candidate:
+    assert RC_RECORD.is_file(), "evidence/release-candidate.json records no candidate yet"
+    return _Candidate.model_validate_json(RC_RECORD.read_text(encoding="utf-8"))
+
+
+def test_the_release_candidate_checks_are_evidenced() -> None:
+    """F.8: one batch agrees end to end and survives a failed and repaired prod run."""
+    record = _candidate()
+    assert _candidate_problems(record) == [], _candidate_problems(record)
+
+
+def test_a_candidate_record_that_does_not_prove_f8_is_refused() -> None:
+    """F.8: a lost row, a duplicated key or a retry that changed a table never passes."""
+    record = _candidate()
+    fact = record.stages[2]
+    lost = record.model_copy(
+        update={"stages": (*record.stages[:2], fact.model_copy(update={"rows": fact.rows - 1}))}
+    )
+    assert any("end to end" in one for one in _candidate_problems(lost))
+    doubled = record.model_copy(
+        update={"stages": (*record.stages[:2], fact.model_copy(update={"keys": fact.keys - 1}))}
+    )
+    assert any("rows for" in one for one in _candidate_problems(doubled))
+    moved = record.model_copy(
+        update={"retry": record.retry.model_copy(update={"tables_differing": ("fact",)})}
+    )
+    assert any("the retry changed" in one for one in _candidate_problems(moved))
+
+
 def test_the_group_record_gate_runs_in_ci() -> None:
     """G.4: wired, not just written: one gate, selected by CI in either toolchain."""
     gates = [spec for spec in GATES if spec.command[-1:] == GATE]
