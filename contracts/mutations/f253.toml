@@ -1,0 +1,23 @@
+# contracts/mutations/f253.toml
+# F.253: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "through-block-dropped"
+file = "scripts/landing_fetch.py"
+before = "        return float(row[at]) <= through"
+after = "        return float(row[at]) < through"
+killers = ["tests/test_landing_through.py::test_a_through_block_lands_only_rows_up_to_it"]
+
+[[mutants]]
+id = "cut-without-through"
+file = "scripts/landing_fetch.py"
+before = "    if through is None:"
+after = "    if False:"
+killers = ["tests/test_landing_through.py::test_without_through_the_whole_file_lands"]
+
+[[mutants]]
+id = "blockless-file-cut"
+file = "scripts/landing_fetch.py"
+before = "    if header is None or BLOCK not in header:"
+after = "    if header is None:"
+killers = ["tests/test_landing_through.py::test_a_file_without_a_block_column_lands_whole"]

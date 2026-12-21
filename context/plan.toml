@@ -5658,6 +5658,56 @@ done_when = [
   { kind = "proof", test = "tests/test_run_task_no_pager.py::test_every_task_is_launched_with_no_pager" },
   { kind = "proof", test = "tests/test_run_task_no_pager.py::test_the_no_pager_environment_names_both_pagers" },
 ]
+[[steps]]
+id = "F.251"
+title = "branches:prune names why git refused a deletion: delete_branch returns git's own error for a refused local or remote delete, and the prune_incomplete outcome carries each refused branch with that reason, so a refused delete is diagnosed from its record and never re-run blind (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.146"]
+because = { "F.146" = "the branches:prune task whose deletions this names" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f251.toml" },
+  { kind = "proof", test = "tests/test_branches_prune_reason.py::test_a_refused_remote_delete_names_gits_reason" },
+  { kind = "proof", test = "tests/test_branches_prune_reason.py::test_a_refused_local_delete_names_gits_reason" },
+]
+[[steps]]
+id = "F.252"
+title = "plan:add and plan:amend refuse a title the definition-of-done gate cannot read: a new or amended step's title must carry one (owner <role>, backup <role>) clause naming two different declared roles, read by the same OWNERSHIP pattern definition_of_done.py uses, so a row the gate would refuse is refused when it is written and never first fails a pull request's gate (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.171"]
+because = { "F.171" = "the plan writers that refuse an invalid spec as data, which this widens to the ownership clause" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f252.toml" },
+  { kind = "proof", test = "tests/test_plan_ownership_admission.py::test_a_title_with_no_ownership_clause_is_refused" },
+  { kind = "proof", test = "tests/test_plan_ownership_admission.py::test_a_backup_that_is_the_owner_is_refused" },
+  { kind = "proof", test = "tests/test_plan_ownership_admission.py::test_a_well_owned_title_is_admitted" },
+]
+[[steps]]
+id = "F.253"
+title = "landing:fetch <target> --through <block> lands each source file cut at a data_block_id: the archive is still checked byte for byte against the manifest, then only rows whose data_block_id is at or before the given block are copied, and a file with no data_block_id column (the station-to-county mapping) lands whole, so a replay can land one forecast day at a time, the backfill F.6's second-run evidence needs (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+depends_on = ["F.192"]
+because = { "F.192" = "the landing:fetch command that lands whole source files, which this cuts at a day" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f253.toml" },
+  { kind = "proof", test = "tests/test_landing_through.py::test_a_through_block_lands_only_rows_up_to_it" },
+  { kind = "proof", test = "tests/test_landing_through.py::test_without_through_the_whole_file_lands" },
+  { kind = "proof", test = "tests/test_landing_through.py::test_a_file_without_a_block_column_lands_whole" },
+]
+[[steps]]
+id = "F.254"
+title = "A staging target replays the second-run evidence apart from prod: databricks.yml declares a staging target that the CI principal deploys from main in production mode, run as that principal, into its own schema prosumers_staging_gh with _staging_gh jobs in the group's catalog, so landing:fetch staging --through N, then N+1, replays two data blocks into tables that have never held a later block, and prod's tables are never reset to stage F.6 (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.253", "F.178"]
+because = { "F.253" = "the day-sliced landing the staging replay lands with", "F.178" = "the group's own _gh namespace, which staging extends with its own schema and job suffix" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f254.toml" },
+  { kind = "proof", test = "tests/test_staging_target.py::test_staging_has_its_own_schema_and_jobs" },
+  { kind = "proof", test = "tests/test_staging_target.py::test_staging_runs_as_the_ci_principal_from_main" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
