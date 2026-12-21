@@ -129,13 +129,19 @@ def repository_inventory() -> Inventory:
     return Inventory(local=gather(ROOT).branches, remote=remote)
 
 
-def delete_branch(candidate: Candidate) -> bool:
-    """branch -d locally, so git refuses an unmerged branch; push --delete on origin."""
+def delete_branch(candidate: Candidate) -> str | None:
+    """branch -d locally, so git refuses an unmerged branch; push --delete on origin.
+
+    F.251: None once git deleted the branch; otherwise git's own words for why it refused,
+    so prune_incomplete names the reason and a refused delete is never re-run blind.
+    """
     if candidate.where == "local":
         result = git("branch", "-d", "--end-of-options", candidate.name, cwd=ROOT)
     else:
         result = git("push", REMOTE, "--delete", f"refs/heads/{candidate.name}", cwd=ROOT)
-    return result.returncode == 0
+    if result.returncode == 0:
+        return None
+    return result.stderr.strip() or f"git exited {result.returncode} with no message"
 
 
 def _held(branch: Branch) -> str | None:
@@ -184,7 +190,7 @@ def main(
     argv: Sequence[str] | None = None,
     *,
     observe: Callable[[], Inventory] = repository_inventory,
-    delete: Callable[[Candidate], bool] = delete_branch,
+    delete: Callable[[Candidate], str | None] = delete_branch,
 ) -> int:
     """branches:prune [--yes] -- observe, propose, judge, then report or delete."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -211,7 +217,8 @@ def main(
     if not execute:
         message = f"would delete {named}; run with --yes to delete"
         return enforce(announce(COMMAND, decision, "prune_planned", message, observed))
-    failed = [f"{one.where} {one.name}" for one in deletions if not delete(one)]
+    refusals = [(one, delete(one)) for one in deletions]
+    failed = [f"{one.where} {one.name} ({why})" for one, why in refusals if why is not None]
     if failed:
         reason = f"git refused to delete {', '.join(failed)}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
