@@ -10,7 +10,6 @@ Python observes; policies/runs/release/promote decides, once before main moves a
 from __future__ import annotations
 
 import sys
-import tempfile
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
@@ -104,22 +103,24 @@ def _attempted(made: ReleaseRequest, root: Path) -> ReleaseRequest:
     return made.model_copy(update={"attempted": True, "promoted": _landed(root)})
 
 
-def _ran(command: Sequence[str], root: Path) -> str | None:
-    """None once the command exits 0; otherwise its own words, or how it ended."""
+def _ran(command: Sequence[str], root: Path) -> tuple[str | None, str]:
+    """(None, stdout) once the command exits 0; otherwise its own words, or how it ended."""
     result = run(list(command), deadline=BACK_MERGE_DEADLINE, cwd=root)
     ended = result.termination
     if isinstance(ended, Exited) and ended.code == 0:
-        return None
+        return None, (result.stdout or "").strip()
     said = (result.stderr or result.stdout or "").strip() or str(ended)
-    return f"{' '.join(command[:3])} failed: {said}"
+    return f"{' '.join(command[:3])} failed: {said}", ""
 
 
 def back_merge_through_queue(root: Path, tag: str) -> str | None:
-    """F.229: origin/main merged into a branch cut from origin/develop, then queued into develop.
+    """F.229: origin/main merged onto origin/develop as a new branch, then queued into develop.
 
     develop is protected, so the back-merge travels as every change does: a pull request the
-    merge queue merges (gh pr merge needs no strategy on a queued branch). None once it is
-    queued; otherwise the first failing step's own words.
+    merge queue merges (gh pr merge needs no strategy on a queued branch). The merge commit is
+    built without a working tree, by git merge-tree --write-tree and then commit-tree with both
+    parents, so no checkout is made anywhere and this clone's branch never moves.
+    None once it is queued; otherwise the first failing step's own words.
     """
     branch = f"feature/back-merge-{tag}"
     message = (
@@ -128,21 +129,27 @@ def back_merge_through_queue(root: Path, tag: str) -> str | None:
         "main an ancestor of develop, so the next promotion is current with its base.\n\n"
         f"Plan-Step: {BACK_MERGE_STEP}"
     )
-    with tempfile.TemporaryDirectory() as scratch:
-        place = str(Path(scratch) / "back-merge")
-        steps = (
-            ("git", "fetch", "origin", "--prune"),
-            ("git", "worktree", "add", "-b", branch, place, "origin/develop"),
-            ("git", "-C", place, "merge", "--no-ff", "origin/main", "-m", message),
-            ("git", "-C", place, "push", "--set-upstream", "origin", branch),
-            ("git", "worktree", "remove", place),
-            ("gh", "pr", "create", "--base", "develop", "--head", branch, "--fill-first"),
-            ("gh", "pr", "merge", branch),
-        )
-        for command in steps:
-            failed = _ran(command, root)
-            if failed is not None:
-                return failed
+    failed, _ = _ran(("git", "fetch", "origin", "--prune"), root)
+    if failed is not None:
+        return failed
+    merged = ("git", "merge-tree", "--write-tree", "origin/develop", "origin/main")
+    failed, written = _ran(merged, root)
+    if failed is not None:
+        return failed
+    tree = written.split()[0] if written else ""
+    made = ("git", "commit-tree", tree, "-p", "origin/develop", "-p", "origin/main", "-m", message)
+    failed, commit = _ran(made, root)
+    if failed is not None:
+        return failed
+    steps = (
+        ("git", "push", "origin", f"{commit}:refs/heads/{branch}"),
+        ("gh", "pr", "create", "--base", "develop", "--head", branch, "--fill-first"),
+        ("gh", "pr", "merge", branch),
+    )
+    for command in steps:
+        failed, _ = _ran(command, root)
+        if failed is not None:
+            return failed
     return None
 
 
