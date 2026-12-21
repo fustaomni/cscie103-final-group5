@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "97ab800ac6cbf9c0274c892e6288ac78abd86906",
-  "observed_at": "2026-12-21T05:32:43.484836Z",
+  "commit": "834ed5a325372957f53585b59498c1a6bfdea06f",
+  "observed_at": "2026-12-21T18:12:43.155753Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "97ab800ac6cbf9c0274c892e6288ac78abd86906",
+    "ref": "834ed5a325372957f53585b59498c1a6bfdea06f",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1915,12 +1915,12 @@
       "F.224": {
         "state": "ready",
         "unmet": [
-          "task worktree:sweep is not in mise.toml on 97ab800ac6cbf9c0274c892e6288ac78abd86906",
-          "path contracts/mutations/f224.toml is not on 97ab800ac6cbf9c0274c892e6288ac78abd86906",
-          "test tests/test_worktree_sweep.py::test_a_merged_clean_worktree_is_removed is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906",
-          "test tests/test_worktree_sweep.py::test_an_unmerged_worktree_is_kept_and_named is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906",
-          "test tests/test_worktree_sweep.py::test_a_dirty_worktree_is_kept_and_named is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906",
-          "test tests/test_worktree_sweep.py::test_the_main_worktree_is_never_swept is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906"
+          "task worktree:sweep is not in mise.toml on 834ed5a325372957f53585b59498c1a6bfdea06f",
+          "path contracts/mutations/f224.toml is not on 834ed5a325372957f53585b59498c1a6bfdea06f",
+          "test tests/test_worktree_sweep.py::test_a_merged_clean_worktree_is_removed is not defined on 834ed5a325372957f53585b59498c1a6bfdea06f",
+          "test tests/test_worktree_sweep.py::test_an_unmerged_worktree_is_kept_and_named is not defined on 834ed5a325372957f53585b59498c1a6bfdea06f",
+          "test tests/test_worktree_sweep.py::test_a_dirty_worktree_is_kept_and_named is not defined on 834ed5a325372957f53585b59498c1a6bfdea06f",
+          "test tests/test_worktree_sweep.py::test_the_main_worktree_is_never_swept is not defined on 834ed5a325372957f53585b59498c1a6bfdea06f"
         ],
         "blocked_by": []
       },
@@ -1945,12 +1945,8 @@
         "blocked_by": []
       },
       "F.229": {
-        "state": "ready",
-        "unmet": [
-          "path contracts/mutations/f229.toml is not on 97ab800ac6cbf9c0274c892e6288ac78abd86906",
-          "test tests/test_release_promote.py::test_a_release_merges_main_back_into_develop is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906",
-          "test tests/test_release_promote.py::test_a_failed_back_merge_is_named_and_the_release_kept is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.23": {
@@ -2079,11 +2075,17 @@
         "blocked_by": []
       },
       "F.254": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.257": {
         "state": "ready",
         "unmet": [
-          "path contracts/mutations/f254.toml is not on 97ab800ac6cbf9c0274c892e6288ac78abd86906",
-          "test tests/test_staging_target.py::test_staging_has_its_own_schema_and_jobs is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906",
-          "test tests/test_staging_target.py::test_staging_runs_as_the_ci_principal_from_main is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906"
+          "path contracts/mutations/f257.toml is not on 834ed5a325372957f53585b59498c1a6bfdea06f",
+          "test tests/test_rollback_job_run.py::test_a_rollback_names_the_job_run_its_workflow_logged is not defined on 834ed5a325372957f53585b59498c1a6bfdea06f",
+          "test tests/test_rollback_job_run.py::test_a_rollback_whose_log_names_no_run_says_so is not defined on 834ed5a325372957f53585b59498c1a6bfdea06f",
+          "test tests/test_rollback_job_run.py::test_a_finished_workflow_run_resolves_its_job_run is not defined on 834ed5a325372957f53585b59498c1a6bfdea06f"
         ],
         "blocked_by": []
       },
@@ -2275,7 +2277,7 @@
       "F.6": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906"
+          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 834ed5a325372957f53585b59498c1a6bfdea06f"
         ],
         "blocked_by": []
       },
@@ -2437,7 +2439,7 @@
       "F.9": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_release_and_its_rollback_are_evidenced is not defined on 97ab800ac6cbf9c0274c892e6288ac78abd86906"
+          "test tests/test_evidence.py::test_the_release_and_its_rollback_are_evidenced is not defined on 834ed5a325372957f53585b59498c1a6bfdea06f"
         ],
         "blocked_by": []
       },
