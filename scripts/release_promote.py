@@ -103,14 +103,23 @@ def _attempted(made: ReleaseRequest, root: Path) -> ReleaseRequest:
     return made.model_copy(update={"attempted": True, "promoted": _landed(root)})
 
 
-def _ran(command: Sequence[str], root: Path) -> tuple[str | None, str]:
-    """(None, stdout) once the command exits 0; otherwise its own words, or how it ended."""
-    result = run(list(command), deadline=BACK_MERGE_DEADLINE, cwd=root)
+def _git_step(root: Path, *args: str) -> tuple[str | None, str]:
+    """(None, stdout) once git exits 0, called through gitenv as every git call is."""
+    done = git(*args, cwd=root)
+    if done.returncode == 0:
+        return None, done.stdout.strip()
+    said = done.stderr.strip() or done.stdout.strip() or NO_ERROR_TEXT
+    return f"git {args[0]} failed: {said}", ""
+
+
+def _gh_step(root: Path, *args: str) -> str | None:
+    """None once gh exits 0 within its deadline; otherwise its own words, or how it ended."""
+    result = run(["gh", *args], deadline=BACK_MERGE_DEADLINE, cwd=root)
     ended = result.termination
     if isinstance(ended, Exited) and ended.code == 0:
-        return None, (result.stdout or "").strip()
+        return None
     said = (result.stderr or result.stdout or "").strip() or str(ended)
-    return f"{' '.join(command[:3])} failed: {said}", ""
+    return f"gh {' '.join(args[:2])} failed: {said}"
 
 
 def back_merge_through_queue(root: Path, tag: str) -> str | None:
@@ -129,25 +138,27 @@ def back_merge_through_queue(root: Path, tag: str) -> str | None:
         "main an ancestor of develop, so the next promotion is current with its base.\n\n"
         f"Plan-Step: {BACK_MERGE_STEP}"
     )
-    failed, _ = _ran(("git", "fetch", "origin", "--prune"), root)
+    failed, _ = _git_step(root, "fetch", "origin", "--prune")
     if failed is not None:
         return failed
-    merged = ("git", "merge-tree", "--write-tree", "origin/develop", "origin/main")
-    failed, written = _ran(merged, root)
+    merged = ("merge-tree", "--write-tree", "origin/develop", "origin/main")
+    failed, written = _git_step(root, *merged)
     if failed is not None:
         return failed
     tree = written.split()[0] if written else ""
-    made = ("git", "commit-tree", tree, "-p", "origin/develop", "-p", "origin/main", "-m", message)
-    failed, commit = _ran(made, root)
+    parents = ("-p", "origin/develop", "-p", "origin/main")
+    failed, commit = _git_step(root, "commit-tree", tree, *parents, "-m", message)
     if failed is not None:
         return failed
-    steps = (
-        ("git", "push", "origin", f"{commit}:refs/heads/{branch}"),
-        ("gh", "pr", "create", "--base", "develop", "--head", branch, "--fill-first"),
-        ("gh", "pr", "merge", branch),
+    failed, _ = _git_step(root, "push", "origin", f"{commit}:refs/heads/{branch}")
+    if failed is not None:
+        return failed
+    requests = (
+        ("pr", "create", "--base", "develop", "--head", branch, "--fill-first"),
+        ("pr", "merge", branch),
     )
-    for command in steps:
-        failed, _ = _ran(command, root)
+    for request in requests:
+        failed = _gh_step(root, *request)
         if failed is not None:
             return failed
     return None
