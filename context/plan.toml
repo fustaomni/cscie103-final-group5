@@ -5708,6 +5708,19 @@ done_when = [
   { kind = "proof", test = "tests/test_staging_target.py::test_staging_has_its_own_schema_and_jobs" },
   { kind = "proof", test = "tests/test_staging_target.py::test_staging_runs_as_the_ci_principal_from_main" },
 ]
+[[steps]]
+id = "F.257"
+title = "A rollback names the job run it started: deploy:rollback reports databricks_run read from its own workflow run's log, as job:dispatch does (F.246), and run:job resolves the job run behind any finished deploy workflow run, so the F.9 release record names its rollback and restore runs without a second prod rollback (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.246", "F.160"]
+because = { "F.246" = "the workflow-log reader job:dispatch already uses to name its job run", "F.160" = "the code rollback that redeploys a release tag from main" }
+branch = "feature/rollback-run"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f257.toml" },
+  { kind = "proof", test = "tests/test_rollback_job_run.py::test_a_rollback_names_the_job_run_its_workflow_logged" },
+  { kind = "proof", test = "tests/test_rollback_job_run.py::test_a_rollback_whose_log_names_no_run_says_so" },
+  { kind = "proof", test = "tests/test_rollback_job_run.py::test_a_finished_workflow_run_resolves_its_job_run" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
