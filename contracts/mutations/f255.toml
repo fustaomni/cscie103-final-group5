@@ -1,0 +1,23 @@
+# contracts/mutations/f255.toml
+# F.255: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "staging-runs-prod"
+file = ".github/workflows/deploy.yml"
+before = '          if [ "$TARGET" = "staging" ]; then'
+after = '          if [ "$TARGET" = "nowhere" ]; then'
+killers = ["tests/test_staging_dispatch.py::test_deploy_yml_deploys_the_target_it_is_dispatched_with"]
+
+[[mutants]]
+id = "through-dropped"
+file = ".github/workflows/deploy.yml"
+before = '            if [ -n "$JOB" ]; then mise run run landing:fetch staging ${THROUGH:+--through "$THROUGH"}; fi'
+after = '            if [ -n "$JOB" ]; then mise run run landing:fetch staging; fi'
+killers = ["tests/test_staging_dispatch.py::test_deploy_yml_deploys_the_target_it_is_dispatched_with"]
+
+[[mutants]]
+id = "default-target-staging"
+file = ".github/workflows/deploy.yml"
+before = '        default: "prod"'
+after = '        default: "staging"'
+killers = ["tests/test_staging_dispatch.py::test_a_dispatch_without_a_target_deploys_prod"]
