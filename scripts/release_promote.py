@@ -10,9 +10,11 @@ Python observes; policies/runs/release/promote decides, once before main moves a
 from __future__ import annotations
 
 import sys
-from collections.abc import Sequence
+import tempfile
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from bounded import Exited, run
 from command_outcome import announce
 from contract_base import Contract
 from gitenv import git
@@ -31,6 +33,11 @@ PUSH_SUBJECT = "release_tag_push"
 PUSH_POLICY = ROOT / "policies" / "runs" / "release" / "tag_push"
 PUSH_ENTRYPOINT = "data.runs.release.tag_push.deny"
 NO_ERROR_TEXT = "git gave no error text"
+# F.229: every back-merge after a release is recorded as this step, as the hand-run ones were.
+BACK_MERGE_STEP = "F.229"
+BACK_MERGE_DEADLINE = 300.0
+
+BackMerge = Callable[[Path, str], str | None]
 
 
 class TagPush(Contract):
@@ -97,11 +104,54 @@ def _attempted(made: ReleaseRequest, root: Path) -> ReleaseRequest:
     return made.model_copy(update={"attempted": True, "promoted": _landed(root)})
 
 
+def _ran(command: Sequence[str], root: Path) -> str | None:
+    """None once the command exits 0; otherwise its own words, or how it ended."""
+    result = run(list(command), deadline=BACK_MERGE_DEADLINE, cwd=root)
+    ended = result.termination
+    if isinstance(ended, Exited) and ended.code == 0:
+        return None
+    said = (result.stderr or result.stdout or "").strip() or str(ended)
+    return f"{' '.join(command[:3])} failed: {said}"
+
+
+def back_merge_through_queue(root: Path, tag: str) -> str | None:
+    """F.229: origin/main merged into a branch cut from origin/develop, then queued into develop.
+
+    develop is protected, so the back-merge travels as every change does: a pull request the
+    merge queue merges (gh pr merge needs no strategy on a queued branch). None once it is
+    queued; otherwise the first failing step's own words.
+    """
+    branch = f"feature/back-merge-{tag}"
+    message = (
+        f"chore(release): back-merge main into develop after {tag}\n\n"
+        "main carries the release merge commit develop never received. Merging it back makes\n"
+        "main an ancestor of develop, so the next promotion is current with its base.\n\n"
+        f"Plan-Step: {BACK_MERGE_STEP}"
+    )
+    with tempfile.TemporaryDirectory() as scratch:
+        place = str(Path(scratch) / "back-merge")
+        steps = (
+            ("git", "fetch", "origin", "--prune"),
+            ("git", "worktree", "add", "-b", branch, place, "origin/develop"),
+            ("git", "-C", place, "merge", "--no-ff", "origin/main", "-m", message),
+            ("git", "-C", place, "push", "--set-upstream", "origin", branch),
+            ("git", "worktree", "remove", place),
+            ("gh", "pr", "create", "--base", "develop", "--head", branch, "--fill-first"),
+            ("gh", "pr", "merge", branch),
+        )
+        for command in steps:
+            failed = _ran(command, root)
+            if failed is not None:
+                return failed
+    return None
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
     root: Path = ROOT,
     promote: Promoter = promote_through_release,
+    back_merge: BackMerge = back_merge_through_queue,
 ) -> int:
     """release:promote <tag> -- promote and tag vN, or refuse with every reason first."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -143,6 +193,12 @@ def main(
     if failed is not None:
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, failed)
         return enforce(announce(COMMAND, stopped, "tag_push_failed", failed, observed))
+    # F.229: DEVELOP HOLDS MAIN AGAIN, so the next release:promote is never refused as behind.
+    unmerged = back_merge(root, made.tag)
+    if unmerged is not None:
+        reason = f"{made.tag} is released and pushed, but main was not merged back: {unmerged}"
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
+        return enforce(announce(COMMAND, stopped, "back_merge_failed", reason, observed))
     message = f"{made.tag} tags the promoted main at {commit[:12]}"
     return enforce(announce(COMMAND, decision, "release_promoted", message, observed))
 
