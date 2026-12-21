@@ -5670,6 +5670,19 @@ done_when = [
   { kind = "proof", test = "tests/test_branches_prune_reason.py::test_a_refused_remote_delete_names_gits_reason" },
   { kind = "proof", test = "tests/test_branches_prune_reason.py::test_a_refused_local_delete_names_gits_reason" },
 ]
+[[steps]]
+id = "F.252"
+title = "plan:add and plan:amend refuse a title the definition-of-done gate cannot read: a new or amended step's title must carry one (owner <role>, backup <role>) clause naming two different declared roles, read by the same OWNERSHIP pattern definition_of_done.py uses, so a row the gate would refuse is refused when it is written and never first fails a pull request's gate (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.171"]
+because = { "F.171" = "the plan writers that refuse an invalid spec as data, which this widens to the ownership clause" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f252.toml" },
+  { kind = "proof", test = "tests/test_plan_ownership_admission.py::test_a_title_with_no_ownership_clause_is_refused" },
+  { kind = "proof", test = "tests/test_plan_ownership_admission.py::test_a_backup_that_is_the_owner_is_refused" },
+  { kind = "proof", test = "tests/test_plan_ownership_admission.py::test_a_well_owned_title_is_admitted" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
