@@ -1,0 +1,18 @@
+# contracts/mutations/f229.toml
+# F.229: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "back-merge-skipped"
+file = "scripts/release_promote.py"
+before = "    unmerged = back_merge(root, made.tag)"
+after = "    unmerged = None"
+killers = ["tests/test_release_promote.py::test_a_release_merges_main_back_into_develop"]
+
+[[mutants]]
+id = "back-merge-failure-ignored"
+file = "scripts/release_promote.py"
+before = "    if unmerged is not None:"
+after = "    if False:"
+killers = [
+  "tests/test_release_promote.py::test_a_failed_back_merge_is_named_and_the_release_kept",
+]
