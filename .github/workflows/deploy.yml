@@ -62,6 +62,21 @@ on:
         required: false
         default: ""
         type: string
+      # A STAGING REPLAY IS CI'S TOO (F.255). job:dispatch names staging to deploy and run the
+      # staging target from main as the CI principal; through lands blocks only up to that one.
+      target:
+        description: "The bundle target to deploy and run (job:dispatch); prod unless staging is named"
+        required: false
+        default: "prod"
+        type: choice
+        options:
+          - prod
+          - staging
+      through:
+        description: "The last data_block_id landing:fetch lands on staging (job:dispatch); empty: all"
+        required: false
+        default: ""
+        type: string
 
 # NO DEFAULT GRANT (F.137): each job names exactly the token scopes it needs, and nothing else.
 permissions: {}
@@ -146,6 +161,14 @@ jobs:
         if: inputs.compose == '' && inputs.runs == ''
         # F.189: validate, deploy, then run the job job:dispatch named, if any, as bundle CI does.
         run: |
+          # F.255: a staging replay deploys, lands and runs the staging target, never prod, then stops.
+          if [ "$TARGET" = "staging" ]; then
+            mise run run deploy:preflight staging
+            mise run run bundle:deploy staging
+            if [ -n "$JOB" ]; then mise run run landing:fetch staging ${THROUGH:+--through "$THROUGH"}; fi
+            if [ -n "$JOB" ]; then mise run run bundle:run "$JOB" staging ${INJECT:+"$INJECT"}; fi
+            exit 0
+          fi
           if [ -n "$UNBIND" ]; then read -ra keys <<< "$UNBIND"; mise run run bundle:unbind prod "${keys[@]}"; fi
           mise run run deploy:preflight prod
           mise run run bundle:deploy prod
@@ -155,6 +178,8 @@ jobs:
           JOB: ${{ inputs.job }}
           INJECT: ${{ inputs.inject }}
           UNBIND: ${{ inputs.unbind }}
+          TARGET: ${{ inputs.target }}
+          THROUGH: ${{ inputs.through }}
           DATABRICKS_HOST: https://dbc-c7e8aa56-e393.cloud.databricks.com
           DATABRICKS_CLIENT_ID: 48f04ff0-2336-4d3e-8648-fccda7a1338d
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}

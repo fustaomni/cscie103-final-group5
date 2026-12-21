@@ -5734,6 +5734,18 @@ done_when = [
   { kind = "proof", test = "tests/test_staging_dispatch.py::test_a_dispatch_without_a_target_deploys_prod" },
   { kind = "proof", test = "tests/test_staging_dispatch.py::test_job_dispatch_names_the_target_and_block" },
 ]
+[[steps]]
+id = "F.256"
+title = "A bot pull request merges itself: the README refresh workflow, after it opens or updates its pull request with the GitHub App token, runs gh pr merge --auto on it, so the merge queue takes it once its checks pass and no person ever merges it, and repo:check refuses a repository whose allow_auto_merge is off (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.187", "F.117", "F.169"]
+because = { "F.187" = "the GitHub App token every pull-request workflow uses", "F.117" = "the README refresh that opens the bot pull request", "F.169" = "repo:check, which reads repository settings back from GitHub" }
+branch = "feature/bot-pr-auto-merge"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f256.toml" },
+  { kind = "proof", test = "tests/test_bot_pr_auto_merge.py::test_the_readme_refresh_queues_its_own_pull_request" },
+  { kind = "proof", test = "tests/test_bot_pr_auto_merge.py::test_repo_check_refuses_auto_merge_off" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
