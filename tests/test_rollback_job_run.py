@@ -13,6 +13,7 @@ from collections.abc import Mapping
 
 import pytest
 
+import run_logs
 from deploy_rollback import main
 
 RELEASE = "v1"
@@ -88,3 +89,21 @@ def test_a_rollback_whose_log_names_no_run_says_so(
     data = printed["data"]
     assert isinstance(data, dict)
     assert data["databricks_run"] is None, data
+
+
+def test_a_finished_workflow_run_resolves_its_job_run(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """run:logs names the job run a passed deploy.yml run logged, so past runs can be cited."""
+    view = {"status": "completed", "conclusion": "success", "headSha": "m", "url": "u"}
+
+    def gh(args: list[str]) -> tuple[int, str]:
+        if args == ["run", "view", str(RUN_ID), "--log"]:
+            return 0, PAGE
+        return 0, json.dumps({**view, "jobs": []})
+
+    code = run_logs.main([str(RUN_ID)], gh=gh)
+    printed = json.loads(capsys.readouterr().out)
+    assert code == 0, printed
+    assert printed["code"] == "run_passed", printed
+    assert printed["data"]["databricks_run"] == DATABRICKS_RUN, printed

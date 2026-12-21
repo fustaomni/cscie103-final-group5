@@ -5710,7 +5710,7 @@ done_when = [
 ]
 [[steps]]
 id = "F.257"
-title = "A rollback names the job run it started: deploy:rollback reports databricks_run read from its own workflow run's log, as job:dispatch does (F.246), and run:job resolves the job run behind any finished deploy workflow run, so the F.9 release record names its rollback and restore runs without a second prod rollback (owner data-engineer-platform, backup data-engineer-ingestion)"
+title = "A rollback names the job run it started: deploy:rollback reports databricks_run read from its own workflow run's log, as job:dispatch does (F.246), and run:logs names the job run behind any passed deploy workflow run, so the F.9 release record names its rollback and restore runs without a second prod rollback (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
 depends_on = ["F.246", "F.160"]
 because = { "F.246" = "the workflow-log reader job:dispatch already uses to name its job run", "F.160" = "the code rollback that redeploys a release tag from main" }
@@ -5720,6 +5720,19 @@ done_when = [
   { kind = "proof", test = "tests/test_rollback_job_run.py::test_a_rollback_names_the_job_run_its_workflow_logged" },
   { kind = "proof", test = "tests/test_rollback_job_run.py::test_a_rollback_whose_log_names_no_run_says_so" },
   { kind = "proof", test = "tests/test_rollback_job_run.py::test_a_finished_workflow_run_resolves_its_job_run" },
+]
+[[steps]]
+id = "F.255"
+title = "deploy.yml deploys the target it is dispatched with: a choice input target (prod by default, or staging) replaces every hard-coded prod in the deploy step, and an optional through input (a data_block_id) is passed to landing:fetch, so job:dispatch --target staging --through N replays F.6's blocks on the staging target as the CI principal from main while a plain dispatch still deploys prod (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.254", "F.253", "F.189"]
+because = { "F.254" = "the staging target the dispatch deploys", "F.253" = "landing:fetch --through, the day-sliced landing", "F.189" = "the prod job run that is CI's, through deploy.yml" }
+branch = "feature/staging-dispatch"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f255.toml" },
+  { kind = "proof", test = "tests/test_staging_dispatch.py::test_deploy_yml_deploys_the_target_it_is_dispatched_with" },
+  { kind = "proof", test = "tests/test_staging_dispatch.py::test_a_dispatch_without_a_target_deploys_prod" },
+  { kind = "proof", test = "tests/test_staging_dispatch.py::test_job_dispatch_names_the_target_and_block" },
 ]
 [[decisions]]
 id = "X.1"
