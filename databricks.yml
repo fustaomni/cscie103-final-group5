@@ -120,6 +120,31 @@ targets:
       slack_destination_id: fixture-slack-destination
       warehouse_id: fixture-warehouse
 
+  # F.254: STAGING REPLAYS THE SECOND-RUN EVIDENCE APART FROM PROD. Production mode, deployed
+  # from main by the CI principal and run as it, as prod is; its own schema and job suffix in
+  # the group's catalog, so a replay of block N then N+1 lands in tables that never held a later
+  # block. Its schedule and arrival trigger stay PAUSED, as the resources declare them.
+  staging:
+    mode: production
+    git:
+      branch: main  # F.254: staging deploys only main, as prod does
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: 48f04ff0-2336-4d3e-8648-fccda7a1338d
+    permissions:
+      - level: CAN_MANAGE
+        group_name: users
+    variables:
+      schema_prefix: ''
+      schema: prosumers_staging_gh
+      job_suffix: _staging_gh
+      catalog: cscie103_final_group5_gh
+      reader_principal: cscie103_final_group5_readers_gh
+      harju_group: harju_readers_gh
+      other_group: other_counties_readers_gh
+      operators_group: pipeline_operators_gh
+
   prod:
     mode: production
     # THE DEPLOYMENT TOOL ENFORCES GITFLOW, NOT A CONVENTION.
