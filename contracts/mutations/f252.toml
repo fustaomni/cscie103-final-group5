@@ -1,0 +1,25 @@
+# contracts/mutations/f252.toml
+# F.252: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "amend-title-unjudged"
+file = "scripts/plan_edit.py"
+before = '    if "title" in spec.fields:'
+after = "    if False:"
+killers = [
+  "tests/test_plan_ownership_admission.py::test_a_title_with_no_ownership_clause_is_refused",
+]
+
+[[mutants]]
+id = "own-backup-allowed"
+file = "scripts/plan_edit.py"
+before = "    if owner == backup:"
+after = "    if False:"
+killers = ["tests/test_plan_ownership_admission.py::test_a_backup_that_is_the_owner_is_refused"]
+
+[[mutants]]
+id = "undeclared-role-allowed"
+file = "scripts/plan_edit.py"
+before = "    unknown = sorted({owner, backup} - declared)"
+after = "    unknown: list[str] = []"
+killers = ["tests/test_plan_ownership_admission.py::test_a_well_owned_title_is_admitted"]
