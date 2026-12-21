@@ -1,0 +1,16 @@
+# contracts/mutations/f254.toml
+# F.254: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "staging-shares-prod-schema"
+file = "databricks.yml"
+before = "      schema: prosumers_staging_gh"
+after = "      schema: prosumers_gh"
+killers = ["tests/test_staging_target.py::test_staging_has_its_own_schema_and_jobs"]
+
+[[mutants]]
+id = "staging-deploys-develop"
+file = "databricks.yml"
+before = "    git: {branch: main}  # F.254: staging deploys only main, as prod does"
+after = "    git: {branch: develop}  # F.254: staging deploys only main, as prod does"
+killers = ["tests/test_staging_target.py::test_staging_runs_as_the_ci_principal_from_main"]

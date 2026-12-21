@@ -24,3 +24,10 @@ target = "prod"
 catalog = "${var.catalog}"
 schema_prefix = ""
 identity = "the CI service principal named by run_as"
+
+# F.254: staging replays the second-run evidence; deployed from main and run as prod is.
+[[targets]]
+target = "staging"
+catalog = "${var.catalog}"
+schema_prefix = ""
+identity = "the CI service principal named by run_as, as prod"

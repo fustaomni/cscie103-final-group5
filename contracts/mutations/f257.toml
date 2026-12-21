@@ -1,0 +1,23 @@
+# contracts/mutations/f257.toml
+# F.257: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "rollback-log-unread"
+file = "scripts/deploy_rollback.py"
+before = "        ran = logged(gh, made)"
+after = "        ran = None"
+killers = ["tests/test_rollback_job_run.py::test_a_rollback_names_the_job_run_its_workflow_logged"]
+
+[[mutants]]
+id = "unnamed-run-reported-as-success"
+file = "scripts/deploy_rollback.py"
+before = "        if ran is not None:"
+after = "        if True:"
+killers = ["tests/test_rollback_job_run.py::test_a_rollback_whose_log_names_no_run_says_so"]
+
+[[mutants]]
+id = "past-run-log-unread"
+file = "scripts/run_logs.py"
+before = "    ran = logged(gh, request.run)"
+after = "    ran = None"
+killers = ["tests/test_rollback_job_run.py::test_a_finished_workflow_run_resolves_its_job_run"]

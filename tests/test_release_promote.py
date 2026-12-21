@@ -12,11 +12,12 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
 import pytest
-from test_template_release import _commit, _git, _Promoter, _released
+from test_template_release import _commit, _git, _identify, _Promoter, _released
 
 from command_outcome import CommandOutcome
 
@@ -29,10 +30,20 @@ def _module() -> ModuleType:
     return importlib.import_module("release_promote")
 
 
+def _merged_back(root: Path, tag: str) -> str | None:
+    """A back-merge that succeeds without touching origin, for the proofs that do not judge it."""
+    return None
+
+
 def _release(
-    repo: Path, promoter: _Promoter, capsys: pytest.CaptureFixture[str], tag: str = TAG
+    repo: Path,
+    promoter: _Promoter,
+    capsys: pytest.CaptureFixture[str],
+    tag: str = TAG,
+    back_merge: Callable[[Path, str], str | None] | None = None,
 ) -> tuple[int, CommandOutcome]:
-    code = _module().main([tag], root=repo, promote=promoter)
+    merged = back_merge or _merged_back
+    code = _module().main([tag], root=repo, promote=promoter, back_merge=merged)
     return int(code), CommandOutcome.model_validate_json(capsys.readouterr().out)
 
 
@@ -101,3 +112,53 @@ def test_a_develop_that_lacks_main_is_refused(
     assert code == 2, outcome
     assert "ERR_RELEASE_PROMOTE_DEVELOP_BEHIND" in outcome.message, outcome
     assert promoter.calls == 0, outcome
+
+
+class _BackMerger:
+    """What the queued back-merge pull request does to origin: main merged into develop."""
+
+    def __init__(self, tmp_path: Path, origin: Path, fails: str | None = None) -> None:
+        self.tmp_path = tmp_path
+        self.origin = origin
+        self.fails = fails
+        self.calls = 0
+
+    def __call__(self, root: Path, tag: str) -> str | None:
+        self.calls += 1
+        if self.fails is not None:
+            return self.fails
+        clone = self.tmp_path / f"back-merge-{self.calls}"
+        source = str(self.origin)
+        _git(self.tmp_path, "clone", "--quiet", "--branch", "develop", source, str(clone))
+        _identify(clone)
+        _git(clone, "merge", "--quiet", "--no-ff", "-m", f"back-merge {tag}", "origin/main")
+        _git(clone, "push", "--quiet", "origin", "develop")
+        return None
+
+
+def test_a_release_merges_main_back_into_develop(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.229: once vN is pushed, develop holds main again, so the next promotion is current."""
+    origin, repo = _released(tmp_path)
+    promoter = _Promoter(tmp_path, origin)
+    merger = _BackMerger(tmp_path, origin)
+    code, outcome = _release(repo, promoter, capsys, back_merge=merger)
+    assert code == 0, outcome
+    assert merger.calls == 1, outcome
+    _git(repo, "fetch", "--quiet", "origin")
+    held = ["git", "merge-base", "--is-ancestor", "origin/main", "origin/develop"]
+    assert subprocess.run(held, cwd=repo, check=False).returncode == 0, outcome
+
+
+def test_a_failed_back_merge_is_named_and_the_release_kept(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.229: a back-merge that fails is named by its own words, and the pushed tag stays."""
+    origin, repo = _released(tmp_path)
+    promoter = _Promoter(tmp_path, origin)
+    merger = _BackMerger(tmp_path, origin, fails="the queue refused the pull request")
+    code, outcome = _release(repo, promoter, capsys, back_merge=merger)
+    assert code != 0, outcome
+    assert "the queue refused the pull request" in outcome.model_dump_json(), outcome
+    assert _git(repo, "ls-remote", "--tags", "origin", f"refs/tags/{TAG}"), outcome
