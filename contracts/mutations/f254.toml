@@ -11,6 +11,6 @@ killers = ["tests/test_staging_target.py::test_staging_has_its_own_schema_and_jo
 [[mutants]]
 id = "staging-deploys-develop"
 file = "databricks.yml"
-before = "      branch: main  # F.254: staging deploys only main, as prod does"
-after = "      branch: develop  # F.254: staging deploys only main, as prod does"
+before = "    git: {branch: main}  # F.254: staging deploys only main, as prod does"
+after = "    git: {branch: develop}  # F.254: staging deploys only main, as prod does"
 killers = ["tests/test_staging_target.py::test_staging_runs_as_the_ci_principal_from_main"]
