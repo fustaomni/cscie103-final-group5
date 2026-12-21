@@ -11,7 +11,6 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any
 
 import yaml
 
@@ -20,21 +19,35 @@ WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
 STEP = "deploy the prod target"
 
 
-def _workflow() -> Any:
+def _at(value: object, *keys: object) -> object:
+    """The value under each key in turn, failing loudly where a level is not a mapping."""
+    for key in keys:
+        assert isinstance(value, dict), value
+        value = value[key]
+    return value
+
+
+def _workflow() -> object:
     return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
 
 
-def _inputs() -> Any:
+def _inputs() -> object:
     workflow = _workflow()
+    assert isinstance(workflow, dict)
     # YAML 1.1 reads the bare key on as true, so the triggers sit under either key.
-    triggers = workflow.get("on", workflow.get(True))
-    return triggers["workflow_dispatch"]["inputs"]
+    triggers = workflow["on"] if "on" in workflow else workflow[True]
+    return _at(triggers, "workflow_dispatch", "inputs")
 
 
 def _script() -> str:
-    steps = _workflow()["jobs"]["deploy"]["steps"]
-    script: str = next(step["run"] for step in steps if step.get("name") == STEP)
-    return script
+    steps = _at(_workflow(), "jobs", "deploy", "steps")
+    assert isinstance(steps, list)
+    for step in steps:
+        if isinstance(step, dict) and step.get("name") == STEP:
+            script = step["run"]
+            assert isinstance(script, str)
+            return script
+    raise AssertionError(STEP)
 
 
 def _ran(tmp_path: Path, target: str, through: str = "") -> list[str]:
@@ -63,7 +76,7 @@ def _ran(tmp_path: Path, target: str, through: str = "") -> list[str]:
 
 def test_deploy_yml_deploys_the_target_it_is_dispatched_with(tmp_path: Path) -> None:
     """A staging dispatch deploys, lands through its block and runs on staging, never prod."""
-    assert _inputs()["target"]["options"] == ["prod", "staging"]
+    assert _at(_inputs(), "target", "options") == ["prod", "staging"]
     assert _ran(tmp_path, "staging", "5") == [
         "run run deploy:preflight staging",
         "run run bundle:deploy staging",
@@ -74,7 +87,7 @@ def test_deploy_yml_deploys_the_target_it_is_dispatched_with(tmp_path: Path) -> 
 
 def test_a_dispatch_without_a_target_deploys_prod(tmp_path: Path) -> None:
     """With no target named, a dispatch deploys and runs prod exactly as before F.255."""
-    assert _inputs()["target"]["default"] == "prod"
+    assert _at(_inputs(), "target", "default") == "prod"
     assert _ran(tmp_path, "prod") == [
         "run run deploy:preflight prod",
         "run run bundle:deploy prod",
