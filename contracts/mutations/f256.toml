@@ -1,0 +1,9 @@
+# contracts/mutations/f256.toml
+# F.256: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "bot-pull-request-left-unqueued"
+file = ".github/workflows/readme-refresh.yml"
+before = '          gh pr merge --auto "$BRANCH"'
+after = '          echo "left for a person to merge"'
+killers = ["tests/test_bot_pr_auto_merge.py::test_the_readme_refresh_queues_its_own_pull_request"]
