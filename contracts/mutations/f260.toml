@@ -1,0 +1,9 @@
+# contracts/mutations/f260.toml
+# F.260: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "staging-base-undeclared"
+file = "scripts/weakening.py"
+before = 'RELEASE_BASES = {"dev": "origin/develop", "prod": "origin/main", "staging": "origin/main"}'
+after = 'RELEASE_BASES = {"dev": "origin/develop", "prod": "origin/main"}'
+killers = ["tests/test_staging_weakening_base.py::test_every_target_deploy_yml_offers_has_a_release_base"]

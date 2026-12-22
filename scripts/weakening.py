@@ -33,7 +33,8 @@ MARKERS = frozenset({"skip", "skipif", "xfail"})
 BASE = "origin/develop"
 # THE DEPLOY RANGE STARTS WHERE ITS TARGET WAS LAST INTEGRATED (F.48): develop for dev, main for
 # prod, so every weakening a deploy carries is judged before anything reaches the workspace.
-RELEASE_BASES = {"dev": "origin/develop", "prod": "origin/main"}
+# F.260: staging replays the release prod deploys, so it is judged against the same base.
+RELEASE_BASES = {"dev": "origin/develop", "prod": "origin/main", "staging": "origin/main"}
 COMMAND = "test-weakening:gate"
 
 Kind = Literal["removed_proof", "new_skip", "removed_mutant", "changed_fixture"]
