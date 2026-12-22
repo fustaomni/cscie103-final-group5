@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import json
 import os
 import sys
 import tempfile
@@ -25,6 +26,7 @@ import tomllib
 import zipfile
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlparse
 
 from bounded import BoundedResult, Exited, run
@@ -335,6 +337,80 @@ def _through(args: Sequence[str]) -> int | None:
     return None
 
 
+# F.262: where landing:fetch lands the replay manifest, below the target's raw volume.
+REPLAY = "replay/manifest.toml"
+
+
+# A Reading, as SourceManifest is: both are read back from a TOML file, whose arrays a strict
+# Contract refuses as tuples, so the round trip in render_replay must validate in lax mode.
+class ReplayEntry(Reading):
+    """F.262: one landed source file, its own digest, and the digest Git lists for its source."""
+
+    name: str
+    sha256: str
+    from_sha256: str
+    through: int | None = None
+
+
+class ReplayManifest(Reading):
+    """replay-manifest/v1: what landing:fetch landed, each file chained to the source manifest."""
+
+    contract: Literal["replay-manifest/v1"] = "replay-manifest/v1"
+    files: tuple[ReplayEntry, ...]
+
+
+def replay_manifest(
+    files: Sequence[FetchedFile], into: Path, through: int | None
+) -> ReplayManifest:
+    """F.262: each landed file's digest as it lies in into, beside the digest Git lists for it.
+
+    A cut file's bytes are not the bytes the source manifest records, so bronze would refuse
+    it. This names the cut as its own subject and the Git digest as the material it came from;
+    bronze admits it only when that material is what the source manifest in Git lists.
+    """
+    return ReplayManifest(
+        files=tuple(
+            ReplayEntry(
+                name=one.name,
+                sha256=_digest(into / one.name),
+                from_sha256=one.declared_sha256.lower(),
+                through=through,
+            )
+            for one in files
+        )
+    )
+
+
+def render_replay(manifest: ReplayManifest) -> str:
+    """The manifest as TOML, refused unless it reads back as the same contract."""
+    lines = [f"contract = {json.dumps(manifest.contract)}"]
+    for one in manifest.files:
+        lines += ["", "[[files]]", f"name = {json.dumps(one.name)}"]
+        lines += [f"sha256 = {json.dumps(one.sha256)}"]
+        lines += [f"from_sha256 = {json.dumps(one.from_sha256)}"]
+        lines += [] if one.through is None else [f"through = {one.through}"]
+    text = "\n".join(lines) + "\n"
+    if ReplayManifest.model_validate(tomllib.loads(text)) != manifest:
+        raise ValueError("the replay manifest does not read back as it was written")
+    return text
+
+
+def land_replay(
+    files: Sequence[FetchedFile], into: Path, landing: str, volume: Volume, through: int | None
+) -> tuple[Landed, ...]:
+    """F.262: the replay manifest to raw/replay/manifest.toml, copied on every landing.
+
+    It is always copied: a manifest cut through block 6 is the size of one cut through block
+    5, so the size check _land_one keeps a file by would leave the older one in place.
+    """
+    written = into / "replay-manifest.toml"
+    written.write_text(render_replay(replay_manifest(files, into, through)), encoding="utf-8")
+    destination = f"{landing.removesuffix('/landing')}/{REPLAY}"
+    volume.mkdir(destination.rsplit("/", 1)[0])
+    volume.copy(written, destination)
+    return (Landed(path=destination, size=written.stat().st_size, copied=True),)
+
+
 def land(
     files: Sequence[FetchedFile], into: Path, landing: str, volume: Volume
 ) -> tuple[Landed, ...]:
@@ -400,6 +476,7 @@ def main(
             cut_all(files, into, through)
             landed = land(files, into, landing, into_volume)
             landed += land_references(references, into, landing, into_volume)
+            landed += land_replay(files, into, landing, into_volume, through)
         except (ToolFailedError, ToolOutputUnreadableError, OSError) as failure:
             reason = f"landing stopped: {failure}"
             stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
