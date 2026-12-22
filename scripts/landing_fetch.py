@@ -403,6 +403,10 @@ def land_replay(
     It is always copied: a manifest cut through block 6 is the size of one cut through block
     5, so the size check _land_one keeps a file by would leave the older one in place.
     """
+    # F.262: only a --through landing cuts files, so only it lands a replay manifest; prod's
+    # whole-file landings stay exactly as they were.
+    if through is None:
+        return ()
     written = into / "replay-manifest.toml"
     written.write_text(render_replay(replay_manifest(files, into, through)), encoding="utf-8")
     destination = f"{landing.removesuffix('/landing')}/{REPLAY}"

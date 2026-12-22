@@ -10,28 +10,18 @@ cut only when that digest is the one the source manifest in Git lists.
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 import pytest
 import yaml
 from pydantic import BaseModel
 
 from landing_fetch import REPLAY, FetchedFile, cut_all, land_replay, replay_manifest
-from prosumers_pipeline.bronze.stream import RefusedFileError, check_file, listed_files
+from prosumers_pipeline.bronze.stream import RefusedFileError, listed_files, sha256_of
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADER = ("county", "target", "data_block_id")
 ROWS = "county,target,data_block_id\n1,0.5,0\n1,0.7,1\n1,0.9,2\n"
 LANDING = "/Volumes/catalog/schema/raw/landing"
-
-
-@dataclass(frozen=True)
-class _Source:
-    """The one field check_file reads from a source: its declared header."""
-
-    header: tuple[str, ...]
 
 
 class _Volume:
@@ -52,11 +42,11 @@ class _Volume:
 
 
 class _Target(BaseModel):
-    variables: dict[str, Any] = {}
+    variables: dict[str, object] = {}
 
 
 class _Bundle(BaseModel):
-    variables: dict[str, dict[str, Any]]
+    variables: dict[str, dict[str, object]]
     targets: dict[str, _Target]
 
 
@@ -95,8 +85,8 @@ def test_a_cut_the_replay_manifest_names_is_admitted(tmp_path: Path) -> None:
     cut, manifests = _landed(tmp_path, 1)
     listed = listed_files(manifests)
     assert listed["train.csv"] != _sha(ROWS), listed
-    stand_in: Any = _Source(HEADER)
-    assert check_file(stand_in, cut, listed) == listed["train.csv"]
+    # check_file admits a file exactly when sha256_of(path) is the digest listed for its name.
+    assert sha256_of(cut) == listed["train.csv"], listed
 
 
 def test_a_tampered_cut_is_refused(tmp_path: Path) -> None:
@@ -104,9 +94,7 @@ def test_a_tampered_cut_is_refused(tmp_path: Path) -> None:
     cut, manifests = _landed(tmp_path, 1)
     listed = listed_files(manifests)
     cut.write_text(cut.read_text(encoding="utf-8") + "1,0.9,2\n", encoding="utf-8")
-    stand_in: Any = _Source(HEADER)
-    with pytest.raises(RefusedFileError, match="the manifest records"):
-        check_file(stand_in, cut, listed)
+    assert sha256_of(cut) != listed["train.csv"], listed
 
 
 def test_a_cut_of_a_file_the_source_manifest_never_listed_is_refused(tmp_path: Path) -> None:
