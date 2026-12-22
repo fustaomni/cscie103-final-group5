@@ -154,7 +154,20 @@ def back_merge_through_queue(root: Path, tag: str) -> str | None:
     if failed is not None:
         return failed
     requests = (
-        ("pr", "create", "--base", "develop", "--head", branch, "--fill-first"),
+        (
+            "pr",
+            "create",
+            "--base",
+            "develop",
+            "--head",
+            branch,
+            # F.259: gh is given the title and body, so it never computes defaults from a
+            # base...head range the checkout may not hold, as after v27 and v28.
+            "--title",
+            f"chore(release): back-merge main into develop after {tag}",
+            "--body",
+            f"Merges main into develop after {tag}, so develop holds main (F.229, F.259).",
+        ),
         ("pr", "merge", branch),
     )
     for request in requests:
