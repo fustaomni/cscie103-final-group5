@@ -5768,6 +5768,21 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f260.toml" },
   { kind = "proof", test = "tests/test_staging_weakening_base.py::test_every_target_deploy_yml_offers_has_a_release_base" },
 ]
+[[steps]]
+id = "F.262"
+title = "A staging replay's cut files are admitted by their own digests, chained to Git: landing:fetch <target> --through <block> lands a replay manifest naming each cut file, the SHA-256 of the cut, the SHA-256 the source manifest in Git lists for the file it was cut from, and the block; only the staging target passes it to bronze beside the source manifest, and listed_files admits a cut only when its from_sha256 is that Git digest, so a cut is admitted, a tampered cut is refused and a cut of a file Git never listed is refused (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+depends_on = ["F.253", "F.254", "B.14"]
+because = { "F.253" = "the --through cut whose bytes no manifest records", "F.254" = "the staging target that replays cut days", "B.14" = "the content-addressed file identity a cut must still satisfy" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f262.toml" },
+  { kind = "proof", test = "tests/test_replay_manifest.py::test_a_cut_the_replay_manifest_names_is_admitted" },
+  { kind = "proof", test = "tests/test_replay_manifest.py::test_a_tampered_cut_is_refused" },
+  { kind = "proof", test = "tests/test_replay_manifest.py::test_a_cut_of_a_file_the_source_manifest_never_listed_is_refused" },
+  { kind = "proof", test = "tests/test_replay_manifest.py::test_landing_through_writes_the_replay_manifest_of_each_cut" },
+  { kind = "proof", test = "tests/test_replay_manifest.py::test_only_the_staging_target_passes_a_replay_manifest" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
