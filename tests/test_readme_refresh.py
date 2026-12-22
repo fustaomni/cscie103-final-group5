@@ -30,5 +30,7 @@ def test_the_refresh_runs_after_every_merge_to_develop() -> None:
     positions = [text.find(step) for step in ORDER]
     assert -1 not in positions, dict(zip(ORDER, positions, strict=True))
     assert positions == sorted(positions), dict(zip(ORDER, positions, strict=True))
-    assert "gh pr merge" not in text
+    # F.256: the bot only queues its own pull request; no line merges it past the gate.
+    merges = [line.strip() for line in lines if "gh pr merge" in line]
+    assert merges == ['gh pr merge --auto "$BRANCH"'], merges
     assert "refresh=false" in text
