@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_DISPATCH_TARGET_UNDECLARED.toml
+code = "ERR_JOB_DISPATCH_TARGET_UNDECLARED"
+title = "The target is one deploy.yml offers"
+severity = "error"

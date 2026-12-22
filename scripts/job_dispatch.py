@@ -22,7 +22,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import yaml
-from pydantic import RootModel
+from pydantic import RootModel, model_validator
 
 from command_outcome import announce
 from contract_base import Contract, Reading, from_document
@@ -167,6 +167,24 @@ class _Dispatched(Reading):
     inputs: dict[str, _Choice]
 
 
+class _Triggers(Reading):
+    workflow_dispatch: _Dispatched
+
+
+class _DeployWorkflow(Reading):
+    """deploy.yml as _targets reads it: its workflow_dispatch trigger (F.255)."""
+
+    on: _Triggers
+
+    @model_validator(mode="before")
+    @classmethod
+    def _named(cls, data: object) -> object:
+        """YAML 1.1 reads the bare key on as true, so it is named back before validation."""
+        if isinstance(data, dict) and True in data:
+            return {("on" if key is True else key): value for key, value in data.items()}
+        return data
+
+
 def _staged(job: str) -> str | None:
     """F.255: the name the staging target deploys the job under; None unless exactly one."""
     try:
@@ -178,12 +196,12 @@ def _staged(job: str) -> str | None:
 def _targets(root: Path = ROOT) -> tuple[str, ...] | None:
     """F.255: every target deploy.yml's target input offers; None when it cannot be read."""
     try:
-        loaded = yaml.safe_load((root / WORKFLOW).read_text(encoding="utf-8"))
-        triggers = loaded.get("on", loaded.get(True))
-        dispatched = _Dispatched.model_validate(triggers["workflow_dispatch"])
-    except (AttributeError, KeyError, OSError, TypeError, ValueError, yaml.YAMLError):
+        text = (root / WORKFLOW).read_text(encoding="utf-8")
+        # The parse goes straight into a model, as runs.no_raw_parse requires.
+        workflow = _DeployWorkflow.model_validate(yaml.safe_load(text))
+    except (OSError, ValueError, yaml.YAMLError):
         return None
-    choice = dispatched.inputs.get("target")
+    choice = workflow.on.workflow_dispatch.inputs.get("target")
     return None if choice is None else choice.options
 
 
