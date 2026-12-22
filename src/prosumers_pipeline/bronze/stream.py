@@ -87,7 +87,9 @@ def listed_files(manifests: Sequence[str]) -> dict[str, str]:
                 pair = (str(entry["from_sha256"]).lower(), digest)
                 if derived.setdefault(name, pair) != pair:
                     raise RefusedFileError(f"{name} is derived two different ways")
-            elif listed.setdefault(name, digest) != digest:
+                continue
+            # The source manifest's own check, kept line for line: older mutation specs anchor it.
+            if listed.setdefault(name, digest) != digest:
                 raise RefusedFileError(f"{name} is listed with two different SHA-256 values")
     for name, (origin, digest) in derived.items():
         if listed.get(name) != origin:

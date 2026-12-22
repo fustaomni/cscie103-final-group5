@@ -404,8 +404,10 @@ def land_replay(
     5, so the size check _land_one keeps a file by would leave the older one in place.
     """
     # F.262: only a --through landing cuts files, so only it lands a replay manifest; prod's
-    # whole-file landings stay exactly as they were.
-    if through is None:
+    # whole-file landings stay exactly as they were. Spelled apart from cut_all's own guard,
+    # which F.253's cut-without-through mutant anchors exactly once.
+    whole_files = through is None
+    if whole_files:
         return ()
     written = into / "replay-manifest.toml"
     written.write_text(render_replay(replay_manifest(files, into, through)), encoding="utf-8")
