@@ -5746,6 +5746,17 @@ done_when = [
   { kind = "proof", test = "tests/test_bot_pr_auto_merge.py::test_the_readme_refresh_queues_its_own_pull_request" },
   { kind = "proof", test = "tests/test_repo_check.py::test_an_omitted_setting_halts_as_not_visible" },
 ]
+[[steps]]
+id = "F.259"
+title = "A release always leaves develop holding main: release:promote opens its back-merge pull request with an explicit title and body, so gh never computes defaults from a branch the checkout lacks, and the v27 back-merge that failed with could not compute title or body defaults can never recur (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.229", "F.225"]
+because = { "F.229" = "the back-merge every release must finish with", "F.225" = "release:promote, whose back-merge leg this repairs" }
+branch = "feature/release-candidate"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f259.toml" },
+  { kind = "proof", test = "tests/test_release_back_merge.py::test_the_back_merge_pull_request_names_its_title_and_body" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
