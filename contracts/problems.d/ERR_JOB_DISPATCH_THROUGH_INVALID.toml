@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_DISPATCH_THROUGH_INVALID.toml
+code = "ERR_JOB_DISPATCH_THROUGH_INVALID"
+title = "A landing block is a block number"
+severity = "error"

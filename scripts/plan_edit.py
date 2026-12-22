@@ -31,6 +31,7 @@ from tomlkit.toml_document import TOMLDocument
 
 from command_outcome import CommandOutcome
 from contract_base import Contract, from_document
+from definition_of_done import OWNERSHIP
 from git_observe import GitObservationFailure, common_dir
 from gitenv import git
 from plan_models import IdLedger, PlanTrace, ProjectPlan
@@ -76,6 +77,32 @@ class AmendSpec(Contract):
     model_config = ConfigDict(populate_by_name=True)
     id: str = Field(min_length=1)
     fields: dict[str, JsonValue] = Field(alias="set", min_length=1)
+
+
+ROLES = Path("contracts") / "roles.toml"
+
+
+def _unowned(title: JsonValue, root: Path) -> str | None:
+    """F.252: why the done gate could not read a title's ownership, or None when it can.
+
+    A title that names an owner or a backup must carry the one clause the definition-of-done
+    gate reads, OWNERSHIP's "(owner <role>, backup <role>)", naming two different roles that
+    contracts/roles.toml declares. A clause buried in another parenthesis reads as empty there.
+    """
+    text = str(title or "")
+    found = OWNERSHIP.search(text)
+    if found is None:
+        if "owner " in text or "backup " in text:
+            return "names an owner or backup outside the (owner <role>, backup <role>) clause"
+        return None
+    owner, backup = found.group(1), found.group(2)
+    if owner == backup:
+        return f"names {owner} as its own backup"
+    if not (root / ROLES).is_file():
+        return None
+    declared = {str(role["id"]) for role in _parse(root, ROLES).unwrap().get("roles", [])}
+    unknown = sorted({owner, backup} - declared)
+    return f"names undeclared role(s) {', '.join(unknown)}" if unknown else None
 
 
 # TOML'S BARE-KEY ALPHABET. A key outside it must be quoted: a step id such as D.32,
@@ -347,6 +374,20 @@ def _add(spec: AddSpec, root: Path, common: Path | None) -> int:
             "not that a rule holds",
             {"steps": list(unproven)},
         )
+    # EVERY NEW STEP IS OWNED AS THE DONE GATE READS IT (F.252), judged before origin is fetched.
+    unowned = {
+        str(step.get("id", "")): why
+        for step in spec.steps
+        if (why := _unowned(step.get("title"), root)) is not None
+    }
+    if unowned:
+        return _report(
+            "plan:add",
+            "refused",
+            "ownership_unreadable",
+            "; ".join(f"{step}: {why}" for step, why in unowned.items()),
+            {"steps": list(unowned)},
+        )
     # ACROSS EVERY PUSHED BRANCH (D.330): another machine's ids exist only on its own branch.
     elsewhere = _issued_elsewhere(root)
     if elsewhere is None:
@@ -478,6 +519,13 @@ def amend(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
             f"{spec.id} is not a step or a decision",
             {"id": spec.id},
         )
+    # AN AMENDED TITLE IS OWNED AS THE DONE GATE READS IT (F.252).
+    if "title" in spec.fields:
+        why = _unowned(spec.fields["title"], root)
+        if why is not None:
+            message = f"{spec.id}: {why}"
+            code = "ownership_unreadable"
+            return _report("plan:amend", "refused", code, message, {"id": spec.id})
     had_proof = declares_proof(target.get("done_when"))
     for key, value in spec.fields.items():
         target[key] = _value(value)

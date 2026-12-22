@@ -1,0 +1,46 @@
+{
+  "tag": "v26",
+  "commit": "402bd9b28e2d1c4a79c9d93ff1ae6ff5135c8a28",
+  "previous_tag": "v25",
+  "previous_commit": "27267e3556cff6a93de98067b9c7a8ff1e0c1954",
+  "day": "2026-12-20",
+  "next_day": "2026-12-21",
+  "runs": [
+    {
+      "run_id": 634089020776831,
+      "day": "2026-12-20",
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS"
+    },
+    {
+      "run_id": 123909025046969,
+      "day": "2026-12-21",
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS"
+    }
+  ],
+  "duplicate_keys": {
+    "silver": 0,
+    "fact": 0
+  },
+  "rollback": {
+    "tag": "v25",
+    "commit": "27267e3556cff6a93de98067b9c7a8ff1e0c1954",
+    "run": {
+      "run_id": 650454779823169,
+      "day": "2026-12-21",
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS"
+    }
+  },
+  "restored": {
+    "tag": "v26",
+    "commit": "402bd9b28e2d1c4a79c9d93ff1ae6ff5135c8a28",
+    "run": {
+      "run_id": 276268751812094,
+      "day": "2026-12-21",
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS"
+    }
+  }
+}

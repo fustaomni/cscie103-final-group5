@@ -95,7 +95,11 @@ def test_a_rollback_runs_the_daily_job_on_the_release(
     """F.232: a rollback named with a job dispatches deploy.yml to run it on the release."""
     gh = FakeGh()
     ran = main(
-        [RELEASE, "prosumers_daily"], gh=gh, triggers=lambda: DISPATCHABLE, sleep=lambda _: None
+        [RELEASE, "prosumers_daily"],
+        gh=gh,
+        triggers=lambda: DISPATCHABLE,
+        sleep=lambda _: None,
+        logged=lambda _gh, _made: 7,
     )
     assert ran == 0
     printed = _printed(capsys)
@@ -160,7 +164,19 @@ def test_the_deploy_job_checks_a_release_before_it_deploys_it() -> None:
     inputs = workflow[True]["workflow_dispatch"]["inputs"]
     # F.228: unbind names the schemas and volumes bundle:unbind forgets before the deploy.
     # F.232: inject names the failure point a job:dispatch run carries to its inject_failure.
-    expected = {"release", "commit", "job", "inject", "unbind", "compose", "runs", "repair"}
+    # F.255: target and through dispatch a staging replay; prod stays the default target.
+    expected = {
+        "release",
+        "commit",
+        "job",
+        "inject",
+        "unbind",
+        "compose",
+        "runs",
+        "repair",
+        "target",
+        "through",
+    }
     assert set(inputs) == expected, inputs
     steps = [step.get("name", "") for step in workflow["jobs"]["deploy"]["steps"]]
     check = steps.index("confirm a rollback release is a gated release tag on main")

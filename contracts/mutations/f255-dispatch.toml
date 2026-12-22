@@ -1,0 +1,37 @@
+# contracts/mutations/f255-dispatch.toml
+# F.255 part 2: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "staging-target-unsent"
+file = "scripts/job_dispatch.py"
+before = '        dispatched += ["-f", f"inputs[target]={target}"]'
+after = '        dispatched += []'
+killers = ["tests/test_staging_dispatch.py::test_job_dispatch_names_the_target_and_block"]
+
+[[mutants]]
+id = "landing-block-unsent"
+file = "scripts/job_dispatch.py"
+before = '        dispatched += ["-f", f"inputs[through]={through}"]'
+after = '        dispatched += []'
+killers = ["tests/test_staging_dispatch.py::test_job_dispatch_names_the_target_and_block"]
+
+[[mutants]]
+id = "staging-job-read-as-prod"
+file = "scripts/job_dispatch.py"
+before = '        deployed=resolve(job) if target == "prod" else stage(job),'
+after = '        deployed=resolve(job),'
+killers = ["tests/test_staging_dispatch.py::test_job_dispatch_names_the_target_and_block"]
+
+[[mutants]]
+id = "undeclared-target-admitted"
+file = "policies/runs/job_dispatch/job_dispatch.rego"
+before = "\tnot _request.target in _request.targets"
+after = "\tfalse"
+killers = ["tests/test_staging_dispatch.py::test_a_target_or_block_deploy_yml_cannot_honour_is_refused"]
+
+[[mutants]]
+id = "block-on-prod-admitted"
+file = "policies/runs/job_dispatch/job_dispatch.rego"
+before = "\t_request.target == \"prod\""
+after = "\tfalse"
+killers = ["tests/test_staging_dispatch.py::test_a_target_or_block_deploy_yml_cannot_honour_is_refused"]

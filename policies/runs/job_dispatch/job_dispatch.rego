@@ -10,7 +10,7 @@ import rego.v1
 _request := input.job_dispatch
 
 _unobserved contains field if {
-	some field in ["head", "triggers", "gate"]
+	some field in ["head", "triggers", "gate", "targets"]
 	_request[field] == null
 }
 
@@ -82,6 +82,47 @@ deny contains denial if {
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": $"the quality gate on {ref} is {gate}, not success: nothing is run",
+	}
+}
+
+# METADATA
+# title: The target is one deploy.yml offers
+# custom:
+#   code: ERR_JOB_DISPATCH_TARGET_UNDECLARED
+deny contains denial if {
+	_request.targets != null
+	not _request.target in _request.targets
+	target := _request.target
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"deploy.yml offers no target {target}: nothing is run",
+	}
+}
+
+# METADATA
+# title: A landing block is a block number
+# custom:
+#   code: ERR_JOB_DISPATCH_THROUGH_INVALID
+deny contains denial if {
+	_request.through != ""
+	not regex.match(`^[0-9]+$`, _request.through)
+	through := _request.through
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"--through {through} is not a block number: nothing is run",
+	}
+}
+
+# METADATA
+# title: Only a staging replay lands through a block
+# custom:
+#   code: ERR_JOB_DISPATCH_THROUGH_ON_PROD
+deny contains denial if {
+	_request.through != ""
+	_request.target == "prod"
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "prod lands every block its schedule brings: --through is for a staging replay",
 	}
 }
 

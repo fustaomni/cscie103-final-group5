@@ -16,6 +16,7 @@ not copied again, so a second run lands nothing new.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import os
 import sys
@@ -39,7 +40,7 @@ COMMAND = "landing:fetch"
 SUBJECT = "landing_fetch"
 POLICY = ROOT / "policies" / "runs" / "landing_fetch"
 ENTRYPOINT = "data.runs.landing_fetch.deny"
-USAGE = "usage: mise run run landing:fetch <target>   e.g. prod"
+USAGE = "usage: mise run run landing:fetch <target> [--through <data_block_id>]   e.g. prod"
 MANIFEST = Path("contracts") / "source-manifest.toml"
 # F.211: the reference files a pipeline module reads from raw/reference, pinned like the sources.
 REFERENCES = Path("contracts") / "reference-manifest.toml"
@@ -50,6 +51,8 @@ SIX = "six==1.17.0"
 CREDENTIAL = "KAGGLE_API_TOKEN"
 FETCH_DEADLINE = 1800.0
 SAID_LIMIT = 600
+# F.253: the column every Enefit source carries; rows sharing it were known at one forecast time.
+BLOCK = "data_block_id"
 
 Resolve = Callable[[str], str | None]
 
@@ -285,6 +288,53 @@ def _land_one(volume: Volume, local: Path, destination: str, size: int) -> Lande
     return Landed(path=destination, size=size, copied=not kept)
 
 
+def _within(row: list[str], at: int, through: int) -> bool:
+    """A row at or before the block; one whose block cannot be read is kept for bronze to judge."""
+    try:
+        return float(row[at]) <= through
+    except (IndexError, ValueError):
+        return True
+
+
+def cut(path: Path, through: int) -> None:
+    """F.253: keep the header and every row whose data_block_id is at or before through.
+
+    A file with no data_block_id column, the station-to-county mapping, is left whole. The cut
+    streams row by row into a sibling file and replaces the original, so a large source is never
+    held in memory.
+    """
+    with path.open(newline="", encoding="utf-8") as source:
+        header = next(csv.reader(source), None)
+    if header is None or BLOCK not in header:
+        return
+    at = header.index(BLOCK)
+    cut_to = path.with_name(f"{path.name}.cut")
+    with (
+        path.open(newline="", encoding="utf-8") as source,
+        cut_to.open("w", newline="", encoding="utf-8") as sink,
+    ):
+        writer = csv.writer(sink, lineterminator="\n")
+        for number, row in enumerate(csv.reader(source)):
+            if number == 0 or _within(row, at, through):
+                writer.writerow(row)
+    cut_to.replace(path)
+
+
+def cut_all(files: Sequence[FetchedFile], into: Path, through: int | None) -> None:
+    """F.253: each downloaded source file cut at the through block; nothing is cut without one."""
+    if through is None:
+        return
+    for one in files:
+        cut(into / one.name, through)
+
+
+def _through(args: Sequence[str]) -> int | None:
+    """F.253: the block a --through <data_block_id> option names; None when there is none."""
+    if len(args) == 3 and args[1] == "--through" and args[2].isdigit():
+        return int(args[2])
+    return None
+
+
 def land(
     files: Sequence[FetchedFile], into: Path, landing: str, volume: Volume
 ) -> tuple[Landed, ...]:
@@ -293,7 +343,9 @@ def land(
     for one in files:
         folder = f"{landing}/{Path(one.name).stem}"
         volume.mkdir(folder)
-        landed.append(_land_one(volume, into / one.name, f"{folder}/{one.name}", one.declared_size))
+        # F.253: a cut file lands at its own size, which a whole file shares with the manifest.
+        local = into / one.name
+        landed.append(_land_one(volume, local, f"{folder}/{one.name}", local.stat().st_size))
     return tuple(landed)
 
 
@@ -308,7 +360,8 @@ def main(
 ) -> int:
     """landing:fetch <target> -- observe and download, judge, then land every declared file."""
     args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) != 1:
+    through = _through(args)
+    if len(args) != 1 and through is None:
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
         return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
     target = args[0]
@@ -344,6 +397,7 @@ def main(
             return enforce(announce(COMMAND, decision, code, reasons(found), observed))
         try:
             into_volume = volume or DatabricksVolume()
+            cut_all(files, into, through)
             landed = land(files, into, landing, into_volume)
             landed += land_references(references, into, landing, into_volume)
         except (ToolFailedError, ToolOutputUnreadableError, OSError) as failure:
