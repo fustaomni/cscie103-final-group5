@@ -140,6 +140,8 @@ targets:
       harju_group: "harju_readers_gh"
       other_group: "other_counties_readers_gh"
       operators_group: "pipeline_operators_gh"
+      # F.262: bronze reads the replay manifest landing:fetch lands beside the cut files.
+      replay_manifest: "/Volumes/cscie103_final_group5_gh/prosumers_staging_gh/raw/replay/manifest.toml"
 
   prod:
     mode: production
@@ -285,3 +287,8 @@ variables:
       contracts/environment-versions.json maps it to the local .python-version.
       check:env-parity fails the build when the two disagree.
     default: "5"
+  replay_manifest:
+    description: >-
+      F.262: the replay manifest landing:fetch lands in the raw volume, read by bronze beside
+      Git's source manifest. Empty by default, so prod reads Git's manifest alone.
+    default: ''

@@ -1,0 +1,16 @@
+# contracts/mutations/f259.toml
+# F.259: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "title-left-to-gh"
+file = "scripts/release_promote.py"
+before = '            "--title",'
+after = '            "--fill-first",'
+killers = ["tests/test_release_back_merge.py::test_the_back_merge_pull_request_names_its_title_and_body"]
+
+[[mutants]]
+id = "body-left-to-gh"
+file = "scripts/release_promote.py"
+before = '            "--body",'
+after = '            "--fill-verbose",'
+killers = ["tests/test_release_back_merge.py::test_the_back_merge_pull_request_names_its_title_and_body"]

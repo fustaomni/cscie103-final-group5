@@ -1,0 +1,44 @@
+# contracts/mutations/f262.toml
+# F.262: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "derivation-unchecked"
+file = "src/prosumers_pipeline/bronze/stream.py"
+before = '        if listed.get(name) != origin:'
+after = '        if False:'
+killers = ["tests/test_replay_manifest.py::test_a_cut_of_a_file_the_source_manifest_never_listed_is_refused"]
+
+[[mutants]]
+id = "cut-digest-dropped"
+file = "src/prosumers_pipeline/bronze/stream.py"
+before = '        listed[name] = digest'
+after = '        listed.setdefault(name, digest)'
+killers = ["tests/test_replay_manifest.py::test_a_cut_the_replay_manifest_names_is_admitted"]
+
+[[mutants]]
+id = "replay-names-git-digest"
+file = "scripts/landing_fetch.py"
+before = '                sha256=_digest(into / one.name),'
+after = '                sha256=one.declared_sha256.lower(),'
+killers = ["tests/test_replay_manifest.py::test_landing_through_writes_the_replay_manifest_of_each_cut"]
+
+[[mutants]]
+id = "replay-never-copied"
+file = "scripts/landing_fetch.py"
+before = '    volume.copy(written, destination)'
+after = '    pass'
+killers = ["tests/test_replay_manifest.py::test_landing_through_writes_the_replay_manifest_of_each_cut"]
+
+[[mutants]]
+id = "staging-reads-no-replay"
+file = "databricks.yml"
+before = '      replay_manifest: "/Volumes/cscie103_final_group5_gh/prosumers_staging_gh/raw/replay/manifest.toml"'
+after = '      replay_manifest: ""'
+killers = ["tests/test_replay_manifest.py::test_only_the_staging_target_passes_a_replay_manifest"]
+
+[[mutants]]
+id = "job-passes-no-replay"
+file = "resources/daily_job.yml"
+before = 'contracts/source-manifest.toml,${var.replay_manifest}'
+after = 'contracts/source-manifest.toml'
+killers = ["tests/test_replay_manifest.py::test_only_the_staging_target_passes_a_replay_manifest"]
