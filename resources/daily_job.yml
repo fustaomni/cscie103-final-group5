@@ -91,7 +91,7 @@ resources:
             package_name: ${bundle.name}
             entry_point: bronze
             named_parameters:
-              manifest: ${workspace.file_path}/contracts/source-manifest.toml
+              manifest: ${workspace.file_path}/contracts/source-manifest.toml,${var.replay_manifest}
         - task_key: ingest_silver
           depends_on:
             - task_key: admit_files
