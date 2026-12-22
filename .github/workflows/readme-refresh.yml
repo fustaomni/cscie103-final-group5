@@ -9,7 +9,7 @@
 #
 # NO QUEUE ADMISSION BY GITHUB_TOKEN. A merge group that token creates starts no merge_group run,
 # so its entry would hold the queue's head until the check timeout and stall every other pull
-# request. Nothing here enables auto-merge; pr admits the README pull request like any other.
+# request, then queues it itself (F.256); the merge queue admits it like any other.
 #
 # A PUSH THAT ONLY REFRESHED THE README REFRESHES NOTHING. Its merge changes no step's state, so
 # the workflow stops before rendering and a README pull request never begets another.

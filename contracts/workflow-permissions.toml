@@ -16,7 +16,7 @@ workflow = ".github/workflows/readme-refresh.yml"
 job = "refresh"
 scope = "pull-requests"
 access = "write"
-reason = "opens the README pull request and closes the one it replaces; never enables auto-merge (F.117)"
+reason = "opens the README pull request, closes the one it replaces and queues it (F.117, F.256)"
 
 [[allowed]]
 workflow = ".github/workflows/readme-refresh.yml"
