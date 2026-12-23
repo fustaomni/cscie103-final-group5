@@ -86,10 +86,14 @@ def _push_held(root: Path, held: TagPush) -> int:
     return enforce(announce(COMMAND, decision, "release_tag_pushed", message, observed))
 
 
-def _landed(root: Path) -> bool:
-    """Whether origin/main, fetched again, now contains origin/develop."""
+def _landed(root: Path, promoted: str) -> bool:
+    """Whether origin/main, fetched again, now contains the develop commit that was promoted.
+
+    F.263: develop may move while the queue runs, so main is judged against the commit the
+    promotion carried, never against develop as it stands afterwards.
+    """
     fetched = git("fetch", "--quiet", "origin", "--prune", cwd=root)
-    held = git("merge-base", "--is-ancestor", "origin/develop", "origin/main", cwd=root)
+    held = git("merge-base", "--is-ancestor", promoted, "origin/main", cwd=root)
     return fetched.returncode == 0 and held.returncode == 0
 
 
@@ -98,9 +102,9 @@ def _observed(root: Path, tag: str) -> ReleaseRequest:
     return observe(root, tag)
 
 
-def _attempted(made: ReleaseRequest, root: Path) -> ReleaseRequest:
+def _attempted(made: ReleaseRequest, root: Path, promoted: str) -> ReleaseRequest:
     """The same request once the promotion was attempted, with whether it landed."""
-    return made.model_copy(update={"attempted": True, "promoted": _landed(root)})
+    return made.model_copy(update={"attempted": True, "promoted": _landed(root, promoted)})
 
 
 def _git_step(root: Path, *args: str) -> tuple[str | None, str]:
@@ -200,13 +204,15 @@ def main(
     if decision.action != "proceed":
         code = refusal_code(decision, "release_promote_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), observed))
+    # F.263: the develop commit this promotion carries, read before develop can move again.
+    promoted = git("rev-parse", "origin/develop", cwd=root).stdout.strip()
     try:
         promote(root)
     except (OSError, ValueError) as problem:
         reason = str(problem) or type(problem).__name__
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, "promotion_failed", reason, observed))
-    after = _attempted(made, root)
+    after = _attempted(made, root, promoted)
     observed = after.model_dump(mode="json")
     found = evaluate(after, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)

@@ -1,0 +1,23 @@
+# contracts/mutations/f263.toml
+# F.263: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "landed-judged-by-moving-develop"
+file = "scripts/release_promote.py"
+before = '    held = git("merge-base", "--is-ancestor", promoted, "origin/main", cwd=root)'
+after = '    held = git("merge-base", "--is-ancestor", "origin/develop", "origin/main", cwd=root)'
+killers = ["tests/test_release_promote.py::test_develop_moving_during_the_promotion_does_not_fail_it"]
+
+[[mutants]]
+id = "unmerged-promotion-taken-as-landed"
+file = "scripts/release_promote.py"
+before = '    held = git("merge-base", "--is-ancestor", promoted, "origin/main", cwd=root)'
+after = '    held = git("rev-parse", "--verify", promoted, cwd=root)'
+killers = ["tests/test_release_promote.py::test_main_lacking_the_promoted_commit_still_fails"]
+
+[[mutants]]
+id = "read-back-counts-moving-develop"
+file = "scripts/release.py"
+before = '    return _git("rev-list", "--count", f"origin/main..{promoted}").strip()'
+after = '    return _git("rev-list", "--count", "origin/main..origin/develop").strip()'
+killers = ["tests/test_release_promote.py::test_release_counts_what_main_lacks_of_the_promoted_commit"]
