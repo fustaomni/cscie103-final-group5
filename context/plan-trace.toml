@@ -181,6 +181,7 @@ candidates = [
   { source = "TEAM", ref = "2026-12-22 deploy.yml run 51096171386", text = "The first staging dispatch passed deploy:preflight staging, then bundle:deploy staging's test-weakening gate refused: cannot find where HEAD left no-release-base-for-staging. RELEASE_BASES declares only dev and prod, so F.254's staging target has no base and never deploys.", maps_to = ["F.260"] },
   { source = "TEAM", ref = "2026-12-22 staging Databricks run 1006598382277803 admit_files", text = "The v28 staging replay landed train.csv cut through block 5, then admit_files refused it: train.csv has SHA-256 9ee04d92, the manifest records 1d1c936d. The source manifest records the whole file, and stream.py's listed_files names a replay manifest for such files that nothing ever writes.", maps_to = ["F.262"] },
   { source = "TEAM", ref = "2026-12-22 source:search on the repository root", text = "source:search with the path . stopped with a utf-8 decode error on a binary file, so no match anywhere in the repository was reported.", maps_to = ["F.261"] },
+  { source = "TEAM", ref = "2026-12-22 release:promote v29 promotion_failed", text = "Promotion PR #660 merged develop c7753486 into main as e8f60497, but release:promote then reported main still 2 commits behind: develop had moved while the queue ran, and the check compared main with the current develop rather than with the commit it promoted. No v29 tag was made and no back-merge ran.", maps_to = ["F.263"] },
 ]
 
 [[sources]]
