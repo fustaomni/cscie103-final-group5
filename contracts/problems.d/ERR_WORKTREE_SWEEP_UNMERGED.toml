@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_WORKTREE_SWEEP_UNMERGED.toml
+code = "ERR_WORKTREE_SWEEP_UNMERGED"
+title = "Only a worktree whose pull request merged is swept"
+severity = "error"

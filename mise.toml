@@ -1606,6 +1606,11 @@ description = "Prune the registrations of worktrees whose folders are gone, a dr
 # D.506: only what git marks prunable and not locked; the explicit step D.442 kept apart.
 run = "uv run --no-sync python scripts/worktree_prune.py"
 
+[tasks."worktree:sweep"]
+description = "Remove every clean worktree whose pull request merged, naming each one kept; a dry run unless --yes"
+# F.224: runs.worktree_sweep refuses removing the main, an unmerged or a dirty worktree.
+run = "uv run --no-sync python scripts/worktree_sweep.py"
+
 [tasks."branches:prune"]
 description = "Delete a merged branch left behind, locally or on origin, once proven merged; a dry run unless --yes"
 run = "uv run --no-sync python scripts/branches_prune.py"

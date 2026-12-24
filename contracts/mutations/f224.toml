@@ -1,0 +1,30 @@
+# contracts/mutations/f224.toml
+# F.224: each mutant is killed by its named proof; runs.worktree_sweep refuses what the filter lets by.
+
+[[mutants]]
+id = "main-swept"
+file = "scripts/worktree_sweep.py"
+before = "    if one.main:"
+after = "    if False:"
+killers = ["tests/test_worktree_sweep.py::test_the_main_worktree_is_never_swept"]
+
+[[mutants]]
+id = "dirty-swept"
+file = "scripts/worktree_sweep.py"
+before = "    if not one.clean:"
+after = "    if False:"
+killers = ["tests/test_worktree_sweep.py::test_a_dirty_worktree_is_kept_and_named"]
+
+[[mutants]]
+id = "unmerged-swept"
+file = "scripts/worktree_sweep.py"
+before = "    if not one.merged_pr:"
+after = "    if False:"
+killers = ["tests/test_worktree_sweep.py::test_an_unmerged_worktree_is_kept_and_named"]
+
+[[mutants]]
+id = "nothing-removed"
+file = "scripts/worktree_sweep.py"
+before = "    failed = [one.path for one in removals if remover(one) != 0]"
+after = "    failed: list[str] = []"
+killers = ["tests/test_worktree_sweep.py::test_a_merged_clean_worktree_is_removed"]
