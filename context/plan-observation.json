@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "9ef9d0148bb3d9e355b52d5455cac0623f9369b0",
-  "observed_at": "2026-12-24T17:51:36.100362Z",
+  "commit": "7302cf7f25ce63e8bd4c9f2ecd22e54595cd820f",
+  "observed_at": "2026-12-24T23:51:30.557000Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "9ef9d0148bb3d9e355b52d5455cac0623f9369b0",
+    "ref": "7302cf7f25ce63e8bd4c9f2ecd22e54595cd820f",
     "steps": {
       "A.1": {
         "state": "done",
@@ -2117,6 +2117,11 @@
         "unmet": [],
         "blocked_by": []
       },
+      "F.264": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
       "F.27": {
         "state": "done",
         "unmet": [],
@@ -2300,7 +2305,7 @@
       "F.6": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 9ef9d0148bb3d9e355b52d5455cac0623f9369b0"
+          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 7302cf7f25ce63e8bd4c9f2ecd22e54595cd820f"
         ],
         "blocked_by": []
       },
