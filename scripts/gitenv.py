@@ -45,6 +45,12 @@ from __future__ import annotations
 import os
 import subprocess
 from collections.abc import Mapping
+from typing import Literal
+
+# HOW GIT'S OUTPUT IS DECODED (F.261). strict by default, as text=True always decoded; a reader
+# of arbitrary file content asks for surrogateescape, so a byte that is not UTF-8 is kept as a
+# lone surrogate the caller can name, never a UnicodeDecodeError that stops the whole call.
+Decoding = Literal["strict", "surrogateescape"]
 
 # GIT WAITS FOR A HELD REFERENCE LOCK (D.651). Worktrees share one common directory, so a prune in
 # one and a fetch in another update the same refs; git retries a ref lock 100 ms and packed-refs
@@ -125,15 +131,17 @@ def git(
     index: str | os.PathLike[str] | None = None,
     extra_env: Mapping[str, str] | None = None,
     stdin: str | None = None,
+    errors: Decoding = "strict",
 ) -> subprocess.CompletedProcess[str]:
     """Run git with a scrubbed environment, resolving the repo from cwd alone.
 
     index, when given, is a temporary index file for this one call (D.241). stdin, when given,
-    is what git reads, as fast-import reads its stream (D.542).
+    is what git reads, as fast-import reads its stream (D.542). errors decodes what git prints;
+    surrogateescape keeps a byte that is not UTF-8 instead of raising on it (F.261).
     """
-    done = _once(args, cwd, index, extra_env, stdin)
+    done = _once(args, cwd, index, extra_env, stdin, errors)
     if args[:1] == ("fetch",) and lost_ref_race(done):
-        done = _once(args, cwd, index, extra_env, stdin)
+        done = _once(args, cwd, index, extra_env, stdin, errors)
     return done
 
 
@@ -143,12 +151,14 @@ def _once(
     index: str | os.PathLike[str] | None,
     extra_env: Mapping[str, str] | None,
     stdin: str | None,
+    errors: Decoding,
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", *args],
         input=stdin,
         capture_output=True,
         text=True,
+        errors=errors,  # F.261: what the caller asked; strict unless it said otherwise
         check=False,
         cwd=cwd,
         # SET AFTER THE SCRUB, AS index IS (D.488): what one call adds, never routing.
