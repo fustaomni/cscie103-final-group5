@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "5ec8dbf3832f834ab0bbdff395340934ebc7c5db",
-  "observed_at": "2026-12-24T16:21:25.171466Z",
+  "commit": "9ef9d0148bb3d9e355b52d5455cac0623f9369b0",
+  "observed_at": "2026-12-24T17:51:36.100362Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "5ec8dbf3832f834ab0bbdff395340934ebc7c5db",
+    "ref": "9ef9d0148bb3d9e355b52d5455cac0623f9369b0",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1913,15 +1913,8 @@
         "blocked_by": []
       },
       "F.224": {
-        "state": "ready",
-        "unmet": [
-          "task worktree:sweep is not in mise.toml on 5ec8dbf3832f834ab0bbdff395340934ebc7c5db",
-          "path contracts/mutations/f224.toml is not on 5ec8dbf3832f834ab0bbdff395340934ebc7c5db",
-          "test tests/test_worktree_sweep.py::test_a_merged_clean_worktree_is_removed is not defined on 5ec8dbf3832f834ab0bbdff395340934ebc7c5db",
-          "test tests/test_worktree_sweep.py::test_an_unmerged_worktree_is_kept_and_named is not defined on 5ec8dbf3832f834ab0bbdff395340934ebc7c5db",
-          "test tests/test_worktree_sweep.py::test_a_dirty_worktree_is_kept_and_named is not defined on 5ec8dbf3832f834ab0bbdff395340934ebc7c5db",
-          "test tests/test_worktree_sweep.py::test_the_main_worktree_is_never_swept is not defined on 5ec8dbf3832f834ab0bbdff395340934ebc7c5db"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.225": {
@@ -2307,7 +2300,7 @@
       "F.6": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 5ec8dbf3832f834ab0bbdff395340934ebc7c5db"
+          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 9ef9d0148bb3d9e355b52d5455cac0623f9369b0"
         ],
         "blocked_by": []
       },
