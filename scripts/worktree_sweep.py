@@ -83,7 +83,8 @@ def observed(gh: Gh = _gh) -> tuple[Worktree, ...]:
         ["pr", "list", "--state", "merged", "--limit", "2000", "--json", "headRefName,headRefOid"]
     )
     if code != 0:
-        raise SystemExit(f"the merged pull requests could not be read: {said.strip()}")
+        # NOT AN EXIT (ERR_LAYERS_EXIT_NOT_FROM_DECISION): main names the failure through halted.
+        raise ValueError(f"the merged pull requests could not be read: {said.strip()}")
     merged = {(pull.head, pull.tip) for pull in PULLS.validate_json(said)}
     found: list[Worktree] = []
     for at, entry in enumerate(parse_worktrees()):
@@ -141,7 +142,7 @@ def main(
     execute = "--yes" in args
     try:
         seen = (observe or observed)()
-    except SystemExit as unreadable:
+    except (SystemExit, ValueError) as unreadable:
         reason = f"the worktrees could not be read: {unreadable}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, "evidence_unreadable", reason, {}))

@@ -39,11 +39,6 @@ deny contains denial if {
 	}
 }
 
-finished(removal) if {
-	removal.merged_pr
-	removal.contained
-}
-
 # METADATA
 # title: A dirty worktree is never swept
 # description: Uncommitted work is active by definition, and git worktree remove is never forced.
@@ -69,4 +64,11 @@ deny contains denial if {
 		"code": rego.metadata.rule().custom.code,
 		"message": "no worktree_sweep request was supplied, so no rule judged the proposal",
 	}
+}
+
+# A removal is finished when a merged pull request has its tip and origin/develop holds it. Kept
+# after every deny rule, so the incremental rule stays in one place (Regal's messy-rule).
+finished(removal) if {
+	removal.merged_pr
+	removal.contained
 }
