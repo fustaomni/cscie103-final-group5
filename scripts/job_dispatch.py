@@ -22,7 +22,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import yaml
-from pydantic import RootModel
+from pydantic import RootModel, model_validator
 
 from command_outcome import announce
 from contract_base import Contract, Reading, from_document
@@ -51,7 +51,12 @@ COMMAND = "job:dispatch"
 SUBJECT = "job_dispatch"
 POLICY = ROOT / "policies" / "runs" / "job_dispatch"
 ENTRYPOINT = "data.runs.job_dispatch.deny"
-USAGE = "usage: mise run run job:dispatch <job> [inject]   e.g. prosumers_daily silver:before"
+USAGE = (
+    "usage: mise run run job:dispatch <job> [inject] [--target T] [--through N]"
+    "   e.g. prosumers_daily --target staging --through 5"
+)
+# F.255: the flags job:dispatch takes, each once and each with a value.
+FLAGS = ("--target", "--through")
 FOLLOW_POLLS = 540
 FOLLOW_SECONDS = 20
 SKEW_MS = 60_000
@@ -63,6 +68,7 @@ Read = Callable[[str, int], int | None]
 Output = Callable[[int], tuple[FailedTask, ...] | None]
 Points = Callable[[], tuple[str, ...] | None]
 Logged = Callable[[Gh, int], int | None]
+Targets = Callable[[], tuple[str, ...] | None]
 
 
 class JobRequest(Contract):
@@ -78,6 +84,10 @@ class JobRequest(Contract):
     # F.232: the failure point to inject, empty for none, and every point the contract declares.
     inject: str = ""
     points: tuple[str, ...] | None = ()
+    # F.255: the target deploy.yml deploys and runs on, every target it offers, the block to land.
+    target: str = "prod"
+    targets: tuple[str, ...] | None = ("prod",)
+    through: str = ""
 
 
 class _Job(Reading):
@@ -149,12 +159,67 @@ def _points(root: Path = ROOT) -> tuple[str, ...] | None:
     return before + tuple(f"{write}:after" for write in declared.injected_after)
 
 
+class _Choice(Reading):
+    options: tuple[str, ...] = ()
+
+
+class _Dispatched(Reading):
+    inputs: dict[str, _Choice]
+
+
+class _Triggers(Reading):
+    workflow_dispatch: _Dispatched
+
+
+class _DeployWorkflow(Reading):
+    """deploy.yml as _targets reads it: its workflow_dispatch trigger (F.255)."""
+
+    on: _Triggers
+
+    @model_validator(mode="before")
+    @classmethod
+    def _named(cls, data: object) -> object:
+        """YAML 1.1 reads the bare key on as true, so it is named back before validation."""
+        if isinstance(data, dict) and True in data:
+            return {("on" if key is True else key): value for key, value in data.items()}
+        return data
+
+
+def _staged(job: str) -> str | None:
+    """F.255: the name the staging target deploys the job under; None unless exactly one."""
+    try:
+        return deployed_job(job.replace("_", "-"), target="staging")
+    except (KeyError, OSError, ValueError, yaml.YAMLError):
+        return None
+
+
+def _targets(root: Path = ROOT) -> tuple[str, ...] | None:
+    """F.255: every target deploy.yml's target input offers; None when it cannot be read."""
+    try:
+        text = (root / WORKFLOW).read_text(encoding="utf-8")
+        # The parse goes straight into a model, as runs.no_raw_parse requires.
+        workflow = _DeployWorkflow.model_validate(yaml.safe_load(text))
+    except (OSError, ValueError, yaml.YAMLError):
+        return None
+    choice = workflow.on.workflow_dispatch.inputs.get("target")
+    return None if choice is None else choice.options
+
+
 def _completed(seen: DeployRun | None) -> bool:
     return seen is not None and seen.status == "completed"
 
 
 def _observe(
-    job: str, gh: Gh, resolve: Resolve, inject: str = "", points: Points = _points
+    job: str,
+    gh: Gh,
+    resolve: Resolve,
+    inject: str = "",
+    points: Points = _points,
+    *,
+    target: str = "prod",
+    through: str = "",
+    stage: Resolve = _staged,
+    targets: Targets = _targets,
 ) -> JobRequest:
     """Everything the decision needs, read before anything is dispatched."""
     head = _head(gh)
@@ -162,7 +227,11 @@ def _observe(
         job=job,
         inject=inject,
         points=points() if inject else (),
-        deployed=resolve(job),
+        # F.255: staging deploys the job under its own suffix; prod keeps its resolver.
+        deployed=resolve(job) if target == "prod" else stage(job),
+        target=target,
+        targets=targets(),
+        through=through,
         ref=REF,
         head=head,
         workflow=WORKFLOW,
@@ -171,7 +240,7 @@ def _observe(
     )
 
 
-def _dispatch(job: str, inject: str = "") -> list[str]:
+def _dispatch(job: str, inject: str = "", target: str = "prod", through: str = "") -> list[str]:
     """deploy.yml dispatched on main with the job to run, asked to name the run it makes.
 
     F.232: a declared failure point goes as deploy.yml's inject input, for the run to inject.
@@ -180,6 +249,11 @@ def _dispatch(job: str, inject: str = "") -> list[str]:
     dispatched = ["api", "-X", "POST", path, "-f", f"ref={REF}", "-f", f"inputs[job]={job}"]
     if inject:
         dispatched += ["-f", f"inputs[inject]={inject}"]
+    # F.255: a staging replay names its target and the landing block it lands through.
+    if target != "prod":
+        dispatched += ["-f", f"inputs[target]={target}"]
+    if through:
+        dispatched += ["-f", f"inputs[through]={through}"]
     return [*dispatched, "-F", "return_run_details=true"]
 
 
@@ -211,6 +285,22 @@ def _failure(seen: DeployRun | None, made: int, ran: int | None) -> tuple[str, s
     return None
 
 
+def _flags(args: list[str]) -> tuple[list[str], dict[str, str]] | None:
+    """F.255: --target and --through, each once with a value; the other words stay positional."""
+    rest: list[str] = []
+    flags: dict[str, str] = {}
+    words = iter(args)
+    for word in words:
+        if word not in FLAGS:
+            rest.append(word)
+            continue
+        value = next(words, None)
+        if value is None or word in flags:
+            return None
+        flags[word] = value
+    return rest, flags
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
@@ -221,13 +311,24 @@ def main(
     sleep: Callable[[float], None] = time.sleep,
     points: Points = _points,
     logged: Logged = _logged,
+    stage: Resolve = _staged,
 ) -> int:
-    """job:dispatch <job> [inject] -- deploy main's head, run the job on prod, name its run."""
-    args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) not in (1, 2):
+    """job:dispatch <job> [inject] [--target T] [--through N] -- run the job, name its run."""
+    parsed = _flags(list(sys.argv[1:] if argv is None else argv))
+    if parsed is None or len(parsed[0]) not in (1, 2):
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
         return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
-    request = _observe(args[0], gh, resolve, args[1] if len(args) == 2 else "", points)
+    args, flags = parsed
+    request = _observe(
+        args[0],
+        gh,
+        resolve,
+        args[1] if len(args) == 2 else "",
+        points,
+        target=flags.get("--target", "prod"),
+        through=flags.get("--through", ""),
+        stage=stage,
+    )
     observed = request.model_dump(mode="json")
     found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
@@ -235,7 +336,7 @@ def main(
         code = refusal_code(decision, "job_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), observed))
     since = int(time.time() * 1000) - SKEW_MS
-    made = _run_id(*gh(_dispatch(request.job, request.inject)))
+    made = _run_id(*gh(_dispatch(request.job, request.inject, request.target, request.through)))
     sent = {**observed, "run": made}
     if made is None:
         reason = f"GitHub named no run for the {WORKFLOW} dispatch of {request.job}"
@@ -262,7 +363,8 @@ def main(
             reason = f"{reason}; Databricks run {ran} failed in {keys}"
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, code, reason, named))
-    message = f"{request.job} ran on prod as Databricks run {ran} after {WORKFLOW} run {made}"
+    where = request.target
+    message = f"{request.job} ran on {where} as Databricks run {ran} after {WORKFLOW} run {made}"
     return enforce(announce(COMMAND, decision, "job_ran", message, named))
 
 

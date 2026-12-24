@@ -38,6 +38,7 @@ from deploy_dispatch import (
     _run_id,
     _triggers,
 )
+from job_dispatch import Logged, _logged
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -118,6 +119,7 @@ def main(
     gh: Gh = _gh,
     triggers: Callable[[], tuple[str, ...] | None] = _triggers,
     sleep: Callable[[float], None] = time.sleep,
+    logged: Logged = _logged,
 ) -> int:
     """deploy:rollback <tag> -- redeploy a gated release tag on main to prod, then follow it."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -156,7 +158,17 @@ def main(
     followed = {**sent, "deployed": None if seen is None else seen.model_dump(mode="json")}
     if seen is not None and seen.status == "completed" and seen.conclusion == PASSED:
         message = f"{WORKFLOW} run {made} redeployed {release} ({commit[:12]}) to prod"
-        return enforce(announce(COMMAND, decision, "rolled_back", message, followed))
+        if job is None:
+            return enforce(announce(COMMAND, decision, "rolled_back", message, followed))
+        # F.257: the workflow's own log names the job run it started, as job:dispatch reads it.
+        ran = logged(gh, made)
+        named = {**followed, "databricks_run": ran}
+        if ran is not None:
+            message = f"{message}; {job} ran as Databricks run {ran}"
+            return enforce(announce(COMMAND, decision, "rolled_back", message, named))
+        reason = f"{message}, but its log names no Databricks run of {job}"
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
+        return enforce(announce(COMMAND, stopped, "rollback_run_unnamed", reason, named))
     if seen is None or seen.status != "completed":
         reason = f"{WORKFLOW} run {made} did not complete within the follow window"
         code = "rollback_unfinished"

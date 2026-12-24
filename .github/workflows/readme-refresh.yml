@@ -9,7 +9,7 @@
 #
 # NO QUEUE ADMISSION BY GITHUB_TOKEN. A merge group that token creates starts no merge_group run,
 # so its entry would hold the queue's head until the check timeout and stall every other pull
-# request. Nothing here enables auto-merge; pr admits the README pull request like any other.
+# request, then queues it itself (F.256); the merge queue admits it like any other.
 #
 # A PUSH THAT ONLY REFRESHED THE README REFRESHES NOTHING. Its merge changes no step's state, so
 # the workflow stops before rendering and a README pull request never begets another.
@@ -138,6 +138,9 @@ jobs:
           gh pr create --base develop --head "$BRANCH" \
             --title "docs(readme): show the plan's live status" \
             --body "README.md rendered from plan:status on develop (F.117)."
+          # F.256: the bot queues its own pull request under its App token; the merge queue merges
+          # it once its required checks pass, so no person ever merges a README refresh.
+          gh pr merge --auto "$BRANCH"
           # Only the dispatch runs on this job's own token: the App holds no Actions permission.
           export GH_TOKEN="$DISPATCH_TOKEN"
           gh workflow run ci.yml --ref develop -f head="$committed"

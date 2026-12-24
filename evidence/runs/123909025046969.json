@@ -1,0 +1,153 @@
+{
+  "run_id": 123909025046969,
+  "job_id": 679394723454657,
+  "run_name": "prosumers-daily_gh",
+  "state": {
+    "life_cycle_state": "TERMINATED",
+    "result_state": "SUCCESS",
+    "state_message": ""
+  },
+  "start_time": 1797864736105,
+  "end_time": 1797865405785,
+  "run_page_url": "/?o=7474656358771425#job/679394723454657/run/123909025046969",
+  "tasks": [
+    {
+      "task_key": "model",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "gold_energy_price",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "reconcile",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "dispositions",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "publish",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "report_staging",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "features",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "verify",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "score",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "probe",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "secure_gold",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "manifest",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "admit_files",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "gold_merge",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "ingest_silver",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    },
+    {
+      "task_key": "refresh",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    }
+  ],
+  "repair_history": [
+    {
+      "type": "ORIGINAL",
+      "state": {
+        "life_cycle_state": "TERMINATED",
+        "result_state": "SUCCESS",
+        "state_message": ""
+      }
+    }
+  ]
+}

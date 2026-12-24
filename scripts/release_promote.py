@@ -10,9 +10,10 @@ Python observes; policies/runs/release/promote decides, once before main moves a
 from __future__ import annotations
 
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from bounded import Exited, run
 from command_outcome import announce
 from contract_base import Contract
 from gitenv import git
@@ -31,6 +32,11 @@ PUSH_SUBJECT = "release_tag_push"
 PUSH_POLICY = ROOT / "policies" / "runs" / "release" / "tag_push"
 PUSH_ENTRYPOINT = "data.runs.release.tag_push.deny"
 NO_ERROR_TEXT = "git gave no error text"
+# F.229: every back-merge after a release is recorded as this step, as the hand-run ones were.
+BACK_MERGE_STEP = "F.229"
+BACK_MERGE_DEADLINE = 300.0
+
+BackMerge = Callable[[Path, str], str | None]
 
 
 class TagPush(Contract):
@@ -80,10 +86,14 @@ def _push_held(root: Path, held: TagPush) -> int:
     return enforce(announce(COMMAND, decision, "release_tag_pushed", message, observed))
 
 
-def _landed(root: Path) -> bool:
-    """Whether origin/main, fetched again, now contains origin/develop."""
+def _landed(root: Path, promoted: str) -> bool:
+    """Whether origin/main, fetched again, now contains the develop commit that was promoted.
+
+    F.263: develop may move while the queue runs, so main is judged against the commit the
+    promotion carried, never against develop as it stands afterwards.
+    """
     fetched = git("fetch", "--quiet", "origin", "--prune", cwd=root)
-    held = git("merge-base", "--is-ancestor", "origin/develop", "origin/main", cwd=root)
+    held = git("merge-base", "--is-ancestor", "--end-of-options", promoted, "origin/main", cwd=root)
     return fetched.returncode == 0 and held.returncode == 0
 
 
@@ -92,9 +102,83 @@ def _observed(root: Path, tag: str) -> ReleaseRequest:
     return observe(root, tag)
 
 
-def _attempted(made: ReleaseRequest, root: Path) -> ReleaseRequest:
+def _attempted(made: ReleaseRequest, root: Path, promoted: str) -> ReleaseRequest:
     """The same request once the promotion was attempted, with whether it landed."""
-    return made.model_copy(update={"attempted": True, "promoted": _landed(root)})
+    return made.model_copy(update={"attempted": True, "promoted": _landed(root, promoted)})
+
+
+def _git_step(root: Path, *args: str) -> tuple[str | None, str]:
+    """(None, stdout) once git exits 0, called through gitenv as every git call is."""
+    done = git(*args, cwd=root)
+    if done.returncode == 0:
+        return None, done.stdout.strip()
+    said = done.stderr.strip() or done.stdout.strip() or NO_ERROR_TEXT
+    return f"git {args[0]} failed: {said}", ""
+
+
+def _gh_step(root: Path, *args: str) -> str | None:
+    """None once gh exits 0 within its deadline; otherwise its own words, or how it ended."""
+    result = run(["gh", *args], deadline=BACK_MERGE_DEADLINE, cwd=root)
+    ended = result.termination
+    if isinstance(ended, Exited) and ended.code == 0:
+        return None
+    said = (result.stderr or result.stdout or "").strip() or str(ended)
+    return f"gh {' '.join(args[:2])} failed: {said}"
+
+
+def back_merge_through_queue(root: Path, tag: str) -> str | None:
+    """F.229: origin/main merged onto origin/develop as a new branch, then queued into develop.
+
+    develop is protected, so the back-merge travels as every change does: a pull request the
+    merge queue merges (gh pr merge needs no strategy on a queued branch). The merge commit is
+    built without a working tree, by git merge-tree --write-tree and then commit-tree with both
+    parents, so no checkout is made anywhere and this clone's branch never moves.
+    None once it is queued; otherwise the first failing step's own words.
+    """
+    branch = f"feature/back-merge-{tag}"
+    message = (
+        f"chore(release): back-merge main into develop after {tag}\n\n"
+        "main carries the release merge commit develop never received. Merging it back makes\n"
+        "main an ancestor of develop, so the next promotion is current with its base.\n\n"
+        f"Plan-Step: {BACK_MERGE_STEP}"
+    )
+    failed, _ = _git_step(root, "fetch", "origin", "--prune")
+    if failed is not None:
+        return failed
+    merged = ("merge-tree", "--write-tree", "origin/develop", "origin/main")
+    failed, written = _git_step(root, *merged)
+    if failed is not None:
+        return failed
+    tree = written.split()[0] if written else ""
+    parents = ("-p", "origin/develop", "-p", "origin/main")
+    failed, commit = _git_step(root, "commit-tree", tree, *parents, "-m", message)
+    if failed is not None:
+        return failed
+    failed, _ = _git_step(root, "push", "origin", f"{commit}:refs/heads/{branch}")
+    if failed is not None:
+        return failed
+    requests = (
+        (
+            "pr",
+            "create",
+            "--base",
+            "develop",
+            "--head",
+            branch,
+            # F.259: gh is given the title and body, so it never computes defaults from a
+            # base...head range the checkout may not hold, as after v27 and v28.
+            "--title",
+            f"chore(release): back-merge main into develop after {tag}",
+            "--body",
+            f"Merges main into develop after {tag}, so develop holds main (F.229, F.259).",
+        ),
+        ("pr", "merge", branch),
+    )
+    for request in requests:
+        failed = _gh_step(root, *request)
+        if failed is not None:
+            return failed
+    return None
 
 
 def main(
@@ -102,6 +186,7 @@ def main(
     *,
     root: Path = ROOT,
     promote: Promoter = promote_through_release,
+    back_merge: BackMerge = back_merge_through_queue,
 ) -> int:
     """release:promote <tag> -- promote and tag vN, or refuse with every reason first."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -119,13 +204,15 @@ def main(
     if decision.action != "proceed":
         code = refusal_code(decision, "release_promote_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), observed))
+    # F.263: the develop commit this promotion carries, read before develop can move again.
+    promoted = git("rev-parse", "origin/develop", cwd=root).stdout.strip()
     try:
         promote(root)
     except (OSError, ValueError) as problem:
         reason = str(problem) or type(problem).__name__
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
         return enforce(announce(COMMAND, stopped, "promotion_failed", reason, observed))
-    after = _attempted(made, root)
+    after = _attempted(made, root, promoted)
     observed = after.model_dump(mode="json")
     found = evaluate(after, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
@@ -143,6 +230,12 @@ def main(
     if failed is not None:
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, failed)
         return enforce(announce(COMMAND, stopped, "tag_push_failed", failed, observed))
+    # F.229: DEVELOP HOLDS MAIN AGAIN, so the next release:promote is never refused as behind.
+    unmerged = back_merge(root, made.tag)
+    if unmerged is not None:
+        reason = f"{made.tag} is released and pushed, but main was not merged back: {unmerged}"
+        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
+        return enforce(announce(COMMAND, stopped, "back_merge_failed", reason, observed))
     message = f"{made.tag} tags the promoted main at {commit[:12]}"
     return enforce(announce(COMMAND, decision, "release_promoted", message, observed))
 

@@ -70,16 +70,31 @@ def listed_files(manifests: Sequence[str]) -> dict[str, str]:
     """The SHA-256 each manifest lists, by file name.
 
     A manifest is a TOML file with one [[files]] entry per file, each with name and sha256:
-    the source manifest in Git, or the replay manifest the harness writes for its daily files.
-    A name listed twice with two different values is refused.
+    the source manifest in Git, or the replay manifest landing:fetch lands beside a target's
+    files (F.262), whose entries also name from_sha256. A name listed twice with two different
+    values is refused, and a replay entry stands only for a name the source manifest lists at
+    its from_sha256.
     """
     listed: dict[str, str] = {}
+    # F.262: a replay entry names, as from_sha256, the digest Git lists for the file it was cut
+    # from. Its own digest replaces that one only when the two agree; nothing else may add a name.
+    derived: dict[str, tuple[str, str]] = {}
     for manifest in manifests:
         document = tomllib.loads(Path(manifest).read_text(encoding="utf-8"))
         for entry in document.get("files", []):
             name, digest = str(entry["name"]), str(entry["sha256"]).lower()
+            if "from_sha256" in entry:
+                pair = (str(entry["from_sha256"]).lower(), digest)
+                if derived.setdefault(name, pair) != pair:
+                    raise RefusedFileError(f"{name} is derived two different ways")
+                continue
+            # The source manifest's own check, kept line for line: older mutation specs anchor it.
             if listed.setdefault(name, digest) != digest:
                 raise RefusedFileError(f"{name} is listed with two different SHA-256 values")
+    for name, (origin, digest) in derived.items():
+        if listed.get(name) != origin:
+            raise RefusedFileError(f"{name} is cut from {origin}, which no source manifest lists")
+        listed[name] = digest
     return listed
 
 

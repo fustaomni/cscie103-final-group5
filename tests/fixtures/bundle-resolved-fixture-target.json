@@ -152,7 +152,7 @@
             "python_wheel_task": {
               "entry_point": "bronze",
               "named_parameters": {
-                "manifest": "/Workspace/.bundle-fixture-never-deployed/cscie103-final-group5/files/contracts/source-manifest.toml"
+                "manifest": "/Workspace/.bundle-fixture-never-deployed/cscie103-final-group5/files/contracts/source-manifest.toml,"
               },
               "package_name": "cscie103-final-group5"
             },
@@ -545,6 +545,11 @@
       "default": "cscie103_final_group5_readers",
       "description": "Account group granted read access to this bundle's UC objects. Provisioned by `mise run bootstrap:identity`, NOT by this bundle -- groups are not a bundle resource type, so a bundle can only reference them.\nMUST BE AN ACCOUNT GROUP. `users` and `admins` are WORKSPACE-LOCAL, and workspace-local groups cannot hold privileges on UC securables at all. The API reports that attempt as PRINCIPAL_DOES_NOT_EXIST, which reads like a missing group but is a category error, and it is a documented common cause of UC access failures.\nNOT `account users` either: that exists and would work, but it means every account user. UC best practice is least privilege via purpose-named groups.\nNOT a user identity: owners already hold all privileges, so a self-grant is redundant, and UC best practice is to avoid direct grants to users.",
       "value": "cscie103_final_group5_readers"
+    },
+    "replay_manifest": {
+      "default": "",
+      "description": "F.262: the replay manifest landing:fetch lands in the raw volume, read by bronze beside Git's source manifest. Empty by default, so prod reads Git's manifest alone.",
+      "value": ""
     },
     "runtime_principal": {
       "default": "fixture-runtime-principal",

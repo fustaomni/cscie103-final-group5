@@ -47,4 +47,5 @@ slots = [
   { path = ".github/workflows/deploy.yml", line = "          DATABRICKS_HOST: {workspace_host}" },
   { path = ".github/workflows/deploy.yml", line = "          DATABRICKS_CLIENT_ID: {ci_client_id}" },
   { path = "databricks.yml", line = "      service_principal_name: {ci_client_id}" },
+  { path = "databricks.yml", line = '    run_as: {{service_principal_name: "{ci_client_id}"}}' },
 ]

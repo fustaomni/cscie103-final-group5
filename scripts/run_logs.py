@@ -22,6 +22,7 @@ from pydantic import Field, ValidationError
 from bounded import Exited, run
 from command_outcome import announce
 from contract_base import Contract, Reading
+from job_dispatch import Logged, _logged
 from pr_logs import NOT_SUCCESSFUL, FailedStep, parse_log, signals
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
@@ -142,7 +143,7 @@ def observe(number: int, gh: Gh) -> RunLogsRequest:
     )
 
 
-def main(argv: Sequence[str] | None = None, *, gh: Gh = _gh) -> int:
+def main(argv: Sequence[str] | None = None, *, gh: Gh = _gh, logged: Logged = _logged) -> int:
     """run:logs <run id> -- name why the run ended, refusing what is unread."""
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) != 1 or not args[0].isdigit():
@@ -156,7 +157,12 @@ def main(argv: Sequence[str] | None = None, *, gh: Gh = _gh) -> int:
         code = refusal_code(decision, "run_cancelled" if request.cancelled else "run_failed")
         return enforce(announce(COMMAND, decision, code, reasons(found), data))
     message = f"run {request.run} concluded {request.conclusion}"
-    return enforce(announce(COMMAND, decision, "run_passed", message, data))
+    # F.257: the job run a deploy.yml run started, named by its own log as job:dispatch reads it.
+    ran = logged(gh, request.run)
+    if ran is not None:
+        message = f"{message}; it started Databricks run {ran}"
+    named = {**data, "databricks_run": ran}
+    return enforce(announce(COMMAND, decision, "run_passed", message, named))
 
 
 if __name__ == "__main__":

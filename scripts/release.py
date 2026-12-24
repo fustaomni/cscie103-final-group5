@@ -139,12 +139,23 @@ def _git(*args: str) -> str:
     return result.stdout
 
 
+def unpromoted(promoted: str) -> str:
+    """F.263: how many commits of the develop that was promoted main still lacks.
+
+    develop may move while the promotion waits in the queue (a README refresh merges itself), so
+    the read-back counts the commit the promotion carried, never develop as it stands afterwards.
+    """
+    return _git("rev-list", "--count", "--end-of-options", f"origin/main..{promoted}").strip()
+
+
 def promote_develop_to_main() -> None:
     """Open and merge a develop -> main pull request, waiting for CI.
 
     Promotion is part of the release rather than something that happens beside
     it -- which is how main advanced once with nothing released.
     """
+    # F.263: the develop commit this promotion carries; the read-back judges main by it.
+    promoted = _git("rev-parse", "origin/develop").strip()
     behind = _git("rev-list", "--count", "origin/main..origin/develop").strip()
     if behind == "0":
         print("main already matches develop")
@@ -214,7 +225,7 @@ def promote_develop_to_main() -> None:
     # Fetch ALL refs. `fetch origin main:main` updates the local branch and
     # leaves origin/main -- the ref every comparison here uses -- untouched.
     _git("fetch", "origin", "--prune")
-    behind_after = _git("rev-list", "--count", "origin/main..origin/develop").strip()
+    behind_after = unpromoted(promoted)
     if behind_after != "0":
         raise SystemExit(
             f"promotion did not complete: main is still {behind_after} commits behind. "
