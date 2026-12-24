@@ -5806,6 +5806,18 @@ done_when = [
   { kind = "proof", test = "tests/test_release_promote.py::test_develop_moving_during_the_promotion_does_not_fail_it" },
   { kind = "proof", test = "tests/test_release_promote.py::test_main_lacking_the_promoted_commit_still_fails" },
 ]
+[[steps]]
+id = "F.264"
+title = "evidence:record records a daily run of whichever target the bundle deployed it to, prod or staging, and names that target in the record, so the second-run demo replayed on staging (F.255) can be composed; a run of any job the bundle does not deploy as prosumers_daily is still refused as ERR_EVIDENCE_RECORD_OTHER_JOB (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.234", "F.255"]
+because = { "F.234" = "evidence:ci, whose record step refused the staging runs", "F.255" = "the staging replay whose three runs the second-run record is composed from" }
+branch = "feature/second-run"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f264.toml" },
+  { kind = "proof", test = "tests/test_evidence_record.py::test_a_run_of_the_staging_job_is_recorded_with_its_target" },
+  { kind = "proof", test = "tests/test_evidence_record.py::test_a_run_of_a_job_the_bundle_never_deploys_is_still_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

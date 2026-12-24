@@ -7,8 +7,10 @@ names by its id (jobs get-run, GET /api/2.2/jobs/runs/get) and keeps what those 
 its job, its life-cycle and result states, its times, its page and each task's outcome.
 
 DECIDE, THEN WRITE. runs.evidence_record refuses a run it could not read, a run not yet in a
-terminal life-cycle state, and a run of any job but the prod daily job, whose name carries no
-development prefix; only then is evidence/runs/<run_id>.json written.
+terminal life-cycle state, and a run of any job but the daily job as a target deploying main
+names it, whose name carries no development prefix; only then is evidence/runs/<run_id>.json
+written. THE STAGING REPLAY IS EVIDENCE TOO (F.264): prod and staging both deploy main (F.254), so a
+run of either is recorded, and the run_name it keeps says which target ran it.
 """
 
 from __future__ import annotations
@@ -33,6 +35,9 @@ SUBJECT = "evidence_record"
 POLICY = ROOT / "policies" / "runs" / "evidence_record"
 ENTRYPOINT = "data.runs.evidence_record.deny"
 JOB = deployed_job("prosumers-daily")
+# The daily job's name under each target that deploys main as the CI principal (F.254); a
+# development target never does, so a run of its job stays refused.
+JOBS = (JOB, deployed_job("prosumers-daily", target="staging"))
 RUNS = Path("evidence") / "runs"
 
 Get = Callable[[int], tuple[int, str]]
@@ -76,6 +81,8 @@ class RecordRequest(Contract):
     run_id: int
     job: str
     run: RecordedRun | None
+    # Every name the daily job is deployed under by a target that deploys main (F.264).
+    jobs: tuple[str, ...] = ()
 
 
 def _get(run_id: int) -> tuple[int, str]:
@@ -122,7 +129,7 @@ def main(
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, usage)
         return enforce(announce(COMMAND, stopped, "usage", usage, {}))
     run_id = int(args[0])
-    request = RecordRequest(run_id=run_id, job=JOB, run=_read(get, run_id))
+    request = RecordRequest(run_id=run_id, job=JOB, jobs=JOBS, run=_read(get, run_id))
     observed = request.model_dump(mode="json")
     found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
@@ -132,7 +139,7 @@ def main(
     target = root / RUNS / f"{run_id}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(request.run.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    message = f"run {run_id} of {JOB} recorded at {RUNS / target.name}"
+    message = f"run {run_id} of {request.run.run_name} recorded at {RUNS / target.name}"
     return enforce(announce(COMMAND, decision, "recorded", message, observed))
 
 

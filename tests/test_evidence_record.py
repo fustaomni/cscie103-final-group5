@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 import spine
+from environment_portability import deployed_job
 from evidence_record import ENTRYPOINT, JOB, POLICY, RecordRequest, main
 
 RUN_ID = 7701
@@ -90,3 +91,25 @@ def test_an_absent_request_is_refused_by_the_policy() -> None:
     found = spine.evaluate(request, "not_evidence_record", POLICY, ENTRYPOINT)
     codes = [rule.code for rule in found.rules if rule.outcome == "fail"]
     assert "ERR_EVIDENCE_RECORD_INPUT_MISSING" in codes, found
+
+
+def test_a_run_of_the_staging_job_is_recorded_with_its_target(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    """F.264: the staging replay deploys main too, so its run is evidence, named as staging's."""
+    staging = deployed_job("prosumers-daily", target="staging")
+    assert staging != JOB, "staging must deploy the daily job under its own name"
+    assert main([str(RUN_ID)], get=_fake({**FINISHED, "run_name": staging}), root=tmp_path) == 0
+    assert _printed(capsys)["code"] == "recorded"
+    written = json.loads((tmp_path / "evidence" / "runs" / f"{RUN_ID}.json").read_text())
+    assert written["run_name"] == staging, written
+
+
+def test_a_run_of_a_job_the_bundle_never_deploys_is_still_refused(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    """F.264 widens the check to the targets deploying main, never to any job carrying the stem."""
+    stray = {**FINISHED, "run_name": "prosumers-daily_qa_gh"}
+    assert main([str(RUN_ID)], get=_fake(stray), root=tmp_path) == 2
+    assert "ERR_EVIDENCE_RECORD_OTHER_JOB" in str(_printed(capsys)["message"])
+    assert not (tmp_path / "evidence").exists()

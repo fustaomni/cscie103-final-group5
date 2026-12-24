@@ -2,7 +2,7 @@
 
 # METADATA
 # title: evidence_record
-# description: Only a terminal run of the prod daily job is saved as evidence.
+# description: Only a terminal run of the daily job, as a target deploying main names it, is kept.
 package runs.evidence_record
 
 import rego.v1
@@ -10,6 +10,13 @@ import rego.v1
 _request := input.evidence_record
 
 _terminal := {"TERMINATED", "SKIPPED", "INTERNAL_ERROR"}
+
+# The names a recorded run may carry (F.264): the prod job, and each name it deploys under.
+_accepted contains _request.job
+
+_accepted contains name if some name in _request.jobs
+
+_names := concat(", ", _accepted)
 
 # METADATA
 # title: The evidence request is supplied, never assumed
@@ -50,14 +57,15 @@ deny contains denial if {
 }
 
 # METADATA
-# title: A recorded run is a run of the prod daily job
+# title: A recorded run is a run of the daily job a target deploying main names
 # custom:
 #   code: ERR_EVIDENCE_RECORD_OTHER_JOB
 deny contains denial if {
 	_request.run != null
 	_request.run.run_name != _request.job
+	not _request.run.run_name in _accepted
 	denial := {
 		"code": rego.metadata.rule().custom.code,
-		"message": $"run {_request.run_id} is of {_request.run.run_name}, not {_request.job}",
+		"message": $"run {_request.run_id} is of {_request.run.run_name}, not {_names}",
 	}
 }
