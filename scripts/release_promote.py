@@ -93,7 +93,7 @@ def _landed(root: Path, promoted: str) -> bool:
     promotion carried, never against develop as it stands afterwards.
     """
     fetched = git("fetch", "--quiet", "origin", "--prune", cwd=root)
-    held = git("merge-base", "--is-ancestor", promoted, "origin/main", cwd=root)
+    held = git("merge-base", "--is-ancestor", "--end-of-options", promoted, "origin/main", cwd=root)
     return fetched.returncode == 0 and held.returncode == 0
 
 

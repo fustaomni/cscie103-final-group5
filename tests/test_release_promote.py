@@ -104,7 +104,7 @@ def test_release_counts_what_main_lacks_of_the_promoted_commit(
 
     monkeypatch.setattr(release, "_git", counted)
     assert release.unpromoted("0123abc") == "0"
-    assert seen == [("rev-list", "--count", "origin/main..0123abc")], seen
+    assert seen == [("rev-list", "--count", "--end-of-options", "origin/main..0123abc")], seen
 
 
 def test_a_release_tags_the_promoted_main(

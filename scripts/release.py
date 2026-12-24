@@ -145,7 +145,7 @@ def unpromoted(promoted: str) -> str:
     develop may move while the promotion waits in the queue (a README refresh merges itself), so
     the read-back counts the commit the promotion carried, never develop as it stands afterwards.
     """
-    return _git("rev-list", "--count", f"origin/main..{promoted}").strip()
+    return _git("rev-list", "--count", "--end-of-options", f"origin/main..{promoted}").strip()
 
 
 def promote_develop_to_main() -> None:
