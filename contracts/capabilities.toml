@@ -1935,6 +1935,12 @@ implementation = "scripts/worktree_prune.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "worktree:sweep"
+version = "1.0.0"
+implementation = "scripts/worktree_sweep.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "worktree:refresh"
 version = "1.0.0"
 implementation = "scripts/worktree.py"

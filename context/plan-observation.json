@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "b38ec434ea585ba3443236ac250c233449725dd7",
-  "observed_at": "2026-12-24T01:02:39.140000Z",
+  "commit": "9ef9d0148bb3d9e355b52d5455cac0623f9369b0",
+  "observed_at": "2026-12-24T17:51:36.100362Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "b38ec434ea585ba3443236ac250c233449725dd7",
+    "ref": "9ef9d0148bb3d9e355b52d5455cac0623f9369b0",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1913,15 +1913,8 @@
         "blocked_by": []
       },
       "F.224": {
-        "state": "ready",
-        "unmet": [
-          "task worktree:sweep is not in mise.toml on b38ec434ea585ba3443236ac250c233449725dd7",
-          "path contracts/mutations/f224.toml is not on b38ec434ea585ba3443236ac250c233449725dd7",
-          "test tests/test_worktree_sweep.py::test_a_merged_clean_worktree_is_removed is not defined on b38ec434ea585ba3443236ac250c233449725dd7",
-          "test tests/test_worktree_sweep.py::test_an_unmerged_worktree_is_kept_and_named is not defined on b38ec434ea585ba3443236ac250c233449725dd7",
-          "test tests/test_worktree_sweep.py::test_a_dirty_worktree_is_kept_and_named is not defined on b38ec434ea585ba3443236ac250c233449725dd7",
-          "test tests/test_worktree_sweep.py::test_the_main_worktree_is_never_swept is not defined on b38ec434ea585ba3443236ac250c233449725dd7"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.225": {
@@ -2110,11 +2103,8 @@
         "blocked_by": []
       },
       "F.261": {
-        "state": "ready",
-        "unmet": [
-          "path contracts/mutations/f261.toml is not on b38ec434ea585ba3443236ac250c233449725dd7",
-          "test tests/test_source_search_binary.py::test_a_file_that_is_not_utf8_is_skipped_and_named is not defined on b38ec434ea585ba3443236ac250c233449725dd7"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.262": {
@@ -2310,7 +2300,7 @@
       "F.6": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on b38ec434ea585ba3443236ac250c233449725dd7"
+          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 9ef9d0148bb3d9e355b52d5455cac0623f9369b0"
         ],
         "blocked_by": []
       },

@@ -1,0 +1,109 @@
+{
+  "ids": [
+    "worktree-sweep-request/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "Kept": {
+        "additionalProperties": false,
+        "description": "A worktree the sweep leaves in place, named with why.",
+        "properties": {
+          "branch": {
+            "title": "Branch",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "branch",
+          "reason"
+        ],
+        "title": "Kept",
+        "type": "object"
+      },
+      "Worktree": {
+        "additionalProperties": false,
+        "description": "One registered worktree, observed: where it is, its branch, and what proves it finished.",
+        "properties": {
+          "branch": {
+            "title": "Branch",
+            "type": "string"
+          },
+          "clean": {
+            "title": "Clean",
+            "type": "boolean"
+          },
+          "contained": {
+            "title": "Contained",
+            "type": "boolean"
+          },
+          "main": {
+            "title": "Main",
+            "type": "boolean"
+          },
+          "merged_pr": {
+            "title": "Merged Pr",
+            "type": "boolean"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "branch",
+          "main",
+          "clean",
+          "merged_pr",
+          "contained"
+        ],
+        "title": "Worktree",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "worktree-sweep-request/v1: what worktree:sweep proposes, judged by runs.worktree_sweep.",
+    "properties": {
+      "contract": {
+        "const": "worktree-sweep-request/v1",
+        "default": "worktree-sweep-request/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "execute": {
+        "title": "Execute",
+        "type": "boolean"
+      },
+      "kept": {
+        "items": {
+          "$ref": "#/$defs/Kept"
+        },
+        "title": "Kept",
+        "type": "array"
+      },
+      "removals": {
+        "items": {
+          "$ref": "#/$defs/Worktree"
+        },
+        "title": "Removals",
+        "type": "array"
+      }
+    },
+    "required": [
+      "removals",
+      "kept",
+      "execute"
+    ],
+    "title": "SweepRequest",
+    "type": "object"
+  }
+}
