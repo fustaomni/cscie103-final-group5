@@ -27,6 +27,12 @@ paths add --no-exclude-standard, bounded by the names, and a search naming none 
 A PATH INSIDE ANOTHER REPOSITORY IS REFUSED (D.337). git grep skips any directory holding its
 own .git, so a sibling's clone under .artifacts/upstream searched as nothing even with D.336;
 such a path is refused by name, pointing to source:read, which opens a file directly.
+
+A FILE THAT IS NOT UTF-8 TEXT IS SKIPPED AND NAMED, NEVER A STOPPED SEARCH (F.261). -I skips only
+what git judges binary, so a Latin-1 file still reached Python and its bytes failed to decode,
+ending a search of the whole repository with no match reported. git grep's output is now decoded
+with surrogateescape: a line that is not UTF-8 is left out of the matches, and its file is listed
+under skipped with the reason, while every other file's matches are still reported.
 """
 
 from __future__ import annotations
@@ -41,7 +47,7 @@ from pydantic import NonNegativeInt, PositiveInt
 
 from command_outcome import CommandOutcome
 from contract_base import Contract
-from gitenv import git
+from gitenv import Decoding, git
 
 ROOT = Path(__file__).resolve().parent.parent
 Dialect = Literal["extended", "fixed"]
@@ -50,12 +56,22 @@ FLAGS: dict[Dialect, str] = {"extended": "--extended-regexp", "fixed": "--fixed-
 USAGE = "usage: mise run run source:search <pattern> [--dialect extended|fixed] [path...]"
 # A path with any of these is a pathspec pattern, which may match nothing yet be meant.
 GLOB = frozenset("*?[")
+# How git grep's bytes are decoded (F.261): one that is not UTF-8 becomes a lone surrogate.
+UNDECODED: Decoding = "surrogateescape"
+NOT_UTF8 = "a matching line is not UTF-8 text"
 
 
 class Match(Contract):
     path: str
     number: PositiveInt
     text: str
+
+
+class Skipped(Contract):
+    """A file left out of a search, named with why (F.261)."""
+
+    path: str
+    reason: str
 
 
 class SourceMatches(Contract):
@@ -71,6 +87,8 @@ class SourceMatches(Contract):
     matches: tuple[Match, ...]
     count: NonNegativeInt
     files: NonNegativeInt
+    # Files whose matching lines are not UTF-8 text (F.261); empty when every line decoded.
+    skipped: tuple[Skipped, ...] = ()
 
 
 def search(
@@ -90,10 +108,13 @@ def search(
     scope = ("--untracked",) if untracked else ()
     exclusions = ("--no-exclude-standard",) if untracked and ignored else ()
     flags = ("-n", "-z", "--full-name", "-I", FLAGS[dialect])
-    result = git("grep", *scope, *exclusions, *flags, "-e", pattern, "--", *paths, cwd=root)
+    result = git(
+        "grep", *scope, *exclusions, *flags, "-e", pattern, "--", *paths, cwd=root, errors=UNDECODED
+    )
     if result.returncode not in (0, 1):
         raise ValueError(result.stderr.strip() or f"git grep exited {result.returncode}")
     matches: list[Match] = []
+    skipped: dict[str, Skipped] = {}
     for record in result.stdout.split("\n") if result.returncode == 0 else ():
         if not record:
             continue
@@ -101,6 +122,10 @@ def search(
         if len(fields) != 3:
             raise ValueError(f"malformed git grep record: {record!r}")
         path, number, text = fields
+        if not _utf8(record):
+            named = _shown(path)
+            skipped.setdefault(named, Skipped(path=named, reason=NOT_UTF8))
+            continue
         matches.append(Match(path=path, number=int(number), text=text.removesuffix("\r")))
     return SourceMatches(
         pattern=pattern,
@@ -109,7 +134,22 @@ def search(
         matches=tuple(matches),
         count=len(matches),
         files=len({match.path for match in matches}),
+        skipped=tuple(skipped.values()),
     )
+
+
+def _utf8(text: str) -> bool:
+    """Whether text holds only what UTF-8 decoded, no surrogate a stray byte became (F.261)."""
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _shown(path: str) -> str:
+    """A path as text a reader can see, each byte that is not UTF-8 shown as a \\x escape."""
+    return path.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace")
 
 
 def _inside_another_repository(arg: str) -> str | None:
@@ -195,6 +235,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValueError as problem:
         return _announce("refused", "search_refused", str(problem), {"pattern": pattern})
     message = f"{found.count} match(es) in {found.files} file(s)"
+    if found.skipped:
+        message += f"; {len(found.skipped)} file(s) skipped as not UTF-8 text"
     return _announce("success", "matches_found", message, found.model_dump(mode="json"))
 
 
