@@ -28,6 +28,26 @@
         ],
         "title": "Match",
         "type": "object"
+      },
+      "Skipped": {
+        "additionalProperties": false,
+        "description": "A file left out of a search, named with why (F.261).",
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "reason"
+        ],
+        "title": "Skipped",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -75,6 +95,14 @@
       "pattern": {
         "title": "Pattern",
         "type": "string"
+      },
+      "skipped": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/Skipped"
+        },
+        "title": "Skipped",
+        "type": "array"
       }
     },
     "required": [

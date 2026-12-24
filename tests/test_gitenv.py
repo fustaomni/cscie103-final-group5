@@ -92,7 +92,12 @@ def _answering(monkeypatch: pytest.MonkeyPatch, *stderrs: str) -> list[tuple[str
     calls: list[tuple[str, ...]] = []
 
     def once(
-        args: tuple[str, ...], cwd: object, index: object, extra_env: object, stdin: object
+        args: tuple[str, ...],
+        cwd: object,
+        index: object,
+        extra_env: object,
+        stdin: object,
+        errors: object,
     ) -> subprocess.CompletedProcess[str]:
         calls.append(args)
         said = stderrs[len(calls) - 1]
