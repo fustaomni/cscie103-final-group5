@@ -1,0 +1,23 @@
+# contracts/mutations/f264.toml
+# F.264: each mutant is killed by its named proof; runs.evidence_record still decides.
+
+[[mutants]]
+id = "staging-names-left-out"
+file = "scripts/evidence_record.py"
+before = 'JOBS = (JOB, deployed_job("prosumers-daily", target="staging"))'
+after = "JOBS = (JOB,)"
+killers = ["tests/test_evidence_record.py::test_a_run_of_the_staging_job_is_recorded_with_its_target"]
+
+[[mutants]]
+id = "names-never-reach-the-policy"
+file = "scripts/evidence_record.py"
+before = "    request = RecordRequest(run_id=run_id, job=JOB, jobs=JOBS, run=_read(get, run_id))"
+after = "    request = RecordRequest(run_id=run_id, job=JOB, run=_read(get, run_id))"
+killers = ["tests/test_evidence_record.py::test_a_run_of_the_staging_job_is_recorded_with_its_target"]
+
+[[mutants]]
+id = "staging-refused-by-the-policy"
+file = "policies/runs/evidence_record/evidence_record.rego"
+before = "\tnot _request.run.run_name in _accepted"
+after = "\ttrue"
+killers = ["tests/test_evidence_record.py::test_a_run_of_the_staging_job_is_recorded_with_its_target"]
