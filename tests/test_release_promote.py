@@ -47,6 +47,66 @@ def _release(
     return int(code), CommandOutcome.model_validate_json(capsys.readouterr().out)
 
 
+class _DevelopMoves(_Promoter):
+    """The queue promotes develop, then another merge lands on develop before the read-back."""
+
+    def __call__(self, root: Path) -> None:
+        super().__call__(root)
+        origin = _git(root, "remote", "get-url", "origin").strip()
+        mover = self.tmp_path / "late-merge"
+        _git(self.tmp_path, "clone", "--quiet", "--branch", "develop", origin, str(mover))
+        (mover / "late.txt").write_text("merged after the promotion\n", encoding="utf-8")
+        _git(mover, "add", "late.txt")
+        who = ("-c", "user.name=late", "-c", "user.email=late@example.invalid")
+        _git(mover, *who, "commit", "--quiet", "-m", "a merge that lands after the promotion")
+        _git(mover, "push", "--quiet", "origin", "develop")
+
+
+class _NeverMerges(_Promoter):
+    """A queue that never merges the promotion: main gains nothing."""
+
+    def __call__(self, root: Path) -> None:
+        self.calls += 1
+
+
+def test_develop_moving_during_the_promotion_does_not_fail_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.263: main is judged by the develop commit promoted, not by a develop that moved since."""
+    origin, repo = _released(tmp_path)
+    code, outcome = _release(repo, _DevelopMoves(tmp_path, origin), capsys)
+    assert code == 0, outcome
+    assert outcome.code == "release_promoted", outcome
+    assert TAG in _git(repo, "ls-remote", "--tags", "origin"), outcome
+
+
+def test_main_lacking_the_promoted_commit_still_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.263: a promotion that never reached main is still refused, and nothing is tagged."""
+    origin, repo = _released(tmp_path)
+    code, outcome = _release(repo, _NeverMerges(tmp_path, origin), capsys)
+    assert code != 0, outcome
+    assert TAG not in _git(repo, "ls-remote", "--tags", "origin"), outcome
+
+
+def test_release_counts_what_main_lacks_of_the_promoted_commit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """F.263: release.py's read-back counts the commit it promoted, never origin/develop."""
+    import release
+
+    seen: list[tuple[str, ...]] = []
+
+    def counted(*args: str) -> str:
+        seen.append(args)
+        return "0\n"
+
+    monkeypatch.setattr(release, "_git", counted)
+    assert release.unpromoted("0123abc") == "0"
+    assert seen == [("rev-list", "--count", "--end-of-options", "origin/main..0123abc")], seen
+
+
 def test_a_release_tags_the_promoted_main(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
