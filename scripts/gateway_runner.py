@@ -13,13 +13,14 @@ import fcntl
 import hashlib
 import os
 import pty
+import select
 import struct
 import subprocess
 import sys
 import termios
 import time
-from collections.abc import Sequence
-from typing import ClassVar, Literal, overload
+from collections.abc import Iterator, Sequence
+from typing import ClassVar, Literal, Protocol, overload
 
 from pydantic import Field, NonNegativeFloat, NonNegativeInt
 
@@ -28,6 +29,8 @@ from one_trace import child_environment
 from pr_logs import ANSI
 
 TAIL = 40
+# F.267: how long one wait for the terminal lasts before the task is asked whether it has exited.
+POLL_SECONDS = 0.05
 
 
 class TaskRun(Contract):
@@ -71,6 +74,38 @@ def _read(primary: int) -> bytes:
         if error.errno == errno.EIO:
             return b""
         raise
+
+
+class _Exits(Protocol):
+    """What the terminal reader asks of the task: whether it has exited yet."""
+
+    def poll(self) -> int | None: ...
+
+
+def _drained(primary: int) -> Iterator[bytes]:
+    """F.267: whatever the terminal still holds, read without waiting."""
+    while select.select([primary], [], [], 0)[0] and (chunk := _read(primary)):
+        yield chunk
+
+
+def _chunks(primary: int, task: _Exits) -> Iterator[bytes]:
+    """F.267: what the terminal shows, until the task has exited and nothing is left to read.
+
+    macOS discards what a pseudo-terminal holds once its last secondary descriptor closes, so a
+    task that printed and exited before the gateway read lost its output. The gateway now holds
+    its own secondary open while it reads, waits on the terminal, and once the task has exited
+    reads what is left before it stops.
+    """
+    while True:
+        ready, _, _ = select.select([primary], [], [], POLL_SECONDS)
+        if ready:
+            chunk = _read(primary)
+            if not chunk:
+                return
+            yield chunk
+        elif task.poll() is not None:
+            yield from _drained(primary)
+            return
 
 
 @overload
@@ -122,12 +157,11 @@ def _on_a_terminal(
         child = _start([*_raw(launcher), task, *arguments], run_id, secondary, text=False)
     except BaseException:
         os.close(primary)
-        raise
-    finally:
         os.close(secondary)
+        raise
     try:
         with child:
-            while chunk := _read(primary):
+            for chunk in _chunks(primary, child):
                 hashed.update(chunk)
                 shown.extend(chunk)
                 sys.stdout.write(decoder.decode(chunk))
@@ -135,6 +169,8 @@ def _on_a_terminal(
             finished = child.wait()
     finally:
         os.close(primary)
+        # F.267: closed only now, so the terminal keeps what the task wrote until it is read.
+        os.close(secondary)
     lines = shown.decode("utf-8", "replace").split("\n")
     if lines[-1] == "":
         lines.pop()
