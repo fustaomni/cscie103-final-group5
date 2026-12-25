@@ -16,7 +16,7 @@ import pytest
 import yaml
 from pydantic import BaseModel
 
-from landing_fetch import REPLAY, FetchedFile, cut_all, land_replay, replay_manifest
+from landing_fetch import REPLAY, FetchedFile, cut_all, land, land_replay, replay_manifest
 from prosumers_pipeline.bronze.stream import RefusedFileError, listed_files, sha256_of
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -137,3 +137,52 @@ def test_only_the_staging_target_passes_a_replay_manifest() -> None:
     assert staging["replay_manifest"] == expected, staging["replay_manifest"]
     job = (ROOT / "resources" / "daily_job.yml").read_text(encoding="utf-8")
     assert "contracts/source-manifest.toml,${var.replay_manifest}" in job
+
+
+def _downloaded(folder: Path, through: int) -> FetchedFile:
+    """train.csv downloaded whole into its own folder, then cut through a block."""
+    folder.mkdir()
+    (folder / "train.csv").write_text(ROWS, encoding="utf-8")
+    fetched = _fetched()
+    cut_all((fetched,), folder, through)
+    return fetched
+
+
+def test_a_through_landing_puts_its_block_in_a_file_of_its_own(tmp_path: Path) -> None:
+    """F.265: through block 1, train.csv keeps block 0 and block 1 lands alone beside it."""
+    _downloaded(tmp_path / "one", 1)
+    header = ROWS.splitlines(keepends=True)[0]
+    assert (tmp_path / "one" / "train.csv").read_text(encoding="utf-8") == header + "1,0.5,0\n"
+    block = (tmp_path / "one" / "train.block-1.csv").read_text(encoding="utf-8")
+    assert block == header + "1,0.7,1\n", block
+
+
+def test_the_next_block_lands_beside_the_files_already_landed(tmp_path: Path) -> None:
+    """F.265: block 2 lands as a new file, block 1's file is untouched, and a rerun adds none."""
+    volume = _Volume()
+    folder = f"{LANDING}/train"
+    land((_downloaded(tmp_path / "one", 1),), tmp_path / "one", LANDING, volume)
+    first = volume.copies[f"{folder}/train.block-1.csv"]
+    land((_downloaded(tmp_path / "two", 2),), tmp_path / "two", LANDING, volume)
+    assert volume.copies[f"{folder}/train.block-1.csv"] == first
+    assert volume.copies[f"{folder}/train.block-2.csv"].endswith("1,0.9,2\n"), volume.copies
+    again = land((_downloaded(tmp_path / "three", 2),), tmp_path / "three", LANDING, volume)
+    assert not [one.path for one in again if one.copied], again
+
+
+def test_a_block_file_is_admitted_as_cut_from_its_listed_source(tmp_path: Path) -> None:
+    """F.265: the block file carries its own digest and is admitted as split from train.csv."""
+    _, manifests = _landed(tmp_path, 1)
+    listed = listed_files(manifests)
+    assert sha256_of(tmp_path / "train.block-1.csv") == listed["train.block-1.csv"], listed
+
+
+def test_a_block_file_cut_from_an_unlisted_source_is_refused(tmp_path: Path) -> None:
+    """F.265: a block file whose source Git never lists at that digest adds nothing."""
+    source = tmp_path / "source-manifest.toml"
+    source.write_text(f'[[files]]\nname = "train.csv"\nsha256 = "{_sha(ROWS)}"\n', encoding="utf-8")
+    replay = tmp_path / "replay.toml"
+    entry = f'name = "train.block-1.csv"\nsha256 = "ab"\nfrom_sha256 = "{_sha(ROWS)}"\n'
+    replay.write_text(f'[[files]]\n{entry}source = "client.csv"\n', encoding="utf-8")
+    with pytest.raises(RefusedFileError, match="which no source manifest lists"):
+        listed_files([str(source), str(replay)])

@@ -1,0 +1,37 @@
+# contracts/mutations/f265.toml
+# F.265: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "block-left-in-the-cut"
+file = "scripts/landing_fetch.py"
+before = "        split(into / one.name, through)"
+after = "        pass"
+killers = ["tests/test_replay_manifest.py::test_a_through_landing_puts_its_block_in_a_file_of_its_own"]
+
+[[mutants]]
+id = "block-file-never-landed"
+file = "scripts/landing_fetch.py"
+before = '            landed.append(_land_one(volume, block, f"{folder}/{block.name}", block.stat().st_size))'
+after = "            pass"
+killers = ["tests/test_replay_manifest.py::test_the_next_block_lands_beside_the_files_already_landed"]
+
+[[mutants]]
+id = "block-source-unnamed"
+file = "scripts/landing_fetch.py"
+before = "            source=one.name,"
+after = "            source=None,"
+killers = ["tests/test_replay_manifest.py::test_a_block_file_is_admitted_as_cut_from_its_listed_source"]
+
+[[mutants]]
+id = "block-judged-by-its-own-name"
+file = "src/prosumers_pipeline/bronze/stream.py"
+before = "        if sourced.get(cut_from[name]) != origin:"
+after = "        if sourced.get(name) != origin:"
+killers = ["tests/test_replay_manifest.py::test_a_block_file_is_admitted_as_cut_from_its_listed_source"]
+
+[[mutants]]
+id = "block-source-unchecked"
+file = "src/prosumers_pipeline/bronze/stream.py"
+before = '                cut_from[name] = str(entry.get("source", name))'
+after = '                cut_from[name] = "train.csv"'
+killers = ["tests/test_replay_manifest.py::test_a_block_file_cut_from_an_unlisted_source_is_refused"]
