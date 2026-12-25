@@ -4,7 +4,7 @@
 [[mutants]]
 id = "derivation-unchecked"
 file = "src/prosumers_pipeline/bronze/stream.py"
-before = '        if listed.get(name) != origin:'
+before = '        if sourced.get(cut_from[name]) != origin:'
 after = '        if False:'
 killers = ["tests/test_replay_manifest.py::test_a_cut_of_a_file_the_source_manifest_never_listed_is_refused"]
 

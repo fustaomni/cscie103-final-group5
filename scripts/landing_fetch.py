@@ -322,12 +322,64 @@ def cut(path: Path, through: int) -> None:
     cut_to.replace(path)
 
 
+def block_name(name: str, block: int) -> str:
+    """F.265: the file one data block of a source file lands in, e.g. train.block-6.csv."""
+    return f"{Path(name).stem}.block-{block}{Path(name).suffix}"
+
+
+def _in_block(row: list[str], at: int, block: int) -> bool:
+    """A row of exactly the block; one whose block cannot be read stays in the cut for bronze."""
+    try:
+        return float(row[at]) == block
+    except (IndexError, ValueError):
+        return False
+
+
+def split(path: Path, block: int) -> Path | None:
+    """F.265: move one block's rows out of a cut file into a file of their own.
+
+    The stream reads each landed path once, so a later block landed inside the same file is
+    never read. Each block therefore lands at a new path, and the file under the source's own
+    name keeps only the blocks before it. A file with no data_block_id column is left whole.
+    """
+    with path.open(newline="", encoding="utf-8") as source:
+        header = next(csv.reader(source), None)
+    if not header or BLOCK not in header:
+        return None
+    at = header.index(BLOCK)
+    kept_to = path.with_name(f"{path.name}.kept")
+    block_to = path.with_name(block_name(path.name, block))
+    with (
+        path.open(newline="", encoding="utf-8") as source,
+        kept_to.open("w", newline="", encoding="utf-8") as kept,
+        block_to.open("w", newline="", encoding="utf-8") as own,
+    ):
+        keep = csv.writer(kept, lineterminator="\n")
+        write = csv.writer(own, lineterminator="\n")
+        for number, row in enumerate(csv.reader(source)):
+            if number == 0:
+                keep.writerow(row)
+                write.writerow(row)
+            elif _in_block(row, at, block):
+                write.writerow(row)
+            else:
+                keep.writerow(row)
+    kept_to.replace(path)
+    return block_to
+
+
+def blocks_of(name: str, into: Path) -> tuple[Path, ...]:
+    """F.265: the block files split out of one source file, in name order."""
+    return tuple(sorted(into.glob(f"{Path(name).stem}.block-*{Path(name).suffix}")))
+
+
 def cut_all(files: Sequence[FetchedFile], into: Path, through: int | None) -> None:
     """F.253: each downloaded source file cut at the through block; nothing is cut without one."""
     if through is None:
         return
     for one in files:
         cut(into / one.name, through)
+        split(into / one.name, through)
 
 
 def _through(args: Sequence[str]) -> int | None:
@@ -350,6 +402,8 @@ class ReplayEntry(Reading):
     sha256: str
     from_sha256: str
     through: int | None = None
+    # F.265: the source file a block file was split from; None when the entry is that file.
+    source: str | None = None
 
 
 class ReplayManifest(Reading):
@@ -357,6 +411,23 @@ class ReplayManifest(Reading):
 
     contract: Literal["replay-manifest/v1"] = "replay-manifest/v1"
     files: tuple[ReplayEntry, ...]
+
+
+def _block_entries(
+    files: Sequence[FetchedFile], into: Path, through: int | None
+) -> tuple[ReplayEntry, ...]:
+    """F.265: each block file, naming the source file it was split from and its Git digest."""
+    return tuple(
+        ReplayEntry(
+            name=block.name,
+            sha256=_digest(block),
+            from_sha256=one.declared_sha256.lower(),
+            through=through,
+            source=one.name,
+        )
+        for one in files
+        for block in blocks_of(one.name, into)
+    )
 
 
 def replay_manifest(
@@ -378,6 +449,7 @@ def replay_manifest(
             )
             for one in files
         )
+        + _block_entries(files, into, through)
     )
 
 
@@ -389,6 +461,7 @@ def render_replay(manifest: ReplayManifest) -> str:
         lines += [f"sha256 = {json.dumps(one.sha256)}"]
         lines += [f"from_sha256 = {json.dumps(one.from_sha256)}"]
         lines += [] if one.through is None else [f"through = {one.through}"]
+        lines += [] if one.source is None else [f"source = {json.dumps(one.source)}"]
     text = "\n".join(lines) + "\n"
     if ReplayManifest.model_validate(tomllib.loads(text)) != manifest:
         raise ValueError("the replay manifest does not read back as it was written")
@@ -428,6 +501,9 @@ def land(
         # F.253: a cut file lands at its own size, which a whole file shares with the manifest.
         local = into / one.name
         landed.append(_land_one(volume, local, f"{folder}/{one.name}", local.stat().st_size))
+        # F.265: each block file lands at its own path, so a landed file is never rewritten.
+        for block in blocks_of(one.name, into):
+            landed.append(_land_one(volume, block, f"{folder}/{block.name}", block.stat().st_size))
     return tuple(landed)
 
 

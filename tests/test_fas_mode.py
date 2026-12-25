@@ -59,8 +59,26 @@ def test_the_fas_mode_keeps_temporary_files_on_node_local_storage() -> None:
     assert env.get("TMPDIR") == "/dev/shm", env  # noqa: S108
 
 
+def test_a_transient_answer_from_the_raw_host_is_retried(monkeypatch: pytest.MonkeyPatch) -> None:
+    """F.266: curl retries a timeout, 408, 429 or 5xx with backoff, so one outage never fails."""
+    seen: list[list[str]] = []
+
+    def answered(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        seen.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="pinned", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", answered)
+    _fetch(f"{RAW}/rev/pkgs/by-name/x/x/package.nix")
+    (command,) = seen
+    assert command[command.index("--retry") + 1] == "4", command
+    assert "--retry-all-errors" not in command, command
+
+
 def _fetch(url: str) -> str:
     command = ["curl", "--fail", "--silent", "--show-error", "--location", "--max-time", "60"]
+    # F.266: a timeout, 408, 429 or 5xx from the raw host is transient, so curl retries it with
+    # its own exponential backoff; a 404 or any other permanent answer still fails at once.
+    command += ["--retry", "4", "--retry-max-time", "120"]
     done = subprocess.run([*command, url], capture_output=True, text=True, check=False)
     assert done.returncode == 0, (url, done.stderr)
     return done.stdout
