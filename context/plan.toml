@@ -5865,6 +5865,17 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f268.toml" },
   { kind = "proof", test = "tests/test_release_push_output.py::test_a_refused_tag_push_reports_what_its_hook_said" },
 ]
+[[steps]]
+id = "F.269"
+title = "The mise pin check never fails a gate on one transient answer from GitHub's raw host: tests/test_mise_runner.py fetches the pinned package file through a _fetch that runs curl with --retry 4 --retry-max-time 120, as F.266 gave test_fas_mode, so a timeout, 408, 429 or 5xx is retried with curl's own exponential backoff while a 404 or any other permanent answer still fails at once (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.266"]
+because = { "F.266" = "the same retry, given to test_fas_mode's fetch of the same raw host" }
+branch = "feature/replay-blocks"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f269.toml" },
+  { kind = "proof", test = "tests/test_mise_runner.py::test_a_transient_answer_for_the_mise_pin_is_retried" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
