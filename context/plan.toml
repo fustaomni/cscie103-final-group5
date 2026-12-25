@@ -5854,6 +5854,17 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f267.toml" },
   { kind = "proof", test = "tests/test_gateway_terminal.py::test_the_terminal_is_read_until_the_task_has_exited_and_nothing_is_left" },
 ]
+[[steps]]
+id = "F.268"
+title = "release:promote reports what a refused tag push's pre-push hook said: git hands a pre-push hook's stdout back as the push's own stdout, so the tag push keeps both streams in its failure message, and a hook's refusal reason is never reduced to its command line and git's one-line error (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.225"]
+because = { "F.225" = "the release tag push whose failure message this completes" }
+branch = "feature/replay-blocks"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f268.toml" },
+  { kind = "proof", test = "tests/test_release_push_output.py::test_a_refused_tag_push_reports_what_its_hook_said" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
