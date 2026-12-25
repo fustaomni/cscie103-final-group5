@@ -1,0 +1,9 @@
+# contracts/mutations/f269.toml
+# F.269: the mise pin check's fetch retries a transient answer; without the retry the proof notices.
+
+[[mutants]]
+id = "mise-pin-answer-not-retried"
+file = "tests/test_mise_runner.py"
+before = '    command += ["--retry", "4", "--retry-max-time", "120"]'
+after = "    command += []"
+killers = ["tests/test_mise_runner.py::test_a_transient_answer_for_the_mise_pin_is_retried"]
