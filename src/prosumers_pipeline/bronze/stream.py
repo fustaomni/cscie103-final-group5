@@ -79,6 +79,8 @@ def listed_files(manifests: Sequence[str]) -> dict[str, str]:
     # F.262: a replay entry names, as from_sha256, the digest Git lists for the file it was cut
     # from. Its own digest replaces that one only when the two agree; nothing else may add a name.
     derived: dict[str, tuple[str, str]] = {}
+    # F.265: a block file names, as source, the file it was split from; any other cut is its own.
+    cut_from: dict[str, str] = {}
     for manifest in manifests:
         document = tomllib.loads(Path(manifest).read_text(encoding="utf-8"))
         for entry in document.get("files", []):
@@ -87,12 +89,15 @@ def listed_files(manifests: Sequence[str]) -> dict[str, str]:
                 pair = (str(entry["from_sha256"]).lower(), digest)
                 if derived.setdefault(name, pair) != pair:
                     raise RefusedFileError(f"{name} is derived two different ways")
+                cut_from[name] = str(entry.get("source", name))
                 continue
             # The source manifest's own check, kept line for line: older mutation specs anchor it.
             if listed.setdefault(name, digest) != digest:
                 raise RefusedFileError(f"{name} is listed with two different SHA-256 values")
+    # Judged against the source manifest alone, so a cut admitted first cannot stand in for it.
+    sourced = dict(listed)
     for name, (origin, digest) in derived.items():
-        if listed.get(name) != origin:
+        if sourced.get(cut_from[name]) != origin:
             raise RefusedFileError(f"{name} is cut from {origin}, which no source manifest lists")
         listed[name] = digest
     return listed
