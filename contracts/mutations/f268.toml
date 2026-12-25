@@ -1,0 +1,9 @@
+# contracts/mutations/f268.toml
+# F.268: a refused tag push reports its hook's stdout; reading stderr alone drops the reason.
+
+[[mutants]]
+id = "hook-stdout-dropped"
+file = "scripts/release_promote.py"
+before = "    said = \"\\n\".join(part for part in (pushed.stderr.strip(), pushed.stdout.strip()) if part)"
+after = "    said = pushed.stderr.strip()"
+killers = ["tests/test_release_push_output.py::test_a_refused_tag_push_reports_what_its_hook_said"]
