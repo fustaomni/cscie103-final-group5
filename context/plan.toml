@@ -5818,6 +5818,31 @@ done_when = [
   { kind = "proof", test = "tests/test_evidence_record.py::test_a_run_of_the_staging_job_is_recorded_with_its_target" },
   { kind = "proof", test = "tests/test_evidence_record.py::test_a_run_of_a_job_the_bundle_never_deploys_is_still_refused" },
 ]
+[[steps]]
+id = "F.265"
+title = "A staging replay lands each new data block as a file of its own, never over a file already landed: landing:fetch <target> --through <block> lands the source file cut through the block before it under the source's own name, and the block itself as <stem>.block-<b>.csv holding that block's rows only, so a rerun of a block lands nothing new and the next block lands one new file the bronze stream reads once; the replay manifest names each file with its own digest, the source file it was cut from and the Git digest of that source, and listed_files admits a block file only when that source is listed at that digest (owner data-engineer-ingestion, backup data-engineer-platform)"
+thread = "F"
+depends_on = ["F.253", "F.254", "F.262"]
+because = { "F.253" = "the --through cut that rewrote one path", "F.254" = "the staging target that replays day N and N+1", "F.262" = "the replay manifest a block file is admitted by" }
+branch = "feature/replay-blocks"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f265.toml" },
+  { kind = "proof", test = "tests/test_replay_manifest.py::test_a_through_landing_puts_its_block_in_a_file_of_its_own" },
+  { kind = "proof", test = "tests/test_replay_manifest.py::test_the_next_block_lands_beside_the_files_already_landed" },
+  { kind = "proof", test = "tests/test_replay_manifest.py::test_a_block_file_is_admitted_as_cut_from_its_listed_source" },
+  { kind = "proof", test = "tests/test_replay_manifest.py::test_a_block_file_cut_from_an_unlisted_source_is_refused" },
+]
+[[steps]]
+id = "F.266"
+title = "The nixpkgs pin check never fails a gate on one transient answer from GitHub's raw host: tests/test_fas_mode.py's _fetch runs curl with --retry 4 --retry-max-time 120, so a timeout, 408, 429 or 5xx is retried with curl's own exponential backoff, while a 404 or any other permanent answer still fails at once (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.238"]
+because = { "F.238" = "the flake.lock whose nixpkgs revision the pin check fetches package files from" }
+branch = "feature/second-run"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f266.toml" },
+  { kind = "proof", test = "tests/test_fas_mode.py::test_a_transient_answer_from_the_raw_host_is_retried" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
