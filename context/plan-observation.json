@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "9ef9d0148bb3d9e355b52d5455cac0623f9369b0",
-  "observed_at": "2026-12-24T17:51:36.100362Z",
+  "commit": "062034d4a2568a2ebe89c2cf2a201f044762e759",
+  "observed_at": "2026-12-25T03:05:57.331257Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "9ef9d0148bb3d9e355b52d5455cac0623f9369b0",
+    "ref": "062034d4a2568a2ebe89c2cf2a201f044762e759",
     "steps": {
       "A.1": {
         "state": "done",
@@ -2117,6 +2117,27 @@
         "unmet": [],
         "blocked_by": []
       },
+      "F.264": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.265": {
+        "state": "ready",
+        "unmet": [
+          "path contracts/mutations/f265.toml is not on 062034d4a2568a2ebe89c2cf2a201f044762e759",
+          "test tests/test_replay_manifest.py::test_a_through_landing_puts_its_block_in_a_file_of_its_own is not defined on 062034d4a2568a2ebe89c2cf2a201f044762e759",
+          "test tests/test_replay_manifest.py::test_the_next_block_lands_beside_the_files_already_landed is not defined on 062034d4a2568a2ebe89c2cf2a201f044762e759",
+          "test tests/test_replay_manifest.py::test_a_block_file_is_admitted_as_cut_from_its_listed_source is not defined on 062034d4a2568a2ebe89c2cf2a201f044762e759",
+          "test tests/test_replay_manifest.py::test_a_block_file_cut_from_an_unlisted_source_is_refused is not defined on 062034d4a2568a2ebe89c2cf2a201f044762e759"
+        ],
+        "blocked_by": []
+      },
+      "F.266": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
       "F.27": {
         "state": "done",
         "unmet": [],
@@ -2300,7 +2321,7 @@
       "F.6": {
         "state": "ready",
         "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 9ef9d0148bb3d9e355b52d5455cac0623f9369b0"
+          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on 062034d4a2568a2ebe89c2cf2a201f044762e759"
         ],
         "blocked_by": []
       },
