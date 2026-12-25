@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_WORKTREE_SWEEP_DIRTY.toml
+code = "ERR_WORKTREE_SWEEP_DIRTY"
+title = "A dirty worktree is never swept"
+severity = "error"

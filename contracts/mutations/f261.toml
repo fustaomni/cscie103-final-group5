@@ -1,0 +1,31 @@
+# contracts/mutations/f261.toml
+# F.261: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "grep-decoded-strictly"
+file = "scripts/source_search.py"
+before = '        "grep", *scope, *exclusions, *flags, "-e", pattern, "--", *paths, cwd=root, errors=UNDECODED'
+after = '        "grep", *scope, *exclusions, *flags, "-e", pattern, "--", *paths, cwd=root'
+killers = ["tests/test_source_search_binary.py::test_a_file_that_is_not_utf8_is_skipped_and_named"]
+
+[[mutants]]
+id = "undecodable-line-kept-as-a-match"
+file = "scripts/source_search.py"
+before = "        if not _utf8(record):"
+after = "        if False:"
+killers = ["tests/test_source_search_binary.py::test_a_file_that_is_not_utf8_is_skipped_and_named"]
+
+[[mutants]]
+id = "skipped-file-not-named"
+file = "scripts/source_search.py"
+before = "            skipped.setdefault(named, Skipped(path=named, reason=NOT_UTF8))"
+after = "            pass"
+killers = ["tests/test_source_search_binary.py::test_a_file_that_is_not_utf8_is_skipped_and_named"]
+
+[[mutants]]
+id = "decoding-never-reaches-git"
+file = "scripts/gitenv.py"
+before = '        errors=errors,  # F.261: what the caller asked; strict unless it said otherwise'
+after = '        errors="strict",'
+
+killers = ["tests/test_source_search_binary.py::test_git_keeps_a_byte_that_is_not_utf8_when_asked"]
