@@ -140,3 +140,16 @@ deny contains denial if {
 		"message": $"{point} is no failure point contracts/retry-recovery.toml declares: nothing is run",
 	}
 }
+
+# METADATA
+# title: Only a staging replay unbinds through job:dispatch
+# custom:
+#   code: ERR_JOB_DISPATCH_UNBIND_ON_PROD
+deny contains denial if {
+	count(_request.unbind) > 0
+	_request.target != "staging"
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "only a staging replay unbinds through job:dispatch; prod unbinds through deploy:dispatch",
+	}
+}

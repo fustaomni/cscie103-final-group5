@@ -163,6 +163,8 @@ jobs:
         run: |
           # F.255: a staging replay deploys, lands and runs the staging target, never prod, then stops.
           if [ "$TARGET" = "staging" ]; then
+            # F.272: what the staging plan recreates is unbound first, judged by runs.bundle_unbind.
+            if [ -n "$UNBIND" ]; then read -ra keys <<< "$UNBIND"; mise run run bundle:unbind staging "${keys[@]}"; fi
             mise run run deploy:preflight staging
             mise run run bundle:deploy staging
             if [ -n "$JOB" ]; then mise run run landing:fetch staging ${THROUGH:+--through "$THROUGH"}; fi

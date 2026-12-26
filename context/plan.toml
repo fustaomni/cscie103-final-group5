@@ -5899,6 +5899,18 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f271.toml" },
   { kind = "proof", test = "tests/test_staging_target.py::test_staging_replays_inside_its_own_schema" },
 ]
+[[steps]]
+id = "F.272"
+title = "A staging replay lets go of what its plan recreates before it deploys: job:dispatch takes schemas.<name> and volumes.<name> words as keys to unbind, as deploy:dispatch does, and sends them as deploy.yml's unbind input; deploy.yml's staging branch runs bundle:unbind staging with them before its preflight, so runs.bundle_unbind judges each key and the renamed staging schema and its volumes are created fresh while the old ones are kept, never deleted; runs.job_dispatch refuses unbind keys on prod, whose unbind is deploy:dispatch's (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.228", "F.271"]
+because = { "F.228" = "bundle:unbind and runs.bundle_unbind, which only prod's deploy path ran", "F.271" = "the staging schema rename whose recreate a non-interactive deploy refuses" }
+branch = "feature/second-run"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f272.toml" },
+  { kind = "proof", test = "tests/test_staging_dispatch.py::test_a_staging_dispatch_unbinds_before_it_deploys" },
+  { kind = "proof", test = "tests/test_staging_dispatch.py::test_job_dispatch_sends_the_keys_to_unbind" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

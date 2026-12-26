@@ -1,0 +1,30 @@
+# contracts/mutations/f272.toml
+# F.272: a staging replay unbinds what its plan recreates; each mutant is killed by its proof.
+
+[[mutants]]
+id = "staging-ignores-unbind"
+file = ".github/workflows/deploy.yml"
+before = '            if [ -n "$UNBIND" ]; then read -ra keys <<< "$UNBIND"; mise run run bundle:unbind staging "${keys[@]}"; fi'
+after = '            :'
+killers = ["tests/test_staging_dispatch.py::test_a_staging_dispatch_unbinds_before_it_deploys"]
+
+[[mutants]]
+id = "unbind-not-dispatched"
+file = "scripts/job_dispatch.py"
+before = '''        dispatched += ["-f", f"inputs[unbind]={' '.join(unbind)}"]'''
+after = '        dispatched += []'
+killers = ["tests/test_staging_dispatch.py::test_job_dispatch_sends_the_keys_to_unbind"]
+
+[[mutants]]
+id = "unbind-keys-taken-as-words"
+file = "scripts/job_dispatch.py"
+before = '    unbind = tuple(word for word in words if word.startswith(UNBINDABLE))'
+after = '    unbind: tuple[str, ...] = ()'
+killers = ["tests/test_staging_dispatch.py::test_job_dispatch_sends_the_keys_to_unbind"]
+
+[[mutants]]
+id = "unbind-on-prod-admitted"
+file = "policies/runs/job_dispatch/job_dispatch.rego"
+before = "\tcount(_request.unbind) > 0"
+after = "\tfalse"
+killers = ["tests/test_staging_dispatch.py::test_a_target_or_block_deploy_yml_cannot_honour_is_refused"]

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_DISPATCH_UNBIND_ON_PROD.toml
+code = "ERR_JOB_DISPATCH_UNBIND_ON_PROD"
+title = "Only a staging replay unbinds through job:dispatch"
+severity = "error"

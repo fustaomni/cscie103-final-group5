@@ -73,7 +73,7 @@ def _script() -> str:
     return next(step.run for step in steps if step.name == STEP)
 
 
-def _ran(tmp_path: Path, target: str, through: str = "") -> list[str]:
+def _ran(tmp_path: Path, target: str, through: str = "", unbind: str = "") -> list[str]:
     """The mise commands the deploy step runs for a dispatch, in order."""
     log = tmp_path / "mise.log"
     recorder = tmp_path / "mise"
@@ -88,7 +88,7 @@ def _ran(tmp_path: Path, target: str, through: str = "") -> list[str]:
         "THROUGH": through,
         "JOB": "prosumers_daily",
         "INJECT": "",
-        "UNBIND": "",
+        "UNBIND": unbind,
     }
     shell = [bash, "--noprofile", "--norc", "-eo", "pipefail", "-c", _script()]
     done = subprocess.run(shell, env=env, check=False, capture_output=True, text=True)
@@ -104,6 +104,15 @@ def test_deploy_yml_deploys_the_target_it_is_dispatched_with(tmp_path: Path) -> 
         "run run bundle:deploy staging",
         "run run landing:fetch staging --through 5",
         "run run bundle:run prosumers_daily staging",
+    ]
+
+
+def test_a_staging_dispatch_unbinds_before_it_deploys(tmp_path: Path) -> None:
+    """F.272: a staging replay lets go of what its plan recreates before it deploys anything."""
+    keys = "schemas.prosumers volumes.prosumers_raw"
+    assert _ran(tmp_path, "staging", "5", keys)[:2] == [
+        "run run bundle:unbind staging schemas.prosumers volumes.prosumers_raw",
+        "run run deploy:preflight staging",
     ]
 
 
@@ -182,11 +191,26 @@ def test_job_dispatch_names_the_target_and_block(capsys: pytest.CaptureFixture[s
     assert outcome["message"] == ran, outcome
 
 
+def test_job_dispatch_sends_the_keys_to_unbind(capsys: pytest.CaptureFixture[str]) -> None:
+    """F.272: schemas.<name> and volumes.<name> words go as deploy.yml's one unbind input."""
+    gh = _Gh()
+    names: list[str] = []
+    keys = ["schemas.prosumers", "volumes.prosumers_raw"]
+    argv = ["prosumers_daily", *keys, "--target", "staging", "--through", "5"]
+    code = _dispatched(argv, gh, names)
+    outcome: dict[str, object] = json.loads(capsys.readouterr().out)
+    assert code == 0, outcome
+    (sent,) = gh.dispatches()
+    assert sent[-4:-2] == ["-f", "inputs[unbind]=schemas.prosumers volumes.prosumers_raw"], sent
+    assert "inputs[inject]" not in " ".join(sent), sent
+
+
 @pytest.mark.parametrize(
     ("argv", "refused"),
     [
         (["prosumers_daily", "--target", "dev"], "ERR_JOB_DISPATCH_TARGET_UNDECLARED"),
         (["prosumers_daily", "--through", "5"], "ERR_JOB_DISPATCH_THROUGH_ON_PROD"),
+        (["prosumers_daily", "schemas.prosumers"], "ERR_JOB_DISPATCH_UNBIND_ON_PROD"),
         (
             ["prosumers_daily", "--target", "staging", "--through", "five"],
             "ERR_JOB_DISPATCH_THROUGH_INVALID",

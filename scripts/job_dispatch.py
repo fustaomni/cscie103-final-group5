@@ -31,6 +31,7 @@ from deploy_dispatch import (
     PASSED,
     REF,
     ROOT,
+    UNBINDABLE,
     WORKFLOW,
     DeployRun,
     Gh,
@@ -52,7 +53,7 @@ SUBJECT = "job_dispatch"
 POLICY = ROOT / "policies" / "runs" / "job_dispatch"
 ENTRYPOINT = "data.runs.job_dispatch.deny"
 USAGE = (
-    "usage: mise run run job:dispatch <job> [inject] [--target T] [--through N]"
+    "usage: mise run run job:dispatch <job> [inject] [<kind.name>...] [--target T] [--through N]"
     "   e.g. prosumers_daily --target staging --through 5"
 )
 # F.255: the flags job:dispatch takes, each once and each with a value.
@@ -88,6 +89,8 @@ class JobRequest(Contract):
     target: str = "prod"
     targets: tuple[str, ...] | None = ("prod",)
     through: str = ""
+    # F.272: the schemas.<name> and volumes.<name> keys deploy.yml unbinds before it deploys.
+    unbind: tuple[str, ...] = ()
 
 
 class _Job(Reading):
@@ -220,6 +223,7 @@ def _observe(
     through: str = "",
     stage: Resolve = _staged,
     targets: Targets = _targets,
+    unbind: tuple[str, ...] = (),
 ) -> JobRequest:
     """Everything the decision needs, read before anything is dispatched."""
     head = _head(gh)
@@ -232,6 +236,7 @@ def _observe(
         target=target,
         targets=targets(),
         through=through,
+        unbind=unbind,
         ref=REF,
         head=head,
         workflow=WORKFLOW,
@@ -240,7 +245,13 @@ def _observe(
     )
 
 
-def _dispatch(job: str, inject: str = "", target: str = "prod", through: str = "") -> list[str]:
+def _dispatch(
+    job: str,
+    inject: str = "",
+    target: str = "prod",
+    through: str = "",
+    unbind: Sequence[str] = (),
+) -> list[str]:
     """deploy.yml dispatched on main with the job to run, asked to name the run it makes.
 
     F.232: a declared failure point goes as deploy.yml's inject input, for the run to inject.
@@ -254,6 +265,9 @@ def _dispatch(job: str, inject: str = "", target: str = "prod", through: str = "
         dispatched += ["-f", f"inputs[target]={target}"]
     if through:
         dispatched += ["-f", f"inputs[through]={through}"]
+    # F.272: the keys to unbind ride one input, space-separated, as deploy:dispatch sends them.
+    if unbind:
+        dispatched += ["-f", f"inputs[unbind]={' '.join(unbind)}"]
     return [*dispatched, "-F", "return_run_details=true"]
 
 
@@ -315,10 +329,14 @@ def main(
 ) -> int:
     """job:dispatch <job> [inject] [--target T] [--through N] -- run the job, name its run."""
     parsed = _flags(list(sys.argv[1:] if argv is None else argv))
-    if parsed is None or len(parsed[0]) not in (1, 2):
+    # F.272: schemas.<name> and volumes.<name> words are keys to unbind, as deploy:dispatch takes.
+    words = [] if parsed is None else parsed[0]
+    unbind = tuple(word for word in words if word.startswith(UNBINDABLE))
+    positional = [word for word in words if word not in unbind]
+    if parsed is None or len(positional) not in (1, 2):
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
         return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
-    args, flags = parsed
+    args, flags = positional, parsed[1]
     request = _observe(
         args[0],
         gh,
@@ -328,6 +346,7 @@ def main(
         target=flags.get("--target", "prod"),
         through=flags.get("--through", ""),
         stage=stage,
+        unbind=unbind,
     )
     observed = request.model_dump(mode="json")
     found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
@@ -336,7 +355,8 @@ def main(
         code = refusal_code(decision, "job_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), observed))
     since = int(time.time() * 1000) - SKEW_MS
-    made = _run_id(*gh(_dispatch(request.job, request.inject, request.target, request.through)))
+    asked = (request.job, request.inject, request.target, request.through, request.unbind)
+    made = _run_id(*gh(_dispatch(*asked)))
     sent = {**observed, "run": made}
     if made is None:
         reason = f"GitHub named no run for the {WORKFLOW} dispatch of {request.job}"
