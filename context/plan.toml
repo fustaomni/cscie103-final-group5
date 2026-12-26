@@ -5843,6 +5843,51 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f266.toml" },
   { kind = "proof", test = "tests/test_fas_mode.py::test_a_transient_answer_from_the_raw_host_is_retried" },
 ]
+[[steps]]
+id = "F.267"
+title = "The gateway reads a task's pseudo-terminal until the task has exited and nothing is left: it holds its own secondary descriptor open while it reads, waits on the terminal with select, and once the task has exited drains what the terminal still holds, so output a task wrote just before it exited is never lost to macOS discarding a closed terminal's buffer (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.222"]
+because = { "F.222" = "the pre-push gate whose full offline run raced the terminal read" }
+branch = "feature/replay-blocks"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f267.toml" },
+  { kind = "proof", test = "tests/test_gateway_terminal.py::test_the_terminal_is_read_until_the_task_has_exited_and_nothing_is_left" },
+]
+[[steps]]
+id = "F.268"
+title = "release:promote reports what a refused tag push's pre-push hook said: git hands a pre-push hook's stdout back as the push's own stdout, so the tag push keeps both streams in its failure message, and a hook's refusal reason is never reduced to its command line and git's one-line error (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.225"]
+because = { "F.225" = "the release tag push whose failure message this completes" }
+branch = "feature/replay-blocks"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f268.toml" },
+  { kind = "proof", test = "tests/test_release_push_output.py::test_a_refused_tag_push_reports_what_its_hook_said" },
+]
+[[steps]]
+id = "F.269"
+title = "The mise pin check never fails a gate on one transient answer from GitHub's raw host: tests/test_mise_runner.py fetches the pinned package file through a _fetch that runs curl with --retry 4 --retry-max-time 120, as F.266 gave test_fas_mode, so a timeout, 408, 429 or 5xx is retried with curl's own exponential backoff while a 404 or any other permanent answer still fails at once (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.266"]
+because = { "F.266" = "the same retry, given to test_fas_mode's fetch of the same raw host" }
+branch = "feature/replay-blocks"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f269.toml" },
+  { kind = "proof", test = "tests/test_mise_runner.py::test_a_transient_answer_for_the_mise_pin_is_retried" },
+]
+[[steps]]
+id = "F.270"
+title = "worktree:clean removes named untracked files from a sibling worktree and nothing else: clean-plan/v1 records per path whether git tracks it, lists it as untracked and keeps it inside the worktree, source.clean refuses an empty list, a tracked path, a path that is not an untracked file and one outside, and only --yes runs git clean -f -- <paths>, so a stale evidence record no longer pins a branch behind develop (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.264"]
+because = { "F.264" = "the evidence record whose stale untracked output this removes" }
+branch = "feature/replay-blocks"
+done_when = [
+  { kind = "path", path = "policies/source/clean/clean.rego" },
+  { kind = "path", path = "contracts/mutations/f270.toml" },
+  { kind = "proof", test = "tests/test_worktree_clean.py::test_only_the_named_untracked_file_is_removed_with_yes" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

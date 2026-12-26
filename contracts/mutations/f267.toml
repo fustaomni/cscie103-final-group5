@@ -1,0 +1,16 @@
+# contracts/mutations/f267.toml
+# F.267: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "late-output-dropped"
+file = "scripts/gateway_runner.py"
+before = "            yield from _drained(primary)"
+after = "            pass"
+killers = ["tests/test_gateway_terminal.py::test_the_terminal_is_read_until_the_task_has_exited_and_nothing_is_left"]
+
+[[mutants]]
+id = "stops-while-the-task-runs"
+file = "scripts/gateway_runner.py"
+before = "        elif task.poll() is not None:"
+after = "        else:"
+killers = ["tests/test_gateway_terminal.py::test_the_terminal_is_read_until_the_task_has_exited_and_nothing_is_left"]

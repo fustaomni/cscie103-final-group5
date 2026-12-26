@@ -51,11 +51,33 @@ def test_the_runner_task_pins_a_nixpkgs_commit_and_mise_version() -> None:
     assert "nix profile add" not in _tasks()
 
 
+def _fetch(url: str) -> subprocess.CompletedProcess[str]:
+    command = ["curl", "--fail", "--silent", "--show-error", "--location", "--max-time", "60"]
+    # F.269: as F.266 gave test_fas_mode, a timeout, 408, 429 or 5xx from the raw host is retried
+    # with curl's own exponential backoff; a 404 or any other permanent answer fails at once.
+    command += ["--retry", "4", "--retry-max-time", "120"]
+    return subprocess.run([*command, url], capture_output=True, text=True, check=False)
+
+
+def test_a_transient_answer_for_the_mise_pin_is_retried(monkeypatch: pytest.MonkeyPatch) -> None:
+    """F.269: curl retries a timeout, 408, 429 or 5xx with backoff, so one outage never fails."""
+    seen: list[list[str]] = []
+
+    def answered(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        seen.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="pinned", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", answered)
+    _fetch(f"{RAW}/rev/{PACKAGE}")
+    (command,) = seen
+    assert command[command.index("--retry") + 1] == "4", command
+    assert "--retry-all-errors" not in command, command
+
+
 @pytest.mark.integration
 def test_the_pinned_commit_ships_the_pinned_mise() -> None:
     url = f"{RAW}/{_commit()}/{PACKAGE}"
-    command = ["curl", "--fail", "--silent", "--show-error", "--location", "--max-time", "60", url]
-    done = subprocess.run(command, capture_output=True, text=True, check=False)
+    done = _fetch(url)
     assert done.returncode == 0, (url, done.stderr)
     found = VERSION.search(done.stdout)
     assert found is not None and found.group(1) == _pin("version"), (url, found)

@@ -1,0 +1,66 @@
+{
+  "ids": [
+    "clean-plan/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "CleanState": {
+        "additionalProperties": false,
+        "description": "One named path: whether git tracks it, lists it as untracked, and keeps it inside.",
+        "properties": {
+          "inside": {
+            "title": "Inside",
+            "type": "boolean"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "tracked": {
+            "title": "Tracked",
+            "type": "boolean"
+          },
+          "untracked": {
+            "title": "Untracked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "tracked",
+          "untracked",
+          "inside"
+        ],
+        "title": "CleanState",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "clean-plan/v1: what a clean would remove, observed before it acts.",
+    "properties": {
+      "apply": {
+        "title": "Apply",
+        "type": "boolean"
+      },
+      "contract": {
+        "const": "clean-plan/v1",
+        "default": "clean-plan/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "paths": {
+        "items": {
+          "$ref": "#/$defs/CleanState"
+        },
+        "title": "Paths",
+        "type": "array"
+      }
+    },
+    "required": [
+      "paths",
+      "apply"
+    ],
+    "title": "CleanPlan",
+    "type": "object"
+  }
+}

@@ -1,0 +1,51 @@
+# contracts/mutations/f270.toml
+# F.270: worktree:clean's pair bites; each mutant drops one guard and one proof notices.
+
+[[mutants]]
+id = "dry-run-removes"
+file = "scripts/worktree_clean.py"
+before = "    if not apply:"
+after = "    if False:"
+killers = ["tests/test_worktree_clean.py::test_a_dry_run_removes_nothing"]
+
+[[mutants]]
+id = "pathspec-dropped"
+file = "scripts/worktree_clean.py"
+before = '    removed = git("clean", "-f", "--", *present, cwd=root)'
+after = '    removed = git("clean", "-f", cwd=root)'
+killers = ["tests/test_worktree_clean.py::test_only_the_named_untracked_file_is_removed_with_yes"]
+
+[[mutants]]
+id = "outside-observed-inside"
+file = "scripts/worktree_clean.py"
+before = '    return bool(path) and not named.is_absolute() and ".." not in named.parts'
+after = "    return True"
+killers = ["tests/test_worktree_clean.py::test_a_path_outside_the_worktree_is_refused"]
+
+[[mutants]]
+id = "empty-list-allowed"
+file = "policies/source/clean/clean.rego"
+before = "\tinput.clean_plan.paths == []"
+after = "\tfalse"
+killers = ["tests/test_worktree_clean.py::test_naming_no_path_is_refused"]
+
+[[mutants]]
+id = "tracked-allowed"
+file = "policies/source/clean/clean.rego"
+before = "\tstate.tracked\n"
+after = "\tfalse\n"
+killers = ["tests/test_worktree_clean.py::test_a_tracked_path_is_refused"]
+
+[[mutants]]
+id = "missing-allowed"
+file = "policies/source/clean/clean.rego"
+before = "\tnot state.untracked"
+after = "\tfalse"
+killers = ["tests/test_worktree_clean.py::test_a_path_that_is_not_an_untracked_file_is_refused"]
+
+[[mutants]]
+id = "outside-allowed"
+file = "policies/source/clean/clean.rego"
+before = "\tnot state.inside"
+after = "\tfalse"
+killers = ["tests/test_worktree_clean.py::test_a_path_outside_the_worktree_is_refused"]

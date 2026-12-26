@@ -63,11 +63,16 @@ def _tag_push(root: Path, tag: str) -> TagPush:
 
 
 def _push_error(root: Path, tag: str) -> str | None:
-    """The push's own error, never the tag's hook output; None once origin holds the tag."""
+    """The push's error and its hooks' own words; None once origin holds the tag (F.268).
+
+    git hands a pre-push hook's stdout back as the push's stdout, not its stderr, so a refusal a
+    hook announced there was lost while only git's one-line error was kept.
+    """
     pushed = git("push", "--quiet", "origin", f"refs/tags/{tag}", cwd=root)
     if pushed.returncode == 0:
         return None
-    return f"git push of {tag} failed: {pushed.stderr.strip() or NO_ERROR_TEXT}"
+    said = "\n".join(part for part in (pushed.stderr.strip(), pushed.stdout.strip()) if part)
+    return f"git push of {tag} failed: {said or NO_ERROR_TEXT}"
 
 
 def _push_held(root: Path, held: TagPush) -> int:
