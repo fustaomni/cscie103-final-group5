@@ -1383,6 +1383,13 @@ description = "Discard changes to tracked paths, back to HEAD; a dry run unless 
 raw_args = true
 run = "uv run --no-sync python scripts/source_restore.py"
 
+[tasks."worktree:clean"]
+description = "Remove named untracked files from a sibling worktree; a dry run unless --yes, refusing tracked paths"
+# F.270: clean-plan/v1 judged by source.clean; git clean -f -- <paths> touches only the files named.
+#   mise run run worktree:clean <slug> [--yes] <path>...
+raw_args = true
+run = "uv run --no-sync python scripts/worktree_clean.py"
+
 [tasks."source:diff"]
 description = "Show a worktree's uncommitted changes as data; untracked files by name and size, never read"
 # D.476: git diff HEAD through gitenv, parsed by python-unidiff into files and hunks; a slug that
