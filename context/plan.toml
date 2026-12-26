@@ -5888,6 +5888,17 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f270.toml" },
   { kind = "proof", test = "tests/test_worktree_clean.py::test_only_the_named_untracked_file_is_removed_with_yes" },
 ]
+[[steps]]
+id = "F.271"
+title = "Staging replays the second run into a schema that has never held a block: databricks.yml moves staging's schema to prosumers_staging_r2_gh and its replay_manifest under that schema's raw volume, so the next staging deploy creates a fresh schema with its own raw, audit and checkpoints volumes and deletes the staging schema that held v29's blocks and checkpoints, prod untouched; a proof holds staging's replay manifest inside staging's own schema so a later rename cannot leave it behind (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.254", "F.262"]
+because = { "F.254" = "the staging target whose schema this moves", "F.262" = "the replay manifest that must move with that schema" }
+branch = "feature/second-run"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f271.toml" },
+  { kind = "proof", test = "tests/test_staging_target.py::test_staging_replays_inside_its_own_schema" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
