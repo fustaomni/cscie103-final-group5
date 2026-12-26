@@ -8,29 +8,30 @@ file a finished run left behind, such as a stale evidence record, then pins the 
 GROUNDED. `git clean -f -- <paths>` removes the untracked files the pathspec names and never a
 tracked one. Without --yes nothing changes: the plan is reported, as source:restore reports.
 
-THE PAIR. clean-plan/v1 records, per path, whether git tracks it, whether git lists it as an
-untracked file, and whether it stays inside the worktree; source.clean refuses an empty list, a
-tracked path, a path that is not an untracked file and a path outside. After removing, each path
-is observed again, and one still present is a failure.
+ON THE SPINE. clean-plan/v1 records, per path, whether git tracks it, whether git lists it as an
+untracked file, and whether it stays inside the worktree; spine.evaluate asks source.clean, which
+refuses an empty list, a tracked path, a path that is not an untracked file and a path outside,
+and decide and enforce turn that verdict into the exit. After removing, each path is observed
+again, and one still present halts the run.
 """
 
 from __future__ import annotations
 
-import json
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path, PurePosixPath
 from typing import ClassVar, Literal
 
-from pydantic import JsonValue
-
-from command_outcome import CommandOutcome
+from command_outcome import announce
 from contract_base import Contract
 from gitenv import git
-from opa import denials
+from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
+ROOT = Path(__file__).resolve().parent.parent
 COMMAND = "worktree:clean"
 USAGE = "usage: mise run run worktree:clean <slug> [--yes] <path>..."
+SUBJECT = "clean_plan"
+POLICY = ROOT / "policies" / "source" / "clean"
 ENTRYPOINT = "data.source.clean.deny"
 
 
@@ -67,12 +68,9 @@ def _state(root: Path, path: str) -> CleanState:
     return CleanState(path=path, tracked=tracked, untracked=untracked, inside=True)
 
 
-def _report(outcome: str, code: str, message: str, data: dict[str, JsonValue]) -> int:
-    envelope = CommandOutcome.model_validate(
-        {"command": COMMAND, "outcome": outcome, "code": code, "message": message, "data": data}
-    )
-    print(json.dumps(envelope.model_dump(), indent=2))
-    return envelope.exit_code
+def _halt(code: str, reason: str) -> int:
+    stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
+    return enforce(announce(COMMAND, stopped, code, reason, {}))
 
 
 def main(
@@ -85,7 +83,7 @@ def main(
     apply = "--yes" in args
     named = [arg for arg in args if arg != "--yes"]
     if not named:
-        return _report("refused", "usage", USAGE, {})
+        return _halt("usage", USAGE)
     slug, paths = named[0], named[1:]
     if locate is None:
         from worktree import sibling_path
@@ -93,27 +91,28 @@ def main(
         locate = sibling_path
     root = locate(slug)
     if not root.is_dir():
-        reason = f"{root} does not exist, so worktree:clean {slug} has nothing to clean"
-        return _report("refused", "worktree_missing", reason, {})
+        return _halt("worktree_missing", f"{root} does not exist, so {slug} has nothing to clean")
     plan = CleanPlan(paths=tuple(_state(root, path) for path in paths), apply=apply)
     data = plan.model_dump(mode="json")
-    problems = denials(ENTRYPOINT, {"clean_plan": data})
-    if problems:
-        return _report("refused", "clean_refused", "; ".join(problems), data)
+    found = evaluate(plan, SUBJECT, POLICY, ENTRYPOINT)
+    decision = decide(found)
+    if decision.action != "proceed":
+        code = refusal_code(decision, "clean_refused")
+        return enforce(announce(COMMAND, decision, code, reasons(found), data))
     present = [state.path for state in plan.paths]
     if not apply:
         message = f"would remove: {', '.join(present)}; pass --yes to remove"
-        return _report("success", "clean_previewed", message, data)
+        return enforce(announce(COMMAND, decision, "clean_previewed", message, data))
     removed = git("clean", "-f", "--", *present, cwd=root)
     if removed.returncode != 0:
-        return _report("failed", "clean_failed", removed.stderr.strip(), data)
+        return _halt("clean_failed", removed.stderr.strip() or "git clean gave no error text")
     still = [path for path in present if _state(root, path).untracked]
     if still:
-        return _report("failed", "clean_incomplete", f"still present: {', '.join(still)}", data)
-    return _report("success", "cleaned", f"removed: {', '.join(present)}", data)
+        return _halt("clean_incomplete", f"still present: {', '.join(still)}")
+    return enforce(announce(COMMAND, decision, "cleaned", f"removed: {', '.join(present)}", data))
 
 
 if __name__ == "__main__":
     from command_outcome import boundary
 
-    sys.exit(boundary(__file__, main))
+    raise SystemExit(boundary(__file__, main))

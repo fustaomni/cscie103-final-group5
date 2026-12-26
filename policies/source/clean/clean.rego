@@ -45,6 +45,7 @@ deny contains denial if {
 #   code: ERR_CLEAN_NOT_UNTRACKED
 deny contains denial if {
 	some state in input.clean_plan.paths
+	state.inside
 	not state.tracked
 	not state.untracked
 	denial := {
