@@ -232,6 +232,12 @@ implementation = "scripts/source_approval_run.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "bundle:unbind"
+version = "1.0.0"
+implementation = "scripts/bundle_unbind.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "candidate-listing:gate"
 version = "1.0.0"
 implementation = "scripts/candidate_listing.py"
@@ -278,6 +284,12 @@ task = "check"
 version = "1.0.0"
 implementation = "scripts/check_all.py"
 emits = "text"
+
+[[capabilities]]
+task = "check-run:read"
+version = "1.0.0"
+implementation = "scripts/check_run_read.py"
+emits = "command-outcome/v1"
 
 [[capabilities]]
 task = "check:ci"
@@ -412,6 +424,12 @@ implementation = "scripts/clone_retire.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "code-scanning:alerts"
+version = "1.0.0"
+implementation = "scripts/code_scanning_alerts.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "collaborators:apply"
 version = "1.0.0"
 implementation = "scripts/collaborators_apply.py"
@@ -514,65 +532,6 @@ implementation = "scripts/deploy_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "job:dispatch"
-version = "1.0.0"
-implementation = "scripts/job_dispatch.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "evidence:ci"
-version = "1.0.0"
-implementation = "scripts/evidence_ci.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "repair:ci"
-version = "1.0.0"
-implementation = "scripts/repair_ci.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "run:output"
-version = "1.0.0"
-implementation = "scripts/run_output.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "landing:fetch"
-version = "1.0.0"
-implementation = "scripts/landing_fetch.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "code-scanning:alerts"
-version = "1.0.0"
-implementation = "scripts/code_scanning_alerts.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "check-run:read"
-version = "1.0.0"
-implementation = "scripts/check_run_read.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "run:logs"
-version = "1.0.0"
-implementation = "scripts/run_logs.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "bundle:unbind"
-version = "1.0.0"
-implementation = "scripts/bundle_unbind.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "owner:attest"
-version = "1.0.0"
-implementation = "scripts/owner_attest.py"
-emits = "command-outcome/v1"
-[[capabilities]]
 task = "deploy:preflight"
 version = "1.0.0"
 implementation = "scripts/deploy_preflight.py"
@@ -636,6 +595,12 @@ emits = "command-outcome/v1"
 task = "environment-portability:gate"
 version = "1.0.0"
 implementation = "scripts/environment_portability.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "evidence:ci"
+version = "1.0.0"
+implementation = "scripts/evidence_ci.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -837,6 +802,12 @@ implementation = "scripts/job_dag.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "job:dispatch"
+version = "1.0.0"
+implementation = "scripts/job_dispatch.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "keys:provision"
 version = "1.0.0"
 implementation = "scripts/signing.py"
@@ -852,6 +823,12 @@ emits = "command-outcome/v1"
 task = "keys:rotate"
 version = "1.0.0"
 implementation = "scripts/signing.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "landing:fetch"
+version = "1.0.0"
+implementation = "scripts/landing_fetch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1020,6 +997,12 @@ emits = "command-outcome/v1"
 task = "onboarding:gate"
 version = "1.0.0"
 implementation = "scripts/onboarding.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "owner:attest"
+version = "1.0.0"
+implementation = "scripts/owner_attest.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1299,6 +1282,12 @@ implementation = "scripts/release_verify.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "repair:ci"
+version = "1.0.0"
+implementation = "scripts/repair_ci.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "repo:check"
 version = "1.0.0"
 implementation = "scripts/repo_check.py"
@@ -1329,21 +1318,9 @@ implementation = "scripts/repo_report.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "workflows:tokens"
-version = "1.0.0"
-implementation = "scripts/workflow_tokens.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
 task = "repo:variable"
 version = "1.0.0"
 implementation = "scripts/repo_variable.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
-task = "run:holder"
-version = "1.0.0"
-implementation = "scripts/run_holder.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1416,6 +1393,24 @@ emits = "command-outcome/v1"
 task = "run:detach"
 version = "1.0.0"
 implementation = "scripts/run_detach.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run:holder"
+version = "1.0.0"
+implementation = "scripts/run_holder.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run:logs"
+version = "1.0.0"
+implementation = "scripts/run_logs.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "run:output"
+version = "1.0.0"
+implementation = "scripts/run_output.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1875,6 +1870,12 @@ implementation = "scripts/skeleton_gate.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "workflows:tokens"
+version = "1.0.0"
+implementation = "scripts/workflow_tokens.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "workspace:inventory"
 version = "1.0.0"
 implementation = "scripts/workspace_inventory.py"
@@ -1902,6 +1903,12 @@ emits = "command-outcome/v1"
 task = "worktree:apply"
 version = "1.0.0"
 implementation = "scripts/worktree_apply.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:clean"
+version = "1.0.0"
+implementation = "scripts/worktree_clean.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
@@ -1935,12 +1942,6 @@ implementation = "scripts/worktree_prune.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
-task = "worktree:sweep"
-version = "1.0.0"
-implementation = "scripts/worktree_sweep.py"
-emits = "command-outcome/v1"
-
-[[capabilities]]
 task = "worktree:refresh"
 version = "1.0.0"
 implementation = "scripts/worktree.py"
@@ -1950,4 +1951,10 @@ emits = "command-outcome/v1"
 task = "worktree:remove"
 version = "1.0.0"
 implementation = "scripts/worktree.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "worktree:sweep"
+version = "1.0.0"
+implementation = "scripts/worktree_sweep.py"
 emits = "command-outcome/v1"

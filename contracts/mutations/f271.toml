@@ -1,0 +1,9 @@
+# contracts/mutations/f271.toml
+# F.271: staging's replay manifest moves with staging's schema; left behind, the proof notices.
+
+[[mutants]]
+id = "replay-manifest-left-in-old-schema"
+file = "databricks.yml"
+before = '      replay_manifest: "/Volumes/cscie103_final_group5_gh/prosumers_staging_r2_gh/raw/replay/manifest.toml"'
+after = '      replay_manifest: "/Volumes/cscie103_final_group5_gh/prosumers_staging_gh/raw/replay/manifest.toml"'
+killers = ["tests/test_staging_target.py::test_staging_replays_inside_its_own_schema"]

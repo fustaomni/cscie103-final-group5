@@ -32,7 +32,7 @@ killers = ["tests/test_replay_manifest.py::test_landing_through_writes_the_repla
 [[mutants]]
 id = "staging-reads-no-replay"
 file = "databricks.yml"
-before = '      replay_manifest: "/Volumes/cscie103_final_group5_gh/prosumers_staging_gh/raw/replay/manifest.toml"'
+before = '      replay_manifest: "/Volumes/cscie103_final_group5_gh/prosumers_staging_r2_gh/raw/replay/manifest.toml"'
 after = '      replay_manifest: ""'
 killers = ["tests/test_replay_manifest.py::test_only_the_staging_target_passes_a_replay_manifest"]
 

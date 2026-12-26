@@ -4,7 +4,7 @@
 [[mutants]]
 id = "staging-shares-prod-schema"
 file = "databricks.yml"
-before = "      schema: prosumers_staging_gh"
+before = "      schema: prosumers_staging_r2_gh"
 after = "      schema: prosumers_gh"
 killers = ["tests/test_staging_target.py::test_staging_has_its_own_schema_and_jobs"]
 

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLEAN_NOT_UNTRACKED.toml
+code = "ERR_CLEAN_NOT_UNTRACKED"
+title = "Only an untracked file present here is removed"
+severity = "error"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLEAN_OUTSIDE.toml
+code = "ERR_CLEAN_OUTSIDE"
+title = "Only a path inside the worktree is removed"
+severity = "error"

@@ -8,6 +8,7 @@ that reads every task through a pipe refuses it; the record keeps what the termi
 from __future__ import annotations
 
 import hashlib
+import os
 import sys
 import uuid
 
@@ -56,3 +57,26 @@ def test_the_record_keeps_what_the_terminal_showed(monkeypatch: pytest.MonkeyPat
     run = gateway_runner.launch("probe", (), (sys.executable, "-c", SHOWN), uuid.uuid4().hex)
     assert run.output_sha256 == hashlib.sha256(b"shown\r\n").hexdigest(), run
     assert run.output_lines == 1
+
+
+class _LateTask:
+    """A task that writes once while running, then once more just before it exits."""
+
+    def __init__(self, sink: int) -> None:
+        self.sink = sink
+        self.answers: list[int | None] = [None, 0]
+
+    def poll(self) -> int | None:
+        os.write(self.sink, b"a" if self.answers[0] is None else b"b")
+        return self.answers.pop(0)
+
+
+def test_the_terminal_is_read_until_the_task_has_exited_and_nothing_is_left() -> None:
+    """F.267: output written while the task runs, and just before it exits, is all read."""
+    source, sink = os.pipe()
+    try:
+        shown = b"".join(gateway_runner._chunks(source, _LateTask(sink)))
+    finally:
+        os.close(source)
+        os.close(sink)
+    assert shown == b"ab", shown
