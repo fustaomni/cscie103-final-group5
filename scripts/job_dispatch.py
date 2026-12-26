@@ -54,7 +54,7 @@ POLICY = ROOT / "policies" / "runs" / "job_dispatch"
 ENTRYPOINT = "data.runs.job_dispatch.deny"
 USAGE = (
     "usage: mise run run job:dispatch <job> [inject] [<kind.name>...] [--target T] [--through N]"
-    "   e.g. prosumers_daily schemas.prosumers --target staging --through 5"
+    "   e.g. prosumers_daily --target staging --through 5"
 )
 # F.255: the flags job:dispatch takes, each once and each with a value.
 FLAGS = ("--target", "--through")
@@ -332,11 +332,11 @@ def main(
     # F.272: schemas.<name> and volumes.<name> words are keys to unbind, as deploy:dispatch takes.
     words = [] if parsed is None else parsed[0]
     unbind = tuple(word for word in words if word.startswith(UNBINDABLE))
-    named = [word for word in words if word not in unbind]
-    if parsed is None or len(named) not in (1, 2):
+    positional = [word for word in words if word not in unbind]
+    if parsed is None or len(positional) not in (1, 2):
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
         return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
-    args, flags = named, parsed[1]
+    args, flags = positional, parsed[1]
     request = _observe(
         args[0],
         gh,
