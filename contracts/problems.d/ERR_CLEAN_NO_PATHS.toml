@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLEAN_NO_PATHS.toml
+code = "ERR_CLEAN_NO_PATHS"
+title = "At least one path is named"
+severity = "error"

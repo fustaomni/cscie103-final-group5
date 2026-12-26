@@ -5876,6 +5876,18 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f269.toml" },
   { kind = "proof", test = "tests/test_mise_runner.py::test_a_transient_answer_for_the_mise_pin_is_retried" },
 ]
+[[steps]]
+id = "F.270"
+title = "worktree:clean removes named untracked files from a sibling worktree and nothing else: clean-plan/v1 records per path whether git tracks it, lists it as untracked and keeps it inside the worktree, source.clean refuses an empty list, a tracked path, a path that is not an untracked file and one outside, and only --yes runs git clean -f -- <paths>, so a stale evidence record no longer pins a branch behind develop (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.264"]
+because = { "F.264" = "the evidence record whose stale untracked output this removes" }
+branch = "feature/replay-blocks"
+done_when = [
+  { kind = "path", path = "policies/source/clean/clean.rego" },
+  { kind = "path", path = "contracts/mutations/f270.toml" },
+  { kind = "proof", test = "tests/test_worktree_clean.py::test_only_the_named_untracked_file_is_removed_with_yes" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

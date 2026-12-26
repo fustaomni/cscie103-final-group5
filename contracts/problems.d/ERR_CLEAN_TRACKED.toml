@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_CLEAN_TRACKED.toml
+code = "ERR_CLEAN_TRACKED"
+title = "A tracked path is never cleaned"
+severity = "error"
