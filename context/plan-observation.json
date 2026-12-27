@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "a1ececc05def4154a714061862b09d1bfa2149a4",
-  "observed_at": "2026-12-27T01:33:14.839268Z",
+  "commit": "7ea8dc94e9ef22a30c5f0c6f838ff537343ade1b",
+  "observed_at": "2026-12-27T07:31:46.808987Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "a1ececc05def4154a714061862b09d1bfa2149a4",
+    "ref": "7ea8dc94e9ef22a30c5f0c6f838ff537343ade1b",
     "steps": {
       "A.1": {
         "state": "done",
@@ -2343,10 +2343,8 @@
         "blocked_by": []
       },
       "F.6": {
-        "state": "ready",
-        "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on a1ececc05def4154a714061862b09d1bfa2149a4"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.60": {
