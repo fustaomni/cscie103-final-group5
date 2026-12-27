@@ -5913,6 +5913,18 @@ done_when = [
   { kind = "proof", test = "tests/test_fas_mode.py::test_a_pin_is_read_from_the_locked_nixpkgs_not_the_network" },
   { kind = "proof", test = "tests/test_mise_runner.py::test_the_mise_pin_is_read_from_the_locked_input_not_the_network" },
 ]
+[[steps]]
+id = "F.274"
+title = "pr counts the commits a branch holds ahead of develop only after fetching origin/develop: commits_ahead fetches origin develop first and refuses as data when that fetch fails, so a branch the merge queue already merged while pr's own reads were failing is reported as nothing ahead, never published again into GitHub's No commits between develop and the branch (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.143"]
+because = { "F.143" = "the nothing-ahead refusal whose count this makes current" }
+branch = "feature/pr-fetch-first"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f274.toml" },
+  { kind = "proof", test = "tests/test_pr_fetch_first.py::test_a_branch_develop_already_holds_is_nothing_ahead_after_the_fetch" },
+  { kind = "proof", test = "tests/test_pr_fetch_first.py::test_a_failed_fetch_is_refused_before_anything_is_counted" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
