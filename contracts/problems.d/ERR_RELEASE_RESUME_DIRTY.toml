@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_RESUME_DIRTY.toml
+code = "ERR_RELEASE_RESUME_DIRTY"
+title = "A resume is made from a clean tree"
+severity = "error"

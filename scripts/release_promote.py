@@ -31,6 +31,10 @@ USAGE = "usage: mise run run release:promote <tag>   e.g. v1"
 PUSH_SUBJECT = "release_tag_push"
 PUSH_POLICY = ROOT / "policies" / "runs" / "release" / "tag_push"
 PUSH_ENTRYPOINT = "data.runs.release.tag_push.deny"
+# A PROMOTION THAT LANDED BUT WAS NEVER TAGGED IS FINISHED, NOT REFUSED (F.275): v33's promotion
+# merged while its reads failed, so its re-run found develop behind main and was refused.
+LANDED_SUBJECT = "release_landed"
+LANDED_ENTRYPOINT = "data.runs.release.promote.resume_deny"
 NO_ERROR_TEXT = "git gave no error text"
 # F.229: every back-merge after a release is recorded as this step, as the hand-run ones were.
 BACK_MERGE_STEP = "F.229"
@@ -46,6 +50,18 @@ class TagPush(Contract):
     local: bool
     on_origin: bool
     on_main: bool
+
+
+class Landed(Contract):
+    """A promotion origin/main holds while no release tag names it, judged before it is tagged."""
+
+    tag: str
+    fetched: bool
+    clean: bool
+    tag_exists: bool
+    develop_contains_main: bool
+    main_tagged: bool
+    promotion: bool
 
 
 def _tag_push(root: Path, tag: str) -> TagPush:
@@ -100,6 +116,56 @@ def _landed(root: Path, promoted: str) -> bool:
     fetched = git("fetch", "--quiet", "origin", "--prune", cwd=root)
     held = git("merge-base", "--is-ancestor", "--end-of-options", promoted, "origin/main", cwd=root)
     return fetched.returncode == 0 and held.returncode == 0
+
+
+def _landed_release(root: Path, made: ReleaseRequest) -> Landed:
+    """F.275: whether origin/main's tip merges develop's history while no release tag names it.
+
+    main moves only as a release does (D.523), so a tip whose second parent develop holds is a
+    promotion, and one that no vN tag points at is a promotion whose run stopped before its tag.
+    """
+    tags = git("tag", "--list", "v*", "--points-at", "origin/main", cwd=root)
+    merged = git("merge-base", "--is-ancestor", "origin/main^2", "origin/develop", cwd=root)
+    return Landed(
+        tag=made.tag,
+        fetched=made.fetched,
+        clean=made.clean,
+        tag_exists=made.tag_exists,
+        develop_contains_main=made.develop_contains_main,
+        main_tagged=tags.returncode != 0 or bool(tags.stdout.strip()),
+        promotion=merged.returncode == 0,
+    )
+
+
+def _resume_landed(root: Path, made: ReleaseRequest, back_merge: BackMerge) -> int | None:
+    """F.275: tag a promotion origin/main already holds; None when the policy admits no resume.
+
+    No resume is no refusal of the release: the ordinary path then judges it, as before F.275.
+    """
+    landed = _landed_release(root, made)
+    resumed = landed.model_dump(mode="json")
+    verdict = decide(evaluate(landed, LANDED_SUBJECT, POLICY, LANDED_ENTRYPOINT))
+    if verdict.action != "proceed":
+        return None
+    head = git("rev-parse", "origin/main", cwd=root).stdout.strip()
+    note = f"Release {landed.tag}\n\nCommit: {head}"
+    marked = git("tag", "-a", landed.tag, head, "-m", note, cwd=root)
+    if marked.returncode != 0:
+        failure = f"git tag {landed.tag} failed: {marked.stderr.strip() or NO_ERROR_TEXT}"
+        stopped = halted(LANDED_SUBJECT, LANDED_ENTRYPOINT, POLICY, failure)
+        return enforce(announce(COMMAND, stopped, "tag_failed", failure, resumed))
+    unpushed = _push_error(root, landed.tag)
+    if unpushed is not None:
+        stopped = halted(LANDED_SUBJECT, LANDED_ENTRYPOINT, POLICY, unpushed)
+        return enforce(announce(COMMAND, stopped, "tag_push_failed", unpushed, resumed))
+    # F.229 holds for a resumed release too: develop holds main again before it is reported.
+    kept = back_merge(root, landed.tag)
+    if kept is not None:
+        failure = f"{landed.tag} is released and pushed, but main was not merged back: {kept}"
+        stopped = halted(LANDED_SUBJECT, LANDED_ENTRYPOINT, POLICY, failure)
+        return enforce(announce(COMMAND, stopped, "back_merge_failed", failure, resumed))
+    message = f"{landed.tag} tags the promotion origin/main already held, at {head[:12]}"
+    return enforce(announce(COMMAND, verdict, "release_resumed", message, resumed))
 
 
 def _observed(root: Path, tag: str) -> ReleaseRequest:
@@ -203,6 +269,10 @@ def main(
         pending = _tag_push(root, made.tag)
         if not pending.on_origin:
             return _push_held(root, pending)
+    # F.275: a promotion origin/main already holds, untagged, is tagged now rather than refused.
+    resumed = _resume_landed(root, made, back_merge)
+    if resumed is not None:
+        return resumed
     observed = made.model_dump(mode="json")
     found = evaluate(made, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
