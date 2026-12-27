@@ -3,12 +3,13 @@
 
 Every task body runs inside the devShell, so the mise it calls is the flake's, from the
 nixpkgs-mise input pinned to one commit. mise:bootstrap pins the version it verifies and keeps
-mise out of the Nix profile, so siblings on this machine keep their own. A proof reads that
-commit's package file, as test_fas_mode reads each FAS tool's.
+mise out of the Nix profile, so siblings on this machine keep their own. A proof evaluates the
+mise version that commit ships from the lock, offline, as test_fas_mode does each FAS tool's.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -16,9 +17,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = "https://raw.githubusercontent.com/NixOS/nixpkgs"
-PACKAGE = "pkgs/by-name/mi/mise/package.nix"
-VERSION = re.compile(r'^\s*version\s*=\s*"([^"]+)";', re.MULTILINE)
+# F.273: THE MISE PIN IS JUDGED AGAINST THE LOCK, NEVER GITHUB'S RAW HOST.
+SYSTEM = "x86_64-linux"
 MISE_INPUT = re.compile(r'nixpkgs-mise[.]url = "github:NixOS/nixpkgs/([0-9a-f]{40})";')
 SHELL_MISE = "nixpkgs-mise.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mise"
 
@@ -51,33 +51,36 @@ def test_the_runner_task_pins_a_nixpkgs_commit_and_mise_version() -> None:
     assert "nix profile add" not in _tasks()
 
 
-def _fetch(url: str) -> subprocess.CompletedProcess[str]:
-    command = ["curl", "--fail", "--silent", "--show-error", "--location", "--max-time", "60"]
-    # F.269: as F.266 gave test_fas_mode, a timeout, 408, 429 or 5xx from the raw host is retried
-    # with curl's own exponential backoff; a 404 or any other permanent answer fails at once.
-    command += ["--retry", "4", "--retry-max-time", "120"]
-    return subprocess.run([*command, url], capture_output=True, text=True, check=False)
+def _locked_mise() -> subprocess.CompletedProcess[str]:
+    """F.273: the mise the locked nixpkgs-mise input ships, evaluated offline from flake.lock."""
+    installable = f"nixpkgs-mise#legacyPackages.{SYSTEM}.mise.version"
+    command = ["nix", "eval", "--offline", "--inputs-from", str(ROOT), "--raw", installable]
+    return subprocess.run(command, capture_output=True, text=True, check=False, cwd=ROOT)
 
 
-def test_a_transient_answer_for_the_mise_pin_is_retried(monkeypatch: pytest.MonkeyPatch) -> None:
-    """F.269: curl retries a timeout, 408, 429 or 5xx with backoff, so one outage never fails."""
+def test_the_mise_pin_is_read_from_the_locked_input_not_the_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """F.273: nix eval reads the mise version offline from the lock, so no host is ever asked."""
     seen: list[list[str]] = []
 
     def answered(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
         seen.append(command)
-        return subprocess.CompletedProcess(command, 0, stdout="pinned", stderr="")
+        return subprocess.CompletedProcess(command, 0, stdout="2026.10.17", stderr="")
 
     monkeypatch.setattr(subprocess, "run", answered)
-    _fetch(f"{RAW}/rev/{PACKAGE}")
+    _locked_mise()
     (command,) = seen
-    assert command[command.index("--retry") + 1] == "4", command
-    assert "--retry-all-errors" not in command, command
+    assert command[:3] == ["nix", "eval", "--offline"], command
+    assert command[command.index("--inputs-from") + 1] == str(ROOT), command
+    assert command[-1] == "nixpkgs-mise#legacyPackages.x86_64-linux.mise.version", command
 
 
 @pytest.mark.integration
 def test_the_pinned_commit_ships_the_pinned_mise() -> None:
-    url = f"{RAW}/{_commit()}/{PACKAGE}"
-    done = _fetch(url)
-    assert done.returncode == 0, (url, done.stderr)
-    found = VERSION.search(done.stdout)
-    assert found is not None and found.group(1) == _pin("version"), (url, found)
+    lock = json.loads((ROOT / "flake.lock").read_text(encoding="utf-8"))
+    locked = lock["nodes"]["nixpkgs-mise"]["locked"]["rev"]
+    assert locked == _commit(), (locked, _commit())
+    done = _locked_mise()
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip() == _pin("version"), (done.stdout, _pin("version"))
