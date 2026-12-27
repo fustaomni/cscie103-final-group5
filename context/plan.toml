@@ -5923,6 +5923,18 @@ done_when = [
   { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_landed_untagged_promotion_is_tagged_not_refused" },
   { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_tagged_main_behind_develop_is_still_refused" },
 ]
+[[steps]]
+id = "F.273"
+title = "The nixpkgs and mise pin checks read the versions the flake lock resolves through nix eval --inputs-from, never GitHub's raw host: tests/test_fas_mode.py and tests/test_mise_runner.py evaluate legacyPackages.x86_64-linux.<attribute>.version from the locked nixpkgs and nixpkgs-mise inputs, so a 503 from raw.githubusercontent.com can no longer fail a pull request's gate, while a pin that differs from the locked version still fails (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.266", "F.269"]
+because = { "F.266" = "the raw-host fetch test_fas_mode retries today, which this replaces", "F.269" = "the same raw-host fetch test_mise_runner retries today, which this replaces" }
+branch = "feature/pins-from-lock"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f273.toml" },
+  { kind = "proof", test = "tests/test_fas_mode.py::test_a_pin_is_read_from_the_locked_nixpkgs_not_the_network" },
+  { kind = "proof", test = "tests/test_mise_runner.py::test_the_mise_pin_is_read_from_the_locked_input_not_the_network" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
