@@ -1,0 +1,37 @@
+# contracts/mutations/f275.toml
+# F.275: release:promote resumes only a landed, untagged promotion; each mutant is killed.
+
+[[mutants]]
+id = "landed-resume-dropped"
+file = "scripts/release_promote.py"
+before = "    resumed = _resume_landed(root, made, back_merge)"
+after = "    resumed = None"
+killers = ["tests/test_release_promote_tag.py::test_a_landed_untagged_promotion_is_tagged_not_refused"]
+
+[[mutants]]
+id = "main-tag-unobserved"
+file = "scripts/release_promote.py"
+before = "        main_tagged=tags.returncode != 0 or bool(tags.stdout.strip()),"
+after = "        main_tagged=False,"
+killers = ["tests/test_release_promote_tag.py::test_a_tagged_main_behind_develop_is_still_refused"]
+
+[[mutants]]
+id = "tagged-main-resumed"
+file = "policies/runs/release/promote/promote.rego"
+before = "\tinput.release_landed.main_tagged == true"
+after = "\tfalse"
+killers = ["tests/test_release_promote_tag.py::test_a_tagged_main_behind_develop_is_still_refused"]
+
+[[mutants]]
+id = "non-promotion-resumed"
+file = "policies/runs/release/promote/promote.rego"
+before = "\tinput.release_landed.promotion == false"
+after = "\tfalse"
+killers = ["tests/test_release_promote_tag.py::test_a_main_moved_by_no_promotion_is_still_refused"]
+
+[[mutants]]
+id = "held-develop-resumed"
+file = "policies/runs/release/promote/promote.rego"
+before = "\tinput.release_landed.develop_contains_main == true"
+after = "\tfalse"
+killers = ["tests/test_release_promote_tag.py::test_a_develop_that_holds_main_is_promoted_again"]

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_RESUME_NOT_A_PROMOTION.toml
+code = "ERR_RELEASE_RESUME_NOT_A_PROMOTION"
+title = "Only a promotion merge is resumed"
+severity = "error"

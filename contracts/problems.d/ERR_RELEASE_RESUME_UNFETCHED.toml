@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_RESUME_UNFETCHED.toml
+code = "ERR_RELEASE_RESUME_UNFETCHED"
+title = "A resume judges origin as it now stands"
+severity = "error"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_RESUME_MAIN_TAGGED.toml
+code = "ERR_RELEASE_RESUME_MAIN_TAGGED"
+title = "A main an earlier release tags is no promotion waiting for its tag"
+severity = "error"

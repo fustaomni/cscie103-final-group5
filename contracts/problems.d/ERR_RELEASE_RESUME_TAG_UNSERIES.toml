@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_RESUME_TAG_UNSERIES.toml
+code = "ERR_RELEASE_RESUME_TAG_UNSERIES"
+title = "A resume tags only a project version"
+severity = "error"
