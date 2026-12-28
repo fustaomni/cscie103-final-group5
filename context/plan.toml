@@ -5937,6 +5937,31 @@ done_when = [
   { kind = "proof", test = "tests/test_dashboard.py::test_every_dataset_declares_a_shared_parameter_alike" },
   { kind = "proof", test = "tests/test_dashboard.py::test_one_filter_drives_county_in_every_dataset" },
 ]
+[[steps]]
+id = "D.67"
+title = "Every dashboard dataset is proven to run against the deployed target, never accepted from a click-through: dashboard:check reads the deployed lvdash definition's six datasets, runs each query with its declared default parameters through the Statement Execution API on the declared warehouse as the CI principal, and refuses as data a dataset that errors, returns no rows or reads anything but report_published, writing evidence/dashboard-datasets.json (owner bi-analyst, backup data-architect)"
+thread = "D"
+depends_on = ["D.66", "F.234"]
+because = { "D.66" = "the county filter whose datasets this proves run with their defaults", "F.234" = "the CI-principal statement path this check runs through" }
+branch = "feature/dashboard-runtime-check"
+done_when = [
+  { kind = "path", path = "contracts/mutations/d67.toml" },
+  { kind = "path", path = "evidence/dashboard-datasets.json" },
+  { kind = "proof", test = "tests/test_dashboard_check.py::test_every_dataset_runs_with_its_declared_defaults" },
+  { kind = "proof", test = "tests/test_dashboard_check.py::test_a_dataset_that_errors_or_returns_nothing_is_refused" },
+]
+[[steps]]
+id = "F.276"
+title = "The prod daily job runs on its 9 PM ET schedule unattended: the prod target sets the daily job's schedule pause_status UNPAUSED while every other target keeps it PAUSED, and a check refuses a resolved prod bundle whose daily schedule is paused or a staging bundle whose schedule is not (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.2", "F.1"]
+because = { "F.2" = "the 9 PM ET schedule this makes run", "F.1" = "the walking skeleton the pause waited on, now passed" }
+branch = "feature/daily-schedule-unpaused"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f276.toml" },
+  { kind = "proof", test = "tests/test_daily_schedule.py::test_the_prod_daily_schedule_is_unpaused" },
+  { kind = "proof", test = "tests/test_daily_schedule.py::test_every_other_target_keeps_the_schedule_paused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
