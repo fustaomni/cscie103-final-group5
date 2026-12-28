@@ -97,7 +97,7 @@ def test_every_dataset_runs_with_its_declared_defaults(
     assert tuple(one.name for one in record.datasets) == datasets, record
     statements = nonempty(workspace.statements)
     assert len(statements) == len(datasets), statements
-    for statement in statements:
+    for statement in nonempty(statements):
         assert ":date" not in statement and ":county" not in statement, statement
         assert "FROM report_published" not in statement, statement
     first = statements[0]
