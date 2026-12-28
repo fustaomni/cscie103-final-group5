@@ -5925,6 +5925,18 @@ done_when = [
   { kind = "proof", test = "tests/test_pr_fetch_first.py::test_a_branch_develop_already_holds_is_nothing_ahead_after_the_fetch" },
   { kind = "proof", test = "tests/test_pr_fetch_first.py::test_a_failed_fetch_is_refused_before_anything_is_counted" },
 ]
+[[steps]]
+id = "D.66"
+title = "Every dashboard chart renders on the published dashboard: the six datasets declare the county parameter alike, one county filter widget on the page drives it in every dataset with All as its default, and a check refuses a dashboard whose datasets declare one parameter keyword differently or leave it bound by no filter (owner bi-analyst, backup data-architect)"
+thread = "D"
+depends_on = ["D.4"]
+because = { "D.4" = "the six named charts whose county parameter this makes render" }
+branch = "feature/dashboard-county-filter"
+done_when = [
+  { kind = "path", path = "contracts/mutations/d66.toml" },
+  { kind = "proof", test = "tests/test_dashboard.py::test_every_dataset_declares_a_shared_parameter_alike" },
+  { kind = "proof", test = "tests/test_dashboard.py::test_one_filter_drives_county_in_every_dataset" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
