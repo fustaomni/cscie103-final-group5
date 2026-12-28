@@ -1,0 +1,38 @@
+# contracts/mutations/d67-dashboard-datasets.toml
+# D.67: each part of the dashboard runtime check is reverted, and the proof that drives it kills
+# the mutant: the record's verdict, each default's SQL, the report's full name and the builder.
+
+[[mutants]]
+id = "empty-dataset-passes"
+file = "scripts/evidence_compose.py"
+before = '        "passed": bool(datasets) and all(one["passed"] for one in datasets),'
+after = '        "passed": bool(datasets),'
+killers = ["tests/test_dashboard_check.py::test_a_dataset_that_errors_or_returns_nothing_is_refused"]
+
+[[mutants]]
+id = "all-read-as-empty-text"
+file = "scripts/evidence_compose.py"
+before = '        return "NULL"'
+after = """        return "''""""
+killers = ["tests/test_dashboard_check.py::test_every_dataset_runs_with_its_declared_defaults"]
+
+[[mutants]]
+id = "today-left-relative"
+file = "scripts/evidence_compose.py"
+before = '        return "current_date()"'
+after = """        return "'now/d'""""
+killers = ["tests/test_dashboard_check.py::test_every_dataset_runs_with_its_declared_defaults"]
+
+[[mutants]]
+id = "report-left-unqualified"
+file = "scripts/evidence_compose.py"
+before = '    sql = PUBLISHED.sub(f"FROM {report}", sql)'
+after = '    sql = sql'
+killers = ["tests/test_dashboard_check.py::test_every_dataset_runs_with_its_declared_defaults"]
+
+[[mutants]]
+id = "builder-unregistered"
+file = "scripts/evidence_compose.py"
+before = '    "dashboard-datasets": _dashboard_datasets,'
+after = ''
+killers = ["tests/test_dashboard_check.py::test_every_dataset_runs_with_its_declared_defaults"]

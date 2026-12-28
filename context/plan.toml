@@ -5945,7 +5945,7 @@ depends_on = ["D.66", "F.234"]
 because = { "D.66" = "the county filter whose datasets this proves run with their defaults", "F.234" = "the CI-principal statement path this check runs through" }
 branch = "feature/dashboard-runtime-check"
 done_when = [
-  { kind = "path", path = "contracts/mutations/d67.toml" },
+  { kind = "path", path = "contracts/mutations/d67-dashboard-datasets.toml" },
   { kind = "path", path = "evidence/dashboard-datasets.json" },
   { kind = "proof", test = "tests/test_dashboard_check.py::test_every_dataset_runs_with_its_declared_defaults" },
   { kind = "proof", test = "tests/test_dashboard_check.py::test_a_dataset_that_errors_or_returns_nothing_is_refused" },
