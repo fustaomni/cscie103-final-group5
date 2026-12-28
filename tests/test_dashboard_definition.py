@@ -23,8 +23,17 @@ class _Dataset(Reading):
     query_lines: tuple[str, ...] = Field(alias="queryLines")
 
 
+class _Spec(Reading):
+    widget_type: str = Field(alias="widgetType")
+
+
+class _Widget(Reading):
+    spec: _Spec
+
+
 class _Placed(Reading):
     position: dict[str, int]
+    widget: _Widget
 
 
 class _Page(Reading):
@@ -53,4 +62,5 @@ def test_every_dashboard_dataset_is_its_saved_query() -> None:
 def test_the_dashboard_places_its_six_charts() -> None:
     """F.181: the definition places exactly the six charts BI-001 declares (D.4)."""
     placed = [widget for page in _definition().pages for widget in page.layout]
-    assert len(placed) == CHARTS, placed
+    charts = [one for one in placed if not one.widget.spec.widget_type.startswith("filter-")]
+    assert len(charts) == CHARTS, placed

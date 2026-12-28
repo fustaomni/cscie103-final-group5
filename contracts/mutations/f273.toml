@@ -1,0 +1,44 @@
+# contracts/mutations/f273.toml
+# F.273: the pin checks read versions from the lock, offline; each mutant is killed.
+
+[[mutants]]
+id = "nixpkgs-pin-read-online"
+file = "tests/test_fas_mode.py"
+before = "    command = [\"nix\", \"eval\", \"--offline\", \"--inputs-from\", str(ROOT), \"--raw\", installable]"
+after = "    command = [\"nix\", \"eval\", \"--inputs-from\", str(ROOT), \"--raw\", installable]"
+killers = ["tests/test_fas_mode.py::test_a_pin_is_read_from_the_locked_nixpkgs_not_the_network"]
+
+[[mutants]]
+id = "nixpkgs-pin-lock-ignored"
+file = "tests/test_fas_mode.py"
+before = "    command = [\"nix\", \"eval\", \"--offline\", \"--inputs-from\", str(ROOT), \"--raw\", installable]"
+after = "    command = [\"nix\", \"eval\", \"--offline\", \"--raw\", installable]"
+killers = ["tests/test_fas_mode.py::test_a_pin_is_read_from_the_locked_nixpkgs_not_the_network"]
+
+[[mutants]]
+id = "nixpkgs-pin-other-system"
+file = "tests/test_fas_mode.py"
+before = "SYSTEM = \"x86_64-linux\""
+after = "SYSTEM = \"aarch64-darwin\""
+killers = ["tests/test_fas_mode.py::test_a_pin_is_read_from_the_locked_nixpkgs_not_the_network"]
+
+[[mutants]]
+id = "mise-pin-read-online"
+file = "tests/test_mise_runner.py"
+before = "    command = [\"nix\", \"eval\", \"--offline\", \"--inputs-from\", str(ROOT), \"--raw\", installable]"
+after = "    command = [\"nix\", \"eval\", \"--inputs-from\", str(ROOT), \"--raw\", installable]"
+killers = ["tests/test_mise_runner.py::test_the_mise_pin_is_read_from_the_locked_input_not_the_network"]
+
+[[mutants]]
+id = "mise-pin-lock-ignored"
+file = "tests/test_mise_runner.py"
+before = "    command = [\"nix\", \"eval\", \"--offline\", \"--inputs-from\", str(ROOT), \"--raw\", installable]"
+after = "    command = [\"nix\", \"eval\", \"--offline\", \"--raw\", installable]"
+killers = ["tests/test_mise_runner.py::test_the_mise_pin_is_read_from_the_locked_input_not_the_network"]
+
+[[mutants]]
+id = "mise-pin-other-system"
+file = "tests/test_mise_runner.py"
+before = "SYSTEM = \"x86_64-linux\""
+after = "SYSTEM = \"aarch64-darwin\""
+killers = ["tests/test_mise_runner.py::test_the_mise_pin_is_read_from_the_locked_input_not_the_network"]

@@ -1,0 +1,77 @@
+{
+  "commit": "b9384ce1d59b792d6460c741f029f4bd71f6edf0",
+  "day": "2021-09-06",
+  "next_day": "2021-09-07",
+  "runs": [
+    {
+      "run_id": 541880948171065,
+      "day": "2021-09-06",
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS"
+    },
+    {
+      "run_id": 931653660448968,
+      "day": "2021-09-06",
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS"
+    },
+    {
+      "run_id": 677733951736951,
+      "day": "2021-09-07",
+      "life_cycle_state": "TERMINATED",
+      "result_state": "SUCCESS"
+    }
+  ],
+  "rerun": [
+    {
+      "table": "silver",
+      "keys_added": 0,
+      "keys_removed": 0,
+      "values_changed": 0,
+      "total_delta": 0.0,
+      "rows_inserted": 0,
+      "rows_updated": 0,
+      "rows_deleted": 0,
+      "days_added": []
+    },
+    {
+      "table": "fact",
+      "keys_added": 0,
+      "keys_removed": 0,
+      "values_changed": 0,
+      "total_delta": 0.0,
+      "rows_inserted": 0,
+      "rows_updated": 0,
+      "rows_deleted": 0,
+      "days_added": []
+    }
+  ],
+  "next": [
+    {
+      "table": "silver",
+      "keys_added": 2928,
+      "keys_removed": 0,
+      "values_changed": 0,
+      "total_delta": 659196.510999999,
+      "rows_inserted": 2928,
+      "rows_updated": 0,
+      "rows_deleted": 0,
+      "days_added": [
+        "2021-09-07"
+      ]
+    },
+    {
+      "table": "fact",
+      "keys_added": 2928,
+      "keys_removed": 0,
+      "values_changed": 0,
+      "total_delta": 659196.5109999971,
+      "rows_inserted": 2928,
+      "rows_updated": 2928,
+      "rows_deleted": 0,
+      "days_added": [
+        "2021-09-07"
+      ]
+    }
+  ]
+}

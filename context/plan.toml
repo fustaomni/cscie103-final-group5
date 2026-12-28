@@ -5833,17 +5833,6 @@ done_when = [
   { kind = "proof", test = "tests/test_replay_manifest.py::test_a_block_file_cut_from_an_unlisted_source_is_refused" },
 ]
 [[steps]]
-id = "F.266"
-title = "The nixpkgs pin check never fails a gate on one transient answer from GitHub's raw host: tests/test_fas_mode.py's _fetch runs curl with --retry 4 --retry-max-time 120, so a timeout, 408, 429 or 5xx is retried with curl's own exponential backoff, while a 404 or any other permanent answer still fails at once (owner data-engineer-platform, backup data-engineer-ingestion)"
-thread = "F"
-depends_on = ["F.238"]
-because = { "F.238" = "the flake.lock whose nixpkgs revision the pin check fetches package files from" }
-branch = "feature/second-run"
-done_when = [
-  { kind = "path", path = "contracts/mutations/f266.toml" },
-  { kind = "proof", test = "tests/test_fas_mode.py::test_a_transient_answer_from_the_raw_host_is_retried" },
-]
-[[steps]]
 id = "F.267"
 title = "The gateway reads a task's pseudo-terminal until the task has exited and nothing is left: it holds its own secondary descriptor open while it reads, waits on the terminal with select, and once the task has exited drains what the terminal still holds, so output a task wrote just before it exited is never lost to macOS discarding a closed terminal's buffer (owner data-engineer-platform, backup data-engineer-ingestion)"
 thread = "F"
@@ -5864,17 +5853,6 @@ branch = "feature/replay-blocks"
 done_when = [
   { kind = "path", path = "contracts/mutations/f268.toml" },
   { kind = "proof", test = "tests/test_release_push_output.py::test_a_refused_tag_push_reports_what_its_hook_said" },
-]
-[[steps]]
-id = "F.269"
-title = "The mise pin check never fails a gate on one transient answer from GitHub's raw host: tests/test_mise_runner.py fetches the pinned package file through a _fetch that runs curl with --retry 4 --retry-max-time 120, as F.266 gave test_fas_mode, so a timeout, 408, 429 or 5xx is retried with curl's own exponential backoff while a 404 or any other permanent answer still fails at once (owner data-engineer-platform, backup data-engineer-ingestion)"
-thread = "F"
-depends_on = ["F.266"]
-because = { "F.266" = "the same retry, given to test_fas_mode's fetch of the same raw host" }
-branch = "feature/replay-blocks"
-done_when = [
-  { kind = "path", path = "contracts/mutations/f269.toml" },
-  { kind = "proof", test = "tests/test_mise_runner.py::test_a_transient_answer_for_the_mise_pin_is_retried" },
 ]
 [[steps]]
 id = "F.270"
@@ -5910,6 +5888,54 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f272.toml" },
   { kind = "proof", test = "tests/test_staging_dispatch.py::test_a_staging_dispatch_unbinds_before_it_deploys" },
   { kind = "proof", test = "tests/test_staging_dispatch.py::test_job_dispatch_sends_the_keys_to_unbind" },
+]
+[[steps]]
+id = "F.275"
+title = "release:promote finishes a promotion that landed but was never tagged: when origin/main's tip merges history develop holds, no vN tag points at it, and develop lacks main, runs.release.landed admits tagging that main, pushing the tag and back-merging it (F.229) without a second promotion; a main an earlier release already tags, a main moved by no promotion, or a develop that already holds main still takes the ordinary path and its refusals (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.225", "F.229"]
+because = { "F.225" = "the resume path release:promote already has, for a tag made here but never pushed", "F.229" = "the back-merge every finished release runs, which a resumed release runs too" }
+branch = "feature/release-resume"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f275.toml" },
+  { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_landed_untagged_promotion_is_tagged_not_refused" },
+  { kind = "proof", test = "tests/test_release_promote_tag.py::test_a_tagged_main_behind_develop_is_still_refused" },
+]
+[[steps]]
+id = "F.273"
+title = "The nixpkgs and mise pin checks read the versions the flake lock resolves through nix eval --inputs-from, never GitHub's raw host: tests/test_fas_mode.py and tests/test_mise_runner.py evaluate legacyPackages.x86_64-linux.<attribute>.version from the locked nixpkgs and nixpkgs-mise inputs, so a 503 from raw.githubusercontent.com can no longer fail a pull request's gate, while a pin that differs from the locked version still fails (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.238"]
+because = { "F.238" = "the flake.lock whose locked nixpkgs inputs the pin checks now evaluate offline" }
+branch = "feature/pins-from-lock"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f273.toml" },
+  { kind = "proof", test = "tests/test_fas_mode.py::test_a_pin_is_read_from_the_locked_nixpkgs_not_the_network" },
+  { kind = "proof", test = "tests/test_mise_runner.py::test_the_mise_pin_is_read_from_the_locked_input_not_the_network" },
+]
+[[steps]]
+id = "F.274"
+title = "pr counts the commits a branch holds ahead of develop only after fetching origin/develop: commits_ahead fetches origin develop first and refuses as data when that fetch fails, so a branch the merge queue already merged while pr's own reads were failing is reported as nothing ahead, never published again into GitHub's No commits between develop and the branch (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.143"]
+because = { "F.143" = "the nothing-ahead refusal whose count this makes current" }
+branch = "feature/pr-fetch-first"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f274.toml" },
+  { kind = "proof", test = "tests/test_pr_fetch_first.py::test_a_branch_develop_already_holds_is_nothing_ahead_after_the_fetch" },
+  { kind = "proof", test = "tests/test_pr_fetch_first.py::test_a_failed_fetch_is_refused_before_anything_is_counted" },
+]
+[[steps]]
+id = "D.66"
+title = "Every dashboard chart renders on the published dashboard: the six datasets declare the county parameter alike, one county filter widget on the page drives it in every dataset with All as its default, and a check refuses a dashboard whose datasets declare one parameter keyword differently or leave it bound by no filter (owner bi-analyst, backup data-architect)"
+thread = "D"
+depends_on = ["D.4"]
+because = { "D.4" = "the six named charts whose county parameter this makes render" }
+branch = "feature/dashboard-county-filter"
+done_when = [
+  { kind = "path", path = "contracts/mutations/d66.toml" },
+  { kind = "proof", test = "tests/test_dashboard.py::test_every_dataset_declares_a_shared_parameter_alike" },
+  { kind = "proof", test = "tests/test_dashboard.py::test_one_filter_drives_county_in_every_dataset" },
 ]
 [[decisions]]
 id = "X.1"
@@ -6162,3 +6188,13 @@ id = "F.230"
 title = "evidence:compose names why a statement failed and runs on the declared warehouse: a statement the SQL warehouse ends FAILED, CANCELED or CLOSED is refused with its state and the Statement Execution API's own status.error, never only 'did not succeed', and statements run on the warehouse the prod target declares rather than the first one the listing returns, so a record that cannot be composed says why (owner data-engineer-platform, backup data-engineer-ingestion)"
 state = "superseded"
 reason = "superseded by F.233, built and merged in #566 from feature/release-candidate"
+[[decisions]]
+id = "F.269"
+title = "The mise pin check never fails a gate on one transient answer from GitHub's raw host: tests/test_mise_runner.py fetches the pinned package file through a _fetch that runs curl with --retry 4 --retry-max-time 120, as F.266 gave test_fas_mode, so a timeout, 408, 429 or 5xx is retried with curl's own exponential backoff while a 404 or any other permanent answer still fails at once (owner data-engineer-platform, backup data-engineer-ingestion)"
+state = "superseded"
+reason = "Superseded by F.273: test_mise_runner no longer fetches the pinned package file from GitHub's raw host, so there is no curl fetch left to retry; it evaluates the mise version from the locked nixpkgs-mise input offline"
+[[decisions]]
+id = "F.266"
+title = "The nixpkgs pin check never fails a gate on one transient answer from GitHub's raw host: tests/test_fas_mode.py's _fetch runs curl with --retry 4 --retry-max-time 120, so a timeout, 408, 429 or 5xx is retried with curl's own exponential backoff, while a 404 or any other permanent answer still fails at once (owner data-engineer-platform, backup data-engineer-ingestion)"
+state = "superseded"
+reason = "Superseded by F.273: test_fas_mode no longer fetches package files from GitHub's raw host, where a 503 outlasted curl's four retries and failed PR 691's gate; it evaluates each version from the locked nixpkgs input offline"

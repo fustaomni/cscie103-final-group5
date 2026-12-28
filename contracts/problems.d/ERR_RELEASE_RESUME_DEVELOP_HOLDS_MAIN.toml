@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_RESUME_DEVELOP_HOLDS_MAIN.toml
+code = "ERR_RELEASE_RESUME_DEVELOP_HOLDS_MAIN"
+title = "A develop that holds main is promoted, never resumed"
+severity = "error"

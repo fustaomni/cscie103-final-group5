@@ -1057,7 +1057,31 @@ def merge_when_green(number: int | None = None) -> MergeResult | None:
 
 # THE BASE A PULL REQUEST TARGETS, as git names the fetched copy of it (F.143).
 BASE = "origin/develop"
+# THE FETCH THAT BRINGS BASE UP TO ORIGIN (F.274): one named branch, which the remote's
+# configured refspec maps onto BASE, so no count runs against what this clone last saw.
+FETCH = ("fetch", "origin", "develop")
 _AHEAD: TypeAdapter[int] = TypeAdapter(Annotated[int, Field(ge=0)])
+
+
+def fetch_base(branch: str) -> CommandOutcome | None:
+    """Fetch BASE before anything counts against it; a failed fetch is refused as data (F.274).
+
+    The merge queue can land a branch while pr cannot read it. The BASE this clone last
+    fetched then lacks that merge, the merged branch counts as ahead, and pr publishes it again.
+    """
+    fetched = git(*FETCH, cwd=ROOT)
+    if fetched.returncode != 0:
+        why = fetched.stderr.strip()
+        return CommandOutcome.model_validate(
+            {
+                "command": "pr",
+                "outcome": "refused",
+                "code": "base_unfetched",
+                "message": f"could not fetch {BASE} before counting what {branch} holds: {why}",
+                "data": {"branch": branch, "base": BASE},
+            }
+        )
+    return None
 
 
 def commits_ahead() -> int:
@@ -1125,6 +1149,11 @@ def main() -> int:
     # and the push skips the pre-push hook only under a live exemption in contracts/exemptions.
     # NOTHING AHEAD, NOTHING TO GATE (F.143): a branch holding no commit develop lacks has no
     # pull request to open, so it is refused before the gate spends minutes on it.
+    # FETCHED BEFORE COUNTED (F.274): the count reads BASE as origin holds it now.
+    unfetched = fetch_base(branch)
+    if unfetched is not None:
+        print(unfetched.model_dump_json(indent=2))
+        return unfetched.exit_code
     if not commits_ahead():
         nothing = CommandOutcome.model_validate(
             {

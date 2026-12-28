@@ -1,0 +1,24 @@
+# contracts/mutations/f274.toml
+# F.274: each part of pr's fetch before its count is removed, and the proof that drives it
+# kills the mutant.
+
+[[mutants]]
+id = "count-unfetched"
+file = "scripts/pr.py"
+before = "    unfetched = fetch_base(branch)"
+after = "    unfetched = None"
+killers = ["tests/test_pr_fetch_first.py::test_a_branch_develop_already_holds_is_nothing_ahead_after_the_fetch"]
+
+[[mutants]]
+id = "failed-fetch-ignored"
+file = "scripts/pr.py"
+before = "    if fetched.returncode != 0:"
+after = "    if fetched.returncode != 0 and not fetched:"
+killers = ["tests/test_pr_fetch_first.py::test_a_failed_fetch_is_refused_before_anything_is_counted"]
+
+[[mutants]]
+id = "develop-not-named"
+file = "scripts/pr.py"
+before = 'FETCH = ("fetch", "origin", "develop")'
+after = 'FETCH = ("fetch", "origin")'
+killers = ["tests/test_pr_fetch_first.py::test_a_branch_develop_already_holds_is_nothing_ahead_after_the_fetch"]

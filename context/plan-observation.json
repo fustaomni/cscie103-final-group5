@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "a1ececc05def4154a714061862b09d1bfa2149a4",
-  "observed_at": "2026-12-27T01:33:14.839268Z",
+  "commit": "b81db7ae074b38a5966c1c511d109c52112f628d",
+  "observed_at": "2026-12-28T06:52:59.939149Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "a1ececc05def4154a714061862b09d1bfa2149a4",
+    "ref": "b81db7ae074b38a5966c1c511d109c52112f628d",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1127,6 +1127,11 @@
         "unmet": [],
         "blocked_by": []
       },
+      "D.66": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
       "E.1": {
         "state": "done",
         "unmet": [],
@@ -2127,22 +2132,12 @@
         "unmet": [],
         "blocked_by": []
       },
-      "F.266": {
-        "state": "done",
-        "unmet": [],
-        "blocked_by": []
-      },
       "F.267": {
         "state": "done",
         "unmet": [],
         "blocked_by": []
       },
       "F.268": {
-        "state": "done",
-        "unmet": [],
-        "blocked_by": []
-      },
-      "F.269": {
         "state": "done",
         "unmet": [],
         "blocked_by": []
@@ -2163,6 +2158,21 @@
         "blocked_by": []
       },
       "F.272": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.273": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.274": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.275": {
         "state": "done",
         "unmet": [],
         "blocked_by": []
@@ -2343,10 +2353,8 @@
         "blocked_by": []
       },
       "F.6": {
-        "state": "ready",
-        "unmet": [
-          "test tests/test_evidence.py::test_the_second_run_snapshot_diff_is_evidenced is not defined on a1ececc05def4154a714061862b09d1bfa2149a4"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.60": {

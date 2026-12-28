@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_RESUME_TAG_EXISTS.toml
+code = "ERR_RELEASE_RESUME_TAG_EXISTS"
+title = "A resume never moves a tag that exists"
+severity = "error"

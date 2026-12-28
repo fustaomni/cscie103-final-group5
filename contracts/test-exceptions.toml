@@ -239,3 +239,45 @@ target = "contracts/mutations/d540.toml#any-co-author-admitted<-tests/test_trail
 reason = "Its killer goes with it, since the mutant it killed was retired"
 step = "A.22"
 expires = "2026-12-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f266.toml#transient-answer-not-retried"
+reason = "F.266 is retired, superseded by F.273: test_fas_mode no longer fetches from GitHub's raw host, so no curl retry is left to mutate; f273.toml's nixpkgs-pin-read-online and nixpkgs-pin-lock-ignored mutants guard the offline read that replaces it"
+step = "F.273"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f266.toml#transient-answer-not-retried<-tests/test_fas_mode.py::test_a_transient_answer_from_the_raw_host_is_retried"
+reason = "Its killer goes with it, since the mutant it killed was retired; tests/test_fas_mode.py::test_a_pin_is_read_from_the_locked_nixpkgs_not_the_network kills f273.toml's three nixpkgs mutants"
+step = "F.273"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f269.toml#mise-pin-answer-not-retried"
+reason = "F.269 is retired, superseded by F.273: test_mise_runner no longer fetches from GitHub's raw host, so no curl retry is left to mutate; f273.toml's mise-pin-read-online and mise-pin-lock-ignored mutants guard the offline read that replaces it"
+step = "F.273"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/f269.toml#mise-pin-answer-not-retried<-tests/test_mise_runner.py::test_a_transient_answer_for_the_mise_pin_is_retried"
+reason = "Its killer goes with it, since the mutant it killed was retired; tests/test_mise_runner.py::test_the_mise_pin_is_read_from_the_locked_input_not_the_network kills f273.toml's three mise mutants"
+step = "F.273"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_fas_mode.py::test_a_transient_answer_from_the_raw_host_is_retried"
+reason = "Retired with F.266: the raw-host fetch it proved retried is gone; the plan's proof moved to tests/test_fas_mode.py::test_a_pin_is_read_from_the_locked_nixpkgs_not_the_network"
+step = "F.273"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_mise_runner.py::test_a_transient_answer_for_the_mise_pin_is_retried"
+reason = "Retired with F.269: the raw-host fetch it proved retried is gone; the plan's proof moved to tests/test_mise_runner.py::test_the_mise_pin_is_read_from_the_locked_input_not_the_network"
+step = "F.273"
+expires = "2027-01-31"

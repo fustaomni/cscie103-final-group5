@@ -36,6 +36,8 @@ def test_a_branch_with_nothing_ahead_is_refused_before_the_gate(
     def fake(*args: str, **_: object) -> Answer:
         if args[:1] == ("rev-parse",):
             return _answer("feature/empty\n")
+        if args == pr.FETCH:
+            return _answer("")
         if args[:2] == ("rev-list", "--count"):
             return _answer("0\n")
         raise AssertionError(args)

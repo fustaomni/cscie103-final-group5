@@ -12,12 +12,16 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from pydantic import Field
+
+from contract_base import Reading
 from dashboard_datasets import observe
 from nonvacuous import nonempty
 from prosumers_pipeline.gold.report import REPORT_COLUMNS
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = ROOT / "src" / "prosumers_pipeline" / "dashboard" / "queries"
+DASHBOARD = QUERIES.parent / "prosumers_dashboard.lvdash.json"
 ITEM = re.compile(r"^(?P<column>[a-z_]+)(?:\s+as\s+(?P<alias>[a-z_]+))?$")
 SOURCE = re.compile(r"\b(?:from|join)\s+([a-z_.`]+)")
 
@@ -62,3 +66,111 @@ def test_the_dashboard_declares_its_six_named_charts() -> None:
     saved = tuple(sorted(query.stem for query in QUERIES.glob("*.sql")))
     assert declared.charts == len(named), declared
     assert saved == named, saved
+
+
+class _Choice(Reading):
+    value: str
+
+
+class _Values(Reading):
+    data_type: str = Field(alias="dataType")
+    values: tuple[_Choice, ...]
+
+
+class _Default(Reading):
+    values: _Values
+
+
+class _Parameter(Reading):
+    keyword: str
+    data_type: str = Field(alias="dataType")
+    default: _Default = Field(alias="defaultSelection")
+
+
+class _Dataset(Reading):
+    name: str
+    parameters: tuple[_Parameter, ...] = ()
+
+
+class _Source(Reading):
+    dataset: str = Field(alias="datasetName")
+
+
+class _Query(Reading):
+    name: str
+    query: _Source
+
+
+class _Binding(Reading):
+    parameter: str = Field(alias="parameterName")
+    query: str = Field(alias="queryName")
+
+
+class _Encodings(Reading):
+    bound: tuple[_Binding, ...] = Field(default=(), alias="fields")
+
+
+class _Spec(Reading):
+    widget_type: str = Field(alias="widgetType")
+    encodings: _Encodings = _Encodings()
+
+
+class _Widget(Reading):
+    queries: tuple[_Query, ...] = ()
+    spec: _Spec
+
+
+class _Placed(Reading):
+    widget: _Widget
+
+
+class _Page(Reading):
+    layout: tuple[_Placed, ...]
+
+
+class _Definition(Reading):
+    datasets: tuple[_Dataset, ...]
+    pages: tuple[_Page, ...]
+
+
+def _definition() -> _Definition:
+    """The dashboard as the bundle deploys it, read through its typed shape."""
+    return _Definition.model_validate_json(DASHBOARD.read_text(encoding="utf-8"))
+
+
+def _bound(definition: _Definition) -> dict[str, set[str]]:
+    """Each parameter keyword a filter widget binds, with the datasets it binds it in."""
+    bound: dict[str, set[str]] = {}
+    for page in nonempty(definition.pages):
+        for placed in nonempty(page.layout):
+            widget = placed.widget
+            if not widget.spec.widget_type.startswith("filter-"):
+                continue
+            datasets = {query.name: query.query.dataset for query in widget.queries}
+            for binding in nonempty(widget.spec.encodings.bound):
+                bound.setdefault(binding.parameter, set()).add(datasets[binding.query])
+    return bound
+
+
+def test_every_dataset_declares_a_shared_parameter_alike() -> None:
+    """D.66: a keyword several datasets share has one type and one default in every one."""
+    seen: dict[str, str] = {}
+    for dataset in nonempty(_definition().datasets):
+        for parameter in nonempty(dataset.parameters):
+            declared = f"{parameter.data_type} {parameter.default.model_dump_json()}"
+            first = seen.setdefault(parameter.keyword, declared)
+            assert declared == first, (dataset.name, parameter.keyword)
+    assert "county" in seen, seen
+
+
+def test_one_filter_drives_county_in_every_dataset() -> None:
+    """D.66: a parameter with no default value is bound by a filter in each dataset declaring it."""
+    definition = _definition()
+    bound = _bound(definition)
+    for dataset in nonempty(definition.datasets):
+        for parameter in nonempty(dataset.parameters):
+            if parameter.default.values.values:
+                continue
+            within = bound.get(parameter.keyword, set())
+            assert dataset.name in within, (dataset.name, parameter.keyword)
+    assert "county" in bound, bound
