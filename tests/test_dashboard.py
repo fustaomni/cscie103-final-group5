@@ -9,8 +9,10 @@ table, selects *, drops a parameter or hides the batch or the model is refused b
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
+from typing import Any
 
 from dashboard_datasets import observe
 from nonvacuous import nonempty
@@ -18,6 +20,7 @@ from prosumers_pipeline.gold.report import REPORT_COLUMNS
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = ROOT / "src" / "prosumers_pipeline" / "dashboard" / "queries"
+DASHBOARD = QUERIES.parent / "prosumers_dashboard.lvdash.json"
 ITEM = re.compile(r"^(?P<column>[a-z_]+)(?:\s+as\s+(?P<alias>[a-z_]+))?$")
 SOURCE = re.compile(r"\b(?:from|join)\s+([a-z_.`]+)")
 
@@ -62,3 +65,49 @@ def test_the_dashboard_declares_its_six_named_charts() -> None:
     saved = tuple(sorted(query.stem for query in QUERIES.glob("*.sql")))
     assert declared.charts == len(named), declared
     assert saved == named, saved
+
+
+def _dashboard() -> dict[str, Any]:
+    """The dashboard as the bundle deploys it."""
+    loaded: dict[str, Any] = json.loads(DASHBOARD.read_text(encoding="utf-8"))
+    return loaded
+
+
+def _bound(dashboard: dict[str, Any]) -> dict[str, set[str]]:
+    """Each parameter keyword a filter widget binds, with the datasets it binds it in."""
+    bound: dict[str, set[str]] = {}
+    for page in nonempty(dashboard["pages"]):
+        for item in nonempty(page["layout"]):
+            widget = item["widget"]
+            if not widget["spec"]["widgetType"].startswith("filter-"):
+                continue
+            queries = {query["name"]: query["query"] for query in widget["queries"]}
+            for field in nonempty(widget["spec"]["encodings"]["fields"]):
+                dataset = queries[field["queryName"]]["datasetName"]
+                bound.setdefault(field["parameterName"], set()).add(dataset)
+    return bound
+
+
+def test_every_dataset_declares_a_shared_parameter_alike() -> None:
+    """D.66: a keyword several datasets share has one type and one default in every one."""
+    seen: dict[str, str] = {}
+    for dataset in nonempty(_dashboard()["datasets"]):
+        for parameter in nonempty(dataset["parameters"]):
+            shape = {key: parameter[key] for key in ("dataType", "defaultSelection")}
+            declared = json.dumps(shape, sort_keys=True)
+            first = seen.setdefault(parameter["keyword"], declared)
+            assert declared == first, (dataset["name"], parameter["keyword"])
+    assert "county" in seen, seen
+
+
+def test_one_filter_drives_county_in_every_dataset() -> None:
+    """D.66: a parameter with no default value is bound by a filter in each dataset declaring it."""
+    dashboard = _dashboard()
+    bound = _bound(dashboard)
+    for dataset in nonempty(dashboard["datasets"]):
+        for parameter in nonempty(dataset["parameters"]):
+            if parameter["defaultSelection"]["values"]["values"]:
+                continue
+            within = bound.get(parameter["keyword"], set())
+            assert dataset["name"] in within, (dataset["name"], parameter["keyword"])
+    assert "county" in bound, bound

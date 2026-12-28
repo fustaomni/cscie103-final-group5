@@ -1,0 +1,38 @@
+# contracts/mutations/d66.toml
+# D.66: each part of the county filter and of the shared-parameter declaration is removed, and the
+# proof that drives it kills the mutant.
+
+[[mutants]]
+id = "filter-made-a-table"
+file = "src/prosumers_pipeline/dashboard/prosumers_dashboard.lvdash.json"
+before = '              "widgetType": "filter-single-select",'
+after = '              "widgetType": "table",'
+killers = ["tests/test_dashboard.py::test_one_filter_drives_county_in_every_dataset"]
+
+[[mutants]]
+id = "one-dataset-left-unbound"
+file = "src/prosumers_pipeline/dashboard/prosumers_dashboard.lvdash.json"
+before = '                    "queryName": "parameter_row_status_county"'
+after = '                    "queryName": "parameter_gas_prices_county"'
+killers = ["tests/test_dashboard.py::test_one_filter_drives_county_in_every_dataset"]
+
+[[mutants]]
+id = "county-declared-apart"
+file = "src/prosumers_pipeline/dashboard/prosumers_dashboard.lvdash.json"
+before = """              "values": []
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "pages": ["""
+after = """              "values": [{"value": "Harju"}]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "pages": ["""
+killers = ["tests/test_dashboard.py::test_every_dataset_declares_a_shared_parameter_alike"]
