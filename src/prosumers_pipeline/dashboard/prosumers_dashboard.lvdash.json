@@ -650,6 +650,133 @@
             "width": 3,
             "height": 6
           }
+        },
+        {
+          "widget": {
+            "name": "county-filter",
+            "queries": [
+              {
+                "name": "parameter_actual_vs_forecast_county",
+                "query": {
+                  "datasetName": "actual_vs_forecast",
+                  "parameters": [
+                    {
+                      "name": "county",
+                      "keyword": "county"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "parameter_energy_vs_price_county",
+                "query": {
+                  "datasetName": "energy_vs_price",
+                  "parameters": [
+                    {
+                      "name": "county",
+                      "keyword": "county"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "parameter_forecast_error_county",
+                "query": {
+                  "datasetName": "forecast_error",
+                  "parameters": [
+                    {
+                      "name": "county",
+                      "keyword": "county"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "parameter_gas_prices_county",
+                "query": {
+                  "datasetName": "gas_prices",
+                  "parameters": [
+                    {
+                      "name": "county",
+                      "keyword": "county"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "parameter_publication_county",
+                "query": {
+                  "datasetName": "publication",
+                  "parameters": [
+                    {
+                      "name": "county",
+                      "keyword": "county"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "parameter_row_status_county",
+                "query": {
+                  "datasetName": "row_status",
+                  "parameters": [
+                    {
+                      "name": "county",
+                      "keyword": "county"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "parameterName": "county",
+                    "queryName": "parameter_actual_vs_forecast_county"
+                  },
+                  {
+                    "parameterName": "county",
+                    "queryName": "parameter_energy_vs_price_county"
+                  },
+                  {
+                    "parameterName": "county",
+                    "queryName": "parameter_forecast_error_county"
+                  },
+                  {
+                    "parameterName": "county",
+                    "queryName": "parameter_gas_prices_county"
+                  },
+                  {
+                    "parameterName": "county",
+                    "queryName": "parameter_publication_county"
+                  },
+                  {
+                    "parameterName": "county",
+                    "queryName": "parameter_row_status_county"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "County"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 6,
+            "height": 2
+          }
         }
       ],
       "pageType": "PAGE_TYPE_CANVAS"
