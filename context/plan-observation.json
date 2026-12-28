@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "0ff6f87907775557f859db7900448da55e56ccc9",
-  "observed_at": "2026-12-28T15:44:10.920167Z",
+  "commit": "2684bb8709c0295ba4f334e12d84a4f02df13eb8",
+  "observed_at": "2026-12-28T20:48:54.041693Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "0ff6f87907775557f859db7900448da55e56ccc9",
+    "ref": "2684bb8709c0295ba4f334e12d84a4f02df13eb8",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1135,9 +1135,7 @@
       "D.67": {
         "state": "in_progress",
         "unmet": [
-          "path evidence/dashboard-datasets.json is not on 0ff6f87907775557f859db7900448da55e56ccc9",
-          "test tests/test_dashboard_check.py::test_every_dataset_runs_with_its_declared_defaults is not defined on 0ff6f87907775557f859db7900448da55e56ccc9",
-          "test tests/test_dashboard_check.py::test_a_dataset_that_errors_or_returns_nothing_is_refused is not defined on 0ff6f87907775557f859db7900448da55e56ccc9"
+          "path evidence/dashboard-datasets.json is not on 2684bb8709c0295ba4f334e12d84a4f02df13eb8"
         ],
         "blocked_by": []
       },
@@ -2189,9 +2187,9 @@
       "F.276": {
         "state": "ready",
         "unmet": [
-          "path contracts/mutations/f276.toml is not on 0ff6f87907775557f859db7900448da55e56ccc9",
-          "test tests/test_daily_schedule.py::test_the_prod_daily_schedule_is_unpaused is not defined on 0ff6f87907775557f859db7900448da55e56ccc9",
-          "test tests/test_daily_schedule.py::test_every_other_target_keeps_the_schedule_paused is not defined on 0ff6f87907775557f859db7900448da55e56ccc9"
+          "path contracts/mutations/f276.toml is not on 2684bb8709c0295ba4f334e12d84a4f02df13eb8",
+          "test tests/test_daily_schedule.py::test_the_prod_daily_schedule_is_unpaused is not defined on 2684bb8709c0295ba4f334e12d84a4f02df13eb8",
+          "test tests/test_daily_schedule.py::test_every_other_target_keeps_the_schedule_paused is not defined on 2684bb8709c0295ba4f334e12d84a4f02df13eb8"
         ],
         "blocked_by": []
       },
