@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "b81db7ae074b38a5966c1c511d109c52112f628d",
-  "observed_at": "2026-12-28T06:52:59.939149Z",
+  "commit": "0ff6f87907775557f859db7900448da55e56ccc9",
+  "observed_at": "2026-12-28T15:44:10.920167Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "b81db7ae074b38a5966c1c511d109c52112f628d",
+    "ref": "0ff6f87907775557f859db7900448da55e56ccc9",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1132,6 +1132,15 @@
         "unmet": [],
         "blocked_by": []
       },
+      "D.67": {
+        "state": "in_progress",
+        "unmet": [
+          "path evidence/dashboard-datasets.json is not on 0ff6f87907775557f859db7900448da55e56ccc9",
+          "test tests/test_dashboard_check.py::test_every_dataset_runs_with_its_declared_defaults is not defined on 0ff6f87907775557f859db7900448da55e56ccc9",
+          "test tests/test_dashboard_check.py::test_a_dataset_that_errors_or_returns_nothing_is_refused is not defined on 0ff6f87907775557f859db7900448da55e56ccc9"
+        ],
+        "blocked_by": []
+      },
       "E.1": {
         "state": "done",
         "unmet": [],
@@ -2175,6 +2184,15 @@
       "F.275": {
         "state": "done",
         "unmet": [],
+        "blocked_by": []
+      },
+      "F.276": {
+        "state": "ready",
+        "unmet": [
+          "path contracts/mutations/f276.toml is not on 0ff6f87907775557f859db7900448da55e56ccc9",
+          "test tests/test_daily_schedule.py::test_the_prod_daily_schedule_is_unpaused is not defined on 0ff6f87907775557f859db7900448da55e56ccc9",
+          "test tests/test_daily_schedule.py::test_every_other_target_keeps_the_schedule_paused is not defined on 0ff6f87907775557f859db7900448da55e56ccc9"
+        ],
         "blocked_by": []
       },
       "F.28": {
