@@ -132,7 +132,7 @@ def test_an_authorized_request_records_its_principal_and_purpose(
 def test_a_refused_request_leaves_no_directory_branch_or_registration(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """D.135, C39: a refused request runs no git at all, so nothing is left to clean up."""
+    """D.135, C39: a refused request cuts, adds and claims nothing, so nothing is left behind."""
     calls = _fake(tmp_path, monkeypatch)
     with pytest.raises(SystemExit):
         worktree.cmd_add(UNPLANNED)

@@ -28,6 +28,6 @@ killers = ["tests/test_worktree_request.py::test_a_branch_no_planned_step_declar
 [[mutants]]
 id = "purpose-empty"
 file = "scripts/worktree_request.py"
-before = 'purpose=branch_steps(branch, root)'
+before = 'purpose=tuple(dict.fromkeys((*branch_steps(branch, root), *develop, *planned)))'
 after = 'purpose=()'
 killers = ["tests/test_worktree_request.py::test_an_authorized_request_records_its_principal_and_purpose"]

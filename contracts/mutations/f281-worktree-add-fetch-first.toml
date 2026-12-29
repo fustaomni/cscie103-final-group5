@@ -1,0 +1,24 @@
+# contracts/mutations/f281-worktree-add-fetch-first.toml
+# F.281: the fetch refusal and the develop steps handed to the request are each reverted and
+# killed by the proof that drives them.
+
+[[mutants]]
+id = "failed-fetch-judged"
+file = "scripts/worktree.py"
+before = '    if fetched.returncode != 0:'
+after = '    if fetched.returncode == 99:'
+killers = ["tests/test_worktree_add_fetch_first.py::test_a_failed_fetch_is_refused_before_the_plan_is_judged"]
+
+[[mutants]]
+id = "develop-dropped"
+file = "scripts/worktree.py"
+before = '    request = worktree_request.observe(slug, planned=planned, develop=developed)'
+after = '    request = worktree_request.observe(slug, planned=planned)'
+killers = ["tests/test_worktree_add_fetch_first.py::test_a_step_develop_planned_after_the_last_fetch_opens_its_lane"]
+
+[[mutants]]
+id = "develop-read-in-working-tree"
+file = "scripts/worktree_request.py"
+before = '    shown = git("show", "--end-of-options", f"{DEVELOP}:context/plan.toml", cwd=root)'
+after = '    shown = git("show", "--end-of-options", "HEAD:context/plan.toml", cwd=root)'
+killers = ["tests/test_worktree_add_fetch_first.py::test_a_step_develop_planned_after_the_last_fetch_opens_its_lane"]
