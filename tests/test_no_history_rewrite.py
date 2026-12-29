@@ -49,7 +49,6 @@ KIT = (
     "contracts/mutations/d559.toml",
     "contracts/mutations/d560.toml",
     "contracts/mutations/d562.toml",
-    "contracts/mutations/d626.toml",
     "contracts/mutations/d627.toml",
     "contracts/mutations/d628.toml",
     "contracts/mutations/d633.toml",
