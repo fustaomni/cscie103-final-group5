@@ -1,0 +1,25 @@
+# contracts/mutations/f279-worktree-add-plan.toml
+# F.279: each part of worktree:add --plan is reverted, and the proof that drives it kills it:
+# the spec read for this branch only, the planned steps handed to the request, and plan:add run
+# in the new worktree before its claim.
+
+[[mutants]]
+id = "spec-branch-ignored"
+file = "scripts/worktree_request.py"
+before = '    return tuple(str(step["id"]) for step in added.steps if step.get("branch") == branch)'
+after = '    return tuple(str(step["id"]) for step in added.steps)'
+killers = ["tests/test_worktree_add_plan.py::test_a_spec_planning_another_branch_is_refused"]
+
+[[mutants]]
+id = "planned-dropped"
+file = "scripts/worktree.py"
+before = '    request = worktree_request.observe(slug, planned=planned, develop=developed)'
+after = '    request = worktree_request.observe(slug, develop=developed)'
+killers = ["tests/test_worktree_add_plan.py::test_a_spec_planning_this_branch_opens_its_lane"]
+
+[[mutants]]
+id = "plan-not-added"
+file = "scripts/worktree.py"
+before = '    if plan is not None and plan_in(path, plan) != 0:'
+after = '    if plan is None and plan_in(path, plan) != 0:'
+killers = ["tests/test_worktree_add_plan.py::test_a_spec_planning_this_branch_opens_its_lane"]

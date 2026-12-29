@@ -141,7 +141,17 @@ def delete_branch(candidate: Candidate) -> str | None:
         result = git("push", REMOTE, "--delete", f"refs/heads/{candidate.name}", cwd=ROOT)
     if result.returncode == 0:
         return None
-    return result.stderr.strip() or f"git exited {result.returncode} with no message"
+    return refusal(result.returncode, result.stdout, result.stderr)
+
+
+def refusal(code: int, stdout: str, stderr: str) -> str:
+    """F.277: why git refused, in git's own words and the pre-push job's.
+
+    A refused push --delete carries git's error on stderr and the pre-push job's verdict on
+    stdout, so both are kept: the report names the job that refused, never only that one did.
+    """
+    said = "\n".join(part for part in (stderr.strip(), stdout.strip()) if part)
+    return said or f"git exited {code} with no message"
 
 
 def _held(branch: Branch) -> str | None:
