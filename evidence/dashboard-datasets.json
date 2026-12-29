@@ -1,0 +1,42 @@
+{
+  "run_id": 276268751812094,
+  "commit": "402bd9b28e2d1c4a79c9d93ff1ae6ff5135c8a28",
+  "state": {
+    "life_cycle_state": "TERMINATED",
+    "result_state": "SUCCESS"
+  },
+  "dashboard": "src/prosumers_pipeline/dashboard/prosumers_dashboard.lvdash.json",
+  "datasets": [
+    {
+      "name": "actual_vs_forecast",
+      "rows": 1000,
+      "passed": true
+    },
+    {
+      "name": "energy_vs_price",
+      "rows": 1000,
+      "passed": true
+    },
+    {
+      "name": "forecast_error",
+      "rows": 1000,
+      "passed": true
+    },
+    {
+      "name": "gas_prices",
+      "rows": 1000,
+      "passed": true
+    },
+    {
+      "name": "publication",
+      "rows": 1000,
+      "passed": true
+    },
+    {
+      "name": "row_status",
+      "rows": 1000,
+      "passed": true
+    }
+  ],
+  "passed": true
+}
