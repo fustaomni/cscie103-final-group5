@@ -5985,6 +5985,18 @@ done_when = [
   { kind = "proof", test = "tests/test_worktree_add_plan.py::test_a_spec_planning_this_branch_opens_its_lane" },
   { kind = "proof", test = "tests/test_worktree_add_plan.py::test_a_spec_planning_another_branch_is_refused" },
 ]
+[[steps]]
+id = "F.280"
+title = "worktree:refresh brings develop into a branch whose own plan predates the step built on it: when the worktree's plan builds no step on the branch, the merge commit names each step origin/develop's plan builds on it, and the refresh is refused only when neither plan does (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.144", "F.131"]
+because = { "F.144" = "the slug-named worktree task this refresh runs through", "F.131" = "the plan-first gate whose step the merge commit names" }
+branch = "feature/daily-schedule-unpaused"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f280-refresh-base-step.toml" },
+  { kind = "proof", test = "tests/test_worktree_refresh_base_step.py::test_a_branch_whose_plan_predates_its_step_is_refreshed_by_the_base_step" },
+  { kind = "proof", test = "tests/test_worktree_refresh_base_step.py::test_a_branch_no_plan_builds_on_is_still_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
