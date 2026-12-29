@@ -1,0 +1,31 @@
+# contracts/mutations/f276.toml
+# F.276: each part of the per-target pause rule is reverted, and the proof that drives it kills
+# the mutant: prod's override, its reading, and the two policy rules that judge it.
+
+[[mutants]]
+id = "prod-override-removed"
+file = "databricks.yml"
+before = '            pause_status: UNPAUSED'
+after = '            pause_status: PAUSED'
+killers = ["tests/test_daily_schedule.py::test_the_prod_daily_schedule_is_unpaused"]
+
+[[mutants]]
+id = "target-override-ignored"
+file = "scripts/trigger_timing.py"
+before = '    return default if stated is None else stated'
+after = '    return default'
+killers = ["tests/test_daily_schedule.py::test_the_prod_daily_schedule_is_unpaused"]
+
+[[mutants]]
+id = "prod-left-paused-passes"
+file = "policies/runs/trigger_timing/trigger_timing.rego"
+before = '	object.get(job.targets, target, null) != "UNPAUSED"'
+after = '	object.get(job.targets, target, null) == "NEVER"'
+killers = ["tests/test_daily_schedule.py::test_the_prod_daily_schedule_is_unpaused"]
+
+[[mutants]]
+id = "another-target-unpaused-passes"
+file = "policies/runs/trigger_timing/trigger_timing.rego"
+before = '	status != "PAUSED"'
+after = '	status == "NEVER"'
+killers = ["tests/test_daily_schedule.py::test_every_other_target_keeps_the_schedule_paused"]

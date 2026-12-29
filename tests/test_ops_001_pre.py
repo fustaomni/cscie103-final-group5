@@ -15,7 +15,7 @@ import pytest
 
 import trigger_timing
 from check_all import GATES, selected
-from trigger_timing import JOB, TIMING
+from trigger_timing import JOB, TARGETS_FILE, TIMING
 
 GATE = ("scripts/trigger_timing.py",)
 DECLARED = (
@@ -38,6 +38,19 @@ BUNDLE = (
     '        quartz_cron_expression: "0 0 21 * * ?"\n'
     "        timezone_id: America/New_York\n"
     "        pause_status: PAUSED\n"
+)
+# F.276: the bundle's targets, prod alone unpausing the schedule, as databricks.yml declares them.
+TARGETS = (
+    "targets:\n"
+    "  dev:\n"
+    "    mode: development\n"
+    "  prod:\n"
+    "    mode: production\n"
+    "    resources:\n"
+    "      jobs:\n"
+    "        daily:\n"
+    "          schedule:\n"
+    "            pause_status: UNPAUSED\n"
 )
 BREACHES = [
     pytest.param(
@@ -76,6 +89,7 @@ BREACHES = [
 def _repo(root: Path, timing: str | None, bundle: str) -> Path:
     (root / "resources").mkdir(parents=True)
     (root / JOB).write_text(bundle, encoding="utf-8")
+    (root / TARGETS_FILE).write_text(TARGETS, encoding="utf-8")
     if timing is not None:
         (root / "contracts").mkdir()
         (root / TIMING).write_text(timing, encoding="utf-8")

@@ -5,6 +5,10 @@ The declaration names the job, its Quartz schedule, its time zone and its concur
 bundle must schedule that job at that time in that zone, state whether the schedule is paused,
 allow exactly the declared concurrent runs and queue a run that finds the job busy. Databricks
 reads an absent pause_status as UNPAUSED, so an unstated pause is refused, never read as a choice.
+
+F.276: the schedule's pause state is also judged per target. databricks.yml is read for each
+target's own pause_status for the job, falling back to the job's; the policy refuses a prod that
+leaves the schedule paused and any other target that unpauses it.
 """
 
 import tomllib
@@ -24,6 +28,7 @@ POLICY = ROOT / "policies" / "runs" / "trigger_timing"
 ENTRYPOINT = "data.runs.trigger_timing.deny"
 TIMING = "contracts/trigger-timing.toml"
 JOB = "resources/daily_job.yml"
+TARGETS_FILE = "databricks.yml"
 COMMAND = "trigger-timing:gate"
 
 
@@ -47,6 +52,8 @@ class JobTiming(Contract):
     pause_status: str | None
     max_concurrent_runs: int | None
     queue_enabled: bool | None
+    # F.276: each bundle target's effective pause status for the job, by target name.
+    targets: dict[str, str | None]
 
 
 class TriggerTimingCheck(Contract):
@@ -80,12 +87,31 @@ class _Bundle(Reading):
     resources: _Jobs
 
 
+class _Target(Reading):
+    """F.276: one bundle target, read only for the jobs it overrides."""
+
+    resources: _Jobs = Field(default_factory=_Jobs)
+
+
+class _Targets(Reading):
+    targets: dict[str, _Target]
+
+
+def _effective(target: _Target, job: str, default: str | None) -> str | None:
+    """F.276: the target's own pause status for the job, else the one the job declares."""
+    found = target.resources.jobs.get(job)
+    stated = None if found is None else found.schedule.pause_status
+    return default if stated is None else stated
+
+
 def observe(root: Path = ROOT) -> TriggerTimingCheck:
     """Read the declaration and the bundle, both validated at the boundary."""
     declared = from_document(
         TriggerTiming, tomllib.loads((root / TIMING).read_text(encoding="utf-8"))
     )
     bundle = from_document(_Bundle, yaml.safe_load((root / JOB).read_text(encoding="utf-8")))
+    bundled = yaml.safe_load((root / TARGETS_FILE).read_text(encoding="utf-8"))
+    targets = from_document(_Targets, bundled).targets
     found = bundle.resources.jobs.get(declared.job)
     if found is None:
         return TriggerTimingCheck(declared=declared, job=None)
@@ -96,6 +122,10 @@ def observe(root: Path = ROOT) -> TriggerTimingCheck:
         pause_status=found.schedule.pause_status,
         max_concurrent_runs=found.max_concurrent_runs,
         queue_enabled=found.queue.enabled,
+        targets={
+            name: _effective(target, declared.job, found.schedule.pause_status)
+            for name, target in targets.items()
+        },
     )
     return TriggerTimingCheck(declared=declared, job=job)
 
@@ -117,7 +147,7 @@ def main(*, root: Path = ROOT) -> int:
     try:
         observed = observe(root)
     except (OSError, ValueError, yaml.YAMLError) as failure:
-        return _unjudged(f"{TIMING} or {JOB} cannot be validated: {failure}")
+        return _unjudged(f"{TIMING}, {JOB} or {TARGETS_FILE} cannot be validated: {failure}")
     decision, why = judge(observed)
     if decision.action != "proceed":
         code = refusal_code(decision, "timing_refused")
