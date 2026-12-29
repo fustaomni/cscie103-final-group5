@@ -48,6 +48,14 @@ def _fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, ..
     return calls
 
 
+@pytest.fixture(autouse=True)
+def _develop_supplied(monkeypatch: pytest.MonkeyPatch) -> None:
+    """F.281: origin/develop is each clone's own state, so these tests supply its steps."""
+    import worktree_request
+
+    monkeypatch.setattr(worktree_request, "develop_steps", lambda branch, root=None: ())
+
+
 def test_an_uppercase_slug_is_refused_before_anything_is_created(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -55,7 +63,7 @@ def test_an_uppercase_slug_is_refused_before_anything_is_created(
     calls = _fake(tmp_path, monkeypatch)
     with pytest.raises(SystemExit, match="ERR_WORKTREE_REQUEST_SLUG"):
         worktree.cmd_add("Worktree-Authz")
-    assert calls == [], calls
+    assert calls == [("fetch", "origin", "--prune", "--quiet")], calls
 
 
 def test_a_branch_no_planned_step_declares_is_refused(
@@ -65,7 +73,7 @@ def test_a_branch_no_planned_step_declares_is_refused(
     calls = _fake(tmp_path, monkeypatch)
     with pytest.raises(SystemExit, match="ERR_WORKTREE_REQUEST_UNPLANNED"):
         worktree.cmd_add(UNPLANNED)
-    assert calls == [], calls
+    assert calls == [("fetch", "origin", "--prune", "--quiet")], calls
 
 
 def test_a_step_whose_done_when_is_met_is_refused(
@@ -100,7 +108,7 @@ def test_a_step_whose_done_when_is_met_is_refused(
     calls = _fake(tmp_path, monkeypatch)
     with pytest.raises(SystemExit, match="ERR_WORKTREE_REQUEST_DONE"):
         worktree.cmd_add("safe-exec")
-    assert calls == [], calls
+    assert calls == [("fetch", "origin", "--prune", "--quiet")], calls
 
 
 def test_an_authorized_request_records_its_principal_and_purpose(
@@ -132,9 +140,9 @@ def test_an_authorized_request_records_its_principal_and_purpose(
 def test_a_refused_request_leaves_no_directory_branch_or_registration(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """D.135, C39: a refused request runs no git at all, so nothing is left to clean up."""
+    """D.135, F.281: a refused request runs only the fetch, so nothing is left to clean up."""
     calls = _fake(tmp_path, monkeypatch)
     with pytest.raises(SystemExit):
         worktree.cmd_add(UNPLANNED)
     assert not (tmp_path / f"hub-{UNPLANNED}").exists()
-    assert calls == [], calls
+    assert calls == [("fetch", "origin", "--prune", "--quiet")], calls

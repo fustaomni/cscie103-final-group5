@@ -1587,8 +1587,9 @@ description = "Create a sibling worktree on a new feature branch, with setup run
 usage = '''
 arg "<slug>" help="Short kebab-case description, e.g. workstation-as-code"
 arg "[base]" help="A published feature branch to stack on (D.304); origin/develop when omitted"
+flag "--plan <spec>" help="A plan:add spec planning a step on this branch, added in the new worktree (F.279)"
 '''
-run = 'uv run --no-sync python scripts/worktree.py add "${usage_slug?}" ${usage_base:-}'
+run = 'uv run --no-sync python scripts/worktree.py add "${usage_slug?}" ${usage_base:-} ${usage_plan:+--plan "$usage_plan"}'
 
 [tasks."worktree:adopt"]
 description = "Continue a branch origin holds in a new worktree that tracks it, with setup run"

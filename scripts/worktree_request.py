@@ -10,20 +10,24 @@ registration (C39).
 from __future__ import annotations
 
 import getpass
+import tomllib
 from pathlib import Path
 from typing import ClassVar, Literal
 
 from pydantic import Field
 
-from contract_base import Contract
+from contract_base import Contract, from_document
+from gitenv import git
 from plan_files import branch_steps, load
-from plan_models import PathEvidence, ProofEvidence
+from plan_models import PathEvidence, ProjectPlan, ProofEvidence
 from spine import Decision, decide, evaluate, reasons
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "worktree_request"
 POLICY = ROOT / "policies" / "runs" / "worktree_request"
 ENTRYPOINT = "data.runs.worktree_request.deny"
+# THE PLAN A REQUEST IS JUDGED AGAINST (F.281): develop as origin holds it, read at this ref.
+DEVELOP = "refs/remotes/origin/develop"
 
 
 class WorktreeRequest(Contract):
@@ -70,14 +74,46 @@ def done_steps(branch: str, root: Path = ROOT) -> tuple[str, ...]:
     return tuple(found)
 
 
-def observe(slug: str, *, principal: str | None = None, root: Path = ROOT) -> WorktreeRequest:
-    """The request as asked: its branch, who asked, and every planned step built on it."""
+def planned_steps(spec: Path, branch: str) -> tuple[str, ...]:
+    """The steps a plan:add spec plans on `branch`, read through its own contract (F.279, D.727)."""
+    from plan_edit import AddSpec
+
+    added = from_document(AddSpec, tomllib.loads(spec.read_text(encoding="utf-8")))
+    return tuple(str(step["id"]) for step in added.steps if step.get("branch") == branch)
+
+
+def develop_steps(branch: str, root: Path = ROOT) -> tuple[str, ...] | None:
+    """F.281: every step origin/develop's plan builds on `branch`, read at that ref; None unread.
+
+    A checkout's own plan files can predate a merge develop already holds, so the plan is read as
+    git holds it at refs/remotes/origin/develop, parsed into the one plan contract (F.152).
+    """
+    shown = git("show", "--end-of-options", f"{DEVELOP}:context/plan.toml", cwd=root)
+    if shown.returncode != 0:
+        return None
+    plan = from_document(ProjectPlan, tomllib.loads(shown.stdout))
+    return tuple(step.id for step in plan.steps if step.branch == branch)
+
+
+def observe(
+    slug: str,
+    *,
+    principal: str | None = None,
+    root: Path = ROOT,
+    planned: tuple[str, ...] = (),
+    develop: tuple[str, ...] = (),
+) -> WorktreeRequest:
+    """The request as asked: its branch, who asked, and every planned step built on it.
+
+    PLANNED WITH THE WORKTREE (F.279, D.727): the steps a worktree:add --plan spec plans on the
+    branch serve it too, so a step is planned in the new worktree, never in the checkout cutting it.
+    """
     branch = f"feature/{slug}"
     return WorktreeRequest(
         slug=slug,
         branch=branch,
         principal=principal or getpass.getuser(),
-        purpose=branch_steps(branch, root),
+        purpose=tuple(dict.fromkeys((*branch_steps(branch, root), *develop, *planned))),
         done=done_steps(branch, root),
     )
 
