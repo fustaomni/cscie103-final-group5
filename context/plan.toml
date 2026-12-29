@@ -6034,6 +6034,19 @@ done_when = [
   { kind = "proof", test = "tests/test_worktree_add_fetch_first.py::test_a_step_develop_planned_after_the_last_fetch_opens_its_lane" },
   { kind = "proof", test = "tests/test_worktree_add_fetch_first.py::test_a_failed_fetch_is_refused_before_the_plan_is_judged" },
 ]
+[[steps]]
+id = "F.278"
+title = "Every course requirement is gated by what proves it: contracts/requirements-matrix.toml maps each requirement to the pre-merge proof and the runtime or release check that prove a code-delivered requirement against the deployed system, or to the artifact a non-code requirement such as the deck or the ratings must have, and runs.requirements_matrix refuses a requirement that names neither, or one accepted from a UI click-through (owner data-engineer-platform, backup data-architect)"
+thread = "F"
+depends_on = ["F.27", "F.118"]
+because = { "F.27" = "the obligation plan whose proofs the matrix names", "F.118" = "the rubric acceptance gate the matrix extends to every requirement" }
+branch = "feature/requirements-matrix"
+done_when = [
+  { kind = "path", path = "contracts/requirements-matrix.toml" },
+  { kind = "path", path = "contracts/mutations/f278-requirements-matrix.toml" },
+  { kind = "proof", test = "tests/test_requirements_matrix.py::test_every_code_requirement_names_a_pre_merge_proof_and_a_deployed_check" },
+  { kind = "proof", test = "tests/test_requirements_matrix.py::test_a_non_code_requirement_is_gated_on_its_artifact_alone" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
