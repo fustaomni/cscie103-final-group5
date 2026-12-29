@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "b81db7ae074b38a5966c1c511d109c52112f628d",
-  "observed_at": "2026-12-28T06:52:59.939149Z",
+  "commit": "2684bb8709c0295ba4f334e12d84a4f02df13eb8",
+  "observed_at": "2026-12-28T20:48:54.041693Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "b81db7ae074b38a5966c1c511d109c52112f628d",
+    "ref": "2684bb8709c0295ba4f334e12d84a4f02df13eb8",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1132,6 +1132,13 @@
         "unmet": [],
         "blocked_by": []
       },
+      "D.67": {
+        "state": "in_progress",
+        "unmet": [
+          "path evidence/dashboard-datasets.json is not on 2684bb8709c0295ba4f334e12d84a4f02df13eb8"
+        ],
+        "blocked_by": []
+      },
       "E.1": {
         "state": "done",
         "unmet": [],
@@ -2175,6 +2182,15 @@
       "F.275": {
         "state": "done",
         "unmet": [],
+        "blocked_by": []
+      },
+      "F.276": {
+        "state": "ready",
+        "unmet": [
+          "path contracts/mutations/f276.toml is not on 2684bb8709c0295ba4f334e12d84a4f02df13eb8",
+          "test tests/test_daily_schedule.py::test_the_prod_daily_schedule_is_unpaused is not defined on 2684bb8709c0295ba4f334e12d84a4f02df13eb8",
+          "test tests/test_daily_schedule.py::test_every_other_target_keeps_the_schedule_paused is not defined on 2684bb8709c0295ba4f334e12d84a4f02df13eb8"
+        ],
         "blocked_by": []
       },
       "F.28": {
