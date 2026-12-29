@@ -110,8 +110,9 @@ def observe(root: Path = ROOT) -> TriggerTimingCheck:
         TriggerTiming, tomllib.loads((root / TIMING).read_text(encoding="utf-8"))
     )
     bundle = from_document(_Bundle, yaml.safe_load((root / JOB).read_text(encoding="utf-8")))
-    bundled = yaml.safe_load((root / TARGETS_FILE).read_text(encoding="utf-8"))
-    targets = from_document(_Targets, bundled).targets
+    targets = from_document(
+        _Targets, yaml.safe_load((root / TARGETS_FILE).read_text(encoding="utf-8"))
+    ).targets
     found = bundle.resources.jobs.get(declared.job)
     if found is None:
         return TriggerTimingCheck(declared=declared, job=None)
