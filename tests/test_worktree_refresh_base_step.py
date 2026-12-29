@@ -14,6 +14,8 @@ import pytest
 import worktree
 import worktree_request
 
+pytestmark = pytest.mark.develop_observed
+
 SLUG = "daily-schedule-unpaused"
 
 

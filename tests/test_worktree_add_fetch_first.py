@@ -17,6 +17,8 @@ import worktree
 import worktree_request
 from gitenv import git
 
+pytestmark = pytest.mark.develop_observed
+
 ROOT = Path(__file__).resolve().parent.parent
 BRANCH = "feature/worktree-add-plan"
 COMMIT = (

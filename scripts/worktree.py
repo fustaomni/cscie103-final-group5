@@ -306,16 +306,26 @@ def plan_in(path: Path, spec: Path) -> int:
     return done.termination.code if isinstance(done.termination, Exited) else 1
 
 
+def observe_develop(slug: str) -> tuple[str, ...] | None:
+    """F.281: fetch origin, then the steps origin/develop's plan builds on slug's branch.
+
+    THE ONE SEAM TO THE REMOTE THAT worktree:add CROSSES: tests/conftest.py answers it for every
+    proof but those marked develop_observed, so no unit test fetches or reads a plan through git.
+    A failed fetch is refused here; None means origin/develop's plan could not be read.
+    """
+    fetched = git_run("fetch", "origin", "--prune", "--quiet")
+    if fetched.returncode != 0:
+        raise SystemExit(f"refusing {slug!r}: git fetch origin failed: {fetched.stderr.strip()}")
+    return worktree_request.develop_steps(f"feature/{slug}")
+
+
 def cmd_add(slug: str, base: str | None = None, plan: Path | None = None) -> int:
     if not slug:
         raise SystemExit("slug must be lowercase kebab-case: ''")
     # JUDGED AGAINST THE DEVELOP ORIGIN HOLDS NOW (F.281): the plan is fetched first and read at
     # origin/develop, so a step develop planned since this clone's last fetch serves the branch;
     # a fetch or a read that fails is refused before anything is judged, never a stale verdict.
-    fetched = git_run("fetch", "origin", "--prune", "--quiet")
-    if fetched.returncode != 0:
-        raise SystemExit(f"refusing {slug!r}: git fetch origin failed: {fetched.stderr.strip()}")
-    developed = worktree_request.develop_steps(f"feature/{slug}")
+    developed = observe_develop(slug)
     if developed is None:
         raise SystemExit(f"refusing {slug!r}: origin/develop's plan could not be read")
     # DECIDED BEFORE ANY CUT (D.135): the typed request names who asked and the planned steps

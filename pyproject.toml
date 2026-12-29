@@ -219,6 +219,7 @@ testpaths = ["tests"]
 
 # MARKERS ARE REGISTERED, AND UNREGISTERED ONES ARE AN ERROR.
 markers = [
+    "develop_observed: a proof that observes origin/develop itself, through git (F.281)",
   "integration: requires network and Databricks credentials; excluded from the default run",
   "spark: runs a local Spark session with Delta tables, minutes per file; excluded from the default run, run with -m spark",
   "acceptance: drives the real gateway in a sandboxed copy of this repository, faults at the OS boundary",

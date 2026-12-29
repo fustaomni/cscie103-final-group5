@@ -22,6 +22,24 @@ def pytest_configure() -> None:
 
 
 @pytest.fixture(autouse=True)
+def _develop_unobserved(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """F.281: no proof fetches origin or reads develop's plan unless it is marked to observe it.
+
+    worktree.observe_develop and worktree._base_steps are the two seams to origin/develop; each
+    answers no steps here, so a proof of something else never reaches the network or real git.
+    """
+    if request.node.get_closest_marker("develop_observed") is not None:
+        return
+    import sys
+
+    worktree = sys.modules.get("worktree")
+    if worktree is None:
+        return
+    monkeypatch.setattr(worktree, "observe_develop", lambda slug: ())
+    monkeypatch.setattr(worktree, "_base_steps", lambda path, branch: ())
+
+
+@pytest.fixture(autouse=True)
 def _no_real_publication(monkeypatch: pytest.MonkeyPatch) -> None:
     """No test reaches a real remote through pr's publication (D.39, D.174).
 
