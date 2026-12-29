@@ -1,0 +1,16 @@
+# contracts/mutations/e35-model-run-logged.toml
+# E.35: the deploy commit reaches the model task, from the bundle's git details to its settings.
+
+[[mutants]]
+id = "commit-dropped-from-settings"
+file = "src/prosumers_pipeline/runtime.py"
+before = "        git_commit=known.git_commit,"
+after = "        git_commit=\"\","
+killers = ["tests/test_model_run_logged.py::test_the_deploy_commit_reaches_the_task_as_a_setting"]
+
+[[mutants]]
+id = "commit-not-from-git"
+file = "resources/daily_job.yml"
+before = "          default: ${bundle.git.commit}"
+after = "          default: \"\""
+killers = ["tests/test_model_run_logged.py::test_the_job_passes_the_commit_the_bundle_was_deployed_from"]

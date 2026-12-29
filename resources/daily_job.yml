@@ -71,6 +71,9 @@ resources:
           default: ""
         - name: repair_count
           default: "{{job.repair_count}}"
+        # E.35: the commit this bundle was deployed from, read by the CLI from git, never typed.
+        - name: git_commit
+          default: ${bundle.git.commit}
       environments:
         - environment_key: pipeline
           spec:

@@ -95,6 +95,8 @@ class Settings:
     run_id: str
     inject_failure: str = NO_FAULT
     repair_count: int = 0
+    # E.35: the commit the bundle was deployed from; empty when a task is run by hand.
+    git_commit: str = ""
 
 
 def settings(argv: Sequence[str] | None = None) -> Settings:
@@ -117,6 +119,7 @@ def settings(argv: Sequence[str] | None = None) -> Settings:
     parser.add_argument("--file_stream", choices=("auto_loader", "plain"), default="auto_loader")
     parser.add_argument("--inject_failure", choices=(NO_FAULT, *INJECTION_POINTS), default=NO_FAULT)
     parser.add_argument("--repair_count", type=int, default=0)
+    parser.add_argument("--git_commit", default="")
     known, _ = parser.parse_known_args(argv)
     # The landing folder, the checkpoints, the county map and the manifests are opened as
     # files, so each is a plain path. One --manifest may carry several paths, separated by
@@ -141,6 +144,7 @@ def settings(argv: Sequence[str] | None = None) -> Settings:
         run_id=known.run_id,
         inject_failure=known.inject_failure,
         repair_count=known.repair_count,
+        git_commit=known.git_commit,
     )
 
 
