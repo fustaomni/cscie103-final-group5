@@ -6,6 +6,9 @@ import rego.v1
 
 pause_states := {"PAUSED", "UNPAUSED"}
 
+# F.276: the targets that run the schedule unattended; every other target keeps it paused.
+unattended_targets := {"prod"}
+
 # METADATA
 # title: The bundle declares the job the timing names
 # custom:
@@ -86,5 +89,36 @@ deny contains denial if {
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": $"{job.job} does not queue a run that finds it busy",
+	}
+}
+
+# METADATA
+# title: A target that runs unattended unpauses the schedule (F.276)
+# custom:
+#   code: ERR_TRIGGER_TIMING_PAUSE
+deny contains denial if {
+	job := input.trigger_timing.job
+	job != null
+	some target in unattended_targets
+	object.get(job.targets, target, null) != "UNPAUSED"
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"{job.job} is not unpaused on {target}",
+	}
+}
+
+# METADATA
+# title: Every other target keeps the schedule paused (F.276)
+# custom:
+#   code: ERR_TRIGGER_TIMING_PAUSE
+deny contains denial if {
+	job := input.trigger_timing.job
+	job != null
+	some target, status in job.targets
+	not target in unattended_targets
+	status != "PAUSED"
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": $"{job.job} is not paused on {target}",
 	}
 }

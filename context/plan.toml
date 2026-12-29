@@ -5937,6 +5937,91 @@ done_when = [
   { kind = "proof", test = "tests/test_dashboard.py::test_every_dataset_declares_a_shared_parameter_alike" },
   { kind = "proof", test = "tests/test_dashboard.py::test_one_filter_drives_county_in_every_dataset" },
 ]
+[[steps]]
+id = "D.67"
+title = "Every dashboard dataset is proven to run against the deployed target, never accepted from a click-through: dashboard:check reads the deployed lvdash definition's six datasets, runs each query with its declared default parameters through the Statement Execution API on the declared warehouse as the CI principal, and refuses as data a dataset that errors, returns no rows or reads anything but report_published, writing evidence/dashboard-datasets.json (owner bi-analyst, backup data-architect)"
+thread = "D"
+depends_on = ["D.66", "F.234"]
+because = { "D.66" = "the county filter whose datasets this proves run with their defaults", "F.234" = "the CI-principal statement path this check runs through" }
+branch = "feature/dashboard-runtime-check"
+done_when = [
+  { kind = "path", path = "contracts/mutations/d67-dashboard-datasets.toml" },
+  { kind = "path", path = "evidence/dashboard-datasets.json" },
+  { kind = "proof", test = "tests/test_dashboard_check.py::test_every_dataset_runs_with_its_declared_defaults" },
+  { kind = "proof", test = "tests/test_dashboard_check.py::test_a_dataset_that_errors_or_returns_nothing_is_refused" },
+]
+[[steps]]
+id = "F.276"
+title = "The prod daily job runs on its 9 PM ET schedule unattended: the prod target sets the daily job's schedule pause_status UNPAUSED while every other target keeps it PAUSED, and a check refuses a resolved prod bundle whose daily schedule is paused or a staging bundle whose schedule is not (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.2", "F.1"]
+because = { "F.2" = "the 9 PM ET schedule this makes run", "F.1" = "the walking skeleton the pause waited on, now passed" }
+branch = "feature/daily-schedule-unpaused"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f276.toml" },
+  { kind = "proof", test = "tests/test_daily_schedule.py::test_the_prod_daily_schedule_is_unpaused" },
+  { kind = "proof", test = "tests/test_daily_schedule.py::test_every_other_target_keeps_the_schedule_paused" },
+]
+[[steps]]
+id = "F.277"
+title = "Every push from this repository's clones is judged against this repository's own lineage epoch: contracts/lineage.toml names a commit of the group's current history instead of the hub epoch the template carried, hook:lineage holds on every current checkout, and branches:prune reports a refused remote delete with the pre-push job's own verdict (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.251", "F.222"]
+because = { "F.251" = "the refused-delete report this extends to the hook's verdict", "F.222" = "the retirement push scope the lineage job still judged" }
+branch = "feature/own-lineage-epoch"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f277-own-lineage-epoch.toml" },
+  { kind = "proof", test = "tests/test_own_lineage_epoch.py::test_the_declared_epoch_is_a_commit_this_repository_holds" },
+  { kind = "proof", test = "tests/test_own_lineage_epoch.py::test_a_refused_remote_delete_names_the_hook_verdict" },
+]
+[[steps]]
+id = "E.35"
+title = "The model task logs every run it registers: the daily job's model task logs the trained model's test MAE beside the target_lag_2d baseline's, its parameters and its reproducibility tags through training.log_run before it registers the version, and a proof refuses a model task that registers a version whose run holds none of them (owner data-scientist-model, backup data-scientist-scoring)"
+thread = "E"
+depends_on = ["E.3", "E.1"]
+because = { "E.3" = "the logged test MAE and reproducibility this makes the daily job carry", "E.1" = "the target_lag_2d baseline the MAE is compared with" }
+branch = "feature/model-run-logged"
+done_when = [
+  { kind = "path", path = "contracts/mutations/e35-model-run-logged.toml" },
+  { kind = "proof", test = "tests/test_model_run_logged.py::test_the_model_task_logs_its_metrics_params_and_tags" },
+  { kind = "proof", test = "tests/test_model_run_logged.py::test_a_version_registered_without_its_logged_run_is_refused" },
+]
+[[steps]]
+id = "F.216"
+title = "This repository carries no history-rewriting tool: history:scrub, history:remap and repo:recreate, with their scripts, policies, proofs, mutation specs and registry entries, are removed as the hub's D.558 and D.687 keep them out of every generated project, and a proof refuses any declared task whose script rewrites git history (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.104"]
+because = { "F.104" = "the platform task wiring that carried the hub-only rewrite kit into this repository" }
+branch = "feature/no-history-rewrite"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f216-no-history-rewrite.toml" },
+  { kind = "proof", test = "tests/test_no_history_rewrite.py::test_no_declared_task_rewrites_history" },
+  { kind = "proof", test = "tests/test_no_history_rewrite.py::test_the_rewrite_kit_is_absent" },
+]
+[[steps]]
+id = "F.279"
+title = "A new step opens its own lane in one recorded task: worktree:add <slug> --plan <spec> adds the spec's rows with plan:add in the new worktree before its claim push and refuses a spec that plans no step on that branch, ported from the hub's D.727 (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.131", "F.144"]
+because = { "F.131" = "the plan-first worktree gate a new step's lane must pass", "F.144" = "the slug-named worktree task this extends" }
+branch = "feature/worktree-add-plan"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f279-worktree-add-plan.toml" },
+  { kind = "proof", test = "tests/test_worktree_add_plan.py::test_a_spec_planning_this_branch_opens_its_lane" },
+  { kind = "proof", test = "tests/test_worktree_add_plan.py::test_a_spec_planning_another_branch_is_refused" },
+]
+[[steps]]
+id = "F.280"
+title = "worktree:refresh brings develop into a branch whose own plan predates the step built on it: when the worktree's plan builds no step on the branch, the merge commit names each step origin/develop's plan builds on it, and the refresh is refused only when neither plan does (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.144", "F.131"]
+because = { "F.144" = "the slug-named worktree task this refresh runs through", "F.131" = "the plan-first gate whose step the merge commit names" }
+branch = "feature/daily-schedule-unpaused"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f280-refresh-base-step.toml" },
+  { kind = "proof", test = "tests/test_worktree_refresh_base_step.py::test_a_branch_whose_plan_predates_its_step_is_refreshed_by_the_base_step" },
+  { kind = "proof", test = "tests/test_worktree_refresh_base_step.py::test_a_branch_no_plan_builds_on_is_still_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

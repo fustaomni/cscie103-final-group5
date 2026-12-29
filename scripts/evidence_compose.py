@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import tomllib
 from collections.abc import Callable, Sequence
@@ -111,6 +112,8 @@ class RecordQueries(Reading):
     diffed: tuple[Measured, ...] = ()
     staged: tuple[Measured, ...] = ()
     deduplicated: tuple[Measured, ...] = ()
+    # D.67: the dashboard definition whose datasets the record runs, relative to the repository.
+    dashboard: str = ""
 
     @model_validator(mode="after")
     def _predictions_by_the_accepting_run(self) -> RecordQueries:
@@ -662,11 +665,92 @@ def _release(
     }
 
 
+class _Selected(Reading):
+    value: str
+
+
+class _Selection(Reading):
+    values: tuple[_Selected, ...] = ()
+
+
+class _Default(Reading):
+    values: _Selection = Field(default_factory=_Selection)
+
+
+class _Parameter(Reading):
+    keyword: str
+    selection: _Default = Field(default_factory=_Default, alias="defaultSelection")
+
+
+class _Dataset(Reading):
+    name: str
+    lines: tuple[str, ...] = Field(alias="queryLines")
+    parameters: tuple[_Parameter, ...] = ()
+
+
+class _Dashboard(Reading):
+    datasets: tuple[_Dataset, ...]
+
+
+# D.67: the dashboard's relative "today" default, and the one table every dataset reads (D.3).
+TODAY = "now/d"
+PUBLISHED = re.compile(r"\bFROM\s+report_published\b")
+
+
+def _literal(chosen: Sequence[str]) -> str:
+    """A parameter's declared default as SQL: no selection is NULL ("All"), now/d is today."""
+    if not chosen:
+        return "NULL"
+    if list(chosen) == [TODAY]:
+        return "current_date()"
+    return "'" + chosen[0].replace("'", "''") + "'"
+
+
+def _defaulted(dataset: _Dataset, report: str) -> str:
+    """D.67: the dataset's own SQL with each declared default and the report's full name."""
+    sql = "".join(dataset.lines)
+    if not PUBLISHED.search(sql):
+        raise _failed(f"the {dataset.name} dataset does not read report_published")
+    sql = PUBLISHED.sub(f"FROM {report}", sql)
+    for parameter in dataset.parameters:
+        chosen = [one.value for one in parameter.selection.values.values]
+        sql = re.sub(rf":{parameter.keyword}\b", _literal(chosen), sql)
+    return sql
+
+
+def _dashboard_datasets(
+    spec: RecordQueries,
+    known: argparse.Namespace,
+    runs: dict[str, RecordedRun],
+    values: dict[str, str],
+    reader: Workspace,
+) -> dict[str, object]:
+    """D.67: each dashboard dataset run with its defaults; the record passes when all answer."""
+    (refreshed,) = (runs[role] for role in spec.roles)
+    if not spec.dashboard:
+        raise _failed(f"{spec.name} names no dashboard definition")
+    text = (ROOT / spec.dashboard).read_text(encoding="utf-8")
+    dashboard = _Dashboard.model_validate_json(text)
+    datasets: list[dict[str, object]] = []
+    for dataset in dashboard.datasets:
+        rows = _ask(reader, _defaulted(dataset, values["report"]), dataset.name)
+        datasets.append({"name": dataset.name, "rows": len(rows), "passed": bool(rows)})
+    return {
+        "run_id": refreshed.run_id,
+        "commit": known.commit,
+        "state": _state(refreshed),
+        "dashboard": spec.dashboard,
+        "datasets": datasets,
+        "passed": bool(datasets) and all(one["passed"] for one in datasets),
+    }
+
+
 BUILDERS: dict[str, Builder] = {
     "skeleton-run": _skeleton,
     "second-run": _second_run,
     "release-candidate": _release_candidate,
     "release": _release,
+    "dashboard-datasets": _dashboard_datasets,
 }
 
 

@@ -11,8 +11,9 @@
 # the job runs the same prosumers_pipeline code the tests import. Each stage's entry point is
 # added with that stage's own step, bronze first (A.15).
 #
-# PAUSED UNTIL THE SKELETON PASSES. The 9 PM ET schedule is declared but paused; the walking
-# skeleton unpauses it in its own pull request.
+# PAUSED HERE, UNPAUSED IN PROD (F.276). The 9 PM ET schedule is declared paused, so no target
+# runs it by default; the prod target in databricks.yml unpauses it, and OPS-001 refuses any
+# other target that does.
 #
 # TIME BUDGET (timeline, page 5): a task times out at 60 minutes with one retry after 5 minutes;
 # the job times out at 2 hours and warns when a run passes 60 minutes.

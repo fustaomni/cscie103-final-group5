@@ -194,3 +194,11 @@ key = "county, is_business, product_type, is_consumption, hour_local"
 [[records.deduplicated]]
 table = "fact"
 key = "county, is_business, product_type, is_consumption, hour_local"
+
+# D.67: the published dashboard's datasets, each run with its declared defaults on the declared
+# warehouse as the CI principal, after the refreshed run. They are read from the dashboard
+# definition itself, so a dataset added there is run here without a second copy of its SQL.
+[[records]]
+name = "dashboard-datasets"
+roles = ["refreshed"]
+dashboard = "src/prosumers_pipeline/dashboard/prosumers_dashboard.lvdash.json"
