@@ -2,3 +2,4 @@
 code = "ERR_REPO_RECREATE_NO_ORIGIN"
 title = "The checkout names a repository"
 severity = "error"
+retired = true

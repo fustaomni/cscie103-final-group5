@@ -1,0 +1,9 @@
+# contracts/mutations/d626.toml
+# D.626: the git floor stays at 2.54. Its history:scrub mutants left with the kit (F.216).
+
+[[mutants]]
+id = "git-minimum-lowered"
+file = "contracts/toolchain.toml"
+before = "minimum = \"2.54\""
+after = "minimum = \"2.50\""
+killers = ["tests/test_toolchain.py::test_a_git_below_2_54_is_refused"]

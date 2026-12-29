@@ -261,6 +261,7 @@ points = [
   { package = "runs.clone_lineage", kind = "task", name = "hook:lineage" },
   { package = "runs.clone_port", kind = "task", name = "clone:port" },
   { package = "runs.clone_retire", kind = "task", name = "clone:retire" },
+  { package = "runs.exec_request", kind = "task", name = "worktree:add" },
   { package = "runs.gh_scope", kind = "task", name = "auth:gh-scope" },
   { package = "runs.host_attribution", kind = "task", name = "host:attribution" },
   { package = "runs.repository_identity", kind = "task", name = "run" },
