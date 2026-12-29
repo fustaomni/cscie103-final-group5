@@ -194,6 +194,14 @@ targets:
       harju_group: harju_readers_gh
       other_group: other_counties_readers_gh
       operators_group: pipeline_operators_gh
+    # F.276: PROD RUNS UNATTENDED. Only this target unpauses the 9 PM ET schedule that
+    # resources/daily_job.yml declares paused; OPS-001 (scripts/trigger_timing.py) refuses a prod
+    # that leaves it paused and any other target that unpauses it.
+    resources:
+      jobs:
+        prosumers_daily:
+          schedule:
+            pause_status: UNPAUSED
 
 # --- Variables -----------------------------------------------------------------
 # Declared once, overridden per target. This is what makes dev/prod promotion a

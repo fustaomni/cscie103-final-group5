@@ -12,7 +12,7 @@ killers = ["tests/test_ops_001_pre.py::test_a_change_breaking_ops_001_is_refused
 [[mutants]]
 id = "malformed-passed"
 file = "scripts/trigger_timing.py"
-before = '        return _unjudged(f"{TIMING} or {JOB} cannot be validated: {failure}")'
+before = '        return _unjudged(f"{TIMING}, {JOB} or {TARGETS_FILE} cannot be validated: {failure}")'
 after = '        return 0'
 killers = ["tests/test_ops_001_pre.py::test_a_malformed_timing_declaration_fails_closed"]
 
