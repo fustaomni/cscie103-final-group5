@@ -6059,6 +6059,18 @@ done_when = [
   { kind = "proof", test = "tests/test_requirements_matrix.py::test_every_code_requirement_names_a_pre_merge_proof_and_a_deployed_check" },
   { kind = "proof", test = "tests/test_requirements_matrix.py::test_a_non_code_requirement_is_gated_on_its_artifact_alone" },
 ]
+[[steps]]
+id = "F.283"
+title = "release:promote finishes a release whose back-merge never landed: when origin/main's tip is a promotion a vN tag already names and develop lacks main, runs.release.landed admits back-merging that main into develop through the recorded back-merge and the merge queue (F.229) with no new tag and no second promotion, and reports the release as resumed, so a missed back-merge is repaired by the next release:promote and never by a hand-run branches:back-merge; a main no tag names, a main moved by no promotion, or a develop that already holds main still takes the ordinary path and its refusals (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.229", "F.275"]
+because = { "F.229" = "the back-merge every finished release runs, which this runs for a release that skipped it", "F.275" = "the landed-release resume path this extends from an untagged promotion to a tagged one" }
+branch = "feature/release-back-merge-resume"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f283-release-back-merge-resume.toml" },
+  { kind = "proof", test = "tests/test_release_promote.py::test_a_tagged_release_whose_back_merge_never_landed_is_back_merged_not_refused" },
+  { kind = "proof", test = "tests/test_release_promote.py::test_a_main_no_release_tags_still_takes_the_ordinary_path" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
