@@ -13,7 +13,7 @@ matrix := input.requirements_matrix
 deny contains denial if {
 	some row in matrix.code
 	not row.known
-	said := sprintf("%s is no obligation of contracts/load-bearing-order.toml", [row.id])
+	said := $"{row.id} is no obligation of contracts/load-bearing-order.toml"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": said,
@@ -28,7 +28,7 @@ deny contains denial if {
 	some row in matrix.code
 	row.known
 	count(row.pre_merge) == 0
-	said := sprintf("%s names no pre-merge proof the plan holds", [row.id])
+	said := $"{row.id} names no pre-merge proof the plan holds"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": said,
@@ -43,7 +43,7 @@ deny contains denial if {
 	some row in matrix.code
 	row.known
 	count(row.deployed) == 0
-	said := sprintf("%s names no runtime or release check against the deployed system", [row.id])
+	said := $"{row.id} names no runtime or release check against the deployed system"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": said,
@@ -56,7 +56,7 @@ deny contains denial if {
 #   code: ERR_REQUIREMENT_UNMATRIXED
 deny contains denial if {
 	some id in matrix.unmatrixed
-	said := sprintf("%s is a load-bearing obligation the requirements matrix leaves out", [id])
+	said := $"{id} is a load-bearing obligation the requirements matrix leaves out"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": said,
@@ -70,7 +70,7 @@ deny contains denial if {
 deny contains denial if {
 	some row in matrix.artifacts
 	row.artifact == ""
-	said := sprintf("%s names no artifact", [row.id])
+	said := $"{row.id} names no artifact"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": said,
@@ -84,7 +84,7 @@ deny contains denial if {
 deny contains denial if {
 	some row in matrix.artifacts
 	not row.kind in matrix.document_kinds
-	said := sprintf("%s is gated on %s, which is not a document evidence kind", [row.id, row.kind])
+	said := $"{row.id} is gated on {row.kind}, which is not a document evidence kind"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": said,
@@ -98,7 +98,7 @@ deny contains denial if {
 deny contains denial if {
 	some row in array.concat(matrix.code, matrix.artifacts)
 	row.accepted_by == "ui"
-	said := sprintf("%s is accepted from a UI click-through, never by a gate or an artifact", [row.id])
+	said := $"{row.id} is accepted from a UI click-through, never by a gate or an artifact"
 	denial := {
 		"code": rego.metadata.rule().custom.code,
 		"message": said,
