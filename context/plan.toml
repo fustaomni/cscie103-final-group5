@@ -6035,6 +6035,18 @@ done_when = [
   { kind = "proof", test = "tests/test_worktree_add_fetch_first.py::test_a_failed_fetch_is_refused_before_the_plan_is_judged" },
 ]
 [[steps]]
+id = "F.282"
+title = "uv.lock holds no package an advisory affects that no release will fix: bleach, unmaintained since 2026-06-05 and affected by GHSA-g75f-g53v-794x with no fixed version, leaves the lock with nbconvert, the only package requiring it, and the notebook:html task nbconvert alone served is retired, so check:deps passes with no exception (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.140"]
+because = { "F.140" = "the advisory rule on uv.lock this keeps for a package no release will ever fix" }
+branch = "feature/no-unmaintained-deps"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f282-no-unmaintained-deps.toml" },
+  { kind = "proof", test = "tests/test_no_unmaintained_deps.py::test_the_lock_holds_no_unmaintained_bleach" },
+  { kind = "proof", test = "tests/test_no_unmaintained_deps.py::test_no_task_runs_the_removed_converter" },
+]
+[[steps]]
 id = "F.278"
 title = "Every course requirement is gated by what proves it: contracts/requirements-matrix.toml maps each requirement to the pre-merge proof and the runtime or release check that prove a code-delivered requirement against the deployed system, or to the artifact a non-code requirement such as the deck or the ratings must have, and runs.requirements_matrix refuses a requirement that names neither, or one accepted from a UI click-through (owner data-engineer-platform, backup data-architect)"
 thread = "F"
