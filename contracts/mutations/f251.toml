@@ -4,7 +4,7 @@
 [[mutants]]
 id = "reason-dropped"
 file = "scripts/branches_prune.py"
-before = '    return result.stderr.strip() or f"git exited {result.returncode} with no message"'
+before = '    return said or f"git exited {code} with no message"'
 after = '    return ""'
 killers = ["tests/test_branches_prune_reason.py::test_a_refused_local_delete_names_gits_reason"]
 

@@ -38,12 +38,15 @@ from pydantic import ValidationError
 import machine_trust
 import worktree_adopt
 import worktree_request
+from bounded import Exited
 from command_outcome import CommandOutcome
 from gitenv import git as git_run
 from gitenv import scrubbed_env
 from nix_remediation import ActionableError
 from plan_files import branch_steps, merge_message
 from pr import _push_env
+from safe_exec import ExecRequest
+from safe_exec import run as run_bounded
 from setup_env import setup_environment
 from worktree_fill import add_filled, unprovisioned
 
@@ -55,6 +58,8 @@ from worktree_fill import add_filled, unprovisioned
 ROOT = Path(__file__).resolve().parent.parent
 # THE MERGE TARGET A BRANCH MUST BE CONTAINED IN BEFORE IT IS DELETED (D.229).
 DEVELOP = "refs/remotes/origin/develop"
+# HOW LONG plan:add MAY RUN IN A NEW WORKTREE (F.279, D.727): it reads and writes the plan files.
+PLAN_ADD_DEADLINE = 300.0
 
 
 def _git(*args: str, cwd: Path | None = None) -> str:
@@ -278,12 +283,58 @@ def cmd_adopt(slug: str) -> int:
     return 0
 
 
-def cmd_add(slug: str, base: str | None = None) -> int:
+def plan_in(path: Path, spec: Path) -> int:
+    """plan:add run inside the new worktree, through its own run gateway (F.279, D.727).
+
+    THROUGH safe_exec (D.146): an absolute mise, the environment setup declares and a deadline,
+    so the exec ratchet holds; its output is shown as it was, and anything but exit 0 fails.
+    """
+    program = shutil.which("mise")
+    if program is None:
+        print("mise is not on PATH, so plan:add cannot run in the new worktree", file=sys.stderr)
+        return 1
+    request = ExecRequest(
+        program=program,
+        arguments=("run", "run", "plan:add", str(spec.resolve())),
+        deadline_seconds=PLAN_ADD_DEADLINE,
+        environment=dict(setup_environment(os.environ)),
+        cwd=str(path),
+    )
+    done = run_bounded(request)
+    sys.stdout.write(done.stdout)
+    sys.stderr.write(done.stderr)
+    return done.termination.code if isinstance(done.termination, Exited) else 1
+
+
+def observe_develop(slug: str) -> tuple[str, ...] | None:
+    """F.281: fetch origin, then the steps origin/develop's plan builds on slug's branch.
+
+    THE ONE SEAM TO THE REMOTE THAT worktree:add CROSSES: tests/conftest.py answers it for every
+    proof but those marked develop_observed, so no unit test fetches or reads a plan through git.
+    A failed fetch is refused here; None means origin/develop's plan could not be read.
+    """
+    fetched = git_run("fetch", "origin", "--prune", "--quiet")
+    if fetched.returncode != 0:
+        raise SystemExit(f"refusing {slug!r}: git fetch origin failed: {fetched.stderr.strip()}")
+    return worktree_request.develop_steps(f"feature/{slug}")
+
+
+def cmd_add(slug: str, base: str | None = None, plan: Path | None = None) -> int:
     if not slug:
         raise SystemExit("slug must be lowercase kebab-case: ''")
-    # DECIDED BEFORE GIT RUNS (D.135): the typed request names who asked and the planned steps
+    # JUDGED AGAINST THE DEVELOP ORIGIN HOLDS NOW (F.281): the plan is fetched first and read at
+    # origin/develop, so a step develop planned since this clone's last fetch serves the branch;
+    # a fetch or a read that fails is refused before anything is judged, never a stale verdict.
+    developed = observe_develop(slug)
+    if developed is None:
+        raise SystemExit(f"refusing {slug!r}: origin/develop's plan could not be read")
+    # DECIDED BEFORE ANY CUT (D.135): the typed request names who asked and the planned steps
     # its branch serves; runs.worktree_request refuses it, and a refusal leaves nothing behind.
-    request = worktree_request.observe(slug)
+    # PLANNED WITH THE WORKTREE (F.279, D.727): a --plan spec must plan a step on this branch.
+    planned = worktree_request.planned_steps(plan, f"feature/{slug}") if plan is not None else ()
+    if plan is not None and not planned:
+        raise SystemExit(f"refusing {slug!r}: {plan} plans no step on feature/{slug}")
+    request = worktree_request.observe(slug, planned=planned, develop=developed)
     decision, said = worktree_request.verdict(request)
     if decision.action != "proceed":
         raise SystemExit(f"refusing {slug!r}: {decision.reason_code}: {said}")
@@ -319,6 +370,10 @@ def cmd_add(slug: str, base: str | None = None) -> int:
 
     # CLAIMED ONCE SET UP (D.524): the claim is a push, and the new worktree's own pre-push hook
     # runs under the environment setup gives it, so a claim made before setup was refused.
+    # THE STEP IS PLANNED IN THE NEW WORKTREE (F.279, D.727), before its branch is claimed.
+    if plan is not None and plan_in(path, plan) != 0:
+        print(f"plan:add failed in {path}; remove it: mise run run worktree:remove {slug}")
+        return 1
     claim(path, branch)
     print(f"\nnext:\n  cd {path}")
     return 0
@@ -474,10 +529,20 @@ def refresh(path: Path, slug: str, steps: tuple[str, ...]) -> int:
     return 0
 
 
+def _base_steps(path: Path, branch: str) -> tuple[str, ...]:
+    """F.280: the steps origin/develop's plan builds on `branch`, fetched first; none if unread.
+
+    A branch cut before develop planned its step holds a plan naming none of them, so the merge
+    that brings develop in names the step develop built on it instead.
+    """
+    _git("fetch", "origin", "--prune", "--quiet", cwd=path)
+    return worktree_request.develop_steps(branch, path) or ()
+
+
 def merge_steps(path: Path, slug: str) -> tuple[str, ...]:
     """Every step the worktree's own plan builds on its branch; refused if none (D.458)."""
     branch = f"feature/{slug}"
-    steps = branch_steps(branch, path)
+    steps = branch_steps(branch, path) or _base_steps(path, branch)
     if not steps:
         raise SystemExit(
             f"refusing: no plan step in {path} names {branch}, "
@@ -688,6 +753,10 @@ def main() -> int:
             return cmd_adopt(slug)
         case ["add", slug]:
             return cmd_add(slug)
+        case ["add", slug, "--plan", spec]:
+            return cmd_add(slug, None, Path(spec))
+        case ["add", slug, base, "--plan", spec]:
+            return cmd_add(slug, base, Path(spec))
         case ["add", slug, base]:
             return cmd_add(slug, base)
         case ["inspect", slug, ref]:
@@ -697,7 +766,10 @@ def main() -> int:
         case ["remove", slug]:
             return cmd_remove(slug)
         case other:
-            usage = "usage: worktree.py add <slug> [base]|inspect|list|refresh|remove [slug] [ref]"
+            usage = (
+                "usage: worktree.py add <slug> [base] [--plan <spec>]"
+                "|inspect|list|refresh|remove [slug] [ref]"
+            )
             raise SystemExit(f"{usage}  (got {other})")
 
 

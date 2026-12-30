@@ -3,6 +3,20 @@
 # the plan step that approves it and the date the exception lapses.
 contract = "test-exceptions/v1"
 [[exceptions]]
+kind = "removed_proof"
+target = "tests/test_notebook_html.py::test_a_notebook_is_converted_to_html_with_its_saved_outputs"
+reason = "F.282 retires notebook:html with nbconvert, the only package requiring the unmaintained bleach"
+step = "F.282"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_notebook_html.py::test_a_figure_keeps_its_alternative_text_and_ipython_is_highlighted"
+reason = "F.282 retires notebook:html with nbconvert, the only package requiring the unmaintained bleach"
+step = "F.282"
+expires = "2027-01-31"
+
+[[exceptions]]
 kind = "removed_mutant"
 target = "contracts/mutations/d541.toml#descendants-ignored"
 reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"

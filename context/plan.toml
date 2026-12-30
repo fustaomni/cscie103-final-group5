@@ -6016,11 +6016,35 @@ title = "worktree:refresh brings develop into a branch whose own plan predates t
 thread = "F"
 depends_on = ["F.144", "F.131"]
 because = { "F.144" = "the slug-named worktree task this refresh runs through", "F.131" = "the plan-first gate whose step the merge commit names" }
-branch = "feature/daily-schedule-unpaused"
+branch = "feature/worktree-add-plan"
 done_when = [
   { kind = "path", path = "contracts/mutations/f280-refresh-base-step.toml" },
   { kind = "proof", test = "tests/test_worktree_refresh_base_step.py::test_a_branch_whose_plan_predates_its_step_is_refreshed_by_the_base_step" },
   { kind = "proof", test = "tests/test_worktree_refresh_base_step.py::test_a_branch_no_plan_builds_on_is_still_refused" },
+]
+[[steps]]
+id = "F.281"
+title = "worktree:add judges a branch against the develop origin holds now: it fetches origin develop before runs.worktree_request reads the plan, and refuses as data when that fetch fails, so a step planned on develop after this clone's last fetch opens its lane instead of being refused ERR_WORKTREE_REQUEST_UNPLANNED (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.131", "F.274"]
+because = { "F.131" = "the plan-first worktree gate whose plan this makes current", "F.274" = "the fetch-first pattern pr already follows" }
+branch = "feature/worktree-add-plan"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f281-worktree-add-fetch-first.toml" },
+  { kind = "proof", test = "tests/test_worktree_add_fetch_first.py::test_a_step_develop_planned_after_the_last_fetch_opens_its_lane" },
+  { kind = "proof", test = "tests/test_worktree_add_fetch_first.py::test_a_failed_fetch_is_refused_before_the_plan_is_judged" },
+]
+[[steps]]
+id = "F.282"
+title = "uv.lock holds no package an advisory affects that no release will fix: bleach, unmaintained since 2026-06-05 and affected by GHSA-g75f-g53v-794x with no fixed version, leaves the lock with nbconvert, the only package requiring it, and the notebook:html task nbconvert alone served is retired, so check:deps passes with no exception (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.140"]
+because = { "F.140" = "the advisory rule on uv.lock this keeps for a package no release will ever fix" }
+branch = "feature/no-unmaintained-deps"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f282-no-unmaintained-deps.toml" },
+  { kind = "proof", test = "tests/test_no_unmaintained_deps.py::test_the_lock_holds_no_unmaintained_bleach" },
+  { kind = "proof", test = "tests/test_no_unmaintained_deps.py::test_no_task_runs_the_removed_converter" },
 ]
 [[decisions]]
 id = "X.1"
