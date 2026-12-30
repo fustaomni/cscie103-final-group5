@@ -12,17 +12,23 @@ kept, so only promotion moves it later. Any registry error other than an absent 
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import date, timedelta
+from importlib.metadata import version as installed
 from typing import Protocol
 
 import mlflow
+from delta.tables import DeltaTable
 from mlflow.exceptions import MlflowException
 from mlflow.models import ModelSignature
 from mlflow.pyfunc.model import PythonModel
 from mlflow.types import ColSpec, Schema
+from pyspark.sql import SparkSession, functions
 
 from prosumers_pipeline.baseline import NAME, TAG
 from prosumers_pipeline.promotion import CHAMPION
-from prosumers_pipeline.runtime import log, settings
+from prosumers_pipeline.runtime import Settings, log, session, settings
+from prosumers_pipeline.sources import TRAIN
+from prosumers_pipeline.training import MAE, ReproducibilityRecord, Tracker, log_run
 
 INPUT = "target_lag_2d"
 SIGNATURE = ModelSignature(
@@ -31,6 +37,15 @@ SIGNATURE = ModelSignature(
 # The error code the registry answers with when the alias, or the model itself, does not exist.
 ABSENT = "RESOURCE_DOES_NOT_EXIST"
 EXPERIMENTS = "/Shared"
+# The split and baseline contracts/model.toml declares (ML-003); a proof holds them equal.
+BASELINE = "SEASONAL_NAIVE_LATEST_ELIGIBLE_DAY"
+TEST_WEEKS = 8
+VALIDATION_WEEKS = 4
+# A forecast unit of silver train: the grain without its hour.
+UNIT = ("county", "is_business", "product_type", "is_consumption")
+# E.35: the baseline's MAE beside the model's, and what a run holds before a version registers.
+BASELINE_MAE = "baseline_test_mae"
+LOGGED_TAGS = ("git_commit", "feature_table_version", "split.test_end")
 
 
 class _Columns(Protocol):
@@ -76,16 +91,112 @@ def ensure_champion(registry: Registry, full: str, publish: Callable[[], str]) -
     return version
 
 
-def _publisher(full: str) -> Callable[[], str]:
-    """Log the baseline in the run's experiment and register it under full; return its version."""
+class _RunData(Protocol):
+    @property
+    def tags(self) -> dict[str, str]: ...
+
+    @property
+    def metrics(self) -> dict[str, float]: ...
+
+
+class _Run(Protocol):
+    @property
+    def data(self) -> _RunData: ...
+
+
+class RunReader(Protocol):
+    """The part of mlflow.MlflowClient that reads a run back."""
+
+    def get_run(self, run_id: str) -> _Run: ...
+
+
+class UnloggedRunError(RuntimeError):
+    """A version would register from a run that holds no logged record (E.35)."""
+
+
+def register_logged(reader: RunReader, run_id: str, register: Callable[[], str]) -> str:
+    """Register only from a run holding its reproducibility tags and test MAE; refuse any other."""
+    data = reader.get_run(run_id).data
+    missing = [tag for tag in LOGGED_TAGS if tag not in data.tags]
+    if MAE not in data.metrics:
+        missing.append(MAE)
+    if missing:
+        raise UnloggedRunError(f"run {run_id} lacks {missing}, so no version registers from it")
+    return register()
+
+
+def log_measured(tracker: Tracker, run_id: str, record: ReproducibilityRecord, mae: float) -> None:
+    """Log the run through training.log_run, and the target_lag_2d baseline's MAE beside it."""
+    log_run(tracker, run_id, record, mae)
+    tracker.log_metric(run_id, BASELINE_MAE, mae)
+
+
+def measure(spark: SparkSession, known: Settings) -> tuple[ReproducibilityRecord, float]:
+    """The baseline's MAE over the last TEST_WEEKS of silver train, and the record reproducing it.
+
+    The baseline forecasts each target hour with the same unit's value two days earlier
+    (target_lag_2d), so its error is measured on silver train alone, each row paired with the
+    row 48 hours before it.
+    """
+    train = known.names.table(TRAIN.silver)
+    rows = (
+        spark.table(train)
+        .where(functions.col("target").isNotNull())
+        .select(*UNIT, "datetime", "target")
+    )
+    end = rows.agg(functions.max("datetime").cast("date").alias("test_end")).first()
+    if end is None or end["test_end"] is None:
+        raise ValueError(f"{train} holds no target, so the baseline cannot be measured")
+    test_end: date = end["test_end"]
+    validation_end = test_end - timedelta(weeks=TEST_WEEKS)
+    earlier = rows.select(
+        *UNIT,
+        (functions.col("datetime") + functions.expr("INTERVAL 2 DAYS")).alias("datetime"),
+        functions.col("target").alias("earlier"),
+    )
+    scored = (
+        rows.where(functions.col("datetime") > functions.lit(validation_end).cast("timestamp_ntz"))
+        .join(earlier, [*UNIT, "datetime"])
+        .select(functions.abs(functions.col("target") - functions.col("earlier")).alias("error"))
+        .agg(functions.avg("error").alias("mae"))
+        .first()
+    )
+    if scored is None or scored["mae"] is None:
+        raise ValueError(f"{train} holds no pair two days apart in its last {TEST_WEEKS} weeks")
+    history = DeltaTable.forName(spark, train).history(1).first()
+    record = ReproducibilityRecord(
+        git_commit=known.git_commit,
+        feature_table_version=0 if history is None else int(history["version"]),
+        train_end=validation_end - timedelta(weeks=VALIDATION_WEEKS),
+        validation_end=validation_end,
+        test_end=test_end,
+        parameters={
+            "baseline": BASELINE,
+            "test_weeks": str(TEST_WEEKS),
+            "validation_weeks": str(VALIDATION_WEEKS),
+        },
+        packages={"mlflow": installed("mlflow")},
+    )
+    return record, float(scored["mae"])
+
+
+def _publisher(full: str, known: Settings) -> Callable[[], str]:
+    """Log the baseline and its measured run, then register it under full; return its version."""
 
     def publish() -> str:
         mlflow.set_experiment(f"{EXPERIMENTS}/{full}")
-        with mlflow.start_run():
+        client = mlflow.MlflowClient()
+        with mlflow.start_run() as run:
             logged = mlflow.pyfunc.log_model(
                 name="model", python_model=SeasonalNaive(), signature=SIGNATURE, pip_requirements=[]
             )
-        return str(mlflow.register_model(logged.model_uri, full).version)
+            record, mae = measure(session(), known)
+            log_measured(client, run.info.run_id, record, mae)
+        return register_logged(
+            client,
+            run.info.run_id,
+            lambda: str(mlflow.register_model(logged.model_uri, full).version),
+        )
 
     return publish
 
@@ -96,6 +207,6 @@ def main() -> None:
     mlflow.set_tracking_uri("databricks")
     mlflow.set_registry_uri("databricks-uc")
     full = known.names.model(NAME)
-    added = ensure_champion(mlflow.MlflowClient(), full, _publisher(full))
+    added = ensure_champion(mlflow.MlflowClient(), full, _publisher(full, known))
     held = "kept" if added is None else f"is the baseline, version {added}"
     log(f"model: the champion of {full} {held}")
