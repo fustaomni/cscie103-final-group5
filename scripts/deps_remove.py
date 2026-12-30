@@ -17,8 +17,10 @@ from __future__ import annotations
 import subprocess
 import sys
 import tomllib
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
+
+from pydantic import Field
 
 from command_outcome import announce
 from contract_base import Contract, Reading
@@ -35,12 +37,18 @@ USAGE = "usage: mise run run deps:remove <package>"
 
 class _Needed(Reading):
     name: str
+    # The extras this dependency asks of the package it names, as uv.lock records them.
+    extra: tuple[str, ...] = ()
 
 
 class _Package(Reading):
     name: str
     version: str | None = None
     dependencies: tuple[_Needed, ...] = ()
+    # What each of the package's extras adds, uv.lock's [package.optional-dependencies] (F.282).
+    optional_dependencies: dict[str, tuple[_Needed, ...]] = Field(
+        default_factory=dict, alias="optional-dependencies"
+    )
 
 
 class _Lock(Reading):
@@ -64,11 +72,23 @@ def _read_lock(root: Path) -> tuple[dict[str, str], dict[str, tuple[str, ...]]]:
     """Each locked package's version, and the packages it requires, by normalised name."""
     lock = _Lock.model_validate(tomllib.loads((root / "uv.lock").read_text(encoding="utf-8")))
     versions = {normalise(entry.name): entry.version or "" for entry in lock.package}
+    extras = {normalise(entry.name): entry.optional_dependencies for entry in lock.package}
     needs = {
-        normalise(entry.name): tuple(normalise(need.name) for need in entry.dependencies)
+        normalise(entry.name): tuple(_requires(entry.dependencies, extras))
         for entry in lock.package
     }
     return versions, needs
+
+
+def _requires(
+    dependencies: Iterable[_Needed], extras: dict[str, dict[str, tuple[_Needed, ...]]]
+) -> Iterator[str]:
+    """Each package a dependency list requires, and what every extra it asks for adds (F.282)."""
+    for need in dependencies:
+        name = normalise(need.name)
+        yield name
+        for extra in need.extra:
+            yield from (normalise(added.name) for added in extras.get(name, {}).get(extra, ()))
 
 
 def _reach(starts: Iterable[str], needs: dict[str, tuple[str, ...]]) -> set[str]:
@@ -92,6 +112,29 @@ def _uv(root: Path, *command: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["uv", *command], cwd=root, capture_output=True, text=True, check=False)
 
 
+def _named(requirement: object) -> str | None:
+    """The normalised package a requirement string names, or None for anything else."""
+    if isinstance(requirement, str) and (found := NAME.match(requirement.strip())):
+        return normalise(found.group(0))
+    return None
+
+
+def _table(root: Path, package: str) -> tuple[str, ...]:
+    """uv remove's flags for the table declaring package (F.282).
+
+    A package the project itself declares needs none; one declared only in a dependency group is
+    removed from that group with --group, as uv requires.
+    """
+    document = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    project = document.get("project", {}).get("dependencies", [])
+    if any(_named(requirement) == package for requirement in project):
+        return ()
+    for group, requirements in sorted(document.get("dependency-groups", {}).items()):
+        if any(_named(requirement) == package for requirement in requirements):
+            return ("--group", group)
+    return ()
+
+
 def main(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     """deps:remove <package> -- judge, remove with uv, judge again, or restore both files."""
     args = list(sys.argv[1:] if argv is None else argv)
@@ -101,6 +144,7 @@ def main(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     package = normalise(match.group(0))
     try:
         declared = _declared(root)
+        table = _table(root, package)
         versions, needs = _read_lock(root)
         saved = {name: (root / name).read_bytes() for name in FILES}
     except (OSError, ValueError) as unreadable:
@@ -119,7 +163,7 @@ def main(argv: Sequence[str] | None = None, *, root: Path = ROOT) -> int:
     if decision.action != "proceed":
         code = refusal_code(decision, "removal_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), before))
-    removing = _uv(root, "remove", package)
+    removing = _uv(root, "remove", *table, package)
     if removing.returncode != 0:
         _restore(root, saved)
         reason = f"uv remove failed: {removing.stderr.strip()}"
