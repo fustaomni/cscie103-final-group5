@@ -2,3 +2,4 @@
 code = "ERR_REPO_RECREATE_INVITE_HELD"
 title = "A recreation would invite a collaborator while invitations are held"
 severity = "error"
+retired = true

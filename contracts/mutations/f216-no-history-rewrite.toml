@@ -1,0 +1,16 @@
+# contracts/mutations/f216-no-history-rewrite.toml
+# F.216: a declared task that rewrites history, or a script that imports the removed kit, is caught.
+
+[[mutants]]
+id = "rewrite-declared"
+file = "scripts/clone_port.py"
+before = '        ("worktree", "remove", "--force", str(item.replaces)),'
+after = '        ("fast-import", "--force", str(item.replaces)),'
+killers = ["tests/test_no_history_rewrite.py::test_no_declared_task_rewrites_history"]
+
+[[mutants]]
+id = "kit-import-restored"
+file = "scripts/clone_retire.py"
+before = "from contract_base import Contract"
+after = "from history_remap import Pair"
+killers = ["tests/test_no_history_rewrite.py::test_the_rewrite_kit_is_absent"]

@@ -2,3 +2,4 @@
 code = "ERR_REPO_RECREATE_UNNEEDED"
 title = "Some commit only a hidden ref holds needs clearing"
 severity = "error"
+retired = true
