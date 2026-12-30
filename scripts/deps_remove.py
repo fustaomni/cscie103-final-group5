@@ -112,6 +112,20 @@ def _uv(root: Path, *command: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["uv", *command], cwd=root, capture_output=True, text=True, check=False)
 
 
+class _ProjectTable(Reading):
+    dependencies: tuple[str, ...] = ()
+
+
+class _Pyproject(Reading):
+    """The two pyproject.toml tables a package can be declared in, validated at the boundary."""
+
+    project: _ProjectTable = Field(default_factory=_ProjectTable)
+    # PEP 735 groups; an entry may also be an include-group table, which names no package.
+    dependency_groups: dict[str, tuple[str | dict[str, str], ...]] = Field(
+        default_factory=dict, alias="dependency-groups"
+    )
+
+
 def _named(requirement: object) -> str | None:
     """The normalised package a requirement string names, or None for anything else."""
     if isinstance(requirement, str) and (found := NAME.match(requirement.strip())):
@@ -125,11 +139,11 @@ def _table(root: Path, package: str) -> tuple[str, ...]:
     A package the project itself declares needs none; one declared only in a dependency group is
     removed from that group with --group, as uv requires.
     """
-    document = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    project = document.get("project", {}).get("dependencies", [])
-    if any(_named(requirement) == package for requirement in project):
+    path = root / "pyproject.toml"
+    document = _Pyproject.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
+    if any(_named(requirement) == package for requirement in document.project.dependencies):
         return ()
-    for group, requirements in sorted(document.get("dependency-groups", {}).items()):
+    for group, requirements in sorted(document.dependency_groups.items()):
         if any(_named(requirement) == package for requirement in requirements):
             return ("--group", group)
     return ()
