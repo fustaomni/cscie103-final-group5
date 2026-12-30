@@ -16,14 +16,36 @@ import shutil
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Literal
+from typing import ClassVar, Literal
 
 from command_outcome import announce
 from content_tree import content_tree
 from contract_base import Contract
 from gitenv import git
-from history_remap import KEY, CommitMap, Pair
 from spine import decide, enforce, evaluate, reasons, refusal_code
+
+# THE PAIRING KEY clone:retire MATCHES COMMITS BY (D.637), kept here once F.216 removed the
+# history:remap task that first declared it alongside the two contracts below.
+KEY = "--format=%H %T %an <%ae> %ad"
+
+
+class Pair(Contract):
+    """A cited commit, as the trace writes it, and the commit a rewrite made of it."""
+
+    cited: str
+    rewrite: str
+
+
+class CommitMap(Contract):
+    """commit-map/v1: each HISTORY citation paired with its rewrite, or why it could not be."""
+
+    CONTRACT_ID: ClassVar[str] = "commit-map/v1"
+
+    contract: Literal["commit-map/v1"] = "commit-map/v1"
+    pairs: tuple[Pair, ...]
+    unmatched: tuple[str, ...]
+    ambiguous: tuple[str, ...]
+
 
 ROOT = Path(__file__).resolve().parent.parent
 SUBJECT = "clone_retire"

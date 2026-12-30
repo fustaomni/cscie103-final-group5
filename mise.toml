@@ -1623,23 +1623,6 @@ description = "Clone the hub from origin over git's transport into a new directo
 raw_args = true
 run = "uv run --no-sync python scripts/clone_fresh.py"
 
-[tasks."history:remap"]
-description = "Move each HISTORY citation in the trace to its rewritten commit; a dry run unless --yes"
-# D.637: paired by tree and author line at the citation's own length; runs.history_remap
-# refuses a citation with no rewrite or more than one, and then nothing is written.
-raw_args = true
-run = "uv run --no-sync python scripts/history_remap.py"
-
-[tasks."history:scrub"]
-description = "Remove every commit-message line the trailer policy refuses, in a mirror of the remote; a dry run unless --push"
-# D.541, D.551: judged by runs.history_scrub; --push pushes only the changed refs, atomically, each leased.
-run = "uv run --no-sync python scripts/history_scrub.py"
-
-[tasks."repo:recreate"]
-description = "Replace the hosted repository with its clean branches and tags and every declared setting, a dry run unless --yes"
-# D.636: runs.repo_recreate refuses while a branch or tag holds a refused line, or nothing needs clearing.
-run = "uv run --no-sync python scripts/repo_recreate.py"
-
 [tasks."auth:gh-scope"]
 description = "Add or remove one gh token scope contracts/gh-scopes.toml declares, read back from GitHub"
 # D.674: runs.gh_scope refuses an undeclared scope; adding one opens a browser to approve it.

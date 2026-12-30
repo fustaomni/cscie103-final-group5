@@ -2,3 +2,4 @@
 code = "ERR_REPO_RECREATE_NOTHING_TO_PUSH"
 title = "The mirror holds a branch or tag to push"
 severity = "error"
+retired = true
