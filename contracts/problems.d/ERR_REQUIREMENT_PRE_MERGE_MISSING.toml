@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REQUIREMENT_PRE_MERGE_MISSING.toml
+code = "ERR_REQUIREMENT_PRE_MERGE_MISSING"
+title = "A code requirement names a pre-merge proof"
+severity = "error"
