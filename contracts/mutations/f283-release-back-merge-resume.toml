@@ -16,3 +16,10 @@ file = "scripts/release_promote.py"
 before = "    if admitted.action != \"proceed\":"
 after = "    if False:"
 killers = ["tests/test_release_promote.py::test_a_main_no_release_tags_still_takes_the_ordinary_path"]
+
+[[mutants]]
+id = "unpublished-tag-merged-back"
+file = "policies/runs/release/promote/promote.rego"
+before = "\tinput.release_landed.main_tag_released != true"
+after = "\tinput.release_landed.main_tag_released == \"never\""
+killers = ["tests/test_release_promote_tag.py::test_a_tagged_main_behind_develop_is_still_refused"]
