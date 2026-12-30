@@ -14,3 +14,24 @@ file = "resources/daily_job.yml"
 before = "          default: ${bundle.git.commit}"
 after = "          default: \"\""
 killers = ["tests/test_model_run_logged.py::test_the_job_passes_the_commit_the_bundle_was_deployed_from"]
+
+[[mutants]]
+id = "unlogged-run-registered"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "    if missing:"
+after = "    if False:"
+killers = ["tests/test_model_run_logged.py::test_a_version_registered_without_its_logged_run_is_refused"]
+
+[[mutants]]
+id = "baseline-mae-unlogged"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "    tracker.log_metric(run_id, BASELINE_MAE, mae)"
+after = "    pass"
+killers = ["tests/test_model_run_logged.py::test_the_model_task_logs_its_metrics_params_and_tags"]
+
+[[mutants]]
+id = "split-off-contract"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "TEST_WEEKS = 8"
+after = "TEST_WEEKS = 6"
+killers = ["tests/test_model_run_logged.py::test_the_split_the_task_measures_is_the_one_the_model_contract_declares"]
