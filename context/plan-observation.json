@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "80da6b63bbe5a0f9b5b27fab52463d2213b44fc4",
-  "observed_at": "2026-12-30T18:27:36.769438Z",
+  "commit": "8ffc5c691b5aad2fcbefea14404e5672083350a2",
+  "observed_at": "2026-12-30T21:41:40.584890Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "80da6b63bbe5a0f9b5b27fab52463d2213b44fc4",
+    "ref": "8ffc5c691b5aad2fcbefea14404e5672083350a2",
     "steps": {
       "A.1": {
         "state": "done",
@@ -2230,6 +2230,15 @@
       "F.282": {
         "state": "done",
         "unmet": [],
+        "blocked_by": []
+      },
+      "F.283": {
+        "state": "ready",
+        "unmet": [
+          "path contracts/mutations/f283-release-back-merge-resume.toml is not on 8ffc5c691b5aad2fcbefea14404e5672083350a2",
+          "test tests/test_release_promote.py::test_a_tagged_release_whose_back_merge_never_landed_is_back_merged_not_refused is not defined on 8ffc5c691b5aad2fcbefea14404e5672083350a2",
+          "test tests/test_release_promote.py::test_a_main_no_release_tags_still_takes_the_ordinary_path is not defined on 8ffc5c691b5aad2fcbefea14404e5672083350a2"
+        ],
         "blocked_by": []
       },
       "F.29": {
