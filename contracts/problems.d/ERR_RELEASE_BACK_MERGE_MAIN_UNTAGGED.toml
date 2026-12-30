@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_BACK_MERGE_MAIN_UNTAGGED.toml
+code = "ERR_RELEASE_BACK_MERGE_MAIN_UNTAGGED"
+title = "Only a main a release tag names is merged back"
+severity = "error"

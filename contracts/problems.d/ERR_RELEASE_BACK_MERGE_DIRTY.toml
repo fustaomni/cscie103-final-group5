@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_BACK_MERGE_DIRTY.toml
+code = "ERR_RELEASE_BACK_MERGE_DIRTY"
+title = "A back-merge is made from a clean tree"
+severity = "error"

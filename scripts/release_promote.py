@@ -35,6 +35,9 @@ PUSH_ENTRYPOINT = "data.runs.release.tag_push.deny"
 # merged while its reads failed, so its re-run found develop behind main and was refused.
 LANDED_SUBJECT = "release_landed"
 LANDED_ENTRYPOINT = "data.runs.release.promote.resume_deny"
+# A RELEASE WHOSE BACK-MERGE NEVER LANDED IS MERGED BACK, NOT REFUSED (F.283): v35 was tagged and
+# pushed while develop never came to hold main, so v36 was refused until a hand-run back-merge.
+BACK_MERGE_ENTRYPOINT = "data.runs.release.promote.back_merge_deny"
 NO_ERROR_TEXT = "git gave no error text"
 # F.229: every back-merge after a release is recorded as this step, as the hand-run ones were.
 BACK_MERGE_STEP = "F.229"
@@ -61,6 +64,7 @@ class Landed(Contract):
     tag_exists: bool
     develop_contains_main: bool
     main_tagged: bool
+    main_tag: str
     promotion: bool
 
 
@@ -133,6 +137,7 @@ def _landed_release(root: Path, made: ReleaseRequest) -> Landed:
         tag_exists=made.tag_exists,
         develop_contains_main=made.develop_contains_main,
         main_tagged=tags.returncode != 0 or bool(tags.stdout.strip()),
+        main_tag=(tags.stdout.split() or [""])[0] if tags.returncode == 0 else "",
         promotion=merged.returncode == 0,
     )
 
@@ -166,6 +171,28 @@ def _resume_landed(root: Path, made: ReleaseRequest, back_merge: BackMerge) -> i
         return enforce(announce(COMMAND, stopped, "back_merge_failed", failure, resumed))
     message = f"{landed.tag} tags the promotion origin/main already held, at {head[:12]}"
     return enforce(announce(COMMAND, verdict, "release_resumed", message, resumed))
+
+
+def _finish_back_merge(root: Path, made: ReleaseRequest, back_merge: BackMerge) -> int | None:
+    """F.283: merge back a tagged release whose back-merge never landed; None when not admitted.
+
+    No admission is no refusal of the release: the ordinary path then judges it, as before F.283.
+    """
+    landed = _landed_release(root, made)
+    observed = landed.model_dump(mode="json")
+    admitted = decide(evaluate(landed, LANDED_SUBJECT, POLICY, BACK_MERGE_ENTRYPOINT))
+    if admitted.action != "proceed":
+        return None
+    kept = back_merge(root, landed.main_tag)
+    if kept is not None:
+        failure = f"{landed.main_tag} is released, but main was not merged back: {kept}"
+        stopped = halted(LANDED_SUBJECT, BACK_MERGE_ENTRYPOINT, POLICY, failure)
+        return enforce(announce(COMMAND, stopped, "back_merge_failed", failure, observed))
+    message = (
+        f"{landed.main_tag} is merged back into develop; once it merges, release:promote "
+        f"{landed.tag} promotes develop"
+    )
+    return enforce(announce(COMMAND, admitted, "release_back_merged", message, observed))
 
 
 def _observed(root: Path, tag: str) -> ReleaseRequest:
@@ -273,6 +300,10 @@ def main(
     resumed = _resume_landed(root, made, back_merge)
     if resumed is not None:
         return resumed
+    # F.283: a tagged release whose back-merge never landed is merged back, never refused.
+    finished = _finish_back_merge(root, made, back_merge)
+    if finished is not None:
+        return finished
     observed = made.model_dump(mode="json")
     found = evaluate(made, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)

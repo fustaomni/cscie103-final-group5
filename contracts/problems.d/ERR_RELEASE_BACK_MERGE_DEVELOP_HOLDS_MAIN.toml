@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_BACK_MERGE_DEVELOP_HOLDS_MAIN.toml
+code = "ERR_RELEASE_BACK_MERGE_DEVELOP_HOLDS_MAIN"
+title = "A develop that holds main needs no back-merge"
+severity = "error"

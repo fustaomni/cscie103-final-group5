@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_BACK_MERGE_NO_INPUT.toml
+code = "ERR_RELEASE_BACK_MERGE_NO_INPUT"
+title = "A back-merge judges the landed release it observed"
+severity = "error"
