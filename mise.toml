@@ -2125,6 +2125,10 @@ run = "uv run --no-sync python scripts/row_filter.py"
 description = "Run the row-statuses:gate gate on its own, as check:ci runs it (F.167)"
 run = "uv run --no-sync python scripts/row_statuses.py"
 
+[tasks."requirements-matrix:gate"]
+description = "Run the requirements-matrix:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/requirements_matrix.py"
+
 [tasks."rubric-acceptance:gate"]
 description = "Run the rubric-acceptance:gate gate on its own, as check:ci runs it (F.167)"
 run = "uv run --no-sync python scripts/rubric_acceptance.py"

@@ -1,0 +1,136 @@
+{
+  "ids": [
+    "requirements-coverage/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "ArtifactRequirement": {
+        "additionalProperties": false,
+        "description": "A course requirement that is not code, gated on its artifact alone.",
+        "properties": {
+          "accepted_by": {
+            "minLength": 1,
+            "title": "Accepted By",
+            "type": "string"
+          },
+          "artifact": {
+            "title": "Artifact",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "minLength": 1,
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "artifact",
+          "accepted_by"
+        ],
+        "title": "ArtifactRequirement",
+        "type": "object"
+      },
+      "CodeRow": {
+        "additionalProperties": false,
+        "description": "One code requirement and the plan steps that prove it, observed against the plan.",
+        "properties": {
+          "accepted_by": {
+            "title": "Accepted By",
+            "type": "string"
+          },
+          "deployed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Deployed",
+            "type": "array"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "known": {
+            "title": "Known",
+            "type": "boolean"
+          },
+          "pre_merge": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pre Merge",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "accepted_by",
+          "known",
+          "pre_merge",
+          "deployed"
+        ],
+        "title": "CodeRow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "requirements-coverage/v1: every requirement and what proves it, judged by the policy.",
+    "properties": {
+      "artifacts": {
+        "items": {
+          "$ref": "#/$defs/ArtifactRequirement"
+        },
+        "title": "Artifacts",
+        "type": "array"
+      },
+      "code": {
+        "items": {
+          "$ref": "#/$defs/CodeRow"
+        },
+        "title": "Code",
+        "type": "array"
+      },
+      "contract": {
+        "const": "requirements-coverage/v1",
+        "default": "requirements-coverage/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "document_kinds": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Document Kinds",
+        "type": "array"
+      },
+      "unmatrixed": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Unmatrixed",
+        "type": "array"
+      }
+    },
+    "required": [
+      "code",
+      "artifacts",
+      "document_kinds",
+      "unmatrixed"
+    ],
+    "title": "RequirementsMatrix",
+    "type": "object"
+  }
+}

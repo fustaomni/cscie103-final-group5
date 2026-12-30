@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REQUIREMENT_UNMATRIXED.toml
+code = "ERR_REQUIREMENT_UNMATRIXED"
+title = "Every load-bearing obligation is a requirement of the matrix"
+severity = "error"

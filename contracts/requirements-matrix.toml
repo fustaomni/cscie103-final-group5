@@ -1,0 +1,116 @@
+# contracts/requirements-matrix.toml
+# F.278: every course requirement and what proves it. A code requirement is one load-bearing
+# obligation of contracts/load-bearing-order.toml; its pre-merge proof and its runtime or release
+# check against the deployed system are the plan steps contracts/obligation-plan.toml maps to its
+# PRE and RUN or REL step. A requirement that is not code is gated on its artifact alone, under a
+# document evidence kind of contracts/rubric-states.toml. Nothing is accepted from a UI click-through.
+contract = "requirements-matrix/v1"
+code = [
+  { id = "GOV-001", accepted_by = "gate" },
+  { id = "GOV-002", accepted_by = "gate" },
+  { id = "GOV-003", accepted_by = "gate" },
+  { id = "GOV-005", accepted_by = "gate" },
+  { id = "SEC-001", accepted_by = "gate" },
+  { id = "INT-007", accepted_by = "gate" },
+  { id = "SEC-002", accepted_by = "gate" },
+  { id = "SEC-003", accepted_by = "gate" },
+  { id = "SRC-001", accepted_by = "gate" },
+  { id = "SRC-009", accepted_by = "gate" },
+  { id = "SRC-010", accepted_by = "gate" },
+  { id = "ING-010", accepted_by = "gate" },
+  { id = "ING-001", accepted_by = "gate" },
+  { id = "ING-002", accepted_by = "gate" },
+  { id = "ING-006", accepted_by = "gate" },
+  { id = "ING-003", accepted_by = "gate" },
+  { id = "ING-004", accepted_by = "gate" },
+  { id = "ING-009", accepted_by = "gate" },
+  { id = "ING-005", accepted_by = "gate" },
+  { id = "ING-007", accepted_by = "gate" },
+  { id = "INT-001", accepted_by = "gate" },
+  { id = "INT-002", accepted_by = "gate" },
+  { id = "INT-003", accepted_by = "gate" },
+  { id = "SEC-004", accepted_by = "gate" },
+  { id = "OPS-001", accepted_by = "gate" },
+  { id = "OPS-002", accepted_by = "gate" },
+  { id = "SRC-002", accepted_by = "gate" },
+  { id = "SRC-003", accepted_by = "gate" },
+  { id = "SRC-004", accepted_by = "gate" },
+  { id = "SRC-005", accepted_by = "gate" },
+  { id = "SRC-006", accepted_by = "gate" },
+  { id = "SRC-007", accepted_by = "gate" },
+  { id = "SRC-008", accepted_by = "gate" },
+  { id = "SLV-001", accepted_by = "gate" },
+  { id = "SLV-002", accepted_by = "gate" },
+  { id = "SLV-003", accepted_by = "gate" },
+  { id = "SLV-004", accepted_by = "gate" },
+  { id = "SLV-005", accepted_by = "gate" },
+  { id = "SLV-006", accepted_by = "gate" },
+  { id = "SLV-008", accepted_by = "gate" },
+  { id = "SLV-007", accepted_by = "gate" },
+  { id = "ING-008", accepted_by = "gate" },
+  { id = "INT-004", accepted_by = "gate" },
+  { id = "INT-005", accepted_by = "gate" },
+  { id = "COV-001", accepted_by = "gate" },
+  { id = "COV-002", accepted_by = "gate" },
+  { id = "GLD-001", accepted_by = "gate" },
+  { id = "GLD-002", accepted_by = "gate" },
+  { id = "GLD-003", accepted_by = "gate" },
+  { id = "GLD-004", accepted_by = "gate" },
+  { id = "GLD-005", accepted_by = "gate" },
+  { id = "ML-001", accepted_by = "gate" },
+  { id = "ML-002", accepted_by = "gate" },
+  { id = "ML-003", accepted_by = "gate" },
+  { id = "ML-004", accepted_by = "gate" },
+  { id = "ML-005", accepted_by = "gate" },
+  { id = "ML-006", accepted_by = "gate" },
+  { id = "ML-007", accepted_by = "gate" },
+  { id = "ML-008", accepted_by = "gate" },
+  { id = "INT-009", accepted_by = "gate" },
+  { id = "PUB-001", accepted_by = "gate" },
+  { id = "PUB-002", accepted_by = "gate" },
+  { id = "PUB-003", accepted_by = "gate" },
+  { id = "PUB-006", accepted_by = "gate" },
+  { id = "PUB-004", accepted_by = "gate" },
+  { id = "PUB-005", accepted_by = "gate" },
+  { id = "SEC-005", accepted_by = "gate" },
+  { id = "SEC-006", accepted_by = "gate" },
+  { id = "SEC-007", accepted_by = "gate" },
+  { id = "SEC-008", accepted_by = "gate" },
+  { id = "SEC-009", accepted_by = "gate" },
+  { id = "SEC-010", accepted_by = "gate" },
+  { id = "BI-001", accepted_by = "gate" },
+  { id = "BI-002", accepted_by = "gate" },
+  { id = "BI-003", accepted_by = "gate" },
+  { id = "BI-004", accepted_by = "gate" },
+  { id = "BI-005", accepted_by = "gate" },
+  { id = "BI-006", accepted_by = "gate" },
+  { id = "OPS-003", accepted_by = "gate" },
+  { id = "INT-008", accepted_by = "gate" },
+  { id = "OPS-004", accepted_by = "gate" },
+  { id = "OPS-005", accepted_by = "gate" },
+  { id = "GOV-004", accepted_by = "gate" },
+  { id = "INT-006", accepted_by = "gate" },
+  { id = "OPS-006", accepted_by = "gate" },
+  { id = "OPS-007", accepted_by = "gate" },
+  { id = "OPS-008", accepted_by = "gate" },
+  { id = "OPS-009", accepted_by = "gate" },
+  { id = "REL-001", accepted_by = "gate" },
+  { id = "REL-002", accepted_by = "gate" },
+  { id = "REL-003", accepted_by = "gate" },
+  { id = "REL-004", accepted_by = "gate" },
+  { id = "REL-005", accepted_by = "gate" },
+]
+
+[[artifacts]]
+id = "DECK"
+title = "The final presentation deck, rehearsed and submitted"
+kind = "PRESENTATION"
+artifact = "the deck version, its rehearsal record and its Canvas confirmation"
+accepted_by = "artifact"
+
+[[artifacts]]
+id = "RATINGS"
+title = "Each member's ratings of their teammates and the group's meeting record"
+kind = "PARTICIPATION"
+artifact = "the meeting log and each member's contribution form"
+accepted_by = "artifact"

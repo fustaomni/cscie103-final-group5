@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REQUIREMENT_UNKNOWN.toml
+code = "ERR_REQUIREMENT_UNKNOWN"
+title = "A code requirement names a load-bearing obligation"
+severity = "error"

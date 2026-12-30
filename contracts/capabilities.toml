@@ -1342,6 +1342,12 @@ implementation = "scripts/row_statuses.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "requirements-matrix:gate"
+version = "1.0.0"
+implementation = "scripts/requirements_matrix.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "rubric-acceptance:gate"
 version = "1.0.0"
 implementation = "scripts/rubric_acceptance.py"

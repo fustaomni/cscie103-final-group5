@@ -384,6 +384,13 @@ GATES: tuple[GateSpec, ...] = (
         runs_in_hooks=False,
         timeout_seconds=120.0,
     ),
+    # EVERY COURSE REQUIREMENT IS GATED BY WHAT PROVES IT (F.278): runs.requirements_matrix.
+    GateSpec(
+        name="requirements matrix",
+        command=("uv", "run", "python", "scripts/requirements_matrix.py"),
+        runs_in_hooks=False,
+        timeout_seconds=120.0,
+    ),
     # EVERY RUBRIC LINE IS JUDGED IN A DECLARED STATE (F.118, GOV-005): runs.rubric_acceptance.
     GateSpec(
         name="rubric acceptance",

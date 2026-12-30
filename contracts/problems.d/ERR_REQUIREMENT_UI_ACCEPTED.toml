@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REQUIREMENT_UI_ACCEPTED.toml
+code = "ERR_REQUIREMENT_UI_ACCEPTED"
+title = "No requirement is accepted from a UI click-through"
+severity = "error"
