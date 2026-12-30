@@ -1106,11 +1106,6 @@ description = "Copy a released assignment's HTML export to ~/Downloads, named fo
 usage = 'arg "<assignment>" help="Assignment folder, e.g. assignment-02"'
 run = 'uv run --no-sync python scripts/export_copy.py "${usage_assignment?}"'
 
-[tasks."notebook:html"]
-description = "Convert a notebook's saved outputs to one HTML file in a folder, executing nothing (D.481)"
-usage = 'arg "<notebook>" help="The executed .ipynb to convert"; arg "<out>" help="The folder the HTML is written into"'
-run = 'uv run --no-sync jupyter nbconvert --to html --template classic --output-dir "${usage_out?}" "${usage_notebook?}"'
-
 [tasks."plan:step"]
 description = "Read one plan step as validated data and exactly as written, with line numbers"
 # THE VALIDATED STEP AND ITS BLOCK AS WRITTEN: an edit anchors on real text, not a guess.
