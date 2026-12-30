@@ -976,12 +976,6 @@ implementation = "mise.toml"
 emits = "text"
 
 [[capabilities]]
-task = "notebook:html"
-version = "1.0.0"
-implementation = "mise.toml"
-emits = "text"
-
-[[capabilities]]
 task = "numbered-materialization:gate"
 version = "1.0.0"
 implementation = "scripts/numbered_materialization.py"

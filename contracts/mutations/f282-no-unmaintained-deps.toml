@@ -1,0 +1,16 @@
+# contracts/mutations/f282-no-unmaintained-deps.toml
+# F.282: bleach and nbconvert stay out of the lock, and no task runs the retired converter.
+
+[[mutants]]
+id = "unmaintained-locked"
+file = "uv.lock"
+before = "[[package]]\nname = \"pydantic\"\n"
+after = "[[package]]\nname = \"bleach\"\n"
+killers = ["tests/test_no_unmaintained_deps.py::test_the_lock_holds_no_unmaintained_bleach"]
+
+[[mutants]]
+id = "converter-task-restored"
+file = "mise.toml"
+before = "[tasks.\"export:copy\"]"
+after = "[tasks.\"notebook:html\"]\nrun = \"jupyter nbconvert --to html\"\n\n[tasks.\"export:copy\"]"
+killers = ["tests/test_no_unmaintained_deps.py::test_no_task_runs_the_removed_converter"]
