@@ -18,6 +18,951 @@ expires = "2027-01-31"
 
 [[exceptions]]
 kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#descendants-ignored"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#descendants-ignored<-tests/test_history_scrub.py::test_only_affected_commits_and_their_descendants_are_rewritten"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#lease-unpinned"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#lease-unpinned<-tests/test_history_scrub.py::test_the_push_is_one_atomic_lease_per_changed_ref"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#not-atomic"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#not-atomic<-tests/test_history_scrub.py::test_the_push_is_one_atomic_lease_per_changed_ref"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#remaining-allowed"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#remaining-allowed<-tests/test_history_scrub.py::test_a_remaining_refused_line_denies_the_push"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#signatures-stripped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#signatures-stripped<-tests/test_history_scrub.py::test_a_signed_commit_stays_signed_after_the_rewrite"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#tree-unchecked"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d541.toml#tree-unchecked<-tests/test_history_scrub.py::test_a_changed_tree_denies_the_push"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d555.toml#uncovered-allowed"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d555.toml#uncovered-allowed<-tests/test_history_scrub.py::test_a_branch_origin_holds_that_the_mirror_lacks_refuses_the_whole_push"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d555.toml#uncovered-ignored"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d555.toml#uncovered-ignored<-tests/test_history_scrub.py::test_a_branch_origin_holds_that_the_mirror_lacks_refuses_the_whole_push"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d556.toml#lift-partial"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d556.toml#lift-partial<-tests/test_history_scrub.py::test_the_lift_disables_the_whole_ruleset_and_the_restore_puts_its_contract_back"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d556.toml#push-by-name"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d556.toml#push-by-name<-tests/test_history_scrub.py::test_a_judged_push_lands_with_the_ruleset_lifted_only_for_it"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d556.toml#restore-skipped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d556.toml#restore-skipped<-tests/test_history_scrub.py::test_the_ruleset_is_restored_from_its_contract_even_when_the_push_fails"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d557.toml#signature-data-dropped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d557.toml#signature-data-dropped<-tests/test_history_scrub.py::test_a_signed_descendant_is_rewritten_and_imports"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d559.toml#hub-contracts"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d559.toml#hub-contracts<-tests/test_history_scrub.py::test_every_guard_is_lifted_and_restored_from_the_targets_contracts"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d559.toml#missing-contract-passes"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d559.toml#missing-contract-passes<-tests/test_history_scrub.py::test_a_target_without_a_guard_contract_is_refused_before_any_lift"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d559.toml#restore-stops-early"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d559.toml#restore-stops-early<-tests/test_history_scrub.py::test_a_guard_that_fails_to_come_back_never_keeps_the_next_from_being_restored"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d560.toml#fixed-guard-name"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d560.toml#fixed-guard-name<-tests/test_history_scrub.py::test_every_declared_ruleset_contract_is_lifted_and_restored"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d560.toml#none-declared-passes"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d560.toml#none-declared-passes<-tests/test_history_scrub.py::test_a_target_declaring_no_ruleset_contract_is_a_typed_refusal"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d560.toml#trailer-needs-a-space"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d560.toml#trailer-needs-a-space<-tests/test_history_scrub.py::test_detection_removal_and_verification_share_one_predicate"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d562.toml#clean-text-edited"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d562.toml#clean-text-edited<-tests/test_history_scrub.py::test_a_clean_text_is_never_edited"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d562.toml#read-back-skipped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d562.toml#read-back-skipped<-tests/test_history_scrub.py::test_a_failed_edit_is_a_typed_refusal"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d562.toml#revisions-never-judged"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d562.toml#revisions-never-judged<-tests/test_history_scrub.py::test_a_revision_still_holding_a_refused_line_is_reported"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d626.toml#probe-skipped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d626.toml#probe-skipped<-tests/test_history_scrub.py::test_a_signing_key_missing_from_the_agent_is_refused_before_any_rewrite"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d626.toml#sign-mode-dropped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d626.toml#sign-mode-dropped<-tests/test_history_scrub.py::test_a_signed_commit_is_resigned_in_one_fast_import_pass"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d626.toml#whole-history-exported"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d626.toml#whole-history-exported<-tests/test_history_scrub.py::test_an_untouched_commit_keeps_its_sha_and_signature"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d627.toml#format-not-carried"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d627.toml#format-not-carried<-tests/test_history_scrub.py::test_the_mirror_signs_with_the_key_of_the_checkout_it_runs_from"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d627.toml#signing-config-dropped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d627.toml#signing-config-dropped<-tests/test_history_scrub.py::test_the_mirror_signs_with_the_key_of_the_checkout_it_runs_from"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d628.toml#every-loss-hosted"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d628.toml#every-loss-hosted<-tests/test_history_scrub.py::test_a_lost_signature_the_host_did_not_make_is_still_refused"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d628.toml#host-check-dropped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d628.toml#host-check-dropped<-tests/test_history_scrub.py::test_a_signature_only_the_host_could_make_is_recorded_not_refused"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d633.toml#hidden-ref-commit-affected"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d633.toml#hidden-ref-commit-affected<-tests/test_history_scrub.py::test_a_hidden_ref_commit_is_residue"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d633.toml#residue-unreported"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d633.toml#residue-unreported<-tests/test_history_scrub.py::test_a_hidden_ref_commit_is_residue"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d636.toml#declared-secret-skipped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d636.toml#declared-secret-skipped<-tests/test_repo_recreate.py::test_every_declared_setting_is_reapplied"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d636.toml#unclean-history-recreated"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d636.toml#unclean-history-recreated<-tests/test_repo_recreate.py::test_a_branch_with_a_refused_line_is_refused"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d637.toml#full-length-rewrite"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d637.toml#full-length-rewrite<-tests/test_history_remap.py::test_a_citation_keeps_its_length"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d637.toml#unpaired-written-anyway"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d637.toml#unpaired-written-anyway<-tests/test_history_remap.py::test_a_citation_without_one_match_is_refused"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d649.toml#hub-contracts-read"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d649.toml#hub-contracts-read<-tests/test_repo_recreate.py::test_another_checkouts_contracts_and_origin_are_used"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d649.toml#origin-rule-silenced"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d649.toml#origin-rule-silenced<-tests/test_repo_recreate.py::test_a_checkout_without_an_origin_is_refused"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d649.toml#secret-unnamed"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d649.toml#secret-unnamed<-tests/test_repo_recreate.py::test_every_gh_call_names_the_repository"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d649.toml#view-unnamed"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d649.toml#view-unnamed<-tests/test_repo_recreate.py::test_every_gh_call_names_the_repository"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d670.toml#held-invitations-sent"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d670.toml#held-invitations-sent<-tests/test_repo_recreate.py::test_held_invitations_make_no_collaborator_call"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d670.toml#held-rule-blind"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d670.toml#held-rule-blind<-tests/test_repo_recreate.py::test_a_recreation_inviting_while_held_is_refused"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d670.toml#invite-loop-reads-declared"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d670.toml#invite-loop-reads-declared<-tests/test_repo_recreate.py::test_held_invitations_make_no_collaborator_call"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d673.toml#gh-words-dropped"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d673.toml#gh-words-dropped<-tests/test_repo_recreate.py::test_a_failed_host_step_reports_what_gh_said"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d673.toml#scope-rule-blind"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d673.toml#scope-rule-blind<-tests/test_repo_recreate.py::test_a_recreation_without_the_delete_scope_is_refused_before_any_host_call"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d673.toml#scopes-never-read"
+reason = "F.216 removes the history rewrite kit, so a mutant of that kit no longer describes reachable code"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
+target = "contracts/mutations/d673.toml#scopes-never-read<-tests/test_repo_recreate.py::test_a_recreation_without_the_delete_scope_is_refused_before_any_host_call"
+reason = "Its killer goes with it, since the kit it proved was removed"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_remap.py::test_a_citation_keeps_its_length"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_remap.py::test_a_citation_without_one_match_is_refused"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_remap.py::test_each_citation_moves_to_its_rewrite"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_branch_commit_is_still_affected"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_branch_origin_holds_that_the_mirror_lacks_refuses_the_whole_push"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_changed_tree_denies_the_push"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_clean_text_is_never_edited"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_dry_run_reports_affected_commits_and_changes_no_ref"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_failed_edit_is_a_typed_refusal"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_footer_line_the_contract_refuses_is_removed"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_guard_that_fails_to_come_back_never_keeps_the_next_from_being_restored"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_hidden_ref_commit_is_residue"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_judged_push_lands_with_the_ruleset_lifted_only_for_it"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_lost_signature_the_host_did_not_make_is_still_refused"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_pull_request_description_loses_only_its_refused_lines"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_push_is_refused_while_a_refused_line_remains"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_push_leaving_a_signed_commit_unsigned_is_refused"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_remaining_refused_line_denies_the_push"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_revision_still_holding_a_refused_line_is_reported"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_signature_only_the_host_could_make_is_recorded_not_refused"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_signed_commit_is_resigned_in_one_fast_import_pass"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_signed_commit_stays_signed_after_the_rewrite"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_signed_descendant_is_rewritten_and_imports"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_signing_key_missing_from_the_agent_is_refused_before_any_rewrite"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_target_declaring_no_ruleset_contract_is_a_typed_refusal"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_a_target_without_a_guard_contract_is_refused_before_any_lift"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_an_untouched_commit_keeps_its_sha_and_signature"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_detection_removal_and_verification_share_one_predicate"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_every_declared_ruleset_contract_is_lifted_and_restored"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_every_guard_is_lifted_and_restored_from_the_targets_contracts"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_no_commit_is_rewritten_one_at_a_time"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_only_affected_commits_and_their_descendants_are_rewritten"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_the_declared_task_runs_main_and_announces_its_plan"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_the_gh_host_edits_and_reads_back_a_named_repository"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_the_lift_disables_the_whole_ruleset_and_the_restore_puts_its_contract_back"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_the_mirror_signs_with_the_key_of_the_checkout_it_runs_from"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_the_push_is_one_atomic_lease_per_changed_ref"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_history_scrub.py::test_the_ruleset_is_restored_from_its_contract_even_when_the_push_fails"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_repo_recreate.py::test_a_branch_with_a_refused_line_is_refused"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_repo_recreate.py::test_a_checkout_without_an_origin_is_refused"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_repo_recreate.py::test_a_failed_host_step_reports_what_gh_said"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_repo_recreate.py::test_a_recreation_inviting_while_held_is_refused"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_repo_recreate.py::test_a_recreation_without_the_delete_scope_is_refused_before_any_host_call"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_repo_recreate.py::test_another_checkouts_contracts_and_origin_are_used"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_repo_recreate.py::test_every_declared_setting_is_reapplied"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_repo_recreate.py::test_every_gh_call_names_the_repository"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_proof"
+target = "tests/test_repo_recreate.py::test_held_invitations_make_no_collaborator_call"
+reason = "F.216 removes the history rewrite kit, so the proof of that kit goes with it"
+step = "F.216"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "removed_mutant"
 target = "contracts/mutations/f117.toml#default-branch-not-develop"
 reason = "The default branch is main, so the develop mutant no longer describes a reachable state"
 step = "F.117"

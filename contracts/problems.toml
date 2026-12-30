@@ -3700,21 +3700,25 @@ severity = "error"
 
 [[problems]]
 code = "ERR_HISTORY_SCRUB_INPUT_MISSING"
+retired = true
 title = "The scrub must be observed"
 severity = "error"
 
 [[problems]]
 code = "ERR_HISTORY_SCRUB_LINE_REMAINS"
+retired = true
 title = "No refused line remains"
 severity = "error"
 
 [[problems]]
 code = "ERR_HISTORY_SCRUB_TREE_CHANGED"
+retired = true
 title = "Every ref keeps its tree"
 severity = "error"
 
 [[problems]]
 code = "ERR_HISTORY_SCRUB_UNEXPECTED"
+retired = true
 title = "Only the expected commits are rewritten"
 severity = "error"
 
@@ -3726,11 +3730,13 @@ severity = "error"
 
 [[problems]]
 code = "ERR_HISTORY_SCRUB_SIGNATURE_UNRESTORED"
+retired = true
 title = "No commit signed before the rewrite is unsigned after it"
 severity = "error"
 
 [[problems]]
 code = "ERR_HISTORY_SCRUB_UNCOVERED"
+retired = true
 title = "Origin holds no ref the mirror lacks"
 severity = "error"
 
@@ -5348,16 +5354,19 @@ severity = "error"
 
 [[problems]]
 code = "ERR_HISTORY_REMAP_INPUT_MISSING"
+retired = true
 title = "The commit map must be observed"
 severity = "error"
 
 [[problems]]
 code = "ERR_HISTORY_REMAP_UNMATCHED"
+retired = true
 title = "Every citation has a rewrite"
 severity = "error"
 
 [[problems]]
 code = "ERR_HISTORY_REMAP_AMBIGUOUS"
+retired = true
 title = "A citation has exactly one rewrite"
 severity = "error"
 

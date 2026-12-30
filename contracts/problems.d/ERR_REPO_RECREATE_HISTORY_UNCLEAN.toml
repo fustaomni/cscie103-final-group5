@@ -2,3 +2,4 @@
 code = "ERR_REPO_RECREATE_HISTORY_UNCLEAN"
 title = "No branch or tag holds a refused line"
 severity = "error"
+retired = true
