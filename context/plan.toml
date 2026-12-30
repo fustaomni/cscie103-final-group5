@@ -5976,7 +5976,7 @@ done_when = [
 ]
 [[steps]]
 id = "E.35"
-title = "The model task logs every run it registers: the daily job's model task logs the trained model's test MAE beside the target_lag_2d baseline's, its parameters and its reproducibility tags through training.log_run before it registers the version, and a proof refuses a model task that registers a version whose run holds none of them (owner data-scientist-model, backup data-scientist-scoring)"
+title = "The model task logs every run it registers: the daily job's model task measures the target_lag_2d baseline's test MAE against silver train's target over contracts/model.toml's last test_weeks and logs it, its parameters and its reproducibility tags through training.log_run before it registers the version, and a proof refuses a model task that registers a version whose run holds none of them (owner data-scientist-model, backup data-scientist-scoring)"
 thread = "E"
 depends_on = ["E.3", "E.1"]
 because = { "E.3" = "the logged test MAE and reproducibility this makes the daily job carry", "E.1" = "the target_lag_2d baseline the MAE is compared with" }

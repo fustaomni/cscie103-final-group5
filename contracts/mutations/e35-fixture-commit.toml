@@ -1,0 +1,15 @@
+# contracts/mutations/e35-fixture-commit.toml
+
+[[mutants]]
+id = "commit-unpinned"
+file = "scripts/update_fixtures.py"
+before = "    document = pin_commit(document)"
+after = "    document = dict(document)"
+killers = ["tests/test_fixture_commit.py::test_the_normalized_fixture_holds_no_commit"]
+
+[[mutants]]
+id = "substitution-kept"
+file = "scripts/update_fixtures.py"
+before = "        return node.replace(commit, COMMIT_PLACEHOLDER)"
+after = "        return node"
+killers = ["tests/test_fixture_commit.py::test_the_resolved_commit_is_pinned_wherever_it_was_substituted"]
