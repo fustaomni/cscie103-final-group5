@@ -109,9 +109,9 @@ COMMIT_PLACEHOLDER = "<COMMIT>"
 
 def pin_commit(document: dict[str, JsonValue]) -> dict[str, JsonValue]:
     """Write the commit the CLI resolved from ambient git as COMMIT_PLACEHOLDER."""
-    bundle = document.get("bundle")
-    git = bundle.get("git") if isinstance(bundle, dict) else None
-    commit = git.get("commit") if isinstance(git, dict) else None
+    commit: JsonValue = document
+    for key in ("bundle", "git", "commit"):
+        commit = commit.get(key) if isinstance(commit, dict) else None
     if not isinstance(commit, str) or not commit:
         return document
     return {key: _pinned(value, commit) for key, value in document.items()}
@@ -179,7 +179,8 @@ def normalized(document: dict[str, JsonValue], root: str) -> JsonValue:
     capture() writes the fixture with it and the identity proof compares by it, so a fixture
     captured in one checkout matches the proof in any other checkout and in CI.
     """
-    return redact(relocate(scrub_nondeterministic(pin_commit(document)), root))
+    document = pin_commit(document)
+    return redact(relocate(scrub_nondeterministic(document), root))
 
 
 def capture() -> str:

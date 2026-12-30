@@ -1,3 +1,4 @@
+# tests/test_fixture_commit.py
 """E.35: the commit the CLI resolves is pinned in the fixture, wherever it was substituted.
 
 The daily job's git_commit parameter defaults to ${bundle.git.commit}, so the resolved bundle

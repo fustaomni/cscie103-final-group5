@@ -1,8 +1,10 @@
+# contracts/mutations/e35-fixture-commit.toml
+
 [[mutants]]
 id = "commit-unpinned"
 file = "scripts/update_fixtures.py"
-before = "    return redact(relocate(scrub_nondeterministic(pin_commit(document)), root))"
-after = "    return redact(relocate(scrub_nondeterministic(document), root))"
+before = "    document = pin_commit(document)"
+after = "    document = dict(document)"
 killers = ["tests/test_fixture_commit.py::test_the_normalized_fixture_holds_no_commit"]
 
 [[mutants]]
