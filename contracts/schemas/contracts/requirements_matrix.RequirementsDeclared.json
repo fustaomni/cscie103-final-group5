@@ -1,0 +1,101 @@
+{
+  "ids": [
+    "requirements-matrix/v1"
+  ],
+  "json_schema": {
+    "$defs": {
+      "ArtifactRequirement": {
+        "additionalProperties": false,
+        "description": "A course requirement that is not code, gated on its artifact alone.",
+        "properties": {
+          "accepted_by": {
+            "minLength": 1,
+            "title": "Accepted By",
+            "type": "string"
+          },
+          "artifact": {
+            "title": "Artifact",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "minLength": 1,
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "artifact",
+          "accepted_by"
+        ],
+        "title": "ArtifactRequirement",
+        "type": "object"
+      },
+      "CodeRequirement": {
+        "additionalProperties": false,
+        "description": "A course requirement the code delivers: one load-bearing obligation.",
+        "properties": {
+          "accepted_by": {
+            "minLength": 1,
+            "title": "Accepted By",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "accepted_by"
+        ],
+        "title": "CodeRequirement",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "requirements-matrix/v1: contracts/requirements-matrix.toml.",
+    "properties": {
+      "artifacts": {
+        "items": {
+          "$ref": "#/$defs/ArtifactRequirement"
+        },
+        "title": "Artifacts",
+        "type": "array"
+      },
+      "code": {
+        "items": {
+          "$ref": "#/$defs/CodeRequirement"
+        },
+        "minItems": 1,
+        "title": "Code",
+        "type": "array"
+      },
+      "contract": {
+        "const": "requirements-matrix/v1",
+        "default": "requirements-matrix/v1",
+        "title": "Contract",
+        "type": "string"
+      }
+    },
+    "required": [
+      "code",
+      "artifacts"
+    ],
+    "title": "RequirementsDeclared",
+    "type": "object"
+  }
+}

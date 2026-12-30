@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 import spine
-from deps_remove import ENTRYPOINT, POLICY, RemovalRequest, main
+from deps_remove import ENTRYPOINT, POLICY, RemovalRequest, _reach, _read_lock, main
 
 PYPROJECT = (
     '[project]\nname = "demo"\nversion = "0"\n'
@@ -86,6 +86,43 @@ def _uv(monkeypatch: pytest.MonkeyPatch, root: Path, *, lock: str) -> list[list[
 
     monkeypatch.setattr(subprocess, "run", run)
     return seen
+
+
+GROUPED = (
+    '[project]\nname = "demo"\nversion = "0"\ndependencies = ["pydantic>=2"]\n'
+    '\n[dependency-groups]\ndev = ["playwright==1.62.0"]\n'
+)
+
+
+def test_a_package_in_a_dependency_group_is_removed_from_its_group(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """F.282: a package only a dependency group declares is removed with uv remove --group."""
+    root = _project(tmp_path)
+    (root / "pyproject.toml").write_text(GROUPED, encoding="utf-8")
+    seen = _uv(monkeypatch, root, lock=AFTER)
+    main(["playwright"], root=root)
+    assert ["uv", "remove", "--group", "dev", "playwright"] in seen, seen
+
+
+EXTRA_LOCK = (
+    'version = 1\n\n[[package]]\nname = "demo"\nversion = "0"\n'
+    'dependencies = [{ name = "pydantic" }, { name = "playwright" }]\n\n'
+    '[[package]]\nname = "playwright"\nversion = "1.62.0"\n'
+    'dependencies = [{ name = "pyee", extra = ["css"] }]\n\n'
+    '[[package]]\nname = "pyee"\nversion = "13.0.1"\n\n'
+    '[package.optional-dependencies]\ncss = [{ name = "greenlet" }]\n\n'
+    '[[package]]\nname = "greenlet"\nversion = "3.5.6"\n\n'
+    '[[package]]\nname = "pydantic"\nversion = "2.13.5"\n'
+)
+
+
+def test_a_package_reached_only_through_an_extra_leaves_with_its_requirer(tmp_path: Path) -> None:
+    """F.282: what an extra adds is required by whoever asks for that extra (bleach[css])."""
+    (tmp_path / "uv.lock").write_text(EXTRA_LOCK, encoding="utf-8")
+    _, needs = _read_lock(tmp_path)
+    assert _reach(["playwright"], needs) == {"playwright", "pyee", "greenlet"}
+    assert "greenlet" not in _reach(["pydantic"], needs)
 
 
 def test_a_named_package_leaves_the_lock_alone(

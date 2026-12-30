@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "ee5324b5493d05fadd3efd23099c07f0c39742d0",
-  "observed_at": "2026-12-29T04:08:37.749879Z",
+  "commit": "80da6b63bbe5a0f9b5b27fab52463d2213b44fc4",
+  "observed_at": "2026-12-30T18:27:36.769438Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "ee5324b5493d05fadd3efd23099c07f0c39742d0",
+    "ref": "80da6b63bbe5a0f9b5b27fab52463d2213b44fc4",
     "steps": {
       "A.1": {
         "state": "done",
@@ -1133,10 +1133,8 @@
         "blocked_by": []
       },
       "D.67": {
-        "state": "in_progress",
-        "unmet": [
-          "path evidence/dashboard-datasets.json is not on ee5324b5493d05fadd3efd23099c07f0c39742d0"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "E.1": {
@@ -1280,12 +1278,8 @@
         "blocked_by": []
       },
       "E.35": {
-        "state": "ready",
-        "unmet": [
-          "path contracts/mutations/e35-model-run-logged.toml is not on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_model_run_logged.py::test_the_model_task_logs_its_metrics_params_and_tags is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_model_run_logged.py::test_a_version_registered_without_its_logged_run_is_refused is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "E.5": {
@@ -1894,12 +1888,8 @@
         "blocked_by": []
       },
       "F.216": {
-        "state": "ready",
-        "unmet": [
-          "path contracts/mutations/f216-no-history-rewrite.toml is not on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_no_history_rewrite.py::test_no_declared_task_rewrites_history is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_no_history_rewrite.py::test_the_rewrite_kit_is_absent is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.217": {
@@ -2208,21 +2198,18 @@
         "blocked_by": []
       },
       "F.277": {
-        "state": "ready",
-        "unmet": [
-          "path contracts/mutations/f277-own-lineage-epoch.toml is not on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_own_lineage_epoch.py::test_the_declared_epoch_is_a_commit_this_repository_holds is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_own_lineage_epoch.py::test_a_refused_remote_delete_names_the_hook_verdict is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0"
-        ],
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.278": {
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.279": {
-        "state": "ready",
-        "unmet": [
-          "path contracts/mutations/f279-worktree-add-plan.toml is not on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_worktree_add_plan.py::test_a_spec_planning_this_branch_opens_its_lane is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_worktree_add_plan.py::test_a_spec_planning_another_branch_is_refused is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0"
-        ],
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.28": {
@@ -2231,12 +2218,18 @@
         "blocked_by": []
       },
       "F.280": {
-        "state": "ready",
-        "unmet": [
-          "path contracts/mutations/f280-refresh-base-step.toml is not on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_worktree_refresh_base_step.py::test_a_branch_whose_plan_predates_its_step_is_refreshed_by_the_base_step is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0",
-          "test tests/test_worktree_refresh_base_step.py::test_a_branch_no_plan_builds_on_is_still_refused is not defined on ee5324b5493d05fadd3efd23099c07f0c39742d0"
-        ],
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.281": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.282": {
+        "state": "done",
+        "unmet": [],
         "blocked_by": []
       },
       "F.29": {

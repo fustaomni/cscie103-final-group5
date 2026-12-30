@@ -1,0 +1,10 @@
+# contracts/mutations/f280-refresh-base-step.toml
+# F.280: the fallback to origin/develop's steps is removed, and the proof that a branch whose
+# plan predates its step is refreshed kills it.
+
+[[mutants]]
+id = "base-step-ignored"
+file = "scripts/worktree.py"
+before = '    steps = branch_steps(branch, path) or _base_steps(path, branch)'
+after = '    steps = branch_steps(branch, path)'
+killers = ["tests/test_worktree_refresh_base_step.py::test_a_branch_whose_plan_predates_its_step_is_refreshed_by_the_base_step"]

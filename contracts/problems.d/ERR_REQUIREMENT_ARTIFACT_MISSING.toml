@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REQUIREMENT_ARTIFACT_MISSING.toml
+code = "ERR_REQUIREMENT_ARTIFACT_MISSING"
+title = "A requirement that is not code names its artifact"
+severity = "error"

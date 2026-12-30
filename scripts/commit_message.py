@@ -107,7 +107,7 @@ def observe_message(message: Path, repo: Path) -> tuple[MessageTrailers, ...]:
     )
 
 
-# THE ONE SELECTOR A CALLER MAY NAME (D.267): every ref, as history:scrub reads it. git refuses
+# THE ONE SELECTOR A CALLER MAY NAME (D.267): every ref, as a full read takes it. git refuses
 # a pseudo-option after --end-of-options, so it is allowlisted here, matched exactly; any other
 # value is a revision, and reaches git only after the end of its options.
 EVERY_REF = "--all"

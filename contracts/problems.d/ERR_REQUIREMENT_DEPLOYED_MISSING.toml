@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REQUIREMENT_DEPLOYED_MISSING.toml
+code = "ERR_REQUIREMENT_DEPLOYED_MISSING"
+title = "A code requirement names a check against the deployed system"
+severity = "error"

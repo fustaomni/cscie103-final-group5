@@ -1,0 +1,19 @@
+# contracts/mutations/f277-own-lineage-epoch.toml
+# F.277: the hub's epoch put back, and the pre-push job's verdict dropped from a refused delete,
+# are each killed by the proof that names them.
+
+[[mutants]]
+id = "hub-epoch-restored"
+file = "contracts/lineage.toml"
+before = 'epoch = "967a7af098bf3b0bc63795b3979e56e17aea9cdf"'
+after = 'epoch = "936d5fc97a258cc3a13231d4f9742873962b8932"'
+# Killed by the proof that reads the contract alone: mutation:check runs in a copy of the tree,
+# which holds no git history for the ancestry proof to judge.
+killers = ["tests/test_own_lineage_epoch.py::test_the_declared_epoch_is_not_the_hub_epoch"]
+
+[[mutants]]
+id = "hook-verdict-dropped"
+file = "scripts/branches_prune.py"
+before = '    said = "\n".join(part for part in (stderr.strip(), stdout.strip()) if part)'
+after = '    said = "\n".join(part for part in (stderr.strip(),) if part)'
+killers = ["tests/test_own_lineage_epoch.py::test_a_refused_remote_delete_names_the_hook_verdict"]

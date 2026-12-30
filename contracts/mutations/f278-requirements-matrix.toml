@@ -1,0 +1,59 @@
+# contracts/mutations/f278-requirements-matrix.toml
+# F.278: each rule of runs.requirements_matrix and its CI wiring is reverted, one mutant at a
+# time, and each is killed by the proof that names it.
+
+[[mutants]]
+id = "pre-merge-unrequired"
+file = "policies/runs/requirements_matrix/requirements_matrix.rego"
+before = "\tcount(row.pre_merge) == 0"
+after = "\tcount(row.pre_merge) < 0"
+killers = ["tests/test_requirements_matrix.py::test_every_code_requirement_names_a_pre_merge_proof_and_a_deployed_check"]
+
+[[mutants]]
+id = "deployed-unrequired"
+file = "policies/runs/requirements_matrix/requirements_matrix.rego"
+before = "\tcount(row.deployed) == 0"
+after = "\tcount(row.deployed) < 0"
+killers = ["tests/test_requirements_matrix.py::test_every_code_requirement_names_a_pre_merge_proof_and_a_deployed_check"]
+
+[[mutants]]
+id = "artifact-unrequired"
+file = "policies/runs/requirements_matrix/requirements_matrix.rego"
+before = "\trow.artifact == \"\""
+after = "\trow.artifact == \"never\""
+killers = ["tests/test_requirements_matrix.py::test_a_non_code_requirement_is_gated_on_its_artifact_alone"]
+
+[[mutants]]
+id = "kind-unchecked"
+file = "policies/runs/requirements_matrix/requirements_matrix.rego"
+before = "\tnot row.kind in matrix.document_kinds"
+after = "\tfalse"
+killers = ["tests/test_requirements_matrix.py::test_a_non_code_requirement_is_gated_on_its_artifact_alone"]
+
+[[mutants]]
+id = "ui-accepted"
+file = "policies/runs/requirements_matrix/requirements_matrix.rego"
+before = "\trow.accepted_by == \"ui\""
+after = "\trow.accepted_by == \"never\""
+killers = ["tests/test_requirements_matrix.py::test_a_requirement_accepted_from_a_ui_click_through_is_refused"]
+
+[[mutants]]
+id = "unmatrixed-ignored"
+file = "policies/runs/requirements_matrix/requirements_matrix.rego"
+before = "\tsome id in matrix.unmatrixed"
+after = "\tsome id in matrix.leftover"
+killers = ["tests/test_requirements_matrix.py::test_an_unknown_or_unmatrixed_obligation_is_refused"]
+
+[[mutants]]
+id = "unknown-ignored"
+file = "policies/runs/requirements_matrix/requirements_matrix.rego"
+before = "\tnot row.known"
+after = "\tfalse"
+killers = ["tests/test_requirements_matrix.py::test_an_unknown_or_unmatrixed_obligation_is_refused"]
+
+[[mutants]]
+id = "gate-unwired"
+file = "scripts/check_all.py"
+before = "        command=(\"uv\", \"run\", \"python\", \"scripts/requirements_matrix.py\"),"
+after = "        command=(\"uv\", \"run\", \"python\", \"scripts/requirements_matrix_unwired.py\"),"
+killers = ["tests/test_requirements_matrix.py::test_the_requirements_matrix_gate_runs_in_ci"]

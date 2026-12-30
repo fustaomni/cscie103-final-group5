@@ -25,7 +25,6 @@ contract = "exec-baseline/v1"
 "scripts/gateway_runner.py" = 1
 "scripts/gitenv.py" = 2
 "scripts/green_verify.py" = 1
-"scripts/history_scrub.py" = 3
 "scripts/hooks.py" = 1
 "scripts/machine_trust.py" = 1
 "scripts/merge_state.py" = 1

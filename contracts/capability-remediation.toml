@@ -20,9 +20,5 @@ tasks = [
 ]
 
 [[owners]]
-step = "D.73"
-tasks = ["notebook:html"]
-
-[[owners]]
 step = "D.94"
 tasks = ["pr-status", "start:check", "start:here", "status"]

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_REQUIREMENT_KIND_UNDOCUMENTED.toml
+code = "ERR_REQUIREMENT_KIND_UNDOCUMENTED"
+title = "A requirement that is not code is gated on a document evidence kind"
+severity = "error"

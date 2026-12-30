@@ -1,0 +1,30 @@
+# contracts/mutations/f282-no-unmaintained-deps.toml
+# F.282: bleach and nbconvert stay out of the lock, and no task runs the retired converter.
+
+[[mutants]]
+id = "unmaintained-locked"
+file = "uv.lock"
+before = "[[package]]\nname = \"pydantic\"\n"
+after = "[[package]]\nname = \"bleach\"\n"
+killers = ["tests/test_no_unmaintained_deps.py::test_the_lock_holds_no_unmaintained_bleach"]
+
+[[mutants]]
+id = "converter-task-restored"
+file = "mise.toml"
+before = "[tasks.\"export:copy\"]"
+after = "[tasks.\"notebook:html\"]\nrun = \"jupyter nbconvert --to html\"\n\n[tasks.\"export:copy\"]"
+killers = ["tests/test_no_unmaintained_deps.py::test_no_task_runs_the_removed_converter"]
+
+[[mutants]]
+id = "group-ignored"
+file = "scripts/deps_remove.py"
+before = "    removing = _uv(root, \"remove\", *table, package)"
+after = "    removing = _uv(root, \"remove\", package)"
+killers = ["tests/test_deps_remove.py::test_a_package_in_a_dependency_group_is_removed_from_its_group"]
+
+[[mutants]]
+id = "extras-ignored"
+file = "scripts/deps_remove.py"
+before = "        for extra in need.extra:"
+after = "        for extra in ():"
+killers = ["tests/test_deps_remove.py::test_a_package_reached_only_through_an_extra_leaves_with_its_requirer"]
