@@ -1,11 +1,11 @@
 {
   "contract": "plan-observation/v1",
   "ref": "origin/develop",
-  "commit": "e7ca03f2e4a61d3d98faa8a4193172436488849b",
-  "observed_at": "2026-12-30T14:52:07.638788Z",
+  "commit": "80da6b63bbe5a0f9b5b27fab52463d2213b44fc4",
+  "observed_at": "2026-12-30T18:27:36.769438Z",
   "status": {
     "contract": "plan-status/v1",
-    "ref": "e7ca03f2e4a61d3d98faa8a4193172436488849b",
+    "ref": "80da6b63bbe5a0f9b5b27fab52463d2213b44fc4",
     "steps": {
       "A.1": {
         "state": "done",
@@ -2198,6 +2198,11 @@
         "blocked_by": []
       },
       "F.277": {
+        "state": "done",
+        "unmet": [],
+        "blocked_by": []
+      },
+      "F.278": {
         "state": "done",
         "unmet": [],
         "blocked_by": []
