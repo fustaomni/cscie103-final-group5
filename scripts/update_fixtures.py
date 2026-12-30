@@ -98,6 +98,35 @@ SCRUBBED_PATHS = (
 _OBJECT = TypeAdapter(dict[str, JsonValue])
 
 
+# THE COMMIT, PINNED WHEREVER IT WAS SUBSTITUTED (E.35).
+#
+# The daily job's git_commit parameter defaults to ${bundle.git.commit}, so the resolved
+# bundle carries the SHA outside bundle.git as well. It changes on every commit, exactly
+# like the branch SCRUBBED_PATHS drops, so it is written as a placeholder: captured as-is,
+# the fixture would go stale on the next commit and in every merge-queue group.
+COMMIT_PLACEHOLDER = "<COMMIT>"
+
+
+def pin_commit(document: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """Write the commit the CLI resolved from ambient git as COMMIT_PLACEHOLDER."""
+    bundle = document.get("bundle")
+    git = bundle.get("git") if isinstance(bundle, dict) else None
+    commit = git.get("commit") if isinstance(git, dict) else None
+    if not isinstance(commit, str) or not commit:
+        return document
+    return {key: _pinned(value, commit) for key, value in document.items()}
+
+
+def _pinned(node: JsonValue, commit: str) -> JsonValue:
+    if isinstance(node, dict):
+        return {key: _pinned(value, commit) for key, value in node.items()}
+    if isinstance(node, list):
+        return [_pinned(value, commit) for value in node]
+    if isinstance(node, str):
+        return node.replace(commit, COMMIT_PLACEHOLDER)
+    return node
+
+
 def scrub_nondeterministic(document: dict[str, JsonValue]) -> dict[str, JsonValue]:
     for path in SCRUBBED_PATHS:
         node: JsonValue = document
@@ -150,7 +179,7 @@ def normalized(document: dict[str, JsonValue], root: str) -> JsonValue:
     capture() writes the fixture with it and the identity proof compares by it, so a fixture
     captured in one checkout matches the proof in any other checkout and in CI.
     """
-    return redact(relocate(scrub_nondeterministic(document), root))
+    return redact(relocate(scrub_nondeterministic(pin_commit(document)), root))
 
 
 def capture() -> str:

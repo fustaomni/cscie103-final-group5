@@ -134,6 +134,10 @@
           {
             "default": "{{job.repair_count}}",
             "name": "repair_count"
+          },
+          {
+            "default": "<COMMIT>",
+            "name": "git_commit"
           }
         ],
         "queue": {
