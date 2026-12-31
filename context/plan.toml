@@ -6106,6 +6106,18 @@ done_when = [
   { kind = "proof", test = "tests/test_cli_retention_range.py::test_no_cli_pin_deploys_a_zero_retention" },
   { kind = "proof", test = "tests/test_cli_retention_range.py::test_the_affected_range_is_refused_at_both_ends" },
 ]
+[[steps]]
+id = "F.288"
+title = "The published forecast dashboards render for every viewer: every dataset parameter defaults to exactly one value, county to the All sentinel each dataset tests with :county = 'All', so no chart fails with Conflicting selections for parameter, and tests/test_dashboard.py refuses a parameter whose default holds no value (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["D.66"]
+because = { "D.66" = "the dashboard render check, which ran each dataset with its defaults and never with the published filter selections" }
+branch = "feature/dashboard-parameter-sources"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f288-dashboard-parameters.toml" },
+  { kind = "proof", test = "tests/test_dashboard.py::test_every_parameter_defaults_to_exactly_one_value" },
+  { kind = "proof", test = "tests/test_dashboard.py::test_a_parameter_with_an_empty_default_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

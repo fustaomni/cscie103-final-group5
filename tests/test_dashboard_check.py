@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from contract_base import Reading
-from evidence_compose import Rows, main
+from evidence_compose import Rows, _literal, main
 from nonvacuous import nonempty
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -102,7 +102,10 @@ def test_every_dataset_runs_with_its_declared_defaults(
         assert "FROM report_published" not in statement, statement
     first = statements[0]
     assert "local_date <= current_date()" in first, first
-    assert "(county_name = NULL OR NULL IS NULL)" in first, first
+    assert "(county_name = 'All' OR 'All' = 'All')" in first, first
+    # F.288 forbids an empty default, so no committed dataset reaches this branch; an empty
+    # selection that slips past it still renders as NULL, never as empty text.
+    assert _literal(()) == "NULL", _literal(())
 
 
 def test_a_dataset_that_errors_or_returns_nothing_is_refused(
