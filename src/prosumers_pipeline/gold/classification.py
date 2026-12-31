@@ -5,7 +5,9 @@ Data Classification writes its detections to system.data_classification.results.
 report reads the detections on this run's catalog and schema. Each class.* detection
 must carry a class tag a declared ABAC policy acts on, or be recorded in
 contracts/classification-reviews.toml as a reviewed false positive, with its reason and
-step. A detection that is neither stops the audit, naming it.
+step. A detection that is neither stops the audit, naming it. An empty result stops it
+too (F.289): the results table holds no row until Data Classification has scanned the
+catalog, so finding nothing is never read as there being nothing to find.
 
 The query is constant: the catalog and schema are bound as named parameters, never
 written into the SQL text.
@@ -22,6 +24,10 @@ from prosumers_pipeline.runtime import Names
 
 CONTRACT = "classification-reviews/v1"
 CLASS_PREFIX = "class."
+NOT_SCANNED = (
+    "no classification detection was read for the catalog and schema: Data Classification "
+    "has not scanned them, and an unread state is never assumed"
+)
 RESULTS_SQL = (
     "SELECT table_name, column_name, class_tag "
     "FROM system.data_classification.results "
@@ -31,7 +37,7 @@ RESULTS_SQL = (
 
 
 class ClassificationError(Exception):
-    """A detection is left unreviewed, or the review record cannot be read."""
+    """Nothing was scanned, a detection is left unreviewed, or the record cannot be read."""
 
 
 @dataclass(frozen=True, order=True)
@@ -118,7 +124,10 @@ def unreviewed(found: Iterable[Detection], record: Reviews) -> tuple[Detection, 
 
 
 def audit(found: Iterable[Detection], record: Reviews) -> None:
-    """Stop when a detection is left unreviewed, naming every one."""
+    """Stop when nothing was scanned, or when a detection is left unreviewed, naming each."""
+    found = tuple(found)
+    if not found:
+        raise ClassificationError(NOT_SCANNED)
     left = unreviewed(found, record)
     if left:
         named = "; ".join(one.label() for one in left)
