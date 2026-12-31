@@ -127,3 +127,19 @@ def test_an_empty_classification_scan_is_refused() -> None:
     one = detections(cast(SparkSession, _Results(ROWS[:1])), NAMES)
     assert len(nonempty(one)) == 1, one
     audit(one, _record(NO_REVIEWS, f"reviews = [{_review('report_published')}]"))
+
+
+def test_the_plan_states_the_classification_scan_as_declined() -> None:
+    """F.290: F.17 claims no scan the catalog never ran, and X.8 records why it is declined."""
+    entries: dict[str, dict[str, object]] = {}
+    for path in nonempty(sorted((ROOT / "context").glob("*.toml"))):
+        for value in tomllib.loads(path.read_text(encoding="utf-8")).values():
+            if isinstance(value, list):
+                for one in value:
+                    if isinstance(one, dict) and "id" in one:
+                        entries[str(one["id"])] = one
+    assert "runs on the project catalog" not in str(entries["F.17"]["title"]), entries["F.17"]
+    assert "refused (F.289)" in str(entries["F.17"]["title"]), entries["F.17"]
+    declined = entries["X.8"]
+    assert "Data Classification" in str(declined["title"]), declined
+    assert "owner" in str(declined["reason"]), declined
