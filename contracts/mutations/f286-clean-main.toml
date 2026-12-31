@@ -1,0 +1,16 @@
+# contracts/mutations/f286-clean-main.toml
+# F.286: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "main-never-named"
+file = "scripts/worktree_clean.py"
+before = "    if slug != MAIN:"
+after = "    if True:"
+killers = ["tests/test_worktree_clean_main.py::test_main_resolves_to_the_main_checkout"]
+
+[[mutants]]
+id = "main-is-the-caller"
+file = "scripts/worktree_clean.py"
+before = "    return Path(common.stdout.strip()).parent"
+after = "    return root"
+killers = ["tests/test_worktree_clean_main.py::test_main_resolves_to_the_main_checkout"]
