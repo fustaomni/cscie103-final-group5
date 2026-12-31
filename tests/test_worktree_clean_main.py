@@ -2,9 +2,8 @@
 """F.286: worktree:clean names the main checkout as main, from any worktree of the repository.
 
 The main checkout has no slug, so a stray untracked file there had no recorded way out, and
-source:restore refuses an untracked path by design. git rev-parse --git-common-dir names the
-repository's shared .git, whose parent is the main checkout, from the main checkout itself or
-from any linked worktree.
+source:restore refuses an untracked path by design. git_observe.main_checkout names the main
+checkout from the main checkout itself or from any linked worktree.
 """
 
 from __future__ import annotations

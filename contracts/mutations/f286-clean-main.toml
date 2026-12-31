@@ -11,6 +11,6 @@ killers = ["tests/test_worktree_clean_main.py::test_main_resolves_to_the_main_ch
 [[mutants]]
 id = "main-is-the-caller"
 file = "scripts/worktree_clean.py"
-before = "    return Path(common.stdout.strip()).parent"
+before = "    return found"
 after = "    return root"
 killers = ["tests/test_worktree_clean_main.py::test_main_resolves_to_the_main_checkout"]

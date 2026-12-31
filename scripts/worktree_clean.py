@@ -24,6 +24,7 @@ from typing import ClassVar, Literal
 
 from command_outcome import announce
 from contract_base import Contract
+from git_observe import main_checkout
 from gitenv import git
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
@@ -73,18 +74,18 @@ def _state(root: Path, path: str) -> CleanState:
 def resolved(slug: str, root: Path = ROOT) -> Path:
     """The worktree a slug names: MAIN is the main checkout, any other slug a sibling (F.286).
 
-    git rev-parse --git-common-dir names the repository's shared .git from the main checkout or
-    from any linked worktree, and its parent is the main checkout. A failed read names a path
-    that does not exist, so main() halts with worktree_missing rather than cleaning elsewhere.
+    git_observe.main_checkout, the one place that asks git for the shared directory, names the
+    main checkout from it or from any linked worktree. When git cannot name it, a path that does
+    not exist is returned, so main() halts with worktree_missing rather than cleaning elsewhere.
     """
     if slug != MAIN:
         from worktree import sibling_path
 
         return sibling_path(slug)
-    common = git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=root)
-    if common.returncode != 0:
+    found = main_checkout(root)
+    if not isinstance(found, Path):
         return root / "unresolved-main-checkout"
-    return Path(common.stdout.strip()).parent
+    return found
 
 
 def _halt(code: str, reason: str) -> int:
