@@ -1386,7 +1386,7 @@ run = "uv run --no-sync python scripts/source_restore.py"
 [tasks."worktree:clean"]
 description = "Remove named untracked files from a sibling worktree; a dry run unless --yes, refusing tracked paths"
 # F.270: clean-plan/v1 judged by source.clean; git clean -f -- <paths> touches only the files named.
-#   mise run run worktree:clean <slug> [--yes] <path>...
+#   mise run run worktree:clean <slug|main> [--yes] <path>...   (F.286: main is the main checkout)
 raw_args = true
 run = "uv run --no-sync python scripts/worktree_clean.py"
 
