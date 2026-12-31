@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_RUNS_AMBIGUOUS.toml
+code = "ERR_JOB_RUNS_AMBIGUOUS"
+title = "One job's name ends with the name asked for, never several"
+severity = "error"
