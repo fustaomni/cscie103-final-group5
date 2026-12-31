@@ -6095,6 +6095,17 @@ done_when = [
   { kind = "proof", test = "tests/test_worktree_clean_main.py::test_main_resolves_to_the_main_checkout" },
   { kind = "proof", test = "tests/test_worktree_clean_main.py::test_an_untracked_file_in_the_main_checkout_is_removed_with_yes" },
 ]
+[[steps]]
+id = "F.287"
+title = "Every Databricks CLI pin is 1.32.0 or later, never a release that deploys a zero retention: flake.nix fetches the 1.32.0 release archive at the SHA-256 each platform's archive is published with, mise.ood.toml and its lock pin 1.32.0, and tests/test_cli_retention_range.py refuses any pin from 1.18.0 through 1.31.x, the releases that set every bundle catalog and schema to 0-hour retention (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.273", "F.276"]
+because = { "F.273" = "the toolchain pin checks this pin joins", "F.276" = "the prod daily job every deploy carries" }
+branch = "feature/databricks-cli-1-32"
+done_when = [
+  { kind = "proof", test = "tests/test_cli_retention_range.py::test_no_cli_pin_deploys_a_zero_retention" },
+  { kind = "proof", test = "tests/test_cli_retention_range.py::test_the_affected_range_is_refused_at_both_ends" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
