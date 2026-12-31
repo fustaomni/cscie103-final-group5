@@ -14,14 +14,14 @@ url_api = "https://api.github.com/repos/betterleaks/betterleaks/releases/assets/
 provenance = "cosign"
 
 [[tools.databricks-cli]]
-version = "1.20.0"
+version = "1.32.0"
 backend = "aqua:databricks/cli"
-specifiers = ["1.20.0"]
+specifiers = ["1.32.0"]
 
 [tools.databricks-cli."platforms.linux-x64"]
-checksum = "sha256:98e5b44ab804f5039854ae1259b1ad261547988ee1579075c820052dc7551ada"
-url = "https://github.com/databricks/cli/releases/download/v1.20.0/databricks_cli_1.20.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/databricks/cli/releases/assets/618603596"
+checksum = "sha256:38a6bce684f088bbbaa2c101dcf61855bc0bb2bf890e292aac2369fd0f7e3e2f"
+url = "https://github.com/databricks/cli/releases/download/v1.32.0/databricks_cli_1.32.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/databricks/cli/releases/assets/895620508"
 
 [[tools.gh]]
 version = "2.107.0"

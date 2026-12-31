@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_RUNS_UNLISTED.toml
+code = "ERR_JOB_RUNS_UNLISTED"
+title = "The workspace's jobs were listed"
+severity = "error"

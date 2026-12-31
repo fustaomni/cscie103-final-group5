@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_BACK_MERGE_NOT_A_PROMOTION.toml
+code = "ERR_RELEASE_BACK_MERGE_NOT_A_PROMOTION"
+title = "Only a promotion merge is merged back"
+severity = "error"

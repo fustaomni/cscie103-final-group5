@@ -6071,6 +6071,41 @@ done_when = [
   { kind = "proof", test = "tests/test_release_promote.py::test_a_tagged_release_whose_back_merge_never_landed_is_back_merged_not_refused" },
   { kind = "proof", test = "tests/test_release_promote.py::test_a_main_no_release_tags_still_takes_the_ordinary_path" },
 ]
+[[steps]]
+id = "F.284"
+title = "job:runs <job> lists a deployed job's runs read-only, so a scheduled prod run is found by a recorded task and never from the workspace UI: it names the one job whose name ends with <job>, reads jobs list-runs through the typed CLI boundary, and reports each run's id, start time, trigger and result newest first, while runs.job_runs refuses a name no job or several jobs match and a listing it cannot read (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.159", "F.191"]
+because = { "F.159" = "evidence:record, which takes the run id this lists", "F.191" = "run:output, the read-only run task this mirrors" }
+branch = "feature/job-runs"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f284-job-runs.toml" },
+  { kind = "proof", test = "tests/test_job_runs.py::test_a_jobs_runs_are_listed_newest_first_with_their_trigger" },
+  { kind = "proof", test = "tests/test_job_runs.py::test_a_name_no_single_job_matches_is_refused" },
+]
+[[steps]]
+id = "F.286"
+title = "worktree:clean names the main checkout as main: from the main checkout or any linked worktree, git rev-parse --git-common-dir resolves main to the main checkout, so a stray untracked file there is removed by the same recorded task, with the same source.clean refusals, a dry run unless --yes, and only the files named (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.270"]
+because = { "F.270" = "worktree:clean, which reached only sibling worktrees by slug" }
+branch = "feature/clean-main-checkout"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f286-clean-main.toml" },
+  { kind = "proof", test = "tests/test_worktree_clean_main.py::test_main_resolves_to_the_main_checkout" },
+  { kind = "proof", test = "tests/test_worktree_clean_main.py::test_an_untracked_file_in_the_main_checkout_is_removed_with_yes" },
+]
+[[steps]]
+id = "F.287"
+title = "Every Databricks CLI pin is 1.32.0 or later, never a release that deploys a zero retention: flake.nix fetches the 1.32.0 release archive at the SHA-256 each platform's archive is published with, mise.ood.toml and its lock pin 1.32.0, and tests/test_cli_retention_range.py refuses any pin from 1.18.0 through 1.31.x, the releases that set every bundle catalog and schema to 0-hour retention (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.273", "F.276"]
+because = { "F.273" = "the toolchain pin checks this pin joins", "F.276" = "the prod daily job every deploy carries" }
+branch = "feature/databricks-cli-1-32"
+done_when = [
+  { kind = "proof", test = "tests/test_cli_retention_range.py::test_no_cli_pin_deploys_a_zero_retention" },
+  { kind = "proof", test = "tests/test_cli_retention_range.py::test_the_affected_range_is_refused_at_both_ends" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

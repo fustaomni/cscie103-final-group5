@@ -123,19 +123,22 @@
       # THE DATABRICKS CLI FROM ITS RELEASE (D.130). nixpkgs marks it unfree, and Hydra never
       # builds or caches unfree software, so every machine compiled it from source. The
       # release archive is fetched instead, at mise.ood.toml's version, each system's archive
-      # pinned by the SHA-256 the release publishes in databricks_cli_1.20.0_SHA256SUMS.
+      # pinned by the SHA-256 the release publishes in databricks_cli_1.32.0_SHA256SUMS.
+      # F.287: 1.18.0 through 1.31.x deployed every bundle catalog and schema with a 0-hour
+      # retention, so a drop could not be undone; 1.32.0 is the release that fixed it, and
+      # tests/test_cli_retention_range.py refuses any pin back inside that range.
       databricksArchives = {
-        aarch64-darwin = { arch = "darwin_arm64"; sha256 = "8c1dd9b64288025614a04aa094af7fd757cc17c13578d3ab38ea9e4c26cc629f"; };
-        aarch64-linux = { arch = "linux_arm64"; sha256 = "98732c98d9ab202094c486fe9e434c7f90b0018904cb13bc5a3dba29cd15a71c"; };
-        x86_64-linux = { arch = "linux_amd64"; sha256 = "98e5b44ab804f5039854ae1259b1ad261547988ee1579075c820052dc7551ada"; };
+        aarch64-darwin = { arch = "darwin_arm64"; sha256 = "4f0795faae8b02570f9730336a260b0b881d13e2649afde678b9c26634c60505"; };
+        aarch64-linux = { arch = "linux_arm64"; sha256 = "9eb083b62c5528de1f9f3f611c5b1aa75624a0e56cc8015d0db0b1efde9100f7"; };
+        x86_64-linux = { arch = "linux_amd64"; sha256 = "38a6bce684f088bbbaa2c101dcf61855bc0bb2bf890e292aac2369fd0f7e3e2f"; };
       };
       databricksFor = pkgs:
         let archive = databricksArchives.${pkgs.stdenv.hostPlatform.system}; in
         pkgs.stdenvNoCC.mkDerivation {
           pname = "databricks-cli";
-          version = "1.20.0";
+          version = "1.32.0";
           src = pkgs.fetchurl {
-            url = "https://github.com/databricks/cli/releases/download/v1.20.0/databricks_cli_1.20.0_${archive.arch}.tar.gz";
+            url = "https://github.com/databricks/cli/releases/download/v1.32.0/databricks_cli_1.32.0_${archive.arch}.tar.gz";
             inherit (archive) sha256;
           };
           # The archive holds the binary at its root beside its README, LICENSE and CHANGELOG.

@@ -24,12 +24,15 @@ from typing import ClassVar, Literal
 
 from command_outcome import announce
 from contract_base import Contract
+from git_observe import main_checkout
 from gitenv import git
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMAND = "worktree:clean"
-USAGE = "usage: mise run run worktree:clean <slug> [--yes] <path>..."
+USAGE = "usage: mise run run worktree:clean <slug|main> [--yes] <path>..."
+# F.286: MAIN names the main checkout, which has no slug; any other slug names a sibling.
+MAIN = "main"
 SUBJECT = "clean_plan"
 POLICY = ROOT / "policies" / "source" / "clean"
 ENTRYPOINT = "data.source.clean.deny"
@@ -68,6 +71,23 @@ def _state(root: Path, path: str) -> CleanState:
     return CleanState(path=path, tracked=tracked, untracked=untracked, inside=True)
 
 
+def resolved(slug: str, root: Path = ROOT) -> Path:
+    """The worktree a slug names: MAIN is the main checkout, any other slug a sibling (F.286).
+
+    git_observe.main_checkout, the one place that asks git for the shared directory, names the
+    main checkout from it or from any linked worktree. When git cannot name it, a path that does
+    not exist is returned, so main() halts with worktree_missing rather than cleaning elsewhere.
+    """
+    if slug != MAIN:
+        from worktree import sibling_path
+
+        return sibling_path(slug)
+    found = main_checkout(root)
+    if not isinstance(found, Path):
+        return root / "unresolved-main-checkout"
+    return found
+
+
 def _halt(code: str, reason: str) -> int:
     stopped = halted(SUBJECT, ENTRYPOINT, POLICY, reason)
     return enforce(announce(COMMAND, stopped, code, reason, {}))
@@ -86,9 +106,7 @@ def main(
         return _halt("usage", USAGE)
     slug, paths = named[0], named[1:]
     if locate is None:
-        from worktree import sibling_path
-
-        locate = sibling_path
+        locate = resolved
     root = locate(slug)
     if not root.is_dir():
         return _halt("worktree_missing", f"{root} does not exist, so {slug} has nothing to clean")

@@ -222,3 +222,42 @@ def test_a_failed_back_merge_is_named_and_the_release_kept(
     assert code != 0, outcome
     assert "the queue refused the pull request" in outcome.model_dump_json(), outcome
     assert _git(repo, "ls-remote", "--tags", "origin", f"refs/tags/{TAG}"), outcome
+
+
+def test_a_tagged_release_whose_back_merge_never_landed_is_back_merged_not_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.283: v1 is pushed but its back-merge never landed; the next run merges it back."""
+    origin, repo = _released(tmp_path)
+    code, outcome = _release(repo, _Promoter(tmp_path, origin), capsys)
+    assert code == 0, outcome
+    _git(repo, "fetch", "--quiet", "origin")
+    held = ["git", "merge-base", "--is-ancestor", "origin/main", "origin/develop"]
+    assert subprocess.run(held, cwd=repo, check=False).returncode != 0, outcome
+    promoter = _Promoter(tmp_path, origin)
+    merger = _BackMerger(tmp_path, origin)
+    code, outcome = _release(repo, promoter, capsys, tag="v2", back_merge=merger)
+    assert code == 0, outcome
+    assert outcome.code == "release_back_merged", outcome
+    assert merger.calls == 1, outcome
+    assert promoter.calls == 0, outcome
+    assert not _git(repo, "ls-remote", "--tags", "origin", "refs/tags/v2"), outcome
+    _git(repo, "fetch", "--quiet", "origin")
+    assert subprocess.run(held, cwd=repo, check=False).returncode == 0, outcome
+
+
+def test_a_main_no_release_tags_still_takes_the_ordinary_path(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.283: a main moved by no tagged promotion is refused as behind, never merged back."""
+    origin, repo = _released(tmp_path)
+    _git(repo, "switch", "--quiet", "main")
+    _commit(repo, "only-on-main")
+    _git(repo, "push", "--quiet", "origin", "main")
+    _git(repo, "switch", "--quiet", "develop")
+    promoter = _Promoter(tmp_path, origin)
+    merger = _BackMerger(tmp_path, origin)
+    code, outcome = _release(repo, promoter, capsys, back_merge=merger)
+    assert code == 2, outcome
+    assert "ERR_RELEASE_PROMOTE_DEVELOP_BEHIND" in outcome.message, outcome
+    assert merger.calls == 0, outcome

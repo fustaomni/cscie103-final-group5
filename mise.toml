@@ -974,6 +974,11 @@ description = "Read why a Databricks job run failed, from each failed task's own
 # F.191: jobs get-run, then jobs get-run-output per failed task run; reads only, writes nothing.
 run = "uv run --no-sync python scripts/run_output.py"
 
+[tasks."job:runs"]
+description = "List a deployed job's runs newest first, read-only: <job>"
+# F.284: jobs list, then jobs list-runs for the one job whose name ends with <job>; no writes.
+run = "uv run --no-sync python scripts/job_runs.py"
+
 [tasks."landing:fetch"]
 description = "Land the source files the manifest declares in a target's raw volume: <target>"
 # F.192: downloads the declared Kaggle competition with the pinned CLI, checks every file's size
@@ -1381,7 +1386,7 @@ run = "uv run --no-sync python scripts/source_restore.py"
 [tasks."worktree:clean"]
 description = "Remove named untracked files from a sibling worktree; a dry run unless --yes, refusing tracked paths"
 # F.270: clean-plan/v1 judged by source.clean; git clean -f -- <paths> touches only the files named.
-#   mise run run worktree:clean <slug> [--yes] <path>...
+#   mise run run worktree:clean <slug|main> [--yes] <path>...   (F.286: main is the main checkout)
 raw_args = true
 run = "uv run --no-sync python scripts/worktree_clean.py"
 

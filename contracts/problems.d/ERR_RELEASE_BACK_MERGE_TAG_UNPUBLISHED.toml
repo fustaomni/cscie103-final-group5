@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_RELEASE_BACK_MERGE_TAG_UNPUBLISHED.toml
+code = "ERR_RELEASE_BACK_MERGE_TAG_UNPUBLISHED"
+title = "Only a release tag origin holds is merged back"
+severity = "error"
