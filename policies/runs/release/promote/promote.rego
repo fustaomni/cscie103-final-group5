@@ -190,3 +190,91 @@ resume_deny contains denial if {
 		"message": "origin/main's tip merges no history origin/develop holds, so it is no promotion",
 	}
 }
+
+# F.283: back_merge_deny judges release_landed once more, for a promotion a release tag already
+# names whose back-merge never landed. Any denial means no back-merge: release:promote then takes
+# its ordinary path and its refusals.
+
+# METADATA
+# title: A back-merge judges the landed release it observed
+# custom:
+#   code: ERR_RELEASE_BACK_MERGE_NO_INPUT
+back_merge_deny contains denial if {
+	not is_object(input.release_landed)
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "no release_landed input: an absent observation would read as a back-merge allowed",
+	}
+}
+
+# METADATA
+# title: A back-merge judges origin as it now stands
+# custom:
+#   code: ERR_RELEASE_BACK_MERGE_UNFETCHED
+back_merge_deny contains denial if {
+	input.release_landed.fetched != true
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "origin could not be fetched, so no unmerged release can be told apart",
+	}
+}
+
+# METADATA
+# title: A back-merge is made from a clean tree
+# custom:
+#   code: ERR_RELEASE_BACK_MERGE_DIRTY
+back_merge_deny contains denial if {
+	input.release_landed.clean != true
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "the working tree is dirty, so no back-merge is made from it",
+	}
+}
+
+# METADATA
+# title: A develop that holds main needs no back-merge
+# custom:
+#   code: ERR_RELEASE_BACK_MERGE_DEVELOP_HOLDS_MAIN
+back_merge_deny contains denial if {
+	input.release_landed.develop_contains_main != false
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "origin/develop already holds origin/main, so nothing is merged back",
+	}
+}
+
+# METADATA
+# title: Only a main a release tag names is merged back
+# custom:
+#   code: ERR_RELEASE_BACK_MERGE_MAIN_UNTAGGED
+back_merge_deny contains denial if {
+	input.release_landed.main_tagged != true
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "no release tag names origin/main, so it is resumed or refused, never merged back",
+	}
+}
+
+# METADATA
+# title: Only a promotion merge is merged back
+# custom:
+#   code: ERR_RELEASE_BACK_MERGE_NOT_A_PROMOTION
+back_merge_deny contains denial if {
+	input.release_landed.promotion != true
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "origin/main's tip merges no history origin/develop holds, so it is no released promotion",
+	}
+}
+
+# METADATA
+# title: Only a release tag origin holds is merged back
+# custom:
+#   code: ERR_RELEASE_BACK_MERGE_TAG_UNPUBLISHED
+back_merge_deny contains denial if {
+	input.release_landed.main_tag_released != true
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": "no release tag origin holds names origin/main, so it is no published release",
+	}
+}

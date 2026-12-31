@@ -1,0 +1,25 @@
+# contracts/mutations/f283-release-back-merge-resume.toml
+# F.283: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "back-merge-finish-skipped"
+file = "scripts/release_promote.py"
+before = "    finished = _finish_back_merge(root, made, back_merge)"
+after = "    finished = None"
+killers = [
+  "tests/test_release_promote.py::test_a_tagged_release_whose_back_merge_never_landed_is_back_merged_not_refused",
+]
+
+[[mutants]]
+id = "back-merge-admitted-always"
+file = "scripts/release_promote.py"
+before = "    if admitted.action != \"proceed\":"
+after = "    if False:"
+killers = ["tests/test_release_promote.py::test_a_main_no_release_tags_still_takes_the_ordinary_path"]
+
+[[mutants]]
+id = "unpublished-tag-merged-back"
+file = "policies/runs/release/promote/promote.rego"
+before = "\tinput.release_landed.main_tag_released != true"
+after = "\tinput.release_landed.main_tag_released == \"never\""
+killers = ["tests/test_release_promote_tag.py::test_a_tagged_main_behind_develop_is_still_refused"]
