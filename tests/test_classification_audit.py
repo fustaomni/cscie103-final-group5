@@ -116,3 +116,14 @@ def test_a_review_without_its_reason_or_a_cover_without_its_policy_is_refused() 
         reviews({"contract": "classification-reviews/v1", "covered": [], "reviews": [{}]})
     custom = {"table_name": "dim_county", "column_name": "county", "class_tag": "pii: internal"}
     audit(detections(cast(SparkSession, _Results([custom])), NAMES), _record())
+
+
+def test_an_empty_classification_scan_is_refused() -> None:
+    """F.289: a scan that returned no detection stops the audit instead of passing it."""
+    found = detections(cast(SparkSession, _Results([])), NAMES)
+    assert found == (), found
+    with pytest.raises(ClassificationError, match="has not scanned"):
+        audit(found, _record())
+    one = detections(cast(SparkSession, _Results(ROWS[:1])), NAMES)
+    assert len(nonempty(one)) == 1, one
+    audit(one, _record(NO_REVIEWS, f"reviews = [{_review('report_published')}]"))
