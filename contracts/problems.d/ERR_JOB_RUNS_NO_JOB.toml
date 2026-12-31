@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_RUNS_NO_JOB.toml
+code = "ERR_JOB_RUNS_NO_JOB"
+title = "A job's name ends with the name asked for"
+severity = "error"

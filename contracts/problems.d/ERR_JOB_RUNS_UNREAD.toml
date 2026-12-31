@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_JOB_RUNS_UNREAD.toml
+code = "ERR_JOB_RUNS_UNREAD"
+title = "The one job's runs were read"
+severity = "error"

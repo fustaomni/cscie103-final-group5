@@ -1,0 +1,23 @@
+# contracts/mutations/f284-job-runs.toml
+# F.284: each mutant is killed by its named proof.
+
+[[mutants]]
+id = "runs-oldest-first"
+file = "scripts/job_runs.py"
+before = "            newest = sorted(listed.root, key=lambda one: one.start_time, reverse=True)"
+after = "            newest = list(listed.root)"
+killers = ["tests/test_job_runs.py::test_a_jobs_runs_are_listed_newest_first_with_their_trigger"]
+
+[[mutants]]
+id = "first-of-several-jobs-read"
+file = "scripts/job_runs.py"
+before = "    if len(matched) == 1:"
+after = "    if matched:"
+killers = ["tests/test_job_runs.py::test_a_name_no_single_job_matches_is_refused"]
+
+[[mutants]]
+id = "several-jobs-not-refused"
+file = "policies/runs/job_runs/job_runs.rego"
+before = "\tcount(_request.matched) > 1"
+after = "\tcount(_request.matched) > 99"
+killers = ["tests/test_job_runs.py::test_a_name_no_single_job_matches_is_refused"]

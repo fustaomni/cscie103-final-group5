@@ -796,6 +796,12 @@ implementation = "scripts/job_dispatch.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "job:runs"
+version = "1.0.0"
+implementation = "scripts/job_runs.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "keys:provision"
 version = "1.0.0"
 implementation = "scripts/signing.py"
