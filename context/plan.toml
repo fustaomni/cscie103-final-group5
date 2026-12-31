@@ -6083,6 +6083,18 @@ done_when = [
   { kind = "proof", test = "tests/test_job_runs.py::test_a_jobs_runs_are_listed_newest_first_with_their_trigger" },
   { kind = "proof", test = "tests/test_job_runs.py::test_a_name_no_single_job_matches_is_refused" },
 ]
+[[steps]]
+id = "F.286"
+title = "worktree:clean names the main checkout as main: from the main checkout or any linked worktree, git rev-parse --git-common-dir resolves main to the main checkout, so a stray untracked file there is removed by the same recorded task, with the same source.clean refusals, a dry run unless --yes, and only the files named (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.270"]
+because = { "F.270" = "worktree:clean, which reached only sibling worktrees by slug" }
+branch = "feature/clean-main-checkout"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f286-clean-main.toml" },
+  { kind = "proof", test = "tests/test_worktree_clean_main.py::test_main_resolves_to_the_main_checkout" },
+  { kind = "proof", test = "tests/test_worktree_clean_main.py::test_an_untracked_file_in_the_main_checkout_is_removed_with_yes" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
