@@ -4,6 +4,6 @@
 [[mutants]]
 id = "release-unpinned"
 file = "flake.nix"
-before = '            url = "https://github.com/databricks/cli/releases/download/v1.20.0/databricks_cli_1.20.0_${archive.arch}.tar.gz";'
+before = '            url = "https://github.com/databricks/cli/releases/download/v1.32.0/databricks_cli_1.32.0_${archive.arch}.tar.gz";'
 after = '            url = "https://github.com/databricks/cli/releases/download/v1.19.0/databricks_cli_1.19.0_${archive.arch}.tar.gz";'
 killers = ["tests/test_cli_binary.py::test_the_databricks_cli_is_a_pinned_release_binary"]
