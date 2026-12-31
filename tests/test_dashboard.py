@@ -164,14 +164,14 @@ def test_every_dataset_declares_a_shared_parameter_alike() -> None:
 
 
 def test_one_filter_drives_county_in_every_dataset() -> None:
-    """D.66: a parameter with no default value is bound by a filter in each dataset declaring it."""
+    """D.66, F.288: a parameter a filter binds is bound in every dataset declaring it."""
     definition = _definition()
     bound = _bound(definition)
     for dataset in nonempty(definition.datasets):
         for parameter in nonempty(dataset.parameters):
-            if parameter.default.values.values:
+            if parameter.keyword not in bound:
                 continue
-            within = bound.get(parameter.keyword, set())
+            within = bound[parameter.keyword]
             assert dataset.name in within, (dataset.name, parameter.keyword)
     assert "county" in bound, bound
 
