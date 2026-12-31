@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 import json
-from typing import Any
 
 import pytest
 
+from command_outcome import CommandOutcome
 from databricks_cli import Jobs
-from job_runs import ListedRuns, main
+from job_runs import ListedRuns, RunsRequest, main
 
 
 def _jobs(*names: str) -> Jobs:
@@ -37,8 +37,8 @@ def _runs() -> ListedRuns:
     )
 
 
-def _printed(capsys: pytest.CaptureFixture[str]) -> Any:
-    return json.loads(capsys.readouterr().out)
+def _printed(capsys: pytest.CaptureFixture[str]) -> CommandOutcome:
+    return CommandOutcome.model_validate_json(capsys.readouterr().out)
 
 
 def test_a_jobs_runs_are_listed_newest_first_with_their_trigger(
@@ -57,11 +57,11 @@ def test_a_jobs_runs_are_listed_newest_first_with_their_trigger(
     code = main(["daily_gh"], list_jobs=jobs, list_runs=runs)
     printed = _printed(capsys)
     assert code == 0, printed
-    assert printed["code"] == "runs_listed", printed
+    assert printed.code == "runs_listed", printed
     assert asked == [11], printed
-    listed = printed["data"]["runs"]
-    assert [one["run_id"] for one in listed] == [2, 1], printed
-    assert [one["trigger"] for one in listed] == ["PERIODIC", "ONE_TIME"], printed
+    listed = RunsRequest.model_validate_json(json.dumps(printed.data)).runs or ()
+    assert [one.run_id for one in listed] == [2, 1], printed
+    assert [one.trigger for one in listed] == ["PERIODIC", "ONE_TIME"], printed
 
 
 def test_a_name_no_single_job_matches_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
@@ -78,7 +78,7 @@ def test_a_name_no_single_job_matches_is_refused(capsys: pytest.CaptureFixture[s
     code = main(["daily_gh"], list_jobs=two, list_runs=runs)
     printed = _printed(capsys)
     assert code != 0, printed
-    assert "ERR_JOB_RUNS_AMBIGUOUS" in printed["message"], printed
+    assert "ERR_JOB_RUNS_AMBIGUOUS" in printed.message, printed
     assert asked == [], printed
 
     def one() -> Jobs:
@@ -87,7 +87,7 @@ def test_a_name_no_single_job_matches_is_refused(capsys: pytest.CaptureFixture[s
     code = main(["nothing_here"], list_jobs=one, list_runs=runs)
     printed = _printed(capsys)
     assert code != 0, printed
-    assert "ERR_JOB_RUNS_NO_JOB" in printed["message"], printed
+    assert "ERR_JOB_RUNS_NO_JOB" in printed.message, printed
     assert asked == [], printed
 
 
@@ -105,7 +105,7 @@ def test_a_listing_that_cannot_be_read_is_refused(capsys: pytest.CaptureFixture[
 
     code = main(["daily_gh"], list_jobs=unread_jobs, list_runs=unread_runs)
     assert code != 0
-    assert "ERR_JOB_RUNS_UNLISTED" in _printed(capsys)["message"]
+    assert "ERR_JOB_RUNS_UNLISTED" in _printed(capsys).message
     code = main(["daily_gh"], list_jobs=one, list_runs=unread_runs)
     assert code != 0
-    assert "ERR_JOB_RUNS_UNREAD" in _printed(capsys)["message"]
+    assert "ERR_JOB_RUNS_UNREAD" in _printed(capsys).message
