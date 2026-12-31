@@ -6083,6 +6083,18 @@ done_when = [
   { kind = "proof", test = "tests/test_job_runs.py::test_a_jobs_runs_are_listed_newest_first_with_their_trigger" },
   { kind = "proof", test = "tests/test_job_runs.py::test_a_name_no_single_job_matches_is_refused" },
 ]
+[[steps]]
+id = "F.285"
+title = "v36's first scheduled prod run is committed as evidence: evidence/runs/1031709282549523.json holds run 1031709282549523 of prosumers-daily_gh, started by its 9 PM ET schedule on 2026-12-30 and ended TERMINATED SUCCESS with all sixteen tasks succeeded, saved by evidence:record before Databricks removes the run (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.276", "F.284"]
+because = { "F.276" = "the unattended 9 PM ET schedule this run proves", "F.284" = "job:runs, which found this run by a recorded task" }
+branch = "feature/v36-scheduled-run-evidence"
+done_when = [
+  { kind = "path", path = "evidence/runs/1031709282549523.json" },
+  { kind = "proof", test = "tests/test_scheduled_run_evidence.py::test_the_first_scheduled_v36_run_succeeded_in_every_task" },
+  { kind = "proof", test = "tests/test_scheduled_run_evidence.py::test_a_recorded_run_with_a_failed_task_is_refused" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
