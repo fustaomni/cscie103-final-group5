@@ -9,4 +9,4 @@ SELECT
   origin_model_version AS model_version
 FROM report_published
 WHERE local_date <= :date
-  AND (county_name = :county OR :county IS NULL)
+  AND (county_name = :county OR :county = 'All')

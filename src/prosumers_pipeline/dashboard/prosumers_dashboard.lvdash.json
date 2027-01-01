@@ -15,7 +15,7 @@
         "  origin_model_version AS model_version\n",
         "FROM report_published\n",
         "WHERE local_date <= :date\n",
-        "  AND (county_name = :county OR :county IS NULL)"
+        "  AND (county_name = :county OR :county = 'All')"
       ],
       "parameters": [
         {
@@ -40,7 +40,11 @@
           "defaultSelection": {
             "values": {
               "dataType": "STRING",
-              "values": []
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
             }
           }
         }
@@ -60,7 +64,7 @@
         "  origin_model_version AS model_version\n",
         "FROM report_published\n",
         "WHERE local_date <= :date\n",
-        "  AND (county_name = :county OR :county IS NULL)"
+        "  AND (county_name = :county OR :county = 'All')"
       ],
       "parameters": [
         {
@@ -85,7 +89,11 @@
           "defaultSelection": {
             "values": {
               "dataType": "STRING",
-              "values": []
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
             }
           }
         }
@@ -106,7 +114,7 @@
         "  origin_model_version AS model_version\n",
         "FROM report_published\n",
         "WHERE local_date <= :date\n",
-        "  AND (county_name = :county OR :county IS NULL)"
+        "  AND (county_name = :county OR :county = 'All')"
       ],
       "parameters": [
         {
@@ -131,7 +139,11 @@
           "defaultSelection": {
             "values": {
               "dataType": "STRING",
-              "values": []
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
             }
           }
         }
@@ -151,7 +163,7 @@
         "  origin_model_version AS model_version\n",
         "FROM report_published\n",
         "WHERE local_date <= :date\n",
-        "  AND (county_name = :county OR :county IS NULL)"
+        "  AND (county_name = :county OR :county = 'All')"
       ],
       "parameters": [
         {
@@ -176,7 +188,11 @@
           "defaultSelection": {
             "values": {
               "dataType": "STRING",
-              "values": []
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
             }
           }
         }
@@ -197,7 +213,7 @@
         "  origin_model_version AS model_version\n",
         "FROM report_published\n",
         "WHERE local_date <= :date\n",
-        "  AND (county_name = :county OR :county IS NULL)"
+        "  AND (county_name = :county OR :county = 'All')"
       ],
       "parameters": [
         {
@@ -222,7 +238,11 @@
           "defaultSelection": {
             "values": {
               "dataType": "STRING",
-              "values": []
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
             }
           }
         }
@@ -242,7 +262,7 @@
         "  origin_model_version AS model_version\n",
         "FROM report_published\n",
         "WHERE local_date <= :date\n",
-        "  AND (county_name = :county OR :county IS NULL)"
+        "  AND (county_name = :county OR :county = 'All')"
       ],
       "parameters": [
         {
@@ -267,7 +287,11 @@
           "defaultSelection": {
             "values": {
               "dataType": "STRING",
-              "values": []
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
             }
           }
         }

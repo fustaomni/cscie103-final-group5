@@ -164,13 +164,47 @@ def test_every_dataset_declares_a_shared_parameter_alike() -> None:
 
 
 def test_one_filter_drives_county_in_every_dataset() -> None:
-    """D.66: a parameter with no default value is bound by a filter in each dataset declaring it."""
+    """D.66, F.288: a parameter a filter binds is bound in every dataset declaring it."""
     definition = _definition()
     bound = _bound(definition)
     for dataset in nonempty(definition.datasets):
         for parameter in nonempty(dataset.parameters):
-            if parameter.default.values.values:
+            if parameter.keyword not in bound:
                 continue
-            within = bound.get(parameter.keyword, set())
+            within = bound[parameter.keyword]
             assert dataset.name in within, (dataset.name, parameter.keyword)
     assert "county" in bound, bound
+
+
+# F.288: a single-value parameter whose default holds no value is left unselected, and every
+# chart on the dashboard then fails with "Conflicting selections for parameter". Databricks
+# handles "All" for a single-value parameter with a sentinel value, so county defaults to All.
+CHOSEN = '"values": [\n                {\n                  "value": "All"\n                }'
+
+
+def _unselected(definition: _Definition) -> list[tuple[str, str]]:
+    """Each dataset parameter whose declared default does not hold exactly one value."""
+    return [
+        (dataset.name, parameter.keyword)
+        for dataset in definition.datasets
+        for parameter in dataset.parameters
+        if len(parameter.default.values.values) != 1
+    ]
+
+
+def test_every_parameter_defaults_to_exactly_one_value() -> None:
+    """F.288: every parameter's default holds one value, so each chart renders before a choice."""
+    definition = _definition()
+    declared = [one for dataset in definition.datasets for one in dataset.parameters]
+    assert len(nonempty(declared)) == 12, declared
+    assert _unselected(definition) == [], _unselected(definition)
+
+
+def test_a_parameter_with_an_empty_default_is_refused() -> None:
+    """F.288: the empty county default every chart failed on is named in every dataset."""
+    text = DASHBOARD.read_text(encoding="utf-8")
+    assert text.count(CHOSEN) == 6, text.count(CHOSEN)
+    emptied = text.replace(CHOSEN + "\n              ]", '"values": []')
+    definition = _Definition.model_validate_json(emptied)
+    named = {dataset for dataset, keyword in _unselected(definition) if keyword == "county"}
+    assert named == {dataset.name for dataset in nonempty(definition.datasets)}, named

@@ -985,6 +985,13 @@ expires = "2026-12-08"
 [[exceptions]]
 kind = "changed_fixture"
 target = "tests/fixtures/bundle-resolved-fixture-target.json"
+reason = "F.288 gives each county parameter the one-value default All, so the resolved dashboard in the bundle fixture is captured again by fixtures:update, never edited by hand"
+step = "F.288"
+expires = "2027-01-31"
+
+[[exceptions]]
+kind = "changed_fixture"
+target = "tests/fixtures/bundle-resolved-fixture-target.json"
 reason = "The identity-slot rename of the dashboard file changes resources/, so the resolved bundle fixture is captured again by fixtures:update, never edited by hand"
 step = "F.181"
 expires = "2026-12-31"
