@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BACKTEST_ORDER.toml
+code = "ERR_BACKTEST_ORDER"
+title = "Backtest origins are taken backward from the test end"
+severity = "error"

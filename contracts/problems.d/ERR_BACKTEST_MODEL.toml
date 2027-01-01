@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BACKTEST_MODEL.toml
+code = "ERR_BACKTEST_MODEL"
+title = "The Champion alone scores the backtest"
+severity = "error"
