@@ -55,7 +55,7 @@ deny contains denial if {
 	some found in input.test_weakening.found
 	live(found)
 	not lasting(found)
-	said := $"{found.kind} {found.target} relies on an exception that lapses at the end of {input.test_weakening.today} UTC: renew it in contracts/test-exceptions.toml before CI judges it"
+	said := $"{found.kind} {found.target} relies on an exception lapsing {input.test_weakening.today} UTC"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
 
