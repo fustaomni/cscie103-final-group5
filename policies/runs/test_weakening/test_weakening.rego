@@ -17,6 +17,13 @@ live(found) if {
 	exception.expires >= input.test_weakening.today
 }
 
+lasting(found) if {
+	some exception in input.test_weakening.exceptions
+	exception.kind == found.kind
+	exception.target == found.target
+	exception.expires > input.test_weakening.today
+}
+
 # METADATA
 # title: A weakened test is declared in contracts/test-exceptions.toml
 # custom:
@@ -37,6 +44,18 @@ deny contains denial if {
 	declared(found)
 	not live(found)
 	said := $"{found.kind} {found.target} is declared only by an exception that has expired"
+	denial := {"code": rego.metadata.rule().custom.code, "message": said}
+}
+
+# METADATA
+# title: A test exception a range relies on lasts past today, UTC
+# custom:
+#   code: ERR_TEST_EXCEPTION_EXPIRING
+deny contains denial if {
+	some found in input.test_weakening.found
+	live(found)
+	not lasting(found)
+	said := $"{found.kind} {found.target} relies on an exception that lapses at the end of {input.test_weakening.today} UTC: renew it in contracts/test-exceptions.toml before CI judges it"
 	denial := {"code": rego.metadata.rule().custom.code, "message": said}
 }
 

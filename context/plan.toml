@@ -6139,6 +6139,18 @@ done_when = [
   { kind = "proof", test = "tests/test_dashboard.py::test_every_parameter_defaults_to_exactly_one_value" },
   { kind = "proof", test = "tests/test_dashboard.py::test_a_parameter_with_an_empty_default_is_refused" },
 ]
+[[steps]]
+id = "F.292"
+title = "A test exception a range relies on lasts past today in UTC: runs.test_weakening refuses, as ERR_TEST_EXCEPTION_EXPIRING, a weakening whose live exception lapses at the end of the current UTC date, so the pre-push gate stops a pull request whose exception would lapse before CI judges it, and tests/test_weakening_expiry_margin.py proves an exception lapsing today is refused while one lasting past today is kept (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.19", "F.110"]
+because = { "F.19" = "the test-weakening rule whose expiry this judges", "F.110" = "the gate that runs it before push and in CI" }
+branch = "feature/weakening-utc-date"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f292-expiring.toml" },
+  { kind = "proof", test = "tests/test_weakening_expiry_margin.py::test_an_exception_lapsing_today_is_refused_before_ci_judges_it" },
+  { kind = "proof", test = "tests/test_weakening_expiry_margin.py::test_an_exception_lasting_past_today_is_kept" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
