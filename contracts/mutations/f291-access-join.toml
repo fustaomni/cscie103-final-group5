@@ -1,0 +1,30 @@
+# contracts/mutations/f291-access-join.toml
+# F.291: each refusal and the join itself are reverted; each mutant is killed by its proof.
+
+[[mutants]]
+id = "both-counties-allowed"
+file = "policies/runs/access_join/access_join.rego"
+before = "\tinput.access_join.other in input.access_join.member_of"
+after = "\tinput.access_join.other == \"never\""
+killers = ["tests/test_access_join.py::test_a_caller_in_the_other_county_group_is_refused"]
+
+[[mutants]]
+id = "operators-allowed"
+file = "policies/runs/access_join/access_join.rego"
+before = "\tinput.access_join.group == input.access_join.operators"
+after = "\tinput.access_join.group == \"never\""
+killers = ["tests/test_access_join.py::test_the_operators_group_and_an_undeclared_group_are_refused"]
+
+[[mutants]]
+id = "undeclared-allowed"
+file = "policies/runs/access_join/access_join.rego"
+before = "\tinput.access_join.declared == false"
+after = "\tinput.access_join.declared == \"never\""
+killers = ["tests/test_access_join.py::test_the_operators_group_and_an_undeclared_group_are_refused"]
+
+[[mutants]]
+id = "join-skipped"
+file = "scripts/access_join.py"
+before = "        write((\"api\", \"patch\", f\"{GROUPS_ENDPOINT}/{group_id}\", \"--json\", json.dumps(patch)))"
+after = "        pass"
+killers = ["tests/test_access_join.py::test_a_caller_joins_one_declared_county_group"]

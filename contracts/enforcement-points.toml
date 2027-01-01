@@ -55,6 +55,7 @@ points = [
   { package = "runs.release.tag_push", kind = "task", name = "release:promote" },
   { package = "runs.bundle_unbind", kind = "task", name = "bundle:unbind" },
   { package = "runs.owner_attest", kind = "task", name = "owner:attest" },
+  { package = "runs.access_join", kind = "task", name = "access:join" },
   { package = "runs.deploy_preflight", kind = "task", name = "deploy:preflight" },
   { package = "runs.secrets_check", kind = "task", name = "secrets:check" },
   { package = "runs.evidence_record", kind = "task", name = "evidence:record" },
