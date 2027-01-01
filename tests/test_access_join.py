@@ -20,14 +20,17 @@ variables:
   harju_group: {default: harju_readers}
   other_group: {default: other_counties_readers}
   operators_group: {default: pipeline_operators}
+  reader_principal: {default: cscie103_final_group5_readers}
 targets:
   prod:
     variables:
       harju_group: harju_readers_gh
       other_group: other_counties_readers_gh
       operators_group: pipeline_operators_gh
+      reader_principal: cscie103_final_group5_readers_gh
 """
 GROUPS = {
+    "cscie103_final_group5_readers_gh": "10",
     "harju_readers_gh": "11",
     "other_counties_readers_gh": "12",
     "pipeline_operators_gh": "13",
@@ -57,13 +60,14 @@ def _said(capsys: pytest.CaptureFixture[str]) -> str:
 
 def test_a_caller_joins_one_declared_county_group(tmp_path: Path) -> None:
     """F.291: the caller's id is added to the Harju group the prod target declares, once."""
-    code, sent = _join(tmp_path, "prod", "harju")
+    code, sent = _join(tmp_path, "prod", "harju", held=("cscie103_final_group5_readers_gh",))
     assert code == 0, sent
     assert len(sent) == 1, sent
     assert sent[0][:3] == ("api", "patch", f"{GROUPS_ENDPOINT}/11"), sent
     patch = json.loads(sent[0][-1])
     assert patch["Operations"] == [{"op": "add", "path": "members", "value": [{"value": "7"}]}]
-    code, sent = _join(tmp_path, "prod", "harju", held=("harju_readers_gh",))
+    both = ("cscie103_final_group5_readers_gh", "harju_readers_gh")
+    code, sent = _join(tmp_path, "prod", "harju", held=both)
     assert (code, sent) == (0, []), sent
 
 
@@ -90,3 +94,17 @@ def test_a_caller_in_the_other_county_group_is_refused(
     code, sent = _join(tmp_path, "prod", "harju", held=("other_counties_readers_gh",))
     assert (code != 0, sent) == (True, []), sent
     assert "ERR_ACCESS_JOIN_BOTH_COUNTIES" in _said(capsys)
+
+
+def test_a_reader_joins_the_schema_grant_group_and_one_county_group(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """F.293: the reader group holds USE SCHEMA and SELECT, so it is joined with the county."""
+    code, sent = _join(tmp_path, "prod", "harju")
+    assert code == 0, sent
+    assert [call[2] for call in sent] == [f"{GROUPS_ENDPOINT}/10", f"{GROUPS_ENDPOINT}/11"], sent
+    capsys.readouterr()
+    missing = DECLARED.replace("group5_readers_gh\n", "group5_readers_gone\n")
+    code, sent = _join(tmp_path, "prod", "harju", declared=missing)
+    assert (code != 0, sent) == (True, []), sent
+    assert "ERR_ACCESS_JOIN_READER_MISSING" in _said(capsys)

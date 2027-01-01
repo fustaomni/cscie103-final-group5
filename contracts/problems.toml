@@ -3281,6 +3281,11 @@ title = "The declared group exists in the account"
 severity = "error"
 
 [[problems]]
+code = "ERR_ACCESS_JOIN_READER_MISSING"
+title = "The declared reader group exists in the account"
+severity = "error"
+
+[[problems]]
 code = "ERR_ACCESS_JOIN_OPERATORS"
 title = "A person never joins the operators group"
 severity = "error"

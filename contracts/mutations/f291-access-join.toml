@@ -25,6 +25,6 @@ killers = ["tests/test_access_join.py::test_the_operators_group_and_an_undeclare
 [[mutants]]
 id = "join-skipped"
 file = "scripts/access_join.py"
-before = "        write((\"api\", \"patch\", f\"{GROUPS_ENDPOINT}/{group_id}\", \"--json\", json.dumps(patch)))"
-after = "        pass"
+before = "            write((\"api\", \"patch\", f\"{GROUPS_ENDPOINT}/{ids[name]}\", \"--json\", json.dumps(patch)))"
+after = "            pass"
 killers = ["tests/test_access_join.py::test_a_caller_joins_one_declared_county_group"]

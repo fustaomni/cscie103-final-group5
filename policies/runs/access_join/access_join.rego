@@ -53,6 +53,17 @@ deny contains denial if {
 }
 
 # METADATA
+# title: The declared reader group exists in the account
+# custom:
+#   code: ERR_ACCESS_JOIN_READER_MISSING
+deny contains denial if {
+	input.access_join.declared == true
+	input.access_join.reader_found == false
+	said := $"{input.access_join.reader} is declared but no account group holds that name"
+	denial := {"code": rego.metadata.rule().custom.code, "message": said}
+}
+
+# METADATA
 # title: A person never joins the operators group
 # custom:
 #   code: ERR_ACCESS_JOIN_OPERATORS
