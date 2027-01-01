@@ -1,0 +1,19 @@
+# contracts/mutations/f292-expiring.toml
+# F.292: the expiry margin is reverted two ways; each mutant is killed by its proofs.
+
+[[mutants]]
+id = "margin-dropped"
+file = "policies/runs/test_weakening/test_weakening.rego"
+before = "\texception.expires > input.test_weakening.today"
+after = "\texception.expires >= input.test_weakening.today"
+killers = ["tests/test_weakening_expiry_margin.py::test_an_exception_lapsing_today_is_refused_before_ci_judges_it"]
+
+[[mutants]]
+id = "margin-inverted"
+file = "policies/runs/test_weakening/test_weakening.rego"
+before = "\tnot lasting(found)"
+after = "\tlasting(found)"
+killers = [
+  "tests/test_weakening_expiry_margin.py::test_an_exception_lapsing_today_is_refused_before_ci_judges_it",
+  "tests/test_weakening_expiry_margin.py::test_an_exception_lasting_past_today_is_kept",
+]

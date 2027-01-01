@@ -3251,6 +3251,11 @@ title = "A test exception is honoured only until it expires"
 severity = "error"
 
 [[problems]]
+code = "ERR_TEST_EXCEPTION_EXPIRING"
+title = "A test exception a range relies on lasts past today, UTC"
+severity = "error"
+
+[[problems]]
 code = "ERR_TEST_WEAKENING_POLICY_NOT_BASE"
 title = "A range is judged with the policy at its base"
 severity = "error"
