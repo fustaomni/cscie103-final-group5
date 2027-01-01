@@ -19,20 +19,24 @@ killers = ["tests/test_dashboard.py::test_one_filter_drives_county_in_every_data
 [[mutants]]
 id = "county-declared-apart"
 file = "src/prosumers_pipeline/dashboard/prosumers_dashboard.lvdash.json"
-before = """              "values": []
+before = """                  \"value\": \"All\"
+                }
+              ]
             }
           }
         }
       ]
     }
   ],
-  "pages": ["""
-after = """              "values": [{"value": "Harju"}]
+  \"pages\": ["""
+after = """                  \"value\": \"Harju\"
+                }
+              ]
             }
           }
         }
       ]
     }
   ],
-  "pages": ["""
+  \"pages\": ["""
 killers = ["tests/test_dashboard.py::test_every_dataset_declares_a_shared_parameter_alike"]

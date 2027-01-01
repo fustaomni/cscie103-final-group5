@@ -1,0 +1,16 @@
+# contracts/mutations/f289-empty-scan.toml
+# F.289: the empty-scan refusal is reverted two ways; each mutant is killed by its proof.
+
+[[mutants]]
+id = "empty-scan-passes"
+file = "src/prosumers_pipeline/gold/classification.py"
+before = "    if not found:"
+after = "    if False:"
+killers = ["tests/test_classification_audit.py::test_an_empty_classification_scan_is_refused"]
+
+[[mutants]]
+id = "empty-scan-padded"
+file = "src/prosumers_pipeline/gold/classification.py"
+before = "    found = tuple(found)"
+after = "    found = tuple(found) or (Detection(\"\", \"\", \"\"),)"
+killers = ["tests/test_classification_audit.py::test_an_empty_classification_scan_is_refused"]

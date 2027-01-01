@@ -1,0 +1,16 @@
+# contracts/mutations/f288-dashboard-parameters.toml
+# F.288: the one-value default rule is reverted two ways; each mutant is killed by its proof.
+
+[[mutants]]
+id = "empty-default-accepted"
+file = "tests/test_dashboard.py"
+before = "        if len(parameter.default.values.values) != 1"
+after = "        if len(parameter.default.values.values) > 1"
+killers = ["tests/test_dashboard.py::test_a_parameter_with_an_empty_default_is_refused"]
+
+[[mutants]]
+id = "no-default-judged"
+file = "tests/test_dashboard.py"
+before = "        if len(parameter.default.values.values) != 1"
+after = "        if False"
+killers = ["tests/test_dashboard.py::test_a_parameter_with_an_empty_default_is_refused"]
