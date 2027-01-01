@@ -24,7 +24,7 @@ import yaml
 from pydantic import Field, JsonValue, RootModel
 
 from command_outcome import announce
-from contract_base import Contract, Reading
+from contract_base import Contract, Reading, from_document
 from databricks_cli import call, cli
 from library_errors import ToolFailedError, ToolOutputUnreadableError
 from spine import decide, enforce, evaluate, halted, reasons, refusal_code
@@ -72,6 +72,25 @@ class _Groups(Reading):
     resources: tuple[_Listed, ...] = Field(default=(), alias="Resources")
 
 
+class _Variable(Reading):
+    """One declared bundle variable, read for its default."""
+
+    default: JsonValue = None
+
+
+class _Target(Reading):
+    """One bundle target, read for the variables it sets."""
+
+    variables: dict[str, JsonValue] | None = None
+
+
+class _Bundle(Reading):
+    """databricks.yml, read for its declared variables and each target's settings of them."""
+
+    variables: dict[str, _Variable] | None = None
+    targets: dict[str, _Target] | None = None
+
+
 class AccessJoinRequest(Contract):
     """What access:join observed, judged by runs.access_join before anything changes."""
 
@@ -98,17 +117,17 @@ def _write(argv: tuple[str, ...]) -> None:
 
 def declared_groups(root: Path, target: str) -> dict[str, str] | None:
     """The county and operators groups a bundle target declares; None when it declares none."""
-    loaded = yaml.safe_load((root / BUNDLE).read_text(encoding="utf-8"))
-    if not isinstance(loaded, dict):
+    text = (root / BUNDLE).read_text(encoding="utf-8")
+    bundle = from_document(_Bundle, yaml.safe_load(text))
+    chosen = (bundle.targets or {}).get(target)
+    if chosen is None:
         return None
-    targets, variables = loaded.get("targets"), loaded.get("variables")
-    if not isinstance(targets, dict) or not isinstance(targets.get(target), dict):
-        return None
-    overrides = targets[target].get("variables") or {}
+    overrides = chosen.variables or {}
+    declared = bundle.variables or {}
     groups: dict[str, str] = {}
     for key in (*COUNTIES.values(), OPERATORS):
-        default = variables.get(key, {}) if isinstance(variables, dict) else {}
-        named = overrides.get(key, default.get("default") if isinstance(default, dict) else None)
+        fallback = declared[key].default if key in declared else None
+        named = overrides.get(key, fallback)
         if not isinstance(named, str) or not named:
             return None
         groups[key] = named
