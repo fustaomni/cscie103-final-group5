@@ -3261,6 +3261,36 @@ title = "A range is judged with the policy at its base"
 severity = "error"
 
 [[problems]]
+code = "ERR_ACCESS_JOIN_INPUT_MISSING"
+title = "The join request is supplied, never assumed"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACCESS_JOIN_UNDECLARED"
+title = "The target and county name groups the bundle declares"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACCESS_JOIN_UNREADABLE"
+title = "The signed-in user and the account groups were read"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACCESS_JOIN_GROUP_MISSING"
+title = "The declared group exists in the account"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACCESS_JOIN_OPERATORS"
+title = "A person never joins the operators group"
+severity = "error"
+
+[[problems]]
+code = "ERR_ACCESS_JOIN_BOTH_COUNTIES"
+title = "A reader holds one county group, never both"
+severity = "error"
+
+[[problems]]
 code = "ERR_README_DRIFT"
 title = "README.md is exactly its render from the contracts"
 severity = "error"

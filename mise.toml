@@ -1058,6 +1058,12 @@ description = "Record, signed in as the workspace owner, the owner's own workspa
 # admin membership; the owner records their own, and the preflight judges it fresh and matching.
 run = "uv run --no-sync python scripts/owner_attest.py"
 
+[tasks."access:join"]
+description = "Join the signed-in user to one county reader group a bundle target declares (F.291)"
+# F.291: access:join <target> <harju|other>; the caller is read at run time and never written.
+raw_args = true
+run = "uv run --no-sync python scripts/access_join.py"
+
 [tasks."bundle:deploy"]
 description = "Validate the bundle strictly, then deploy it to a target (dev unless named)"
 # VALIDATE --strict BEFORE EVERY DEPLOY. 2026 practice makes validate the reflex
