@@ -1,0 +1,16 @@
+# contracts/backtest.toml
+# F.294: the forecast backtest the score task runs (F.295), so the forecast-error chart holds
+# MATCHED rows the single live forecast never can. Origins are taken backward from the
+# Champion's split.test_end, every one inside its out-of-sample test window, at most 20 of them;
+# each is scored by the Champion alone from features read as of its own cutoff block, labelled
+# apart from live forecasts, and written once per key through the insert-only write of ML-007,
+# so a live forecast is never overwritten.
+contract = "backtest/v1"
+window = "CHAMPION_TEST_WINDOW"
+origins = 14
+order = "BACKWARD_FROM_TEST_END"
+model = "CHAMPION"
+features = "AS_OF_CUTOFF_BLOCK"
+batch_prefix = "backtest-"
+write = "INSERT_ONLY_ONCE_PER_KEY"
+live_forecasts = "NEVER_OVERWRITTEN"

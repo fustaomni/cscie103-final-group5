@@ -1762,6 +1762,12 @@ implementation = "scripts/temporal_split.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "backtest:gate"
+version = "1.0.0"
+implementation = "scripts/backtest_gate.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "test"
 version = "1.0.0"
 implementation = "mise.toml"

@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BACKTEST_WRITE.toml
+code = "ERR_BACKTEST_WRITE"
+title = "A backtest writes each key once, insert-only"
+severity = "error"

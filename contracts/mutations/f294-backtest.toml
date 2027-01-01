@@ -1,0 +1,30 @@
+# contracts/mutations/f294-backtest.toml
+# F.294: each bound of the backtest declaration is loosened; each mutant is killed by its proof.
+
+[[mutants]]
+id = "window-unchecked"
+file = "policies/runs/backtest/backtest.rego"
+before = "\tm.window != \"CHAMPION_TEST_WINDOW\""
+after = "\tm.window == \"never\""
+killers = ["tests/test_backtest_gate.py::test_a_backtest_outside_the_champion_test_window_is_refused_before_merge"]
+
+[[mutants]]
+id = "origins-unbounded"
+file = "policies/runs/backtest/backtest.rego"
+before = "\tm.origins > 20"
+after = "\tm.origins > 1000"
+killers = ["tests/test_backtest_gate.py::test_each_backtest_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "label-unchecked"
+file = "policies/runs/backtest/backtest.rego"
+before = "\tm.batch_prefix != \"backtest-\""
+after = "\tm.batch_prefix == \"never\""
+killers = ["tests/test_backtest_gate.py::test_each_backtest_rule_refuses_its_own_breach"]
+
+[[mutants]]
+id = "live-unchecked"
+file = "policies/runs/backtest/backtest.rego"
+before = "\tm.live_forecasts != \"NEVER_OVERWRITTEN\""
+after = "\tm.live_forecasts == \"never\""
+killers = ["tests/test_backtest_gate.py::test_each_backtest_rule_refuses_its_own_breach"]

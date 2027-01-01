@@ -6175,6 +6175,19 @@ done_when = [
   { kind = "path", path = "contracts/mutations/f293-reader-join.toml" },
   { kind = "proof", test = "tests/test_access_join.py::test_a_reader_joins_the_schema_grant_group_and_one_county_group" },
 ]
+[[steps]]
+id = "F.294"
+title = "The forecast backtest is declared and gated before any pipeline runs it: contracts/backtest.toml fixes its origins backward from the Champion's split.test_end, inside the out-of-sample test window and at most 20 of them, scored by the Champion alone from features read as of each origin's cutoff block, labelled with a backtest- batch apart from live forecasts and written once per key insert-only, and runs.backtest refuses a declaration that loosens any of these (owner data-scientist-scoring, backup data-scientist-model)"
+thread = "F"
+depends_on = ["E.13", "E.17", "D.4"]
+because = { "E.13" = "the temporal split whose 8-week test window bounds the backtest", "E.17" = "the immutable first-accepted forecast the backtest must never overwrite", "D.4" = "the forecast-error chart that shows no MATCHED row in prod" }
+branch = "feature/backtest-gate"
+done_when = [
+  { kind = "path", path = "contracts/backtest.toml" },
+  { kind = "path", path = "contracts/mutations/f294-backtest.toml" },
+  { kind = "proof", test = "tests/test_backtest_gate.py::test_a_backtest_outside_the_champion_test_window_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_backtest_gate.py::test_the_backtest_gate_runs_in_ci" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

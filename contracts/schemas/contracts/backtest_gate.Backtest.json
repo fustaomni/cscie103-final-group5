@@ -1,0 +1,69 @@
+{
+  "ids": [
+    "backtest/v1"
+  ],
+  "json_schema": {
+    "additionalProperties": false,
+    "description": "The committed declaration of how past forecasts are made and kept apart.",
+    "properties": {
+      "batch_prefix": {
+        "minLength": 1,
+        "title": "Batch Prefix",
+        "type": "string"
+      },
+      "contract": {
+        "const": "backtest/v1",
+        "title": "Contract",
+        "type": "string"
+      },
+      "features": {
+        "minLength": 1,
+        "title": "Features",
+        "type": "string"
+      },
+      "live_forecasts": {
+        "minLength": 1,
+        "title": "Live Forecasts",
+        "type": "string"
+      },
+      "model": {
+        "minLength": 1,
+        "title": "Model",
+        "type": "string"
+      },
+      "order": {
+        "minLength": 1,
+        "title": "Order",
+        "type": "string"
+      },
+      "origins": {
+        "minimum": 1,
+        "title": "Origins",
+        "type": "integer"
+      },
+      "window": {
+        "minLength": 1,
+        "title": "Window",
+        "type": "string"
+      },
+      "write": {
+        "minLength": 1,
+        "title": "Write",
+        "type": "string"
+      }
+    },
+    "required": [
+      "contract",
+      "window",
+      "origins",
+      "order",
+      "model",
+      "features",
+      "batch_prefix",
+      "write",
+      "live_forecasts"
+    ],
+    "title": "Backtest",
+    "type": "object"
+  }
+}

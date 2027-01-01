@@ -2208,6 +2208,10 @@ run = "uv run --no-sync python scripts/stream_offsets.py"
 description = "Run the temporal-split:gate gate on its own, as check:ci runs it (F.167)"
 run = "uv run --no-sync python scripts/temporal_split.py"
 
+[tasks."backtest:gate"]
+description = "Run the backtest:gate gate on its own, as check:ci runs it (F.167)"
+run = "uv run --no-sync python scripts/backtest_gate.py"
+
 [tasks."test-weakening:gate"]
 description = "Run the test-weakening:gate gate on its own, as check:ci runs it (F.167)"
 run = "uv run --no-sync python scripts/weakening.py"
