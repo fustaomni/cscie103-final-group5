@@ -5,7 +5,8 @@ WHY. The dashboard is published with individual data permissions, so each viewer
 and county_reader_filter decide what it shows. bootstrap:identity creates the county groups
 empty, for readers to join, and puts only the CI principal in the reader and operators groups,
 so a member's account reads nothing. This task adds the caller, read from current-user me at run
-time, to the Harju or the other-counties group a bundle target declares in databricks.yml.
+time, to the Harju or the other-counties group a bundle target declares in databricks.yml, and
+(F.293) to the target's reader group, which holds the catalog and schema grants a query needs.
 
 NO IDENTITY IS WRITTEN. The caller's address is never printed or recorded; the repository names
 only the groups. runs.access_join refuses an undeclared target or county, a group the target
@@ -39,6 +40,7 @@ GROUPS_ENDPOINT = "/api/2.0/account/scim/v2/Groups"
 COUNTIES = {"harju": "harju_group", "other": "other_group"}
 OTHER = {"harju": "other", "other": "harju"}
 OPERATORS = "operators_group"
+READER = "reader_principal"
 UNREADABLE = (ValueError, ToolFailedError, ToolOutputUnreadableError)
 USAGE = "usage: mise run run access:join <target> <harju|other>   (signed in via auth:login)"
 
@@ -101,6 +103,8 @@ class AccessJoinRequest(Contract):
     other: str
     operators: str
     group_found: bool
+    reader: str
+    reader_found: bool
     signed_in: bool
     member_of: tuple[str, ...]
 
@@ -125,7 +129,7 @@ def declared_groups(root: Path, target: str) -> dict[str, str] | None:
     overrides = chosen.variables or {}
     declared = bundle.variables or {}
     groups: dict[str, str] = {}
-    for key in (*COUNTIES.values(), OPERATORS):
+    for key in (*COUNTIES.values(), OPERATORS, READER):
         fallback = declared[key].default if key in declared else None
         named = overrides.get(key, fallback)
         if not isinstance(named, str) or not named:
@@ -136,12 +140,13 @@ def declared_groups(root: Path, target: str) -> dict[str, str] | None:
 
 def observe(
     root: Path, target: str, county: str, read: Reader
-) -> tuple[AccessJoinRequest, str, str]:
-    """The request runs.access_join judges, with the group's and the caller's SCIM ids."""
+) -> tuple[AccessJoinRequest, dict[str, str], str]:
+    """The request runs.access_join judges, with the groups' and the caller's SCIM ids."""
     groups = declared_groups(root, target) if county in COUNTIES else None
     names = groups or {}
     group = names.get(COUNTIES.get(county, ""), "")
     other = names.get(COUNTIES.get(OTHER.get(county, ""), ""), "")
+    reader = names.get(READER, "")
     me: _Me | None
     try:
         me = _Me.model_validate_json(read(("current-user", "me", "-o", "json")))
@@ -157,10 +162,13 @@ def observe(
         other=other,
         operators=names.get(OPERATORS, ""),
         group_found=bool(group) and group in found,
+        reader=reader,
+        reader_found=bool(reader) and reader in found,
         signed_in=me is not None and bool(me.id),
         member_of=tuple(sorted({g.display for g in me.groups} - {""})) if me else (),
     )
-    return request, found.get(group, ""), me.id if me else ""
+    ids = {name: found[name] for name in (reader, group) if name in found}
+    return request, ids, me.id if me else ""
 
 
 def main(
@@ -175,27 +183,35 @@ def main(
     if len(args) != 2:
         stopped = halted(SUBJECT, ENTRYPOINT, POLICY, USAGE)
         return enforce(announce(COMMAND, stopped, "usage", USAGE, {}))
-    request, group_id, member_id = observe(root, args[0], args[1], read)
+    request, ids, member_id = observe(root, args[0], args[1], read)
     found = evaluate(request, SUBJECT, POLICY, ENTRYPOINT)
     decision = decide(found)
-    data: dict[str, JsonValue] = {"target": request.target, "group": request.group}
+    data: dict[str, JsonValue] = {
+        "target": request.target,
+        "group": request.group,
+        "reader": request.reader,
+    }
     if decision.action != "proceed":
         code = refusal_code(decision, "join_refused")
         return enforce(announce(COMMAND, decision, code, reasons(found), data))
-    if request.group in request.member_of:
-        message = f"already a member of {request.group}"
+    # F.293: THE READER GROUP HOLDS USE CATALOG, USE SCHEMA AND SELECT; the county group's row
+    # filter decides which rows. A reader needs both, or Unity Catalog refuses the schema.
+    joining = [name for name in (request.reader, request.group) if name not in request.member_of]
+    if not joining:
+        message = f"already a member of {request.reader} and {request.group}"
         return enforce(announce(COMMAND, decision, "already_joined", message, data))
     patch = {
         "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
         "Operations": [{"op": "add", "path": "members", "value": [{"value": member_id}]}],
     }
-    try:
-        write(("api", "patch", f"{GROUPS_ENDPOINT}/{group_id}", "--json", json.dumps(patch)))
-    except UNREADABLE as failed:
-        said = f"{request.group} was not joined: the signed-in user needs its group manager role"
-        stopped = halted(SUBJECT, ENTRYPOINT, POLICY, f"{said} ({type(failed).__name__})")
-        return enforce(announce(COMMAND, stopped, "join_failed", said, data))
-    message = f"joined {request.group} on {request.target}"
+    for name in joining:
+        try:
+            write(("api", "patch", f"{GROUPS_ENDPOINT}/{ids[name]}", "--json", json.dumps(patch)))
+        except UNREADABLE as failed:
+            said = f"{name} was not joined: the signed-in user needs its group manager role"
+            stopped = halted(SUBJECT, ENTRYPOINT, POLICY, f"{said} ({type(failed).__name__})")
+            return enforce(announce(COMMAND, stopped, "join_failed", said, data))
+    message = f"joined {' and '.join(joining)} on {request.target}"
     return enforce(announce(COMMAND, decision, "joined", message, data))
 
 
