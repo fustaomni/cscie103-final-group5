@@ -13,6 +13,7 @@ import tomllib
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 
 import pytest
@@ -121,7 +122,7 @@ def test_a_backtest_labels_its_forecasts_and_skips_held_origins(
     monkeypatch.setattr(backtest, "assemble", assemble)
     monkeypatch.setattr(backtest, "forecasts", forecasts)
     monkeypatch.setattr(backtest, "write_forecasts", write)
-    champion = Champion(model=object(), inputs=("target_lag_2d",), version="1", run_id="train-9")
+    champion = cast(Champion, SimpleNamespace(run_id="train-9"))
     now = datetime(2027, 1, 1, tzinfo=UTC)
     spark, names = cast(SparkSession, object()), cast(Names, object())
     done = backtest.backtest(spark, names, champion, _Reader(SPLIT), now)
