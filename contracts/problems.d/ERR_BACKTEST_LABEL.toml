@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BACKTEST_LABEL.toml
+code = "ERR_BACKTEST_LABEL"
+title = "A backtest forecast is labelled apart from live forecasts"
+severity = "error"

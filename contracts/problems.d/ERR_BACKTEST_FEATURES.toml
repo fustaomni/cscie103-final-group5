@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BACKTEST_FEATURES.toml
+code = "ERR_BACKTEST_FEATURES"
+title = "A backtest reads features as of each origin's cutoff block"
+severity = "error"

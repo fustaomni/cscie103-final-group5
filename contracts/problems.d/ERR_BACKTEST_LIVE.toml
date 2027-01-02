@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BACKTEST_LIVE.toml
+code = "ERR_BACKTEST_LIVE"
+title = "A backtest never overwrites a live forecast"
+severity = "error"

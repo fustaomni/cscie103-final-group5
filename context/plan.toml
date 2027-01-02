@@ -6139,6 +6139,68 @@ done_when = [
   { kind = "proof", test = "tests/test_dashboard.py::test_every_parameter_defaults_to_exactly_one_value" },
   { kind = "proof", test = "tests/test_dashboard.py::test_a_parameter_with_an_empty_default_is_refused" },
 ]
+[[steps]]
+id = "F.292"
+title = "A test exception a range relies on lasts past today in UTC: runs.test_weakening refuses, as ERR_TEST_EXCEPTION_EXPIRING, a weakening whose live exception lapses at the end of the current UTC date, so the pre-push gate stops a pull request whose exception would lapse before CI judges it, and tests/test_weakening_expiry_margin.py proves an exception lapsing today is refused while one lasting past today is kept (owner data-engineer-platform, backup data-engineer-ingestion)"
+thread = "F"
+depends_on = ["F.19", "F.110"]
+because = { "F.19" = "the test-weakening rule whose expiry this judges", "F.110" = "the gate that runs it before push and in CI" }
+branch = "feature/weakening-utc-date"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f292-expiring.toml" },
+  { kind = "proof", test = "tests/test_weakening_expiry_margin.py::test_an_exception_lapsing_today_is_refused_before_ci_judges_it" },
+  { kind = "proof", test = "tests/test_weakening_expiry_margin.py::test_an_exception_lasting_past_today_is_kept" },
+]
+[[steps]]
+id = "F.291"
+title = "A presenter reads the published dashboard through one declared county reader group, with no identity entering the repository: access:join <county> adds the signed-in caller, read from SCIM Me at run time, to the Harju or other-counties reader group the identity spec names, and runs.access_join refuses an undeclared group, the operators group and a caller already in the other county group (owner bi-analyst, backup data-architect)"
+thread = "F"
+depends_on = ["D.12", "D.15", "F.220"]
+because = { "D.12" = "the county row filter the joined group is judged by", "D.15" = "the regional matrix that makes the two county groups exclusive", "F.220" = "the identity spec that names the prod groups" }
+branch = "feature/access-join"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f291-access-join.toml" },
+  { kind = "proof", test = "tests/test_access_join.py::test_a_caller_joins_one_declared_county_group" },
+  { kind = "proof", test = "tests/test_access_join.py::test_the_operators_group_and_an_undeclared_group_are_refused" },
+  { kind = "proof", test = "tests/test_access_join.py::test_a_caller_in_the_other_county_group_is_refused" },
+]
+[[steps]]
+id = "F.293"
+title = "A presenter reads the published dashboard through the reader group and one county group: access:join adds the signed-in caller both to the target's reader group, which holds USE CATALOG, USE SCHEMA and SELECT on the schema, and to the Harju or other-counties group whose row filter decides the rows, and runs.access_join refuses a reader group the account does not hold (owner bi-analyst, backup data-architect)"
+thread = "F"
+depends_on = ["F.291", "D.14"]
+because = { "F.291" = "the join that gave a county group but no schema grant", "D.14" = "the security matrix that grants USE SCHEMA and SELECT to the reader group" }
+branch = "feature/reader-join"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f293-reader-join.toml" },
+  { kind = "proof", test = "tests/test_access_join.py::test_a_reader_joins_the_schema_grant_group_and_one_county_group" },
+]
+[[steps]]
+id = "F.294"
+title = "The forecast backtest is declared and gated before any pipeline runs it: contracts/backtest.toml fixes its origins backward from the Champion's split.test_end, inside the out-of-sample test window and at most 20 of them, scored by the Champion alone from features read as of each origin's cutoff block, labelled with a backtest- batch apart from live forecasts and written once per key insert-only, and runs.backtest refuses a declaration that loosens any of these (owner data-scientist-scoring, backup data-scientist-model)"
+thread = "F"
+depends_on = ["E.13", "E.17", "D.4"]
+because = { "E.13" = "the temporal split whose 8-week test window bounds the backtest", "E.17" = "the immutable first-accepted forecast the backtest must never overwrite", "D.4" = "the forecast-error chart that shows no MATCHED row in prod" }
+branch = "feature/backtest-gate"
+done_when = [
+  { kind = "path", path = "contracts/backtest.toml" },
+  { kind = "path", path = "contracts/mutations/f294-backtest.toml" },
+  { kind = "proof", test = "tests/test_backtest_gate.py::test_a_backtest_outside_the_champion_test_window_is_refused_before_merge" },
+  { kind = "proof", test = "tests/test_backtest_gate.py::test_the_backtest_gate_runs_in_ci" },
+]
+[[steps]]
+id = "F.295"
+title = "The score task runs the backtest contracts/backtest.toml declares, so the forecast-error chart holds MATCHED rows: after the live write it reads split.validation_end and split.test_end from the Champion's run, takes the first block that reaches each target day inside that out-of-sample window, the newest 14, assembles each origin's features as of its own cutoff block, scores them with the same Champion and writes them through the insert-only write_forecasts as a backtest-<block> batch whose origin_manifest_id names the Champion's run, skipping an origin already held, and contracts/job-dag.toml declares the bronze read (owner data-scientist-scoring, backup data-scientist-model)"
+thread = "F"
+depends_on = ["F.294", "E.6", "E.17"]
+because = { "F.294" = "the declared and gated backtest this step runs", "E.6" = "the batch-scoring task the backtest extends", "E.17" = "the insert-only first-accepted write every backtest forecast goes through" }
+branch = "feature/backtest-run"
+done_when = [
+  { kind = "path", path = "src/prosumers_pipeline/scoring/backtest.py" },
+  { kind = "path", path = "contracts/mutations/f295-backtest-run.toml" },
+  { kind = "proof", test = "tests/test_backtest.py::test_the_backtest_follows_its_declaration" },
+  { kind = "proof", test = "tests/test_backtest.py::test_a_backtest_labels_its_forecasts_and_skips_held_origins" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

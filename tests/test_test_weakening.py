@@ -64,8 +64,9 @@ def _declared(expires: date) -> RangeWeakening:
 
 
 def test_a_live_exception_lets_the_range_proceed() -> None:
-    """F.19: the passing case, so each refusal below is the rule biting."""
-    action, said = _judged(_declared(TODAY))
+    """F.19, F.292: the passing case, an exception lasting past today, so each refusal bites."""
+    tomorrow = TODAY.fromordinal(TODAY.toordinal() + 1)
+    action, said = _judged(_declared(tomorrow))
     assert action == "proceed", said
 
 

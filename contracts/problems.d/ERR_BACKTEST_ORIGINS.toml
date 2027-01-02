@@ -1,0 +1,4 @@
+# contracts/problems.d/ERR_BACKTEST_ORIGINS.toml
+code = "ERR_BACKTEST_ORIGINS"
+title = "A backtest declares at most 20 origins"
+severity = "error"

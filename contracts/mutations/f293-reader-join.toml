@@ -1,0 +1,16 @@
+# contracts/mutations/f293-reader-join.toml
+# F.293: the reader-group join and its refusal are reverted; each mutant is killed by its proof.
+
+[[mutants]]
+id = "reader-skipped"
+file = "scripts/access_join.py"
+before = "    joining = [name for name in (request.reader, request.group) if name not in request.member_of]"
+after = "    joining = [name for name in (request.group,) if name not in request.member_of]"
+killers = ["tests/test_access_join.py::test_a_reader_joins_the_schema_grant_group_and_one_county_group"]
+
+[[mutants]]
+id = "reader-missing-allowed"
+file = "policies/runs/access_join/access_join.rego"
+before = "\tinput.access_join.reader_found == false"
+after = "\tinput.access_join.reader_found == \"never\""
+killers = ["tests/test_access_join.py::test_a_reader_joins_the_schema_grant_group_and_one_county_group"]

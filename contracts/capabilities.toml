@@ -988,6 +988,12 @@ implementation = "scripts/onboarding.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
+task = "access:join"
+version = "1.0.0"
+implementation = "scripts/access_join.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
 task = "owner:attest"
 version = "1.0.0"
 implementation = "scripts/owner_attest.py"
@@ -1753,6 +1759,12 @@ emits = "command-outcome/v1"
 task = "temporal-split:gate"
 version = "1.0.0"
 implementation = "scripts/temporal_split.py"
+emits = "command-outcome/v1"
+
+[[capabilities]]
+task = "backtest:gate"
+version = "1.0.0"
+implementation = "scripts/backtest_gate.py"
 emits = "command-outcome/v1"
 
 [[capabilities]]
