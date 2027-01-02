@@ -6188,6 +6188,19 @@ done_when = [
   { kind = "proof", test = "tests/test_backtest_gate.py::test_a_backtest_outside_the_champion_test_window_is_refused_before_merge" },
   { kind = "proof", test = "tests/test_backtest_gate.py::test_the_backtest_gate_runs_in_ci" },
 ]
+[[steps]]
+id = "F.295"
+title = "The score task runs the backtest contracts/backtest.toml declares, so the forecast-error chart holds MATCHED rows: after the live write it reads split.validation_end and split.test_end from the Champion's run, takes the first block that reaches each target day inside that out-of-sample window, the newest 14, assembles each origin's features as of its own cutoff block, scores them with the same Champion and writes them through the insert-only write_forecasts as a backtest-<block> batch whose origin_manifest_id names the Champion's run, skipping an origin already held, and contracts/job-dag.toml declares the bronze read (owner data-scientist-scoring, backup data-scientist-model)"
+thread = "F"
+depends_on = ["F.294", "E.6", "E.17"]
+because = { "F.294" = "the declared and gated backtest this step runs", "E.6" = "the batch-scoring task the backtest extends", "E.17" = "the insert-only first-accepted write every backtest forecast goes through" }
+branch = "feature/backtest-run"
+done_when = [
+  { kind = "path", path = "src/prosumers_pipeline/scoring/backtest.py" },
+  { kind = "path", path = "contracts/mutations/f295-backtest-run.toml" },
+  { kind = "proof", test = "tests/test_backtest.py::test_the_backtest_follows_its_declaration" },
+  { kind = "proof", test = "tests/test_backtest.py::test_a_backtest_labels_its_forecasts_and_skips_held_origins" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"

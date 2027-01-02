@@ -5,6 +5,8 @@ It loads the model the Champion alias names from the registry (ML-006), reads th
 features task wrote (contracts/job-dag.toml: score reads features and writes predictions), and
 writes one forecast per target hour through score.write_forecasts. The batch is the job run:
 batch_id and origin_manifest_id are its run id, as the gold task's manifest id is.
+F.295: it then runs the backtest contracts/backtest.toml declares (scoring/backtest.py), which
+reads bronze as of each origin's cutoff block and labels its batches apart from the live one.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from pyspark.sql import functions as fn
 from prosumers_pipeline.baseline import NAME
 from prosumers_pipeline.promotion import CHAMPION
 from prosumers_pipeline.runtime import Names, checkpoint, log, session, settings
+from prosumers_pipeline.scoring.backtest import backtest
 from prosumers_pipeline.scoring.features import FEATURES
 from prosumers_pipeline.scoring.score import Champion, SignatureError, forecasts, write_forecasts
 
@@ -70,3 +73,5 @@ def main() -> None:
     write_forecasts(spark, known.names, scored)
     checkpoint(known, "predictions", "after")
     log(f"predictions: batch {known.run_id} scored by {NAME} version {chosen.version}")
+    origins = backtest(spark, known.names, chosen, MlflowClient(), datetime.now(UTC))
+    log(f"predictions: backtest wrote {len(origins)} origin(s) {origins} by {NAME}")
