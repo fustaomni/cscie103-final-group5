@@ -59,7 +59,8 @@ writes = ["model"]
 [[tasks]]
 task = "score"
 upstream = ["model"]
-reads = ["features", "model"]
+# F.295: score also runs the backtest, which reads bronze as of each origin's cutoff block.
+reads = ["features", "model", "bronze"]
 writes = ["predictions"]
 
 [[tasks]]

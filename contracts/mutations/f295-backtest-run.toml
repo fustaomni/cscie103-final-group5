@@ -1,0 +1,51 @@
+# contracts/mutations/f295-backtest-run.toml
+# F.295: each bound the score task's backtest keeps is loosened; each mutant is killed by its proof.
+
+[[mutants]]
+id = "label-changed"
+file = "src/prosumers_pipeline/scoring/backtest.py"
+before = "BATCH_PREFIX = \"backtest-\""
+after = "BATCH_PREFIX = \"run-\""
+killers = ["tests/test_backtest.py::test_the_backtest_follows_its_declaration"]
+
+[[mutants]]
+id = "origins-unbounded"
+file = "src/prosumers_pipeline/scoring/backtest.py"
+before = "ORIGINS = 14"
+after = "ORIGINS = 56"
+killers = ["tests/test_backtest.py::test_the_backtest_follows_its_declaration"]
+
+[[mutants]]
+id = "window-start-inclusive"
+file = "src/prosumers_pipeline/scoring/backtest.py"
+before = "        if start < day <= end and day not in first:"
+after = "        if start <= day <= end and day not in first:"
+killers = ["tests/test_backtest.py::test_each_test_day_is_backtested_once_from_its_first_block"]
+
+[[mutants]]
+id = "later-block-wins"
+file = "src/prosumers_pipeline/scoring/backtest.py"
+before = "        if start < day <= end and day not in first:"
+after = "        if start < day <= end:"
+killers = ["tests/test_backtest.py::test_each_test_day_is_backtested_once_from_its_first_block"]
+
+[[mutants]]
+id = "held-rewritten"
+file = "src/prosumers_pipeline/scoring/backtest.py"
+before = "        if batch in done:"
+after = "        if batch == \"never\":"
+killers = ["tests/test_backtest.py::test_a_backtest_labels_its_forecasts_and_skips_held_origins"]
+
+[[mutants]]
+id = "lineage-unlabelled"
+file = "src/prosumers_pipeline/scoring/backtest.py"
+before = "            origin_manifest_id=f\"backtest:{champion.run_id}\","
+after = "            origin_manifest_id=champion.run_id,"
+killers = ["tests/test_backtest.py::test_a_backtest_labels_its_forecasts_and_skips_held_origins"]
+
+[[mutants]]
+id = "window-unchecked"
+file = "src/prosumers_pipeline/scoring/backtest.py"
+before = "    if missing:"
+after = "    if missing == [\"never\"]:"
+killers = ["tests/test_backtest.py::test_the_window_is_read_from_the_champion_run"]
