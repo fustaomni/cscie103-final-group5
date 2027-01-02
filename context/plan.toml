@@ -6201,6 +6201,20 @@ done_when = [
   { kind = "proof", test = "tests/test_backtest.py::test_the_backtest_follows_its_declaration" },
   { kind = "proof", test = "tests/test_backtest.py::test_a_backtest_labels_its_forecasts_and_skips_held_origins" },
 ]
+[[steps]]
+id = "F.296"
+title = "The score task's backtest reads a real window because the champion is kept only while its run holds the record log_run writes: the model task reads the held version's run, and a champion whose run holds no LOGGED_TAGS or no test MAE, or whose version names no run, is published again through the logged path as a new version and made champion, the old version never tagged after the fact, and LOGGED_TAGS holds split.validation_end beside split.test_end (owner data-scientist-scoring, backup data-scientist-model)"
+thread = "F"
+depends_on = ["F.295", "F.215", "E.35"]
+because = { "F.295" = "prod run 30878875358010 on v39 failed its score task with BacktestWindowError: champion run 637cf87bae504d658ec27c2e7e20aadb holds no split.validation_end or split.test_end", "F.215" = "the model task that keeps a held champion, which F.296 keeps only while it is logged", "E.35" = "the logged record a version registers from, which the first champion predates" }
+branch = "feature/logged-champion"
+done_when = [
+  { kind = "path", path = "contracts/mutations/f296-logged-champion.toml" },
+  { kind = "proof", test = "tests/test_model_task.py::test_an_unlogged_champion_is_published_again" },
+  { kind = "proof", test = "tests/test_model_task.py::test_a_champion_without_a_run_is_published_again" },
+  { kind = "proof", test = "tests/test_model_task.py::test_a_registered_run_holds_the_backtest_window" },
+  { kind = "proof", test = "tests/test_model_task.py::test_a_held_champion_is_kept" },
+]
 [[decisions]]
 id = "X.1"
 title = "No AI Functions narrative is built"
