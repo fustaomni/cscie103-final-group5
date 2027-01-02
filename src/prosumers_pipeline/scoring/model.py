@@ -7,6 +7,12 @@ When the run's registered model holds no champion alias, the baseline is logged 
 signature is that one input, registered under the run's Unity Catalog name, tagged BASELINE and
 made champion: the first version registered becomes champion (E.5). A champion already held is
 kept, so only promotion moves it later. Any registry error other than an absent alias is raised.
+F.296: a held champion is kept only while its run holds the record log_run writes (LOGGED_TAGS and
+the test MAE). The first champion was registered before E.35 logged that record, so its run holds no
+split and the backtest can read no window from it; such a champion is published again through the
+logged path as a new version and the alias moves to it. Versions are immutable, so the old run is
+never tagged after the fact. promote() moves the alias only to a candidate its training run logged,
+so a champion without its record can only be that first baseline.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ from mlflow.exceptions import MlflowException
 from mlflow.models import ModelSignature
 from mlflow.pyfunc.model import PythonModel
 from mlflow.types import ColSpec, Schema
+from pydantic import BaseModel, ConfigDict
 from pyspark.sql import SparkSession, functions
 
 from prosumers_pipeline.baseline import NAME, TAG
@@ -45,7 +52,8 @@ VALIDATION_WEEKS = 4
 UNIT = ("county", "is_business", "product_type", "is_consumption")
 # E.35: the baseline's MAE beside the model's, and what a run holds before a version registers.
 BASELINE_MAE = "baseline_test_mae"
-LOGGED_TAGS = ("git_commit", "feature_table_version", "split.test_end")
+# F.296: split.validation_end too, since the backtest reads the window from both split tags.
+LOGGED_TAGS = ("git_commit", "feature_table_version", "split.validation_end", "split.test_end")
 
 
 class _Columns(Protocol):
@@ -74,16 +82,33 @@ class Registry(Protocol):
 
     def set_registered_model_alias(self, name: str, alias: str, version: str) -> object: ...
 
+    def get_run(self, run_id: str) -> _Run: ...
+
+
+class HeldChampion(BaseModel):
+    """F.296: the version the champion alias points at, as the registry answers it."""
+
+    model_config = ConfigDict(frozen=True, from_attributes=True, extra="ignore")
+
+    run_id: str | None = None
+
+
+def _logged(reader: RunReader, held: object) -> bool:
+    """Whether the held version's run holds the record log_run writes (F.296)."""
+    run_id = HeldChampion.model_validate(held, from_attributes=True).run_id
+    return run_id is not None and not _missing(reader, run_id)
+
 
 def ensure_champion(registry: Registry, full: str, publish: Callable[[], str]) -> str | None:
-    """Keep a held champion (None); otherwise publish the baseline and make it champion."""
+    """Keep a logged held champion (None); otherwise publish the baseline and make it champion."""
     try:
-        registry.get_model_version_by_alias(full, CHAMPION)
+        held = registry.get_model_version_by_alias(full, CHAMPION)
     except MlflowException as error:
         if error.error_code != ABSENT:
             raise
     else:
-        return None
+        if _logged(registry, held):
+            return None
     version = publish()
     registry.set_registered_model_tag(full, TAG, "true")
     registry.set_model_version_tag(full, version, TAG, "true")
@@ -114,12 +139,18 @@ class UnloggedRunError(RuntimeError):
     """A version would register from a run that holds no logged record (E.35)."""
 
 
-def register_logged(reader: RunReader, run_id: str, register: Callable[[], str]) -> str:
-    """Register only from a run holding its reproducibility tags and test MAE; refuse any other."""
+def _missing(reader: RunReader, run_id: str) -> list[str]:
+    """What of the record log_run writes the run lacks: LOGGED_TAGS, then the test MAE."""
     data = reader.get_run(run_id).data
     missing = [tag for tag in LOGGED_TAGS if tag not in data.tags]
     if MAE not in data.metrics:
         missing.append(MAE)
+    return missing
+
+
+def register_logged(reader: RunReader, run_id: str, register: Callable[[], str]) -> str:
+    """Register only from a run holding its reproducibility tags and test MAE; refuse any other."""
+    missing = _missing(reader, run_id)
     if missing:
         raise UnloggedRunError(f"run {run_id} lacks {missing}, so no version registers from it")
     return register()

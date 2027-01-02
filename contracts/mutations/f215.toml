@@ -5,8 +5,8 @@
 [[mutants]]
 id = "held-champion-replaced"
 file = "src/prosumers_pipeline/scoring/model.py"
-before = "    else:\n        return None\n"
-after = "    else:\n        pass\n"
+before = "        if _logged(registry, held):\n            return None\n"
+after = "        if _logged(registry, held):\n            pass\n"
 killers = ["tests/test_model_task.py::test_a_held_champion_is_kept"]
 
 [[mutants]]

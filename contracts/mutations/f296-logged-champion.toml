@@ -1,0 +1,24 @@
+# contracts/mutations/f296-logged-champion.toml
+# A champion is kept only while its run holds the record log_run writes (F.296): each mutant breaks
+# one promise of that, and a proof notices.
+
+[[mutants]]
+id = "unlogged-champion-kept"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "    return run_id is not None and not _missing(reader, run_id)\n"
+after = "    return run_id is not None\n"
+killers = ["tests/test_model_task.py::test_an_unlogged_champion_is_published_again"]
+
+[[mutants]]
+id = "runless-champion-kept"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "    return run_id is not None and not _missing(reader, run_id)\n"
+after = "    return run_id is None or not _missing(reader, run_id)\n"
+killers = ["tests/test_model_task.py::test_a_champion_without_a_run_is_published_again"]
+
+[[mutants]]
+id = "window-start-unrequired"
+file = "src/prosumers_pipeline/scoring/model.py"
+before = "\"feature_table_version\", \"split.validation_end\", \"split.test_end\")"
+after = "\"feature_table_version\", \"split.test_end\")"
+killers = ["tests/test_model_task.py::test_a_registered_run_holds_the_backtest_window"]
